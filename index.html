@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 298, luc: "29/11 13:08" };</script>
+<script>window.PB = { so: 299, luc: "29/11 13:23" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -3021,17 +3021,21 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var ktDs = [], daCo = {};
     cb.concat(am, moi).forEach(function (p) { var k = d.ds.indexOf(p); if (daCo[k]) return; daCo[k] = 1; ktDs.push(p); });
     var ktB = document.getElementById('ktBox');
-    if (ktB) {
-      ktB.innerHTML = ktDs.length ? '<div class="ktk"><div class="ktk-h">⚠ Cần kiểm tra · ' + ktDs.length + ' người</div>' + ktDs.map(function (p) {
+    if (ktB) (function veKt() {   // b299: thu gọn danh sách Cần kiểm tra (nhớ theo công ty; từ 6 người mặc định thu gọn, hiện 3 người đầu)
+      var kGon = 'vlta_ktGon_' + S.cty, luu0 = null; try { luu0 = localStorage.getItem(kGon); } catch (eL) { }
+      var coGon = ktDs.length > 3, gon = coGon && (luu0 === null ? ktDs.length >= 6 : luu0 === '1'), hien = gon ? ktDs.slice(0, 3) : ktDs;
+      var nutGon = coGon ? '<button class="link ktGon" style="float:right;padding:0;font-size:13px">' + (gon ? 'Xem cả ' + ktDs.length : 'Thu gọn') + '</button>' : '';
+      ktB.innerHTML = ktDs.length ? '<div class="ktk"><div class="ktk-h">⚠ Cần kiểm tra · ' + ktDs.length + ' người' + nutGon + '</div>' + hien.map(function (p) {
         var ly = lyDo(p) || (p.con < 0 ? 'Nhận trước' : p.moi ? 'Chưa lên bảng công' : '');
         if (!dangLam(d, p) && d.moc && ly && !/nghỉ/i.test(ly)) ly += ' · nghỉ';
         return '<button class="ktr" data-i="' + d.ds.indexOf(p) + '"><span class="ktr-a">' + esc(hoaDau(p.ten).split(' ').slice(-2).map(function (w) { return w.charAt(0); }).join('')) + '</span>' +
           '<span class="ktr-t"><b class="ell">' + esc(hoaDau(p.ten)) + '</b><span class="ell">' + esc(soVN(ly)) + '</span></span>' +
           (p.con ? '<span class="ktr-s num">' + vnd(p.con) + '<small>' + (p.con < 0 ? 'nhận trước' : 'còn phải trả') + '</small></span>' : '') + '<i class="v7ch" aria-hidden="true">›</i></button>';
-      }).join('') + '</div>' : '';
+      }).join('') + (gon ? '<button class="link ktGon" style="display:block;width:100%;padding:10px 0 4px;font-size:13px;text-align:center">Còn ' + (ktDs.length - 3) + ' người · Xem tất cả</button>' : '') + '</div>' : '';
       ktB.querySelectorAll('.ktr').forEach(function (b) { b.onclick = function () { moHs(d.ds[Number(b.getAttribute('data-i'))]); }; });
+      ktB.querySelectorAll('.ktGon').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); try { localStorage.setItem(kGon, gon ? '0' : '1'); } catch (eS) { } veKt(); }; });
       veNha();
-    }
+    })();
     function dong(p) {
       var nghi = !dangLam(d, p);
       var ld = lyDo(p);
@@ -8465,6 +8469,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 299, ds: [{ i: '🧾', t: 'Phiếu tuần của kỳ trước', m: 'Người nghỉ giữa kỳ mà còn thiếu tiền chuyển sang kỳ mới: chọn tuần giờ có cả các tuần đã đi làm ở kỳ trước để xuất đúng phiếu. Mở người đó → Phiếu tuần → chọn tuần.' }, { i: '📋', t: 'Thu gọn danh sách Cần kiểm tra', m: 'Danh sách Cần kiểm tra dài thì chỉ hiện 3 người đầu. Bấm Xem cả để mở hết, bấm Thu gọn để gọn lại. App nhớ lựa chọn theo từng công ty.' }] },
     { so: 298, ds: [{ i: '📅', t: 'Người chỉ làm 1 công ngày cuối kỳ', m: 'Người cả kỳ chỉ đi làm đúng ngày 25 thì phải chọn trước khi xuất file gửi HOJEONG. Trang HOJEONG → khối Ngày cuối kỳ cần chọn → tích người vẫn đi làm kỳ sau → Lưu. Người đã có giờ kỳ sau thì máy tự nhận. Người không tích là nghỉ luôn, không được trả ngày đó và không có trong file gửi HOJEONG. File gửi HOJEONG tự ghi chú "Vẫn đi làm kỳ công tháng …". Chủ, kế toán và người phụ trách HOJEONG chọn được.' }] },
     { so: 297, ds: [{ i: '📋', t: 'Nhập danh sách vào bảng công', m: 'Qua giờ vào ca (ca ngày 8:00, ca đêm 20:00), dưới danh sách đã xuất có nút Nhập danh sách vào bảng công. Chọn người thực sự đi làm rồi bấm Nhập, không phải gõ tay. Cả ca không ai đến thì bấm Cả ca không ai đến. Ca chưa nhập hiện ở đầu trang công ty. Chỉ chủ, kế toán và người phụ trách công ty bấm được.' }] },
     { so: 296, ds: [{ i: '🪪', t: 'Thẻ HOJEONG theo mẫu mới', m: 'Thẻ ra vào HOJEONG in ra có thêm dải vàng chữ "TV" ở cuối thẻ, cỡ thẻ giữ nguyên nên vẫn vừa bao.' }] },
