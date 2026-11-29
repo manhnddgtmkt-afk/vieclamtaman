@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 296, luc: "28/11 15:56" };</script>
+<script>window.PB = { so: 298, luc: "29/11 13:08" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -694,6 +694,10 @@ textarea.inp{font-family:inherit}
 /* màn hẹp / chữ phóng to: ca ngày, ca đêm xuống dòng dưới tên; 2 ô đầu xếp dọc */
 @media (max-width:340px){.nhaO{grid-template-columns:1fr}.nhaR{grid-template-columns:14px minmax(0,1fr) 28px 56px}.nhaR .n{white-space:normal}.nhaLg em{display:none}.nhaR .s{display:none}.nhaR .nd{display:block}}
 /* 21/10: khối Cần kiểm tra luôn mở */
+.dknThe{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.dknThe .meta{margin-top:6px}.dknNut{margin-top:2px}
+.dknHet{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 4px}.dknHetB{width:auto;min-height:40px;padding:8px 14px;font-size:14.5px;flex:none}
+.dknTen{flex:1;min-width:0;display:flex;flex-direction:column}.dknTen .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dkxTk.dknTk small{flex:initial;white-space:normal}.dkxTk.dknTk:disabled{opacity:1;cursor:default}
+.dknSh .btn{margin-top:10px}
 .ktk{background:var(--warn-bg);border:1.5px solid var(--warn);border-radius:18px;margin-top:12px;padding:12px 12px 4px}
 .ktk-h{font-weight:800;color:var(--warn);font-size:15px;padding:0 4px 6px}
 .ktr{display:flex;align-items:center;gap:12px;width:100%;border:0;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;text-align:left;color:var(--fg)}
@@ -2985,7 +2989,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var noiDs = !k && canTra.length > 0;   // b217: số tổng và danh sách Còn phải trả chung một khung
     hd.innerHTML = '<div id="taTop"></div><div id="gtBox"></div><div id="v7w"><div class="sec v7sec">Bảng công</div><div class="v7viec" id="v7viec">' + theDauHtml(d) + blTheHtml() + '</div>' +
       '<div class="v7cky"><div class="sec v7sec">Cuối kỳ</div><div class="v7viec"><div id="bxBox"></div><div id="lkBox"></div><div id="ckxBox"></div></div></div></div>' +   // b268: 2 việc cuối kỳ (25 → mùng 5) đứng cạnh nhau, tách khỏi Bảng công   // b226: Giấy tờ đi làm + Bảng công (có Bảng lương công nhân) ở đầu trang
-      '<div id="tbBox"></div><div id="choBox"></div><div id="ktBox"></div>' +
+      '<div id="dknBox"></div><div id="c1Box"></div><div id="tbBox"></div><div id="choBox"></div><div id="ktBox"></div>' +   /* b297: Chưa nhập bảng công */
       '<div class="card hero' + (noiDs ? ' v7tren' : '') + '"><div class="meta">Còn phải trả' + (d.ky ? ' · kỳ ' + esc(String(d.ky).replace(/\/\d{4}/g, '')) : '') + '</div><div class="row" style="align-items:baseline;gap:4px 10px;flex-wrap:wrap"><span class="big num' + (tong > 0 ? '' : ' c-xanh') + '">' + vnd(tong) + '</span>' + (tong > 0 ? '' + (new Date().getDay() === 3 ? '<span class="pill warn">Hôm nay trả lương</span>' : '<span class="pill mo">Trả vào thứ Tư</span>') : '<span class="pill good">Đã trả đủ</span>') + '</div>' +
       (canTra.length ? '<div class="meta">' + canTra.length + ' người</div>' : '') +
       (d.het ? '' : '<div class="meta cau">Bạn thấy những người bạn tuyển ở công ty này.</div>') + '</div>';
@@ -2993,7 +2997,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var dz = document.getElementById('ldDuoi') || hd; if (dz !== hd) dz.innerHTML = ''; dz.insertAdjacentHTML('beforeend', '<div id="dlBox"></div><div id="nhaBox"></div><div class="grp v7nav" id="ldNut"></div>');   // b217: mục Người đi làm (thẻ ngày + bảng các nhà), rồi nhóm lối tắt
     var dlB = document.getElementById('dlBox'), dlH = diLamHtml(d); if (dlB) dlB.innerHTML = dlH ? '<div class="sec v7sec">Người đi làm</div>' + dlH : '';
     if (dlB && dlH && !nhaCo()) dlB.innerHTML = '';   // b268: số người đi làm đã lên đầu trang (taTopVe)
-    taTopVe();
+    taTopVe(); dknVe(); c1Ve();   // b297, b298
     dz = document.getElementById('ldNut');
     ganVtThe(); veTB(); veLK(); taiLK();
     dz.insertAdjacentHTML('beforeend', '<button class="it v7ro" id="moUT"><div><div class="nm">Ứng / trả gần đây</div></div><i class="v7ch" aria-hidden="true">›</i></button>');
@@ -7226,7 +7230,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function dkCau(ngay, ca) { return 'ca ' + ca.toLowerCase() + ' ' + ngayDM(ngay); }   // trong câu: ca ngày 26/11
   function dkCaTT(cty, ngay, ca) {   // -> { can, chot, nguoiChot, lucChot, xuat, ds: người đang đăng ký }
     var d = DK.d || { ca: [], ds: [] }, c = d.ca.filter(function (x) { return x.cty === cty && x.ngay === ngay && x.ca === ca; })[0] || {};
-    return { can: c.can || 0, chot: dkQuaGio(ngay, ca) && !c.moKhoa ? 1 : 0 /* b268: khoá theo giờ vào ca */, moKhoa: c.moKhoa || '', moBoi: c.moBoi || '', nguoiChot: c.nguoiChot || '', lucChot: c.lucChot || '', xuat: c.xuat || '', themSo: c.themSo || [], xs: c.xs || [], ds: d.ds.filter(function (x) { return x.cty === cty && x.ngay === ngay && x.ca === ca; }) };
+    return { can: c.can || 0, chot: dkQuaGio(ngay, ca) && !c.moKhoa ? 1 : 0 /* b268: khoá theo giờ vào ca */, moKhoa: c.moKhoa || '', moBoi: c.moBoi || '', nguoiChot: c.nguoiChot || '', lucChot: c.lucChot || '', xuat: c.xuat || '', themSo: c.themSo || [], xs: c.xs || [], nhap: c.nhap || '', nhapBoi: c.nhapBoi || '', kdN: c.kdN || 0 /* b297 */, ds: d.ds.filter(function (x) { return x.cty === cty && x.ngay === ngay && x.ca === ca; }) };
   }
   function dkQuaGio(ngay, ca) {   // b268 (anh Mạnh 26/11): ca ngày khoá từ 8:00, ca đêm từ 20:00 (giờ Việt Nam)
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ngay || '')); if (!m) return false;
@@ -7410,6 +7414,147 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }
     ve();
   }
+  // ---------- b297 (anh Mạnh 28/11 20:58–21:20): NHẬP DANH SÁCH VÀO BẢNG CÔNG ----------
+  //  Ca đã xuất, đã qua giờ vào ca (ca ngày 8:00, ca đêm 20:00): nút "Nhập danh sách vào bảng công" -> chọn người thực sự đi làm.
+  //  Không tích sẵn (người đã có trong bảng công thì tích sẵn), có Chọn tất cả. Không chọn ai -> "Cả ca không ai đến" (hỏi lại 1 lần).
+  //  Ai được bấm: chủ, kế toán, người phụ trách công ty. Trang công ty: khối "Chưa nhập bảng công" (ca chưa ai vào bảng công, lùi 7 ngày).
+  var DKN = { m: {}, luc: {}, dang: {} };
+  function dkNhapQ(cty) { var u = S.toi || {}; return u.vai === 'chu' || u.vai === 'ketoan' || (u.phuTrach || []).indexOf(cty) >= 0; }
+  function dknTheHtml(cty, ngay, ca, tt) {   // dòng trong thẻ ca (màn Đăng ký đi làm)
+    if (!tt.xuat || !dkQuaGio(ngay, ca)) return '';
+    var q = dkNhapQ(cty);
+    if (tt.nhap) {
+      var di = Math.max(0, tt.ds.length - (tt.kdN || 0));
+      return '<div class="dknThe"><div class="meta cau">' + yDong([di ? 'Đã nhập ' + di + ' người vào bảng công.' : 'Đã xác nhận cả ca không ai đến.', (tt.kdN && di ? tt.kdN + ' người không đến. ' : '') + 'Lúc ' + esc(tt.nhap) + (tt.nhapBoi ? ' (' + esc(tt.nhapBoi) + ')' : '') + '.']) + '</div>' +
+        (q ? '<button class="btn ghost dknNut" id="dknMo">Sửa người đi làm</button>' : '') + '</div>';
+    }
+    if (!q) return '<div class="dknThe"><div class="meta cau">Chưa nhập danh sách vào bảng công.</div></div>';
+    return '<div class="dknThe"><button class="btn dknNut" id="dknMo">Nhập danh sách vào bảng công</button><div class="meta cau">' + yDong(['Chọn người thực sự đi làm.', 'Giờ công vẫn lấy theo vân tay.']) + '</div></div>';
+  }
+  function dknHop(cty, ngay, ca) {
+    var sh = moSheet('<div class="dknSh"><h3>Nhập vào bảng công</h3><div class="tbcCho"><i class="spin"></i>Đang tải danh sách…</div><button class="btn lk" id="dknTh0">Thôi</button></div>'), box = sh.querySelector('.dknSh');
+    sh.querySelector('#dknTh0').onclick = function () { sh.remove(); };
+    apiT({ v: 'dkNhapXem', cty: cty, ngay: ngay, ca: ca }).then(function (o) {
+      if (!document.body.contains(sh)) return;
+      if (!o || o.loi) { box.innerHTML = '<h3>Nhập vào bảng công</h3><div class="meta cau dsdw">' + esc((o && o.loi) || 'Chưa tải được danh sách.') + '</div><button class="btn lk" id="dknTh1">Thôi</button>'; box.querySelector('#dknTh1').onclick = function () { sh.remove(); }; return; }
+      var kd = {}; (o.kd || []).forEach(function (s) { kd[s] = 1; });
+      var ds = o.ds.map(function (x) { return { x: x, chon: x.co ? true : (o.nhap ? !kd[x.so] : false) }; });
+      var tieu = esc((o.ten || cty) + ' · ' + dkCau(ngay, ca));
+      function gui(khong) {
+        var co = ds.filter(function (e) { return e.chon; }).map(function (e) { return e.x.so; });
+        box.innerHTML = '<h3>Nhập vào bảng công</h3><div class="tbcCho"><i class="spin"></i>Đang nhập vào bảng công…</div>';
+        apiT({ v: 'dkNhap', cty: cty, ngay: ngay, ca: ca, co: co, khong: khong ? 1 : 0 }).then(function (r) {
+          if (!r || r.loi) { sh.remove(); toastLoi((r && r.loi) || 'Chưa nhập được.'); return; }
+          sh.remove();
+          if (r.dk) dkNhan(r.dk);
+          delete DKN.m[cty]; dkVeLai(); dknVe(1);
+          toast(khong ? 'Đã ghi cả ' + dkCau(ngay, ca) + ' không ai đến.' : r.them ? 'Đã nhập ' + r.them + ' người vào bảng công ' + (o.ten || cty) + '.' + (r.daCo ? ' ' + r.daCo + ' người đã có sẵn.' : '') : 'Đã lưu. Người đi làm đều đã có trong bảng công.');
+          if (r.boMa && r.boMa.length) toastLoi('Mã thẻ của ' + r.boMa.join(', ') + ' trùng người khác nên để trống. Sửa mã ở bảng công.');
+        }, function (er) { sh.remove(); toastLoi(er.message); });
+      }
+      function hoi() {   // cả ca không ai đến: hỏi lại 1 lần
+        box.innerHTML = '<h3>Cả ca không ai đến?</h3><div class="meta cau">' + yDong([tieu + '.', ds.length + ' người đã đăng ký sẽ ghi là không đến.', 'Không ai được nhập vào bảng công.']) + '</div>' +
+          '<button class="btn xoa" id="dknCo">Đúng, cả ca không ai đến</button><button class="btn ghost" id="dknLai">Quay lại chọn người</button>';
+        box.querySelector('#dknCo').onclick = function () { gui(1); };
+        box.querySelector('#dknLai').onclick = ve;
+      }
+      function ve() {
+        var n = ds.filter(function (e) { return e.chon; }).length, bo = ds.length - n, het = ds.length && n === ds.length, q = o.quyen;
+        var nut = !q ? '' : n ? '<button class="btn" id="dknOk">Nhập ' + n + ' người · ' + (bo ? 'bỏ ' + bo + ' người không đến' : 'không ai bỏ') + '</button>' : '<button class="btn ghost xoa" id="dknKhong">Cả ca không ai đến</button>';
+        box.innerHTML = '<h3>Nhập vào bảng công</h3><div class="meta cau">' + yDong([tieu, q ? 'Chọn người thực sự đi làm. Người không chọn là không đến.' : 'Chỉ chủ, kế toán và người phụ trách công ty mới nhập được.']) + '</div>' +
+          (ds.length && q ? '<div class="dknHet"><span class="meta">Đã chọn ' + n + ' / ' + ds.length + ' người</span><button class="btn ghost dknHetB" id="dknHet">' + (het ? 'Bỏ chọn tất cả' : 'Chọn tất cả') + '</button></div>' : '') +
+          (ds.length ? '<div class="dkxDs">' + ds.map(function (e, i) {
+            var x = e.x, sub = [x.ma ? 'Mã ' + x.ma : '', x.sale || ''].filter(String).join(' · ');
+            return '<button class="dkxTk dknTk' + (e.chon ? ' on' : '') + '" data-ni="' + i + '"' + (q ? '' : ' disabled') + '><span class="thc">' + (e.chon ? '✓' : '') + '</span><span class="dknTen"><span class="nm">' + esc(hoaDau(x.ten || x.so)) + '</span>' +
+              '<small class="cau">' + esc(sub) + (x.co ? (sub ? ' · ' : '') + '<span class="dkCu">Đã có trong bảng công</span>' : !e.chon && o.nhap && kd[x.so] ? (sub ? ' · ' : '') + 'Không đến' : '') + '</small></span></button>';
+          }).join('') + '</div>' : '<div class="meta cau">Tờ đăng ký ca này không còn ai.</div>') +
+          nut + '<button class="btn lk" id="dknTh">Thôi</button>';
+        box.querySelectorAll('[data-ni]').forEach(function (b) { b.onclick = function () { var e = ds[Number(b.getAttribute('data-ni'))]; e.chon = !e.chon; ve(); }; });
+        var bh = box.querySelector('#dknHet'); if (bh) bh.onclick = function () { ds.forEach(function (e) { e.chon = !het; }); ve(); };
+        var bo1 = box.querySelector('#dknOk'); if (bo1) bo1.onclick = function () { gui(0); };
+        var bk = box.querySelector('#dknKhong'); if (bk) bk.onclick = hoi;
+        box.querySelector('#dknTh').onclick = function () { sh.remove(); };
+      }
+      ve();
+    }, function (er) { if (document.body.contains(sh)) { sh.remove(); toastLoi(er.message); } });
+  }
+  function dknTai(cty, ep) {   // ca chưa nhập bảng công của 1 công ty (nhớ 60 giây)
+    if (!S.t || DKN.dang[cty] || !dkNhapQ(cty) || cty === 'BEST' || cty === 'TREND') return;
+    if (!ep && DKN.m[cty] && Date.now() - DKN.luc[cty] < 60000) return;
+    DKN.dang[cty] = 1;
+    apiT({ v: 'dkChoNhap', cty: cty, im: 1 }).then(function (o) { DKN.dang[cty] = 0; if (!o || o.loi) return; var cu = JSON.stringify(DKN.m[cty] || null); DKN.m[cty] = o.cho || []; DKN.luc[cty] = Date.now(); if (cu !== JSON.stringify(DKN.m[cty])) dknVe(); }, function () { DKN.dang[cty] = 0; });
+  }
+  function dknVe(ep) {   // khối ở trang công ty
+    var box = document.getElementById('dknBox'), cty = S.cty; if (!box) return;
+    if (!cty || !dkNhapQ(cty)) { box.innerHTML = ''; return; }
+    dknTai(cty, ep);
+    var ds = DKN.m[cty] || [];
+    box.innerHTML = ds.length ? '<div class="ktk"><div class="ktk-h">⚠ Chưa nhập bảng công · ' + ds.length + ' ca</div>' + ds.map(function (x, i) {
+      return '<button class="ktr" data-dkn="' + i + '"><span class="ktr-a">' + esc(x.ngay.slice(8, 10)) + '</span><span class="ktr-t"><b class="ell">Ca ' + esc(x.ca.toLowerCase() + ' ' + ngayDM(x.ngay)) + '</b><span class="cau">' + esc(x.loi || (x.n + ' người đã đăng ký, chưa ai vào bảng công')) + '</span></span><i class="v7ch" aria-hidden="true">›</i></button>';
+    }).join('') + '</div>' : '';
+    box.querySelectorAll('[data-dkn]').forEach(function (b) { b.onclick = function () { var x = ds[Number(b.getAttribute('data-dkn'))]; if (x) dknHop(x.cty, x.ngay, x.ca); }; });
+  }
+  // b298: người chỉ đi làm 1 công đúng ngày cuối kỳ (HOJEONG) – chọn "Vẫn đi làm kỳ sau" hay "Nghỉ luôn" trước khi xuất file gửi HOJEONG
+  var C1 = { d: null, luc: 0, dang: 0 };
+  function c1Q() { return S.cty === 'HOJEONG' && dkNhapQ('HOJEONG'); }
+  function c1Tai(ep) {
+    if (!S.t || C1.dang || !c1Q()) return;
+    if (!ep && C1.d && Date.now() - C1.luc < 60000) return;
+    C1.dang = 1;
+    apiT({ v: 'cuoiDs', im: 1 }).then(function (o) { C1.dang = 0; if (!o || o.loi) return; var cu = JSON.stringify(C1.d); C1.d = o; C1.luc = Date.now(); if (cu !== JSON.stringify(o)) c1Ve(); }, function () { C1.dang = 0; });
+  }
+  function c1Ve(ep) {   // khối ở trang HOJEONG: chỉ hiện khi còn người chưa chọn hoặc cần sửa
+    var box = document.getElementById('c1Box'); if (!box) return;
+    if (!c1Q()) { box.innerHTML = ''; return; }
+    c1Tai(ep);
+    var d = C1.d, ds = d && d.ds || [], can = ds.filter(function (x) { return x.tt === 'can'; }), sua = ds.filter(function (x) { return x.tt === 'nghi' && x.coSau; });
+    if (!can.length && !sua.length) { box.innerHTML = ''; return; }
+    var dong = can.length ? '<button class="ktr" id="c1Mo"><span class="ktr-a">' + esc(String(d.ngay || '').slice(0, 2)) + '</span><span class="ktr-t"><b class="ell">' + can.length + ' người chỉ làm 1 công ngày ' + esc(d.ngay) + '</b><span class="cau">Chọn ai vẫn đi làm kỳ tháng ' + esc(d.sau) + '.</span></span><i class="v7ch" aria-hidden="true">›</i></button>' : '';
+    dong += sua.map(function (x) { return '<div class="ktr"><span class="ktr-a">!</span><span class="ktr-t"><b class="ell">' + esc(hoaDau(x.ten)) + '</b><span class="cau">' + yDong(['Đã chọn nghỉ luôn nhưng nay có giờ kỳ tháng ' + esc(d.sau) + '.', 'Mở ngày ' + esc(d.ngay) + ' của người này, chọn "Trả công lẻ".']) + '</span></span></div>'; }).join('');
+    box.innerHTML = '<div class="ktk"><div class="ktk-h">⚠ Ngày cuối kỳ cần chọn</div>' + dong + '</div>';
+    var bm = box.querySelector('#c1Mo'); if (bm) bm.onclick = function () { c1Hop(d); };
+  }
+  function c1Hop(d, sau) {   // sau: hàm chạy tiếp khi đã lưu (xuất file gửi HOJEONG)
+    var ds = (d.ds || []).filter(function (x) { return x.tt !== 'tuDi'; }).map(function (x) { return { x: x, chon: x.tt === 'di', khoa: x.tt === 'nghi' }; });
+    var tu = (d.ds || []).filter(function (x) { return x.tt === 'tuDi'; });
+    var sh = moSheet('<div class="dknSh"></div>'), box = sh.querySelector('.dknSh');
+    function gui() {
+      var di = [], nghi = [];
+      ds.forEach(function (e) { if (e.khoa) return; (e.chon ? di : nghi).push(e.x.k); });
+      box.innerHTML = '<h3>Ngày cuối kỳ</h3><div class="tbcCho"><i class="spin"></i>Đang lưu…</div>';
+      apiT({ v: 'cuoiChon', thang: d.thang, di: di, nghi: nghi }).then(function (r) {
+        sh.remove();
+        if (!r || r.loi) { toastLoi((r && r.loi) || 'Chưa lưu được.'); C1.d = null; c1Ve(1); return; }
+        C1.d = r; C1.luc = Date.now(); c1Ve();
+        toast('Đã lưu: ' + di.length + ' người vẫn đi làm' + (nghi.length ? ', ' + nghi.length + ' người nghỉ luôn' : '') + '.');
+        if (r.canhBao) toastLoi(r.canhBao);
+        if (sau) sau();
+      }, function (er) { sh.remove(); toastLoi(er.message); });
+    }
+    function hoi(nNghi) {
+      box.innerHTML = '<h3>' + nNghi + ' người nghỉ luôn?</h3><div class="meta cau">' + yDong([nNghi + ' người không được trả lương ngày ' + esc(d.ngay) + '.', 'Họ không có trong file gửi HOJEONG.']) + '</div>' +
+        '<button class="btn xoa" id="c1Co">Đúng, lưu</button><button class="btn ghost" id="c1Lai">Quay lại chọn</button>';
+      box.querySelector('#c1Co').onclick = gui;
+      box.querySelector('#c1Lai').onclick = ve;
+    }
+    function ve() {
+      var mo = ds.filter(function (e) { return !e.khoa; }), n = mo.filter(function (e) { return e.chon; }).length, bo = mo.length - n, q = dkNhapQ('HOJEONG');
+      box.innerHTML = '<h3>Chỉ 1 công ngày ' + esc(d.ngay) + '</h3><div class="meta cau">' + yDong(['Người chỉ đi làm đúng ngày cuối kỳ.', 'Chọn người vẫn đi làm kỳ tháng ' + esc(d.sau) + '.', 'Người không chọn là nghỉ luôn, không được trả.']) + '</div>' +
+        '<div class="dkxDs">' + ds.map(function (e, i) {
+          var x = e.x, tg = (x.gio || []).reduce(function (a, b) { return a + (Number(b) || 0); }, 0), sub = [x.ma ? 'Mã ' + x.ma : '', tg ? String(tg).replace('.', ',') + ' giờ' + ((x.gio[2] || x.gio[3]) ? ' ca đêm' : ' ca ngày') : ''].filter(String).join(' · ');
+          var nhan = e.khoa ? 'Đã ghi nghỉ luôn' : e.chon ? 'Vẫn đi làm' : 'Nghỉ luôn';
+          return '<button class="dkxTk dknTk' + (e.chon ? ' on' : '') + '" data-c1="' + i + '"' + (e.khoa || !q ? ' disabled' : '') + '><span class="thc">' + (e.chon ? '✓' : '') + '</span><span class="dknTen"><span class="nm">' + esc(hoaDau(x.ten || x.ma)) + '</span>' +
+            '<small class="cau">' + esc(sub) + (sub ? ' · ' : '') + nhan + '</small></span></button>';
+        }).join('') + '</div>' +
+        (tu.length ? '<div class="meta cau" style="margin:6px 2px">' + yDong([tu.length + ' người đã có giờ kỳ tháng ' + esc(d.sau) + ':', tu.map(function (x) { return hoaDau(x.ten); }).join(', ') + '.', 'Máy tự ghi "Vẫn đi làm".']) + '</div>' : '') +
+        (q && mo.length ? '<button class="btn" id="c1Ok">Lưu · ' + n + ' vẫn đi làm' + (bo ? ' · ' + bo + ' nghỉ luôn' : '') + '</button>' : '') +
+        '<button class="btn lk" id="c1Th">Thôi</button>';
+      box.querySelectorAll('[data-c1]').forEach(function (b) { b.onclick = function () { var e = ds[Number(b.getAttribute('data-c1'))]; if (e.khoa) return; e.chon = !e.chon; ve(); }; });
+      var bo1 = box.querySelector('#c1Ok'); if (bo1) bo1.onclick = function () { if (bo) hoi(bo); else gui(); };
+      box.querySelector('#c1Th').onclick = function () { sh.remove(); };
+    }
+    ve();
+  }
   function dkVe(t) {
     var L = CCS.dsl;
     if (!L.ctys) dslCtyTai();
@@ -7428,7 +7573,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     h += '<div class="card dsd1 dkxThe"><div class="dkxDau"><div class="dkxSo"><b class="num">' + n + '</b><span>' + (tt.can ? '/ ' + tt.can + ' người' : 'người đã đăng ký') + '</span>' + pill + '</div>' +
       (true ? '<button class="dkxMn" id="dkxQl" aria-label="Mở khoá, số người cần cho ca này"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>' : '') + '</div>' +
       (tt.chot ? '<div class="meta cau dkxKhoa">' + yDong(['Ca đã khoá vì đã qua giờ vào ca.', 'Bấm nút ⋯ ở trên, chọn Mở khoá để thêm, bỏ, chuyển người.']) + '</div>' : tt.moKhoa && dkQuaGio(L.ngay, L.ca) ? '<div class="meta cau">' + esc('Đã mở khoá lúc ' + tt.moKhoa + (tt.moBoi ? ' (' + tt.moBoi + ')' : '') + '.') + '</div>' : '') +
-      (tt.xuat ? '<div class="meta cau">' + yDong(['Đã xuất danh sách lúc ' + esc(tt.xuat) + '.', tt.themSo.length ? tt.themSo.length + ' người đã tự vào bảng công.' : '', /* b264: người thêm sau lần xuất */ (function () { if (!tt.xs.length) return ''; var k = tt.ds.filter(function (x) { return tt.xs.indexOf(x.so) < 0; }).length; return k ? k + ' người thêm sau lần xuất, chưa có trong danh sách đã in.' : ''; })()]) + '</div>' : '') + dkGtHtml(L.cty, L.ngay, L.ca) +   /* b268: In thẻ ra vào luôn hiện (HOJEONG) */
+      (tt.xuat ? '<div class="meta cau">' + yDong(['Đã xuất danh sách lúc ' + esc(tt.xuat) + '.', /* b264: người thêm sau lần xuất */ (function () { if (!tt.xs.length) return ''; var k = tt.ds.filter(function (x) { return tt.xs.indexOf(x.so) < 0; }).length; return k ? k + ' người thêm sau lần xuất, chưa có trong danh sách đã in.' : ''; })()]) + '</div>' : '') + dknTheHtml(L.cty, L.ngay, L.ca, tt) /* b297 */ + dkGtHtml(L.cty, L.ngay, L.ca) +   /* b268: In thẻ ra vào luôn hiện (HOJEONG) */
       (CQ ? '<div class="v8han">Phỏng vấn lúc ' + dkGioPV(L.ca) + '. Gửi danh sách cho nhân sự ' + esc(L.cty) + ' trước giờ phỏng vấn.</div>' : '');
     if (!ds.length) h += '<div class="dkxRong meta cau">' + yDong(tt.chot ? ['Chưa có ai đăng ký ca này.'] : ['Chưa có ai đăng ký ca này.', 'Bấm Thêm người ở dưới để đăng ký.']) + '</div>';
     else {
@@ -7508,6 +7653,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     t.querySelectorAll('[data-ktd]').forEach(function (b) { ['pointerdown', 'pointerup'].forEach(function (z) { b.addEventListener(z, function (ev) { ev.stopPropagation(); }); }); b.onclick = function (ev) { ev.stopPropagation(); var e = e_(b.getAttribute('data-ktd')); if (e) { e.tenXn = 1; e.kiemTen = false; ccVe(); } }; });   // b287: sale xác nhận tên đúng như thẻ
     t.querySelectorAll('[data-kts]').forEach(function (b) { ['pointerdown', 'pointerup'].forEach(function (z) { b.addEventListener(z, function (ev) { ev.stopPropagation(); }); }); b.onclick = function (ev) { ev.stopPropagation(); var e = e_(b.getAttribute('data-kts')); if (e) { e.suaTen = 1; e.tenNhap = ''; ccVe(); var ip = t.querySelector('[data-go="' + e.k + '"]'); if (ip) ip.focus(); } }; });
     var bq = document.getElementById('dkxQl'); if (bq) bq.onclick = function () { dkxQl(tt); };
+    var bnk = document.getElementById('dknMo'); if (bnk) bnk.onclick = function () { dknHop(L.cty, L.ngay, L.ca); };   // b297
     t.querySelectorAll('[data-bk]').forEach(function (b) { ['pointerdown', 'pointerup'].forEach(function (k) { b.addEventListener(k, function (ev) { ev.stopPropagation(); }); }); b.onclick = function (ev) {   // b268: bổ sung CCCD thủ công
       ev.stopPropagation(); var e = e_(b.getAttribute('data-bk')); if (!e || !e.dk) return;
       dkCccdBo(e.dk, function (m) { if (m) toast(m); }, function () { e.dk.thieuKho = 0; delete CCS.anh[e.dk.so]; if (CCS.khoLy) delete CCS.khoLy[e.dk.so]; (CCS.khoTT = CCS.khoTT || {})[e.dk.so] = { ok: 1, luc: Date.now() }; setTimeout(function () { ccVe(); }, 6500); ccVe(); dkTai(1); });
@@ -8319,6 +8465,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 298, ds: [{ i: '📅', t: 'Người chỉ làm 1 công ngày cuối kỳ', m: 'Người cả kỳ chỉ đi làm đúng ngày 25 thì phải chọn trước khi xuất file gửi HOJEONG. Trang HOJEONG → khối Ngày cuối kỳ cần chọn → tích người vẫn đi làm kỳ sau → Lưu. Người đã có giờ kỳ sau thì máy tự nhận. Người không tích là nghỉ luôn, không được trả ngày đó và không có trong file gửi HOJEONG. File gửi HOJEONG tự ghi chú "Vẫn đi làm kỳ công tháng …". Chủ, kế toán và người phụ trách HOJEONG chọn được.' }] },
+    { so: 297, ds: [{ i: '📋', t: 'Nhập danh sách vào bảng công', m: 'Qua giờ vào ca (ca ngày 8:00, ca đêm 20:00), dưới danh sách đã xuất có nút Nhập danh sách vào bảng công. Chọn người thực sự đi làm rồi bấm Nhập, không phải gõ tay. Cả ca không ai đến thì bấm Cả ca không ai đến. Ca chưa nhập hiện ở đầu trang công ty. Chỉ chủ, kế toán và người phụ trách công ty bấm được.' }] },
     { so: 296, ds: [{ i: '🪪', t: 'Thẻ HOJEONG theo mẫu mới', m: 'Thẻ ra vào HOJEONG in ra có thêm dải vàng chữ "TV" ở cuối thẻ, cỡ thẻ giữ nguyên nên vẫn vừa bao.' }] },
     { so: 295, ds: [{ i: '✅', t: 'Công lẻ của người đã có từ 2 công', m: 'Người có từ 2 công trong kỳ (không cần liền nhau) thì bấm Trả công lẻ không cần ghi lý do. Người cả kỳ chỉ có 1 công vẫn bắt buộc ghi lý do.' }, { i: '📅', t: 'Ngày đi làm cuối kỳ được tính lương', m: 'Từ kỳ T11, ngày đi làm cuối cùng của kỳ được tính lương như ngày thường. Không trả thì bấm vào ngày đó, chọn Không trả.' }] },
     { so: 294, ds: [{ i: '✅', t: 'Công lẻ: Trả hoặc Không trả', m: 'Từ kỳ 26/11, mỗi công lẻ HOJEONG phải chọn Trả công lẻ (bắt buộc ghi lý do) hoặc Không trả. Còn công lẻ chưa chọn thì chưa xuất được phiếu tuần, phiếu tháng của người đó.' }] },
@@ -10810,6 +10958,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     apiT(q).then(function (o) {
       clearInterval(dem); btn.disabled = false; btn.textContent = cu;
       if (o.loi) { toastLoi(o.loi); taiLK(true); return; }
+      if (o.chon && o.cuoi) { C1.d = o.cuoi; C1.luc = Date.now(); c1Ve(); c1Hop(o.cuoi, function () { lkChay(btn, q, chu); }); return; }   // b298: chọn người 1 công ngày cuối kỳ rồi xuất tiếp
       LKfile = null; S.lkMo = 1; toast(o.ket || 'Xong'); taiLK(true);
     }, function (e) { clearInterval(dem); btn.disabled = false; btn.textContent = cu; toastLoi(e.message); });
   }
