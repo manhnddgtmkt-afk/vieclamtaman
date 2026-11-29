@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 299, luc: "29/11 13:59" };</script>
+<script>window.PB = { so: 299, luc: "29/11 15:23" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -4559,6 +4559,22 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       if (!q && !caAnhDung && !khit(r) && g.some(function (a) { return a[0] < 0.004 * cv.width || a[1] < 0.004 * cv.height || a[0] > 0.996 * cv.width || a[1] > 0.996 * cv.height; })) kem.push('thẻ chạm mép ảnh (có thể mất 1 phần thẻ)');   // 15/11: ảnh chụp cắt mất 1 phần thẻ thì không tự lưu
       return { the: r.mat, q: g, tim: t, mat: r.pl.mat, chac: r.pl.chac, f: r.pl.f, ro: r.pl.ro !== false || !!(r.bc && r.bc.dat && r.bc.v >= 0.7), kem: kem, ng: r.ng, cn: r.cn, bc: r.bc ? { v: r.bc.v, sx: r.bc.sx, sy: r.bc.sy, dx: r.bc.dx, dy: r.bc.dy, mau: r.bc.mau } : null, sua: sua };
     }
+    function xuLyAi(cv, gAi) {   // 29/11 (b300): Claude chỉ 4 góc thẻ (toạ độ ảnh) khi máy tự cắt chưa đạt -> lấy làm điểm xuất phát, tự căn theo thẻ mẫu, đo chuẩn y như xuLy; không đạt -> null
+      function datHet(x) { return x.bc && x.bc.dat && Math.abs(x.ng) <= 1 && x.cn >= 1.15; }
+      var tot = null;
+      function nhan(g3, r3) { if (!tot && datHet(r3)) tot = { r: r3, g: g3 }; }
+      function thu(g2) {
+        if (tot) return; var g3 = ngangKhung(xep(g2)), r2 = xuLyTinh(cv, g3, true); nhan(g3, r2); if (tot || !r2.bc) return;
+        if (Math.abs(r2.ng) <= 1) (bcSua(cv, g3, r2.pl.xoay, r2.bc) || []).forEach(function (g4) { if (tot) return; var g5 = ngangKhung(xep(g4)); nhan(g5, xuLyTinh(cv, g5, true)); });
+        if (!tot) try { var o = tinhGoc(cv, g3, r2.pl.xoay, bcMau()[r2.bc.mau]); if (o.v > 0.5) { var g6 = ngangKhung(xep(o.q)); nhan(g6, xuLyTinh(cv, g6, true)); } } catch (e) { }
+      }
+      var c = [gAi]; try { c.unshift(lemVao(xep(bamMep(cv, xep(gAi))))); } catch (e) { }
+      c = c.concat(baGoc(xep(gAi)));
+      c.forEach(thu);
+      if (!tot) return null;
+      var r = tot.r, g = tot.g;
+      return { the: r.mat, q: g, tim: { q: g, nguon: 'claude' }, mat: r.pl.mat, chac: r.pl.chac, f: r.pl.f, ro: true, kem: [], ng: r.ng, cn: r.cn, bc: { v: r.bc.v, sx: r.bc.sx, sy: r.bc.sy, dx: r.bc.dx, dy: r.bc.dy, mau: r.bc.mau }, sua: 'Claude tìm khung thẻ' };
+    }
     // ---- 15/11: TÌM THẺ THEO THẺ MẪU – khi cách tìm khung thường hỏng (thẻ nhỏ trong ảnh, thẻ dựng đứng, nền sọc): rà cả ảnh tìm chỗ giống thẻ mẫu nhất
     // (mẫu thu nhỏ 16×10, 4 hướng xoay, 13 cỡ thẻ từ 14% đến 100% bề rộng ảnh) -> vài khung ứng viên, sau đó bám mép thật + đối chiếu mẫu như thường.
     function tmNho(T) {   // mẫu 64×40 -> 16×10 (gộp 4×4), chuẩn hoá
@@ -5021,7 +5037,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       }
       return out;
     }
-    return { CHINH_MD: CHINH_MD, dcCat: dcCat, tachVN: tachVN, xep: xep, lamDep: lamDep, lamMau: lamMau, lamIn: lamIn, inGhep: inGhep, loaiThe: loaiThe, timThe: timThe, xuLy: xuLy, ghep: ghep, xoay: xoay, phanLoai: phanLoai, nghiengChu: nghiengChu, chuNgang: chuNgang, boCuc: boCuc, MW: MW, MH: MH, GAP: GAP };
+    return { CHINH_MD: CHINH_MD, dcCat: dcCat, tachVN: tachVN, xep: xep, lamDep: lamDep, lamMau: lamMau, lamIn: lamIn, inGhep: inGhep, loaiThe: loaiThe, timThe: timThe, xuLy: xuLy, xuLyAi: xuLyAi, ghep: ghep, xoay: xoay, phanLoai: phanLoai, nghiengChu: nghiengChu, chuNgang: chuNgang, boCuc: boCuc, MW: MW, MH: MH, GAP: GAP };
   })();
   // ---------- 21/10: tab CCCD – chọn ảnh 2 mặt trong album -> tự cắt, nắn, ghép từng cặp -> in mỗi người 1 tờ A4 -> lưu thư mục CCCD trên Drive ----------
   var CCS = { ds: [], tt: {}, jpg: {}, dang: null, doi: null, hang: [], chay: 0, docHang: [], docChay: 0, kho: null, anh: {} }, ccId = 0;
@@ -5249,6 +5265,20 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     g.putImageData(im, 0, 0); return c.toDataURL('image/jpeg', 0.8);
   }
   function ccNho(cv, w) { var c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * cv.height / cv.width); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.8); }
+  // 29/11 (b300): ảnh máy cắt chưa đạt -> nhờ Claude chỉ 4 góc thẻ, máy tự căn lại theo thẻ mẫu và đo chuẩn như cũ.
+  // Đạt -> trả kết quả mới; không đạt / chưa có khoá Claude -> null (vẫn kéo tay, 4 góc đặt sẵn theo Claude nếu có: f.qAi)
+  function ccAiCuu(f, cv) {
+    cv = cv || f.cv;
+    if (!f || !cv || !(f.kem && f.kem.length) || f.vn || XNHU) return Promise.resolve(null);
+    var k = Math.min(1, 1024 / Math.max(cv.width, cv.height)), c = document.createElement('canvas');
+    c.width = Math.round(cv.width * k); c.height = Math.round(cv.height * k); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height);
+    return apiT({ v: 'aiGoc', anh: c.toDataURL('image/jpeg', 0.85), lang: 1 }).then(function (o) {
+      if (!o || !o.q) return null;
+      var g = o.q.map(function (p) { return [p[0] * cv.width, p[1] * cv.height]; }); f.qAi = g;
+      var r = null; try { r = CC.xuLyAi(cv, g); } catch (e) { r = null; }
+      if (!r) return null; r.cv = cv; return r;
+    }, function () { return null; });
+  }
   function ccTachVN(cv) {   // 03/11: ảnh chụp màn hình VNeID -> từng mặt (cắt đúng khung thẻ); ảnh thường -> [xuLy cả ảnh]
     var q = null; try { q = CC.tachVN(cv); } catch (e) { q = null; }
     if (!q) return [CC.xuLy(cv)];
@@ -5266,7 +5296,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       CCS.dang.i = i; ccVeTien();
       setTimeout(function () {
         ccMo(files[i]).then(function (cv) {
-          var ds0 = ccTachVN(cv), xs = ds0.map(function (r, j) { var x = { id: ++ccId, v: 0, file: files[i], doc: 'cho', tam: j ? '' : files[i].tamId || '', docSan: files[i].docSan && files[i].docSan.so ? files[i].docSan : null }; ccDat(x, r); if (r.vn) x.chinh = { sang: 50, tp: 50, net: 50, nguyen: 1 }; if (r.kem && r.kem.length && ds0.length === 1) x.gocDoc = ccGocDoc(cv); return x; });   // 27/11: khung cắt chưa chuẩn -> giữ bản nhẹ ảnh gốc để đọc lại số khi ảnh cắt không ra số
+          var ds0 = ccTachVN(cv), xs = ds0.map(function (r, j) { var x = { id: ++ccId, v: 0, file: files[i], doc: 'cho', tam: j ? '' : files[i].tamId || '', docSan: files[i].docSan && files[i].docSan.so ? files[i].docSan : null }; ccDat(x, r); if (r.vn) x.chinh = { sang: 50, tp: 50, net: 50, nguyen: 1 }; if (r.kem && r.kem.length && ds0.length === 1) x.gocDoc = ccGocDoc(cv); return x; }); xs.forEach(function (x, j) { var r0 = ds0[j]; if (!(r0.kem && r0.kem.length) || r0.vn) return; var v0 = x.v; x.aiDang = 1;   // 29/11 (b300): khung chưa chuẩn -> Claude tìm khung, đạt thì thay ngay
+            ccAiCuu(r0, cv).then(function (r2) { x.aiDang = 0; if (r0.qAi) x.qAi = r0.qAi; if (r2 && x.v === v0) { ccDat(x, r2); x.aiSua = 1; if (!x.so) ccDocThem(x); } ccVe(); }); });   // 27/11: khung cắt chưa chuẩn -> giữ bản nhẹ ảnh gốc để đọc lại số khi ảnh cắt không ra số
           if (xs.length === 2) { xs[0].cap = xs[1].id; xs[1].cap = xs[0].id; xs.forEach(function (x) { x.tay = 1; x.ro = true; }); if (xs[0].mat === xs[1].mat) { xs[0].mat = 'truoc'; xs[1].mat = 'sau'; } }   // 2 mặt cùng 1 ảnh VNeID = 1 người
           xs.forEach(function (x) { CCS.ds.push(x); moi.push(x); }); buoc(i + 1);
         }, function () { loi++; buoc(i + 1); });
@@ -5394,7 +5425,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         var ten = st.ten || p.ten ? hoaDau(st.ten || p.ten) : 'Người ' + (n + 1), so = st.so || p.so;
         function o(x, nh) {
           if (!x) return '<button class="ccm trong" data-trong="' + esc(p.k) + '" data-mat="' + (nh === 'Mặt trước' ? 'truoc' : 'sau') + '"><b>+ ' + nh + '</b><span>Chạm để chọn ảnh</span></button>';
-          return '<button class="ccm' + (x.ro && !x.kem ? '' : ' xem') + (CCS.doi === x.id ? ' chon' : '') + '" data-id="' + x.id + '"><img src="' + x.tb + '" alt=""><span>' + nh + (x.ro ? '' : ' · xem lại') + (x.kem ? ' · cắt lại?' : '') + '</span></button>';
+          return '<button class="ccm' + (x.ro && !x.kem ? '' : ' xem') + (CCS.doi === x.id ? ' chon' : '') + '" data-id="' + x.id + '"><img src="' + x.tb + '" alt=""><span>' + nh + (x.ro ? '' : ' · xem lại') + (x.aiDang ? ' · Claude đang tìm khung' : x.kem ? ' · cắt lại?' : '') + '</span></button>';
         }
         return '<div class="card ccp"><div class="row sp"><div style="min-width:0"><b class="ell" style="display:block">' + esc(ten) + '</b>' + (so ? '<span class="meta num">' + esc(so) + '</span>' : '') + '</div>' +
           '<button class="ccx" data-xoa="' + esc(p.k) + '" aria-label="Bỏ người này">×</button></div>' +
@@ -5591,7 +5622,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     ccMo(x.file).then(function (cv) {
       var W = Math.min(440, window.innerWidth - 40), k = W / cv.width, H = Math.round(cv.height * k);
       if (H > window.innerHeight * 0.55) { H = Math.round(window.innerHeight * 0.55); k = H / cv.height; W = Math.round(cv.width * k); }
-      var q = (x.q || [[0, 0], [cv.width, 0], [cv.width, cv.height], [0, cv.height]]).map(function (p) { return [p[0] * k, p[1] * k]; });
+      var q = (x.qAi || x.q || [[0, 0], [cv.width, 0], [cv.width, cv.height], [0, cv.height]]).map(function (p) { return [p[0] * k, p[1] * k]; });
       var sh = moSheet('<h3>Chỉnh khung cắt</h3><div class="meta">Kéo 4 chấm vào 4 góc thẻ.</div><div class="cck" style="width:' + W + 'px;height:' + H + 'px"><img src="' + cv.toDataURL('image/jpeg', 0.85) + '" alt=""><svg width="' + W + '" height="' + H + '"><polygon/></svg>' +
         [0, 1, 2, 3].map(function (i) { return '<i data-g="' + i + '"></i>'; }).join('') + '</div>' +
         '<div class="row"><button class="btn ghost" id="kCa">Cả ảnh</button><button class="btn" id="kOk">Xong</button></div><button class="btn lk" id="kThoi">Thôi</button>');
@@ -7962,7 +7993,9 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         function tiep() {
           if (i >= mat.length) return Promise.resolve();
           var f = mat[i++]; if (!f.kem || !f.kem.length) return tiep();
-          return ccKeoGoc(f.cv, f.q, 'Khung cắt chưa chuẩn: ' + f.kem.join(', ')).then(function (q) { if (!q) throw new Error('bỏ'); ccXl('Đang cắt theo khung vừa chỉnh…'); return ccXlNghi().then(function () { var r = CC.xuLy(f.cv, q); r.cv = f.cv; mat[i - 1] = r; ccXl(''); return tiep(); }); });
+          ccXl('Đang nhờ Claude tìm khung thẻ…');
+          return ccAiCuu(f).then(function (r2) { ccXl(''); if (r2) { mat[i - 1] = r2; return tiep(); }
+          return ccKeoGoc(f.cv, f.qAi || f.q, 'Khung cắt chưa chuẩn: ' + f.kem.join(', ')).then(function (q) { if (!q) throw new Error('bỏ'); ccXl('Đang cắt theo khung vừa chỉnh…'); return ccXlNghi().then(function () { var r = CC.xuLy(f.cv, q); r.cv = f.cv; mat[i - 1] = r; ccXl(''); return tiep(); }); }); });
         }
         return tiep();
       }).then(function () {
@@ -14270,10 +14303,14 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         function tiep() {   // mặt máy cắt chưa chuẩn -> kéo 4 góc
           if (i >= mat.length) return Promise.resolve();
           var f = mat[i++]; if (!f.kem || !f.kem.length) return tiep();
-          return ccKeoGoc(f.cv, f.q, 'Khung cắt chưa chuẩn: ' + f.kem.join(', ')).then(function (q) {
-            if (!q) throw new Error('bỏ');
-            ccXl('Đang cắt theo khung vừa chỉnh…');
-            return ccXlNghi().then(function () { var r = CC.xuLy(f.cv, q); r.cv = f.cv; mat[i - 1] = r; ccXl(''); return tiep(); });
+          ccXl('Đang nhờ Claude tìm khung thẻ…');
+          return ccAiCuu(f).then(function (r2) {
+            ccXl(''); if (r2) { mat[i - 1] = r2; return tiep(); }
+            return ccKeoGoc(f.cv, f.qAi || f.q, 'Khung cắt chưa chuẩn: ' + f.kem.join(', ')).then(function (q) {
+              if (!q) throw new Error('bỏ');
+              ccXl('Đang cắt theo khung vừa chỉnh…');
+              return ccXlNghi().then(function () { var r = CC.xuLy(f.cv, q); r.cv = f.cv; mat[i - 1] = r; ccXl(''); return tiep(); });
+            });
           });
         }
         return tiep();
