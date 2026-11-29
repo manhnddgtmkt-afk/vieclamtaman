@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 299, luc: "29/11 16:22" };</script>
+<script>window.PB = { so: 299, luc: "29/11 17:15" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -4697,6 +4697,11 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       if (bc && !bc.dat) try {   // 29/11 (b300): máy đoán ngược chiều thẻ (vd lóa sáng che chip) -> thử xoay 180°, khớp thẻ mẫu rõ hơn thì lấy chiều đó
         var m2 = xoay(mat, 180), bc2 = boCuc(m2, pl.mat);
         if (bc2.dat && bc2.v > bc.v + 0.05) { mat = m2; pl = Object.assign({}, pl, { xoay: pl.xoay ? 0 : 180 }); bc = bc2; try { ng = nghiengChu(mat); } catch (e) { } try { cn = chuNgang(mat); } catch (e) { } }
+      } catch (e) { }
+      if (bc && !bc.dat) try {   // 29/11 (b300): nhận nhầm mặt (vd con dấu đỏ to ở mặt sau thẻ 2021 bị tưởng là quốc huy) -> so mẫu mặt kia, cả 2 chiều; khớp rõ thì đổi mặt
+        var mk = pl.mat === 'truoc' ? 'sau' : 'truoc', tot3 = null;
+        [[mat, 0], [xoay(mat, 180), 1]].forEach(function (z) { var b3 = boCuc(z[0], mk); if (b3.dat && b3.v > bc.v + 0.05 && (!tot3 || b3.v > tot3.bc.v)) tot3 = { m: z[0], bc: b3, dao: z[1] }; });
+        if (tot3) { mat = tot3.m; pl = Object.assign({}, pl, { mat: mk, chac: false, xoay: tot3.dao ? (pl.xoay ? 0 : 180) : pl.xoay }); bc = tot3.bc; try { ng = nghiengChu(mat); } catch (e) { } try { cn = chuNgang(mat); } catch (e) { } }
       } catch (e) { }
       return { mat: mat, pl: pl, ng: ng, cn: cn, bc: bc };
     }
