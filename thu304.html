@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 303, luc: "30/11 13:51" };</script>
+<script>window.PB = { so: 303, luc: "30/11 13:58" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -3327,6 +3327,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var thu = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][serialDate(sv).getUTCDay()];
     var le = raw.le ? raw.le.reduce(function (a, x) { return a + x; }, 0) : 0;
     // 26/11: trả công lẻ / điền giờ ngày máy chấm thiếu giờ – công ty đồng ý trả thì bắt buộc ghi lý do (đưa vào file gửi công ty)
+    if (raw.sg && gc) gc = String(gc).split(/\n(?=\S)/).filter(function (x) { return !/^Sale sửa giờ tính lương/.test(x); }).join('\n');   // 30/11 b304: ghi chú ô sửa giờ trùng dòng giải thích phía trên
     var gcS = String(gc || ''), choLy = !best && /CHƯA CÓ LÝ DO/.test(gcS), thieuVT = !best && /(^|\n)(THIẾU GIỜ|CHƯA TÍNH ĐƯỢC GIỜ)/.test(gcS);
     var cuoiT = !best && !le && /(^|\n)NGÀY ĐI LÀM CUỐI KỲ/.test(gcS);   // b295: ngày đi làm cuối kỳ máy đã tính lương -> cho chọn Không trả
     var coKt = (!best && !!le && !raw.xn && /(^|\n)(CÔNG LẺ – CHƯA TÍNH TIỀN|CÔNG LẺ CUỐI KỲ|KHÔNG TRẢ CÔNG LẺ)/.test(gcS)) || cuoiT, daKt = coKt && /(^|\n)KHÔNG TRẢ CÔNG LẺ/.test(gcS);   // b294: công lẻ HOJEONG – chọn Không trả (không cần lý do)
@@ -3341,7 +3342,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     function oGio(k, nhan) { var x = raw.v[k]; return '<div><label class="lb">' + nhan + '</label><input class="inp" id="og' + k + '" type="time" value="' + esc(/^\d{1,2}:\d{2}$/.test(x) ? ('0' + x).slice(-5) : '') + '"></div>'; }
     var sh = moSheet('<div><h3 class="ell">' + esc(hoaDau(h.p.ten)) + '</h3><div class="meta">' + thu + ' ' + esc(ddmm(serialDate(sv), true)) + '</div></div>' +
       (n.co ? '<div class="kv so"><span>Ca</span><b>' + esc(n.ca || '') + '</b><span>Vào</span><b class="num">' + esc(n.vao || '–') + '</b><span>Ra</span><b class="num">' + esc(n.ra || '–') + '</b>' +
-        '<span>Giờ hành chính</span><b class="num">' + esc(n.hc) + '</b><span>Tăng ca</span><b class="num">' + esc(n.tc) + '</b><span>Thành tiền</span><b class="num">' + (n.tienCho ? 'Đang tính lại' : vnd(n.tien)) + '</b></div>'
+        '<span>Giờ hành chính</span><b class="num">' + esc(String(n.hc).replace('.', ',')) + '</b><span>Tăng ca</span><b class="num">' + esc(String(n.tc).replace('.', ',')) + '</b><span>Thành tiền</span><b class="num">' + (n.tienCho ? 'Đang tính lại' : vnd(n.tien)) + '</b></div>'
         : '<div class="meta">Ngày này chưa có công.</div>') +
       (n.ghi ? '<div class="note warn">' + esc(n.ghi) + '</div>' : '') +
       (gc ? '<div class="note warn">' + ((function () { var l0 = String(gc).split(/\n/)[0]; return l0 === l0.toUpperCase() && /[A-ZĐ]/.test(l0); })() ? '' : '<b class="yT0">Ghi chú trên bảng công</b>') + yGhiChu(gc) + '</div>' : '') +   // b203
