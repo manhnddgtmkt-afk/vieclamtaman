@@ -48,7 +48,7 @@
     });
   };
 })();</script>
-<script>window.PB = { so: 308, luc: "30/11 21:12" };</script>
+<script>window.PB = { so: 308, luc: "30/11 21:24" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -11940,7 +11940,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var cs = CS.d[ma], dCq = CQ.d[ma] || {}, tenCt = dCq.ten || ma;
     if (!cs) { csTai(ma, function () { if (S.tab === 'ld' && S.cty === ma && !document.querySelector('.sheet')) cqVe(); }); return '<div class="csThe"><div class="meta">Đang tải chính sách tuyển…</div></div>'; }
     var ds = csXep(cs), x = csDotNgay(cs, cqHn()), ql = cqQuanLy(), h = '<div class="csThe"><div class="csDau"><div class="csDauT"><b>Chính sách tuyển</b>' +
-      (x ? '<small class="cau">' + esc(x.ten ? x.ten + ' · ' : '') + 'người nhận việc từ ' + cqDM(x.tu, 1) + '</small>' : '') + '</div>' +
+      (x ? '<small class="cau">Áp dụng cho người nhận việc từ ' + cqDM(x.tu, 1) + '</small>' : '') + '</div>' +
       (ql ? '<button class="csSuaN" data-cs="sua">Sửa</button>' : '') + '</div>';
     if (!x) return h + '<div class="meta cau" style="padding:4px 0 6px">' + (ql ? 'Chưa có chính sách. Bấm Sửa để nhập lương cứng, thưởng.' : 'Chưa có chính sách tuyển.') + '</div></div>';
     var dong = function (t, phu, so) { return '<div class="csDong"><div class="csT"><span>' + t + '</span>' + (phu ? '<small class="cau">' + phu + '</small>' : '') + '</div>' + (so ? '<b class="num">' + so + '</b>' : '') + '</div>'; };
@@ -11949,25 +11949,24 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var kh = x.thNt || [];
     h += dong('Thưởng từ Tâm An', kh.length ? yDong([].concat.apply([], kh.map(function (k) { return [esc(csKhoanTxt(k)), esc(csKhoanPhu(k))]; }))) : '', kh.length ? vnd(kh.reduce(function (a, k) { return a + csKhoanTong(k); }, 0)) : 'Không có');
     if (ql && cs.phi && cs.phi.gia) h += dong(esc(tenCt) + ' trả Tâm An', 'Tối đa ' + cs.phi.thang + ' tháng từ ngày nhận việc. Chỉ chủ và kế toán thấy dòng này.', vnd(cs.phi.gia) + '/giờ');
-    if (ds.length > 1) h += '<button class="csCu" data-cs="cu"><span>Các đợt khác · ' + (ds.length - 1) + '</span><i>›</i></button>';
+    if (ds.length > 1) h += '<button class="csCu" data-cs="cu"><span>Xem chính sách trước đây · ' + (ds.length - 1) + '</span><i>›</i></button>';
     return h + '</div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('[data-cs]') : null; if (!b) return;
     var ma = S.cty, k = b.getAttribute('data-cs');
-    if (k === 'sua' || k === 'cu') csDs(ma);
+    if (k === 'sua') csForm(ma, null); else if (k === 'cu') csDs(ma);   // 21:22 anh: bấm Sửa là sửa được luôn
   });
   function csDs(ma) {   // danh sách các đợt; chủ + kế toán: thêm / sửa
     var cs = CS.d[ma]; if (!cs) return;
     var ql = cqQuanLy(), ds = csXep(cs).reverse(), x0 = csDotNgay(cs, cqHn()), ten = (CQ.d[ma] || {}).ten || ma;
-    var sh = moSheet('<h3>Chính sách tuyển · ' + esc(ten) + '</h3>' +
-      '<div class="meta cau">Mỗi người nhận việc được tính theo đợt áp dụng vào ngày nhận việc của người đó.</div>' +
+    var sh = moSheet('<h3>Chính sách trước đây · ' + esc(ten) + '</h3>' +
+      '<div class="meta cau">Mỗi người được tính theo chính sách áp dụng vào ngày nhận việc của người đó.</div>' +
       '<div class="grp" style="margin-top:12px">' + (ds.length ? ds.map(function (x, i) {
-        return '<button class="csDotR" data-i="' + i + '"' + (ql ? '' : ' disabled') + '><div class="csT"><span>' + esc(x.ten || 'Đợt từ ' + cqDM(x.tu, 1)) + (x === x0 ? ' <i class="csNay">Đang áp dụng</i>' : '') + '</span>' +
-          '<small class="cau">' + yDong(['Nhận việc từ ' + cqDM(x.tu, 1) + '.', 'Lương cứng ' + (x.luong ? vnd(x.luong) : 'chưa nhập') + '.', 'Thưởng Tâm An ' + vnd((x.thNt || []).reduce(function (a, k) { return a + csKhoanTong(k); }, 0)) + '.']) + '</small></div>' + (ql ? '<i class="csCh">›</i>' : '') + '</button>';
+        return '<button class="csDotR" data-i="' + i + '"' + (ql ? '' : ' disabled') + '><div class="csT"><span>' + 'Từ ngày ' + cqDM(x.tu, 1) + (x === x0 ? ' <i class="csNay">Đang áp dụng</i>' : '') + '</span>' +
+          '<small class="cau">' + yDong(['Lương cứng ' + (x.luong ? vnd(x.luong) : 'chưa nhập') + '.', 'Thưởng Tâm An ' + vnd((x.thNt || []).reduce(function (a, k) { return a + csKhoanTong(k); }, 0)) + '.']) + '</small></div>' + (ql ? '<i class="csCh">›</i>' : '') + '</button>';
       }).join('') : '<div class="empty">Chưa có đợt nào.</div>') + '</div>' +
-      (ql ? '<button class="btn" id="csThem" style="margin-top:12px">Thêm đợt mới</button>' : '') +
-      (ql && cs.phi ? '<button class="btn ghost" id="csPhi">' + esc(ten) + ' trả Tâm An · ' + (cs.phi.gia ? vnd(cs.phi.gia) + '/giờ' : 'chưa nhập') + '</button>' : ''));
+      '');
     sh.querySelectorAll('.csDotR').forEach(function (r) { r.onclick = function () { sh.remove(); csForm(ma, ds[Number(r.getAttribute('data-i'))]); }; });
     var t = sh.querySelector('#csThem'); if (t) t.onclick = function () { sh.remove(); csForm(ma, null); };
     var p = sh.querySelector('#csPhi'); if (p) p.onclick = function () { sh.remove(); csPhiForm(ma); };
@@ -11976,11 +11975,10 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function csO(id, v, ph, du) { return '<input class="inp' + (du ? '' : ' num') + '" id="' + id + '" inputmode="' + (du ? 'text' : 'numeric') + '" value="' + esc(v === 0 || v ? (du ? v : vnd0(v)) : '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '>'; }
   function csForm(ma, x) {   // thêm (x null: chép đợt đang áp dụng) / sửa 1 đợt
     var cs = CS.d[ma], goc = x || csDotNgay(cs, cqHn()) || {}, moi = !x, ten = (CQ.d[ma] || {}).ten || ma;
-    var f = JSON.parse(JSON.stringify({ id: moi ? 'd' + Date.now() : goc.id, tu: moi ? cqHn() : goc.tu, ten: moi ? '' : (goc.ten || ''), luong: goc.luong || 0, luongGhi: moi ? '' : (goc.luongGhi || ''), thCty: goc.thCty || { tien: 0, dk: '' }, thNt: goc.thNt || [] }));
-    var sh = moSheet('<h3>' + (moi ? 'Thêm đợt mới' : 'Sửa đợt') + ' · ' + esc(ten) + '</h3>' +
-      (moi ? '<div class="meta cau">Đã điền sẵn theo đợt đang áp dụng.</div><div class="meta cau">Anh chỉ sửa chỗ thay đổi.</div>' : '') +
+    var f = JSON.parse(JSON.stringify({ id: moi ? '' : goc.id, tu: moi ? cqHn() : goc.tu, ten: '', luong: goc.luong || 0, luongGhi: goc.luongGhi || '', thCty: goc.thCty || { tien: 0, dk: '' }, thNt: goc.thNt || [] })), ql = cqQuanLy(), phi = cs.phi || {};
+    var sh = moSheet('<h3>Chính sách tuyển · ' + esc(ten) + '</h3>' +
       '<div><label class="lb">Áp dụng cho người nhận việc từ ngày *</label><input class="inp" id="csTu" type="date" value="' + esc(f.tu) + '"></div>' +
-      '<div><label class="lb">Tên đợt</label>' + csO('csTen', f.ten, 'Ví dụ: Đợt tháng 12', 1) + '</div>' +
+      '<div class="meta cau" id="csTuG"></div>' +
       '<div class="csNhom">Lương cứng</div>' +
       '<div><label class="lb">Số tiền mỗi tháng (đ)</label>' + csO('csLuong', f.luong) + '</div>' +
       '<div><label class="lb">Ghi chú</label>' + csO('csLuongGhi', f.luongGhi, 'Ví dụ: Tăng từ 03/11', 1) + '</div>' +
@@ -11989,6 +11987,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       '<div><label class="lb">Điều kiện</label>' + csO('csCtyDk', f.thCty.dk, 'Ví dụ: Đủ 3 tháng làm việc', 1) + '</div>' +
       '<div class="csNhom">Thưởng từ Tâm An</div><div class="meta cau">Tâm An trả công nhân.</div><div class="meta cau">Máy tự tính ai đến hạn và nhắc ngày trả.</div>' +
       '<div id="csKh"></div><button class="btn ghost" id="csKhThem">＋ Thêm khoản thưởng</button>' +
+      (ql ? '<div class="csNhom">' + esc(ten) + ' trả Tâm An</div><div class="meta cau">Chỉ chủ và kế toán thấy mục này.</div>' +
+        '<div class="g2"><div><label class="lb">Đơn giá mỗi giờ (đ)</label>' + csO('csPGia', phi.gia) + '</div><div><label class="lb">Tính tối đa (tháng)</label>' + csO('csPThang', phi.thang) + '</div></div>' : '') +
       '<div class="msg" id="csM"></div><button class="btn" id="csOk">Lưu</button><button class="btn ghost" id="csHuy">Thôi</button>');
     var $ = function (id) { return sh.querySelector('#' + id); };
     sh.querySelectorAll('input.num').forEach(function (i) { i.oninput = function () { var n = csSo(i.value); i.value = n ? vnd0(n) : ''; }; });
@@ -12015,17 +12015,23 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       $('csKh').querySelectorAll('[data-kieu] button').forEach(function (b) { b.onclick = function () { docKh(); var i = Number(b.parentNode.getAttribute('data-kieu')), k = f.thNt[i], kieu = b.getAttribute('data-k'); if (k.kieu === kieu) return; f.thNt[i] = kieu === 'cong' ? { kieu: 'cong', tien: 500000, n: 7 } : { kieu: 'ky', moiCong: 60000, toiDa: 1500000, soKy: 3, ngayTra: 10, conLam: 1 }; veKh(); }; });
     }
     veKh();
+    function tuGhi() {   // ngày áp dụng: trùng chính sách có sẵn thì sửa chính sách đó, khác thì lưu chính sách mới (người vào trước giữ chính sách cũ)
+      var tu = $('csTu').value, tr = csXep(cs).filter(function (y) { return y.tu === tu; })[0];
+      $('csTuG').innerHTML = !tu ? '' : tr ? 'Sửa chính sách đang áp dụng từ ngày ' + cqDM(tu, 1) + '.' : yDong(['Lưu thành chính sách mới từ ngày ' + cqDM(tu, 1) + '.', 'Người nhận việc trước ngày này giữ chính sách cũ.']);
+    }
+    $('csTu').onchange = $('csTu').oninput = tuGhi; tuGhi();
     $('csKhThem').onclick = function () { docKh(); f.thNt.push({ kieu: 'cong', tien: 500000, n: 7 }); veKh(); };
     $('csHuy').onclick = function () { sh.remove(); };
     $('csOk').onclick = function () {
       docKh();
-      f.tu = $('csTu').value; f.ten = $('csTen').value.trim(); f.luong = csSo($('csLuong').value); f.luongGhi = $('csLuongGhi').value.trim();
+      f.tu = $('csTu').value; var trg = csXep(cs).filter(function (y) { return y.tu === f.tu; })[0]; f.id = trg ? trg.id : 'd' + Date.now(); f.luong = csSo($('csLuong').value); f.luongGhi = $('csLuongGhi').value.trim();
       f.thCty = { tien: csSo($('csCtyTien').value), dk: $('csCtyDk').value.trim() };
-      var loi = !/^\d{4}-\d{2}-\d{2}$/.test(f.tu) ? 'Chọn ngày áp dụng.' : (csXep(cs).some(function (y) { return y.tu === f.tu && y.id !== f.id; }) ? 'Đã có đợt áp dụng từ ngày ' + cqDM(f.tu, 1) + '. Sửa đợt đó hoặc chọn ngày khác.' : '');
+      var loi = !/^\d{4}-\d{2}-\d{2}$/.test(f.tu) ? 'Chọn ngày áp dụng.' : '';
+      var phiM = ql ? { gia: csSo($('csPGia').value), thang: csSo($('csPThang').value) } : null;
       f.thNt.forEach(function (k, i) { if (loi) return; if (k.kieu === 'cong' ? !(k.tien > 0 && k.n > 0) : !(k.moiCong > 0 && k.toiDa > 0 && k.soKy > 0 && k.ngayTra >= 1 && k.ngayTra <= 31)) loi = 'Khoản ' + (i + 1) + ' còn thiếu số.'; });
       if (loi) { $('csM').textContent = loi; return; }
       var nut = $('csOk'); nut.disabled = true; nut.textContent = 'Đang lưu…';
-      apiT({ v: 'csLuu', cty: ma, dot: f }).then(function (o) {
+      apiT({ v: 'csLuu', cty: ma, dot: f, phi: phiM && phiM.gia && phiM.thang ? phiM : undefined }).then(function (o) {
         if (!o || o.loi) { nut.disabled = false; nut.textContent = 'Lưu'; $('csM').textContent = (o && o.loi) || 'Chưa lưu được.'; return; }
         CS.d[ma] = o; sh.remove(); toast('Đã lưu chính sách tuyển.'); if (S.tab === 'ld' && S.cty === ma) cqVe();
       }, function (e) { nut.disabled = false; nut.textContent = 'Lưu'; $('csM').textContent = e.message; });
