@@ -48,7 +48,7 @@
     });
   };
 })();</script>
-<script>window.PB = { so: 308, luc: "30/11 21:08" };</script>
+<script>window.PB = { so: 308, luc: "30/11 21:12" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -2829,12 +2829,19 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var hn = d.moc === ymdNay();
     return { so: soDiLam(d), nhan: !d.moc ? 'người đang làm' : hn ? 'người đi làm hôm nay' : 'người đi làm ngày ' + ngayDM(d.moc), cu: !!(d.moc && !hn) };
   }
+  var DT_SONG = {};   // b308: mã thời vụ -> công ty chính thức cùng tên
+  function dtSongDong(ma) {
+    var z = DT_SONG[ma]; if (!z) return '';
+    var q = CQ.d[z.ma]; if (!q) cqTai(z.ma, 1);
+    return '<span class="dtc-l">' + DT_NG + '<span>' + (q ? 'Chính thức: ' + ((q.dem || {}).dangLam || 0) + ' người đang làm' : 'Chính thức: đang tải số người…') + '</span></span>';
+  }
   function dtThe(o) {
     var c = o.c, m = dtMau(c), s = soCty(c);
     return '<button class="dtc" data-c="' + esc(c.ma) + '" style="--d1:' + m[0] + ';--d2:' + m[1] + ';--d3:' + m[2] + ';--d4:' + m[3] + '">' +
       '<b class="dtc-t">' + esc(c.ten) + '</b>' +
       '<span class="dtc-l' + (s && s.cu ? ' cu' : '') + '">' + DT_NG + '<span>' + (s ? (s.txt || s.so + ' ' + s.nhan) : 'Đang tải số người…') + '</span></span>' +
       dkTheDong(c.ma) +   // b226
+      dtSongDong(c.ma) +   // b308
       (function () { try { return vmPt(c.ma); } catch (e) { return ''; } })() +   // b249
       (o.v ? '<span class="dtc-ch">' + DT_CANH + o.v + ' việc cần làm</span>' : '') +
       '<span class="dtc-go" aria-hidden="true">' + DT_MUI + '</span></button>';
@@ -2859,13 +2866,16 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       box.innerHTML = kq.length ? '<div class="sec v7sec">Kết quả · ' + kq.length + '</div><div class="grp">' + kq.map(dongTim).join('') + '</div>' : '<div class="empty" style="padding:18px 10px">Không có ai khớp "' + esc(q) + '".</div>';
       ganTim(box); return;
     }
-    var u = S.toi || {}, tv = u.cty || [], ct = u.ctt || [], sale = tv.some(function (c) { return !c.het; });
+    var u = S.toi || {}, tv = u.cty || [], ct0 = u.ctt || [], sale = tv.some(function (c) { return !c.het; });
+    // b308 (anh Mạnh 30/11 21:11): công ty vừa thời vụ vừa chính thức (CHUNQIU) chỉ 1 thẻ ở ngoài, vào trong mới chia Thời vụ / Chính thức
+    var kTen = function (c) { return kd(c.ten).trim(); }; DT_SONG = {};
+    var ct = ct0.filter(function (z) { var t = tv.filter(function (y) { return kTen(y) === kTen(z); })[0]; if (t) { DT_SONG[t.ma] = z; return false; } return true; });
     var nhom = sale ? [['Bạn phụ trách', 'Số của cả công ty', tv.filter(function (c) { return c.het; })], ['Công ty khác', 'Số người bạn tuyển', tv.filter(function (c) { return !c.het; })], ['Chính thức', '', ct]]
       : [['Thời vụ', '', tv], ['Chính thức', '', ct]];
     var h = '';
     nhom.forEach(function (g) {
       if (!g[2].length) return;
-      var ds = g[2].map(function (c, i) { return { c: c, i: i, v: viecCty(c) }; }).sort(function (a, b) { return ((b.v > 0) - (a.v > 0)) || (a.i - b.i); });   // công ty có việc cần làm lên đầu
+      var ds = g[2].map(function (c, i) { return { c: c, i: i, v: viecCty(c) + (DT_SONG[c.ma] ? viecCty(DT_SONG[c.ma]) : 0) }; }).sort(function (a, b) { return ((b.v > 0) - (a.v > 0)) || (a.i - b.i); });   // công ty có việc cần làm lên đầu
       h += '<div class="sec v7sec dtSec"><span>' + g[0] + '</span>' + (g[1] ? '<small>' + g[1] + '</small>' : '') + '</div><div class="dtDs">' + ds.map(dtThe).join('') + '</div>';
     });
     box.innerHTML = h || '<div class="empty">Tài khoản chưa được xem công ty nào.</div>';
@@ -3011,8 +3021,10 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     S.hs = null; S.loc = S.loc || 'all';
     var u = S.toi, cs = (u.cty || []).concat(u.ctt || []), cq = laCQ(S.cty);   // 12/11: thêm công ty cấp chính thức (Trend)
     var cT = cs.filter(function (c) { return c.ma === S.cty; })[0] || { ma: S.cty, ten: S.cty };
-    khung(cT.ten, ctyHinhThuc(cT),
-      '<input class="search' + (S.q ? '' : ' hidden') + '" id="q" type="search" placeholder="Tìm tên, mã NV hoặc SĐT…" value="' + esc(S.q) + '" style="margin-top:10px">',
+    var nhHt = ctyNhom(cs).filter(function (x) { return x.ds.some(function (c) { return c.ma === S.cty; }); })[0];   // b308: CHUNQIU thời vụ + chính thức
+    var segHt = nhHt && nhHt.ds.length > 1 ? '<div class="seg" id="htSeg" style="margin-top:12px">' + nhHt.ds.map(function (c) { return '<button data-c="' + esc(c.ma) + '"' + (c.ma === S.cty ? ' class="on"' : '') + '>' + esc(ctyHinhThuc(c)) + '</button>'; }).join('') + '</div>' : '';
+    khung(cT.ten, segHt ? 'Thời vụ và chính thức' : ctyHinhThuc(cT),
+      segHt + '<input class="search' + (S.q ? '' : ' hidden') + '" id="q" type="search" placeholder="Tìm tên, mã NV hoặc SĐT…" value="' + esc(S.q) + '" style="margin-top:10px">',
       '<div id="ldHead"></div><div class="list" id="list">' + '<div class="sk"></div>'.repeat(6) + '</div><div id="ldDuoi"></div>' +
       (cq ? '<button class="fab" id="them">' + ICON.cong + 'Thêm lịch phỏng vấn</button>' : '<button class="fab hidden" id="them">' + ICON.cong + 'Đăng ký đi làm</button>'));   // b226
     dtNutLui('Đối tác', function () { S.dtMo = false; S.q = ''; veDs(); });   // b225
@@ -11868,6 +11880,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       if (o.giong) { if (cu) cu.luc = Date.now(); return; }
       o.luc = Date.now(); CQ.d[ma] = o; cqLuu();
       if (S.tab === 'ld' && S.cty === ma && !S.hs && !document.querySelector('.sheet')) cqVe();
+      if (S.tab === 'ld' && !S.dtMo) veDTCap();   // b308: số chính thức trên thẻ công ty ở Đối tác
       cqDaiNhac();
     }, function (e) {
       CQ.dang[ma] = 0; if (im) return; toast(e.message);
