@@ -3316,6 +3316,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var thu = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][serialDate(sv).getUTCDay()];
     var le = raw.le ? raw.le.reduce(function (a, x) { return a + x; }, 0) : 0;
     // 26/11: trả công lẻ / điền giờ ngày máy chấm thiếu giờ – công ty đồng ý trả thì bắt buộc ghi lý do (đưa vào file gửi công ty)
+    if (raw.sg && gc) gc = String(gc).split(/\n(?=\S)/).filter(function (x) { return !/^Sale sửa giờ tính lương/.test(x); }).join('\n');   // 30/11 b304: ghi chú ô sửa giờ trùng dòng giải thích phía trên
     var gcS = String(gc || ''), choLy = !best && /CHƯA CÓ LÝ DO/.test(gcS), thieuVT = !best && /(^|\n)(THIẾU GIỜ|CHƯA TÍNH ĐƯỢC GIỜ)/.test(gcS);
     var cuoiT = !best && !le && /(^|\n)NGÀY ĐI LÀM CUỐI KỲ/.test(gcS);   // b295: ngày đi làm cuối kỳ máy đã tính lương -> cho chọn Không trả
     var coKt = (!best && !!le && !raw.xn && /(^|\n)(CÔNG LẺ – CHƯA TÍNH TIỀN|CÔNG LẺ CUỐI KỲ|KHÔNG TRẢ CÔNG LẺ)/.test(gcS)) || cuoiT, daKt = coKt && /(^|\n)KHÔNG TRẢ CÔNG LẺ/.test(gcS);   // b294: công lẻ HOJEONG – chọn Không trả (không cần lý do)
@@ -3324,16 +3325,22 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var nhanLy = 'Lý do ' + S.cty + ' đồng ý trả' + (du2 ? ' (không bắt buộc)' : ''), goiYLy = 'Ví dụ: Tổ trưởng Lan cho về sớm vì bị sốt';
     var nhanLy0 = choLy ? nhanLy : (thieuVT ? 'Lý do ' + S.cty + ' xác nhận ngày này' : 'Thêm ghi chú'), goiY0 = choLy || thieuVT ? goiYLy : 'Ví dụ: ' + S.cty + ' đồng ý trả';
     function oSo(k, nhan) { var x = raw.v[k]; return '<div><label class="lb">' + nhan + '</label><input class="inp" id="og' + k + '" inputmode="decimal" value="' + (x === '' || x === 0 ? '' : esc(String(x))) + '" placeholder="' + (raw.le && raw.le[k] ? 'lẻ ' + esc(String(raw.le[k])) + 'h' : '–') + '"></div>'; }
+    var sgDuoc = best && sua && !le && !raw.xn && /^\d{1,2}:\d{2}$/.test(String(raw.v[0] || '')) && /^\d{1,2}:\d{2}$/.test(String(raw.v[1] || '')) && n.co;   // 30/11 b304
+    var sgHc0 = sgDuoc ? String(raw.sg ? raw.sg.hc : (n.hc || 0)) : '', sgTc0 = sgDuoc ? String(raw.sg ? raw.sg.tc : (n.tc || 0)) : '';
+    function oSg(id, nhan, x) { return '<div><label class="lb">' + nhan + '</label><input class="inp" id="' + id + '" inputmode="decimal" value="' + esc(String(x).replace('.', ',')) + '"></div>'; }
     function oGio(k, nhan) { var x = raw.v[k]; return '<div><label class="lb">' + nhan + '</label><input class="inp" id="og' + k + '" type="time" value="' + esc(/^\d{1,2}:\d{2}$/.test(x) ? ('0' + x).slice(-5) : '') + '"></div>'; }
     var sh = moSheet('<div><h3 class="ell">' + esc(hoaDau(h.p.ten)) + '</h3><div class="meta">' + thu + ' ' + esc(ddmm(serialDate(sv), true)) + '</div></div>' +
       (n.co ? '<div class="kv so"><span>Ca</span><b>' + esc(n.ca || '') + '</b><span>Vào</span><b class="num">' + esc(n.vao || '–') + '</b><span>Ra</span><b class="num">' + esc(n.ra || '–') + '</b>' +
-        '<span>Giờ hành chính</span><b class="num">' + esc(n.hc) + '</b><span>Tăng ca</span><b class="num">' + esc(n.tc) + '</b><span>Thành tiền</span><b class="num">' + (n.tienCho ? 'Đang tính lại' : vnd(n.tien)) + '</b></div>'
+        '<span>Giờ hành chính</span><b class="num">' + esc(String(n.hc).replace('.', ',')) + '</b><span>Tăng ca</span><b class="num">' + esc(String(n.tc).replace('.', ',')) + '</b><span>Thành tiền</span><b class="num">' + (n.tienCho ? 'Đang tính lại' : vnd(n.tien)) + '</b></div>'
         : '<div class="meta">Ngày này chưa có công.</div>') +
       (n.ghi ? '<div class="note warn">' + esc(n.ghi) + '</div>' : '') +
       (gc ? '<div class="note warn">' + ((function () { var l0 = String(gc).split(/\n/)[0]; return l0 === l0.toUpperCase() && /[A-ZĐ]/.test(l0); })() ? '' : '<b class="yT0">Ghi chú trên bảng công</b>') + yGhiChu(gc) + '</div>' : '') +   // b203
       (sua ? '<div class="sec" style="margin-top:4px">Sửa giờ ngày này</div>' +
         (best ? '<div class="g2">' + oGio(0, 'Giờ vào') + oGio(1, 'Giờ ra') + '</div>'
           : '<div class="g2">' + oSo(0, 'Ca ngày · HC') + oSo(1, 'Ca ngày · TC') + '</div><div class="g2">' + oSo(2, 'Ca đêm · HC') + oSo(3, 'Ca đêm · TC') + '</div>') +
+        (sgDuoc ? '<div class="sec" style="margin-top:4px">Sửa giờ tính lương</div><div class="g2">' + oSg('ogHc', 'Giờ hành chính', sgHc0) + oSg('ogTc', 'Giờ tăng ca', sgTc0) + '</div>' +   // 30/11 b304: BEST sửa tay giờ tính lương
+          (raw.sg ? '<div class="note">Sale đã sửa tay giờ tính lương ngày này.<br>Máy tính lương theo đúng số giờ ở trên.</div><button class="btn ghost" id="ogBoSg" style="width:100%">Khôi phục tính tự động</button>'
+            : '<div class="meta">Dùng cho ca chiều, ca tối, ca đặc biệt.<br>Máy tính lương theo số giờ nhập.</div>') : '') +
         (best && raw.xn ? '<div class="note">Công lẻ đã xác nhận trả: <b>' + esc(String(raw.hcXn || '')) + ' giờ</b> (' + esc(S.cty) + ' đồng ý trả).</div>' : '') +
         (best && le && !raw.xn ? '<div class="note warn">Về sớm – công lẻ ' + esc(String(le)) + ' giờ, chưa tính lương. ' + esc(S.cty) + ' đồng ý trả thì bấm "Trả công lẻ".</div>' : '') +
         (coKt && !daKt && sv >= 46352 ? '<div class="note warn">Công lẻ chưa xác nhận.<br>' + esc(S.cty) + ' đồng ý trả: bấm <b>Trả công lẻ</b>' + (du2 ? ' (đã có từ 2 công trong kỳ, không cần lý do)' : ' và ghi lý do') + '.<br>Không trả: bấm <b>Không trả</b>.<br>Chưa chọn thì chưa xuất được phiếu lương.</div>' : '') +
@@ -3353,6 +3360,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       var datNhanLy = function (nh, gy, tro) { var lb = document.getElementById('bsLb'), ta = document.getElementById('bsNd'); if (lb) lb.textContent = nh; if (ta) { ta.placeholder = gy; if (tro) ta.focus(); } };
       var kt = document.getElementById('ogKt');   // b294: Không trả công lẻ (không cần lý do)
       if (kt && !daKt) kt.onclick = function () { kt.classList.add('on'); kt.textContent = '✓ Không trả'; if (xn) { xn.classList.remove('on'); xn.textContent = 'Trả công lẻ'; } document.getElementById('ogBo').classList.remove('on'); document.getElementById('ogBo').textContent = 'Không tính ngày'; kieu = 'khongLe'; for (var k = 0; k < 4; k++) { var x0 = raw.v[k]; document.getElementById('og' + k).value = x0 === '' || x0 === 0 ? '' : String(x0); } datNhanLy('Ghi chú (không bắt buộc)', goiY0); };
+      var boSg = document.getElementById('ogBoSg');   // 30/11 b304: khôi phục tính tự động
+      if (boSg) boSg.onclick = function () { boSg.classList.add('on'); boSg.textContent = '✓ Khôi phục tính tự động'; document.getElementById('ogHc').value = ''; document.getElementById('ogTc').value = ''; kieu = 'boSg'; };
       var boLe = document.getElementById('ogBoLe');   // 02/11: BEST bỏ xác nhận công lẻ
       if (boLe) boLe.onclick = function () { boLe.classList.add('on'); boLe.textContent = '✓ Bỏ trả công lẻ'; document.getElementById('ogBo').classList.remove('on'); kieu = 'boLe'; };
       document.getElementById('ogBo').onclick = function () { rsKt(); for (var k = 0; k < n0; k++) document.getElementById('og' + k).value = ''; this.classList.add('on'); this.textContent = '✓ Không tính ngày'; kieu = 'bo'; if (xn) { xn.classList.remove('on'); xn.textContent = 'Trả công lẻ'; } if (boLe) { boLe.classList.remove('on'); boLe.textContent = 'Bỏ trả công lẻ'; } if (!best) datNhanLy(nhanLy0, goiY0); };
@@ -3369,6 +3378,25 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       var coSoMoi = sua && moi.some(function (x) { return soGio(x) > 0; }), coSoCu = raw.v.some(function (x) { return soGio(x) > 0; });
       var canLy = !best && ((kieu === 'le' && !du2) || (thieuVT && kieu !== 'bo' && doiGio && coSoMoi && !coSoCu)), ghiLy = choLy && !doiGio && !!nd;
       if ((canLy || ghiLy) && nd.length < 5) { m.textContent = 'Ghi lý do cụ thể: ai bên ' + S.cty + ' đồng ý, vì sao.'; document.getElementById('bsNd').focus(); return; }
+      var sgSo = function (x) { return Number(String(x === undefined || x === null ? '' : x).trim().replace(',', '.')) || 0; };
+      var eHc = document.getElementById('ogHc'), eTc = document.getElementById('ogTc');
+      var doiSg = !!eHc && kieu !== 'boSg' && (sgSo(eHc.value) !== sgSo(sgHc0) || sgSo(eTc.value) !== sgSo(sgTc0));
+      if (best && sua && eHc && !doiGio && (kieu === 'boSg' || doiSg)) {   // 30/11 b304: sửa giờ tính lương / khôi phục tính tự động – máy chủ ghi ô HC, TC + sổ SUA_GIO
+        var hcM = sgSo(eHc.value), tcM = sgSo(eTc.value);
+        if (kieu !== 'boSg' && ([hcM, tcM].some(function (x) { return x < 0 || Math.abs(x * 2 - Math.round(x * 2)) > 1e-9; }))) { m.textContent = 'Số giờ phải là số tròn nửa giờ (ví dụ 4 hoặc 4,5).'; return; }
+        var cuN2 = JSON.parse(JSON.stringify(n)), cuR2 = JSON.parse(JSON.stringify(raw));
+        if (kieu === 'boSg') delete raw.sg; else { raw.sg = { hc: hcM, tc: tcM }; n.hc = hcM; n.tc = tcM; }
+        n.tienCho = 1; if (!T.raw) T.raw = {}; T.raw[sv] = raw;
+        sh.remove(); h.dongBo[sv] = 1; veLich(h, T);
+        toast(kieu === 'boSg' ? 'Đã khôi phục tính tự động ' + ddmm(serialDate(sv)) + '.' : 'Đã sửa giờ tính lương ' + ddmm(serialDate(sv)) + '.');
+        var traLai2 = function (t) { delete h.dongBo[sv]; for (var k in n) delete n[k]; for (var k2 in cuN2) n[k2] = cuN2[k2]; T.raw[sv] = cuR2; veLich(h, T); toastLoi('Chưa lưu được ' + ddmm(serialDate(sv)) + ': ' + t); };
+        if (nd) apiT({ v: 'baoSai', cty: S.cty, r: h.p.r, s: sv, nd: nd, loai: 'gc' }).then(function () { }, function () { });
+        apiT({ v: 'suaNgay', cty: S.cty, r: h.p.r, s: sv, cu: cuR2.v, moi: cuR2.v, kieu: kieu === 'boSg' ? 'boSg' : 'sg', hc: hcM, tc: tcM }).then(function (o) {
+          if (o.loi) { traLai2(o.loi); return; }
+          delete h.dongBo[sv]; veLich(h, T); lamMoiHs(h);
+        }, function (e) { traLai2(e.message); });
+        return;
+      }
       if (best && sua && (kieu === 'le' || kieu === 'boLe') && !doiGio) {   // 02/11: BEST trả / bỏ trả công lẻ – giờ vào/ra giữ nguyên, máy chủ ghi ô HC + sổ CONG_LE
         // b228: hiện ngay trên app, máy chủ ghi ngầm; lỗi thì trả lại như cũ
         var gioLe = kieu === 'le' && raw.le ? raw.le[0] : '', cuN1 = JSON.parse(JSON.stringify(n)), cuR1 = JSON.parse(JSON.stringify(raw));
@@ -8702,6 +8730,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 304, ds: [{ i: '🕐', t: 'Sửa giờ tính lương BEST', m: 'Ngày đi ca chiều, ca tối ở BEST: bấm vào ngày đó, nhập giờ hành chính và giờ tăng ca, máy tính lương theo số giờ nhập.' }] },
     { so: 302, ds: [{ i: '📋', t: 'Xem lại danh sách đi làm', m: 'Trang công ty có mục Danh sách đi làm: chọn ngày, chạm ca là xem lại người đi làm kèm thẻ ra vào, phóng to, in lại hoặc gửi ảnh thẻ qua Zalo.' }] },
     { so: 301, ds: [{ i: '📋', t: 'Nút Nhập danh sách vào bảng công hiện sớm hơn', m: 'Nút hiện từ 7:00 với ca ngày, 19:00 với ca đêm, ngay ở đầu trang công ty. Giao người xong là vào app bấm nhập luôn. Chỉ chủ và người phụ trách công ty thấy nút. Giờ khoá ca giữ nguyên 8:00 và 20:00.' }] },
     { so: 300, ds: [{ i: '🤖', t: 'Đọc ảnh bảng công bằng Claude', m: 'Nhập giờ bảng công từ ảnh nay do Claude đọc, không còn lỗi khi công ty đổi cách ghi ngày.' }] },
@@ -11383,6 +11412,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       case 'Thanh toán tăng cường': return 'Đã chuyển sang <b class="tbOk">trả tiền</b> tăng cường' + tuan + ' cho ' + ten + ': ' + e(tbThuong(sa)) + '.' + (tr ? ' Trước đó đang giữ lại vì ' + e(giu(tr)) + '.' : '');
       case 'Bỏ thanh toán tăng cường': return 'Đã <b class="tbBad">bỏ trả tiền</b> tăng cường' + tuan + ' của ' + ten + (tr ? ' (trước đó: ' + e(tbThuong(tr)) + ')' : '') + '. Nay giữ lại vì ' + e(giu(sa)) + '.';
       case 'Trả công lẻ': return 'Đã xác nhận <b class="tbOk">trả công lẻ</b>' + ngay + ' cho ' + ten + (sa ? ': ' + e(sa) : '') + '.';
+      case 'Sửa giờ tính lương': return 'Đã <b>sửa giờ tính lương</b>' + ngay + ' của ' + ten + (sa ? ': ' + e(sa) : '') + '.';
+      case 'Bỏ sửa giờ tính lương': return 'Đã <b>khôi phục tính tự động</b>' + ngay + ' của ' + ten + '.';
       case 'Bỏ trả công lẻ': return 'Đã <b class="tbBad">bỏ trả công lẻ</b>' + ngay + ' của ' + ten + (tr ? ' (trước đó: ' + e(tr) + ')' : '') + '.';
       case 'Sửa giờ': return 'Đã <b>sửa giờ</b>' + ngay + ' của ' + ten + ': từ ' + e(tr || 'trống') + ' thành ' + e(sa || 'trống') + '.' + (x.vt ? ' Máy ' + vtTen(x.cty) + ' ghi: ' + e(x.vt) + '.' : '');
       case 'Xoá giờ': return 'Đã <b class="tbBad">xoá giờ</b>' + ngay + ' của ' + ten + (tr ? ' (trước đó: ' + e(tr) + ')' : '') + '.' + (x.vt ? ' Máy ' + vtTen(x.cty) + ' ghi: ' + e(x.vt) + '.' : '');
@@ -11409,6 +11440,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       case 'Bỏ thanh toán tăng cường': return r('Bỏ trả tiền', 'd', ng ? 'Tăng cường tuần ' + ng : 'Tăng cường',
         'Không trả tiền nữa, nay giữ lại vì ' + e(giu(sa)) + '.', tr ? 'Trước đó: ' + tbThuong(tr) + '.' : '');
       case 'Trả công lẻ': return r('Trả công lẻ', 'b', ngay, 'Đã xác nhận trả công lẻ' + (sa ? ': ' + tbTien(sa) : '.'));
+      case 'Sửa giờ tính lương': return r('Sửa giờ tính lương', 'w', ngay, 'Giờ tính lương mới: <b>' + e(sa || '') + '</b>', tr ? 'Trước đó: ' + e(tr) + '.' : '');
+      case 'Bỏ sửa giờ tính lương': return r('Tính tự động', 'b', ngay, 'Đã bỏ giờ sale sửa tay.<br>Máy tính lương tự động lại.');
       case 'Bỏ trả công lẻ': return r('Bỏ công lẻ', 'd', ngay, 'Không trả công lẻ ngày này nữa.', truoc);
       case 'Sửa giờ': return r('Sửa giờ', 'w', ngay, 'Giờ cũ: ' + e(tr || 'trống') + '<br>Giờ mới: <b>' + e(sa || 'trống') + '</b>', vt);
       case 'Xoá giờ': return r('Xoá giờ', 'd', ngay, 'Đã xoá giờ' + (tr ? ': ' + e(tr) : '') + '.', vt);
