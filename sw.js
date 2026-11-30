@@ -1,6 +1,6 @@
 // Luôn hỏi máy chủ có bản mới chưa (bỏ qua bộ nhớ đệm 10 phút của GitHub Pages).
 // Giữ sẵn khung app để mở nhanh; luôn hỏi mạng trước (bản mới nhất), mất mạng mới dùng bản đã lưu. Số liệu không lưu ở đây.
-var KHO = 'vlta-v306', FILE = ['./', 'index.html', 'config.js', 'jsqr.js', 'zxing_reader.js', 'zxing_reader.wasm', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+var KHO = 'vlta-v307', FILE = ['./', 'index.html', 'config.js', 'jsqr.js', 'zxing_reader.js', 'zxing_reader.wasm', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(KHO).then(function (c) { return c.addAll(FILE); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== KHO; }).map(function (k) { return caches.delete(k); })); })); self.clients.claim(); });
 self.addEventListener('fetch', function (e) {
@@ -13,6 +13,7 @@ self.addEventListener('push', function (e) {
   var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { m: e.data ? e.data.text() : '' }; }
   var vc = [self.registration.showNotification(d.t || 'Tâm An', { body: d.m || 'Có video mới. Bấm để mở app.', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'vdo', renotify: true, data: { u: d.u || './?tab=vdo' } })];
   try { if (d.n && self.navigator && self.navigator.setAppBadge) vc.push(self.navigator.setAppBadge(d.n).catch(function () { })); } catch (x) { }
+  if (/^dk/.test(d.tag || '')) vc.push(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) { cs.forEach(function (c) { c.postMessage({ dkMoi: 1 }); }); }));   // b307: app đang mở cập nhật số đăng ký ngay
   e.waitUntil(Promise.all(vc));
 });
 self.addEventListener('notificationclick', function (e) {

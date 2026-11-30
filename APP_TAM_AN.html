@@ -2795,7 +2795,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   function veDT() {
     S.hs = null; S.dtGt = null; S.qDt = S.qDt || '';
-    dkTai(); if (!CCS.dsl.ctys && !CCS.dsl.ctyDang) dslCtyTai(veDTCap);   // b226: số người đăng ký các ca sắp tới trên thẻ công ty
+    dkTai(); dkSoTai(); if (!CCS.dsl.ctys && !CCS.dsl.ctyDang) dslCtyTai(veDTCap);   // b226 · b307 dkSoTai: số người đăng ký các ca sắp tới trên thẻ công ty
     khung('Đối tác', 'Chọn công ty để làm việc',
       '<input class="search' + (S.qDt ? '' : ' hidden') + '" id="qDt" type="search" placeholder="Tìm tên, mã NV hoặc SĐT…" value="' + esc(S.qDt) + '" style="margin-top:10px">',
       '<div id="dtDs" class="dtW"></div>');
@@ -7250,9 +7250,25 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function dkMo() { return S.tab === 'cc' && CCS.dslMo && S.dtGt === 'ds' && !CCS.kho && !CCS.dsl.sua; }
   setInterval(function () {   // tờ đăng ký đang mở: 30 giây xem lại 1 lần (sale khác vừa thêm người, phụ trách vừa chốt ca)
     if (document.hidden || !S.t) return;
-    if (dkMo()) dkTai(1); else if (S.tab === 'ld' && !S.dtMo) dkTai();
+    if (dkMo()) dkTai(1); else if (dkDT() && (!DK.d || Date.now() - DK.luc > 180000)) dkTai(1);   // b307: Đối tác dùng lệnh nhẹ dkSo, tờ đầy đủ chỉ 3 phút / lần (chuông, đầu trang)
   }, 30000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S.t && dkMo()) dkTai(1); });
+  // ---- b307 (anh Mạnh 30/11 20:30): thẻ công ty ở Đối tác cập nhật nhanh số người đăng ký các ca sắp tới ----
+  //      Lệnh nhẹ dkSo (~1 giây, chỉ đếm người từng ca) mỗi 20 giây khi đang xem Đối tác; mở app lên / vào Đối tác / nhận thông báo đăng ký là tải ngay.
+  var DKS = { d: null, luc: 0, dang: 0 };
+  function dkDT() { return S.tab === 'ld' && !S.dtMo; }
+  function dkSoTai() {
+    if (!DKS || DKS.dang || !S.t) return; DKS.dang = 1;
+    apiT({ v: 'dkSo', im: 1 }).then(function (o) {
+      DKS.dang = 0; if (!o || o.loi || !o.so) return;   // máy chủ cũ chưa có lệnh: giữ cách cũ
+      var m = {}; o.so.forEach(function (x) { m[x[0] + '|' + x[1] + '|' + x[2]] = { n: x[3], can: x[4], moKhoa: x[5] }; });
+      var cu = JSON.stringify(DKS.d); DKS.d = m; DKS.luc = Date.now();
+      if (cu !== JSON.stringify(m) && dkDT()) veDTCap();
+    }, function () { DKS.dang = 0; });
+  }
+  setInterval(function () { if (!document.hidden && S.t && dkDT()) dkSoTai(); }, 20000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && S.t && dkDT()) dkSoTai(); });
+  function dkCoMoi() { if (!S.t) return; if (dkMo()) dkTai(1); else dkSoTai(); }   // thông báo đăng ký tới lúc app đang mở
   // ---- b227 (25/11, anh Mạnh chốt 21:45–21:56): báo các tài khoản khác khi có người đăng ký / bỏ / chuyển, thêm lịch phỏng vấn ----
   //      Máy chủ gộp cả lượt thành 1 thông báo cho mỗi ca (ai, bao nhiêu người, tổng của ca). App chỉ báo "đã xong lượt":
   //      ngừng 2 phút, hoặc rời màn đăng ký 20 giây. App bị tắt giữa chừng thì hẹn giờ 10 phút của máy chủ báo bù.
@@ -7326,10 +7342,13 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function dkQuan(cty) { var u = S.toi || {}; return u.vai === 'chu' || (u.phuTrach || []).indexOf(cty) >= 0; }   // chủ + người phụ trách: đặt số cần, chốt ca
   function dkDuocSua(x) { var u = S.toi || {}; return String(u.sdt || '').replace(/\D/g, '') === x.sdt || dkQuan(x.cty); }   // người đã thêm, phụ trách, chủ: bỏ / chuyển
   function dkTheDong(ma) {   // thẻ công ty ở Đối tác: tối đa 2 ca sắp tới đã có người đăng ký hoặc đã đặt số cần
-    if (!DK || !DK.d || !(CCS.dsl.ctys || []).some(function (c) { return c.ma === ma; })) return '';
-    var o0 = dkCa0(ma), cac = [];
+    if (!DK || !(DK.d || (DKS && DKS.d)) || !(CCS.dsl.ctys || []).some(function (c) { return c.ma === ma; })) return '';
+    var o0 = dkCa0(ma), cac = [], nhe = DKS && DKS.d && (!DK.d || DKS.luc >= DK.luc);   // b307: số mới nhất giữa lệnh nhẹ (dkSo) và tờ đầy đủ (dkDs)
     dkCacNgay().forEach(function (n) { dkCas(ma).forEach(function (ca) { if (n > o0.ngay || (n === o0.ngay && (ca === o0.ca || o0.ca === 'Ngày'))) cac.push([n, ca]); }); });
-    return cac.map(function (c) { var tt = dkCaTT(ma, c[0], c[1]); return { c: c, tt: tt, n: tt.ds.length }; }).filter(function (x) { return x.n || x.tt.can; }).slice(0, 2).map(function (x) {
+    return cac.map(function (c) {
+      if (nhe) { var s0 = DKS.d[ma + '|' + c[0] + '|' + c[1]] || {}; return { c: c, tt: { can: s0.can || 0, chot: dkQuaGio(c[0], c[1]) && !s0.moKhoa ? 1 : 0 }, n: s0.n || 0 }; }
+      var tt = dkCaTT(ma, c[0], c[1]); return { c: c, tt: tt, n: tt.ds.length };
+    }).filter(function (x) { return x.n || x.tt.can; }).slice(0, 2).map(function (x) {
       return '<span class="dtc-l dtc-dk' + (x.tt.chot ? ' chot' : '') + '">' + DK_IC + '<span>Ca ' + x.c[1].toLowerCase() + ' ' + ngayDM(x.c[0]) + ': ' + (x.tt.can ? x.n + '/' + x.tt.can : x.n) + ' người' + (x.tt.chot ? ' · Đã khoá' : '') + '</span></span>';
     }).join('');
   }
@@ -8744,6 +8763,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 307, ds: [{ i: '⚡', t: 'Số đăng ký cập nhật nhanh', m: 'Thẻ công ty ở Đối tác cập nhật số người đăng ký các ca sắp tới khoảng 20 giây một lần, mở app lên là có số mới ngay.' }] },
     { so: 306, ds: [{ i: '🖨', t: 'In thẻ HOJEONG từ máy tính', m: 'Trên bảng công HOJEONG có tab IN THẺ HOJEONG: bấm nút là mở app ở Danh sách đi làm, chọn ngày, chạm ca rồi In thẻ. Máy tính in qua Chrome nên chọn được máy in màu, khổ 5 × 7 inch. Danh sách có thêm Ngày mai để in thẻ trước.' }] },
     { so: 305, ds: [{ i: '📝', t: 'Đăng ký đi làm BEST', m: 'BEST có tờ đăng ký đi làm như các công ty khác, chỉ ca ngày, không cần xuất danh sách. Từ 7:00 bấm Nhập danh sách vào bảng công, chọn người thực sự đi làm.' },
       { i: '🪪', t: 'Họ tên theo CCCD', m: 'Họ tên, ngày sinh ở danh sách lao động và bảng công lệch với CCCD thì máy tự sửa theo CCCD rồi báo người phụ trách đã sửa ai, sai gì.' }] },
@@ -9233,7 +9253,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     WPS.thu = 1; wpDangKy(0).then(function () { WPS.thu = 0; }, function () { WPS.thu = 0; });
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(wpTuDong, 300); });   // quay lại từ Cài đặt
-  try { navigator.serviceWorker.addEventListener('message', function (e) { tbMo(e.data); }); } catch (e) { }   // bấm thông báo khi app đang mở
+  try { navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.dkMoi) { try { dkCoMoi(); } catch (x) { } return; } tbMo(e.data); /* b307: có thông báo đăng ký -> cập nhật số ngay */ }); } catch (e) { }   // bấm thông báo khi app đang mở
   function vdoChuTen(v) { return v.ai ? (v.ro === 2 ? v.ai + ' (chưa có tài khoản)' : v.ai) : 'Chưa rõ sale'; }
   function vdoBadge() {   // bản 145: chấm đỏ nút Content = video mới + kịch bản mới (sale) / chưa chấm (chủ); số riêng trên 2 nút Kịch bản | Video đã dựng
     var nv = vdoMoi(), nk = kbvMoi(), sk = document.getElementById('ctSoKb'), sv = document.getElementById('ctSoVdo');
@@ -13956,7 +13976,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   //   Chỉ hiện từ ngày 25 đến mùng 5 (25–31: kỳ tháng này; 1–5: kỳ tháng trước); chủ, kế toán, sale phụ trách công ty.
   //   Kiểm tra = đối chiếu người có công với kho CCCD; Tạo PDF = máy chủ GitHub dựng PDF (thoát app vẫn chạy, xong báo về điện thoại).
   var CKX = { tt: {}, luc: {}, kiem: {}, bs: {}, sh: null, hen: 0 };
-  var CKX_PN = { MINGJIE: 'DT Vina', CHUNQIU: 'Jobsmart' };
+  var CKX_PN = { MINGJIE: 'DT Vina', CHUNQIU: 'DT Vina' };
   var ICON_CKX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.8 15.8c.6-1.4 1.6-2.1 2.7-2.1s2.1.7 2.7 2.1M13.5 10h4.5M13.5 13.5h3"/></svg>';
   function ckxDot() { var d = new Date(), ng = d.getDate(), th = d.getMonth() + 1, nm = d.getFullYear(); if (ng >= 25) return { thang: th, nam: nm }; if (ng <= 5) { th--; if (!th) { th = 12; nm--; } return { thang: th, nam: nm }; } return null; }
   function ckxPN(cty) { var t = CKX.tt[cty]; return t && t.pn ? (t.pn === 'DT VINA' ? 'DT Vina' : t.pn === 'ĐẠI THÀNH' ? 'Đại Thành' : t.pn === 'JOBSMART' ? 'Jobsmart' : t.pn) : (CKX_PN[cty] || 'Đại Thành'); }
