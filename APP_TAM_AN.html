@@ -7358,7 +7358,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function dkCau(ngay, ca, cty) { return dkCaT(cty, ca) + ' ' + ngayDM(ngay); }   // trong câu: ca ngày 26/11
   function dkCaTT(cty, ngay, ca) {   // -> { can, chot, nguoiChot, lucChot, xuat, ds: người đang đăng ký }
     var d = DK.d || { ca: [], ds: [] }, c = d.ca.filter(function (x) { return x.cty === cty && x.ngay === ngay && x.ca === ca; })[0] || {};
-    return { can: c.can || 0, chot: dkQuaGio(ngay, ca) && !c.moKhoa ? 1 : 0 /* b268: khoá theo giờ vào ca */, moKhoa: c.moKhoa || '', moBoi: c.moBoi || '', nguoiChot: c.nguoiChot || '', lucChot: c.lucChot || '', xuat: c.xuat || '', themSo: c.themSo || [], xs: c.xs || [], nhap: c.nhap || '', nhapBoi: c.nhapBoi || '', kdN: c.kdN || 0 /* b297 */, ds: d.ds.filter(function (x) { return x.cty === cty && x.ngay === ngay && x.ca === ca; }) };
+    return { can: c.can || 0, chot: 0 /* b311 (anh Mạnh 01/12): bỏ khoá ca theo giờ */, moKhoa: c.moKhoa || '', moBoi: c.moBoi || '', nguoiChot: c.nguoiChot || '', lucChot: c.lucChot || '', xuat: c.xuat || '', themSo: c.themSo || [], xs: c.xs || [], nhap: c.nhap || '', nhapBoi: c.nhapBoi || '', kdN: c.kdN || 0 /* b297 */, ds: d.ds.filter(function (x) { return x.cty === cty && x.ngay === ngay && x.ca === ca; }) };
   }
   function dkQuaGio(ngay, ca) {   // b268 (anh Mạnh 26/11): ca ngày khoá từ 8:00, ca đêm từ 20:00 (giờ Việt Nam)
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ngay || '')); if (!m) return false;
@@ -7371,7 +7371,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var o0 = dkCa0(ma), cac = [], nhe = DKS && DKS.d && (!DK.d || DKS.luc >= DK.luc);   // b307: số mới nhất giữa lệnh nhẹ (dkSo) và tờ đầy đủ (dkDs)
     dkCacNgay().forEach(function (n) { dkCas(ma).forEach(function (ca) { if (n > o0.ngay || (n === o0.ngay && (ca === o0.ca || o0.ca === 'Ngày'))) cac.push([n, ca]); }); });
     return cac.map(function (c) {
-      if (nhe) { var s0 = DKS.d[ma + '|' + c[0] + '|' + c[1]] || {}; return { c: c, tt: { can: s0.can || 0, chot: dkQuaGio(c[0], c[1]) && !s0.moKhoa ? 1 : 0 }, n: s0.n || 0 }; }
+      if (nhe) { var s0 = DKS.d[ma + '|' + c[0] + '|' + c[1]] || {}; return { c: c, tt: { can: s0.can || 0, chot: 0 }, n: s0.n || 0 }; }
       var tt = dkCaTT(ma, c[0], c[1]); return { c: c, tt: tt, n: tt.ds.length };
     }).filter(function (x) { return x.n || x.tt.can; }).slice(0, 2).map(function (x) {
       return '<span class="dtc-l dtc-dk' + (x.tt.chot ? ' chot' : '') + '">' + DK_IC + '<span>' + dkCaN(ma, x.c[1]) + ' ' + ngayDM(x.c[0]) + ': ' + (x.tt.can ? x.n + '/' + x.tt.can : x.n) + ' người' + (x.tt.chot ? ' · Đã khoá' : '') + '</span></span>';
@@ -7492,7 +7492,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function dkxQl(tt) {   // ⋯ ở thẻ: mở khoá (mọi người, b268) + số người cần (chủ + người phụ trách)
     var L = CCS.dsl, ql = dkQuan(L.cty);
     var sh = moSheet('<h3>' + esc(L.cty) + ' · ' + esc(dkCau(L.ngay, L.ca)) + '</h3><div class="meta cau">' + yDong([tt.ds.length + ' người đã đăng ký' + (tt.can ? ', cần ' + tt.can + ' người' : '') + '.',
-        tt.chot ? 'Ca đã khoá vì đã qua giờ vào ca.' : dkCaN(L.cty, L.ca) + (L.ca === 'Đêm' ? ' tự khoá lúc 20:00.' : ' tự khoá lúc 8:00.')]) + '</div>' +
+        ]) + '</div>' +
       (tt.chot ? '<button class="btn" id="dkxMo">Mở khoá</button>' : '') +
       (ql ? '<button class="btn ghost" id="dkxCan">' + (tt.can ? 'Đổi số người cần' : 'Đặt số người cần') + '</button>' : '') + '<button class="btn lk" id="dkxTh">Thôi</button>');
     sh.querySelector('#dkxTh').onclick = function () { sh.remove(); };
@@ -8873,6 +8873,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 311, ds: [{ i: '🔓', t: 'Bỏ khoá ca', m: 'Ca đã qua giờ vào ca vẫn thêm, bỏ, chuyển người được bình thường.' }] },
     { so: 310, ds: [{ i: '✏️', t: 'Sửa người đi làm ngay trên thẻ', m: 'Chạm nhãn trạng thái dưới thẻ ở Danh sách đi làm để sửa Đi làm, Không đến hoặc mã thẻ.' }] },
     { so: 309, ds: [{ i: '🗓️', t: 'CHUNQIU: Phỏng vấn sáng / Phỏng vấn chiều', m: 'Ở CHUNQIU, tờ đăng ký đi làm chia theo buổi phỏng vấn (sáng 08:00, chiều 15:00) thay cho Ca ngày / Ca đêm. Người phỏng vấn sáng mà làm ca đêm cứ đăng ký buổi sáng, bảng công vẫn tính ca đêm theo vân tay.' }] },
     { so: 308, ds: [{ i: '📋', t: 'Chính sách tuyển', m: 'Trang công ty chính thức có thẻ Chính sách tuyển ghi lương từng vị trí và thưởng; CHUNQIU có thêm mục Chính thức để theo dõi người tuyển chính thức.' }] },
