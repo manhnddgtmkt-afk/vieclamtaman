@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 311, luc: "01/12 11:11" };</script>
+<script>window.PB = { so: 312, luc: "01/12 11:45" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -8884,6 +8884,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 312, ds: [{ i: '🧾', t: 'Vân tay CHUNQIU', m: 'Trang CHUNQIU có nút Cập nhật vân tay: chọn file CHUNQIU gửi qua Zalo, máy tự ghi giờ vào bảng công.' }] },
     { so: 311, ds: [{ i: '🔓', t: 'Bỏ khoá ca', m: 'Ca đã qua giờ vào ca vẫn thêm, bỏ, chuyển người được bình thường.' }] },
     { so: 310, ds: [{ i: '✏️', t: 'Sửa người đi làm ngay trên thẻ', m: 'Chạm nhãn trạng thái dưới thẻ ở Danh sách đi làm để sửa Đi làm, Không đến hoặc mã thẻ.' }] },
     { so: 309, ds: [{ i: '🗓️', t: 'CHUNQIU: Phỏng vấn sáng / Phỏng vấn chiều', m: 'Ở CHUNQIU, tờ đăng ký đi làm chia theo buổi phỏng vấn (sáng 08:00, chiều 15:00) thay cho Ca ngày / Ca đêm. Người phỏng vấn sáng mà làm ca đêm cứ đăng ký buổi sáng, bảng công vẫn tính ca đêm theo vân tay.' }] },
@@ -11411,7 +11412,48 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   // b210: thẻ trên cùng tab Lao động. Công ty gửi bảng công (ảnh / Excel) mà không có file vân tay -> thẻ Nhập giờ bảng công thay thẻ vân tay
   function bcaCo(cty) { cty = cty || S.cty; return BCA_CTY.indexOf(cty) >= 0 && !(VTT[cty] && VTT[cty].luc); }
-  function theDauHtml(d) { return bcaCo() ? (d && d.het ? bcaTheHtml(d) : '') : vtTheHtml(); }
+  function theDauHtml(d) { if (S.cty === 'CHUNQIU') return d && d.het ? cqVtTheHtml() : ''; return bcaCo() ? (d && d.het ? bcaTheHtml(d) : '') : vtTheHtml(); }   // b312: CHUNQIU gửi bản chấm công tiếng Trung -> thẻ Cập nhật vân tay riêng
+  // ---------- b312 (01/12, anh Mạnh): CẬP NHẬT VÂN TAY CHUNQIU – chọn file Excel CHUNQIU gửi qua Zalo, máy chủ đọc (cqVtNap) rồi ghi giờ vào bảng công đúng tháng ----------
+  var CQV = { luc: 0 };
+  function cqVtTheHtml() {
+    var sub = CQV.luc ? 'Cập nhật lần cuối lúc ' + gioPhut(CQV.luc) : 'Chọn file CHUNQIU gửi qua Zalo';
+    return '<button class="vtThe" id="cqVtThe"><span class="vtIc">' + ICON_VT + '</span><span class="vtTx"><b>Cập nhật vân tay</b><small class="ell1">' + esc(sub) + '</small></span><i aria-hidden="true">›</i></button>';
+  }
+  function cqVtChon() {
+    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      if (!/\.xlsx?$/i.test(f.name)) { toastLoi('Chọn file Excel (.xls hoặc .xlsx) CHUNQIU gửi.'); return; }
+      var r = new FileReader();
+      r.onload = function () { var s = String(r.result); cqVtGui(f.name, s.slice(s.indexOf(',') + 1)); };
+      r.onerror = function () { toastLoi('Không đọc được file này.'); };
+      r.readAsDataURL(f);
+    };
+    inp.click();
+  }
+  function cqVtGui(ten, b64) {
+    ccXl('Đang đọc file vân tay CHUNQIU và ghi vào bảng công');
+    apiT({ v: 'cqVtNap', cty: 'CHUNQIU', ten: ten, b64: b64 }).then(function (o) {
+      ccXl('');
+      if (!o || o.loi) { moSheet('<h3>Chưa cập nhật được</h3><div class="meta cau">' + yDong([esc((o && o.loi) || 'Máy chủ không trả lời.'), 'Bảng công chưa bị thay đổi.']) + '</div>'); return; }
+      CQV.luc = Date.now(); cqVtKq(ten, o); taiDs(true);
+      var b = document.getElementById('cqVtThe'); if (b) { b.outerHTML = cqVtTheHtml(); ganVtThe(); }
+    }, function (er) { ccXl(''); toastLoi('Chưa cập nhật được: ' + er.message); });
+  }
+  function cqVtKq(ten, o) {
+    var h = '<h3>Đã cập nhật vân tay</h3><div class="meta cau">' + yDong(['File: ' + esc(ten) + '.']) + '</div>';
+    (o.kq || []).forEach(function (t) {
+      if (t.thieu) { h += '<div class="note warn cau" style="margin-top:10px">' + yDong(['Không tìm thấy file ' + esc(t.thieu) + '.', 'Giờ của tháng đó chưa được ghi.']) + '</div>'; return; }
+      if (t.loi) { h += '<div class="note warn cau" style="margin-top:10px">' + yDong(['Lỗi khi ghi ' + esc(t.loi) + '.']) + '</div>'; return; }
+      var m = /_T(\d+)\b/.exec(t.kyTen || ''), ky = /\(kỳ ([^)]+)\)/.exec(t.kyTen || '');
+      h += '<div class="card" style="margin-top:10px;padding:12px 14px"><b>Bảng công tháng ' + (m ? m[1] : '') + (ky ? ' · ' + esc(ky[1]) : '') + '</b><div class="meta cau" style="margin-top:4px">' +
+        yDong([t.n + ' người có giờ.', esc(String(t.chinh).replace('.', ',')) + ' giờ hành chính, ' + esc(String(t.tc).replace('.', ',')) + ' giờ tăng ca.',
+          t.moi && t.moi.length ? 'Người mới thêm vào bảng công: ' + esc(t.moi.join('; ')) + '.' : '']) + '</div>' +
+        (t.bao && t.bao.length ? '<div class="note warn cau" style="margin-top:8px"><b>Cần hỏi lại CHUNQIU</b>' + yDong(t.bao.map(function (x) { return '• ' + esc(x) + '.'; })) + '</div>' : '') + '</div>';
+    });
+    if (S.toi && S.toi.vai === 'chu') h += '<div class="meta cau" style="margin-top:10px">' + yDong(['Vào file chủ CHUNQIU bấm LẤY DỮ LIỆU để tiền CHUNQIU và lãi cập nhật theo giờ mới.']) + '</div>';
+    moSheet(h);
+  }
   var ICON_BCA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5V3h6v1.5M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>';
   var ICON_BL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/></svg>';
   function bcaTheHtml(d) {
@@ -11424,7 +11466,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   function blTheHtml() { return '<button class="it v7ro" id="moBL"><span class="v7ti">' + ICON_BL + '</span><div><div class="nm" style="font-weight:600">Bảng lương công nhân</div><div class="sub">Lương theo số giờ làm</div></div><i class="v7ch" aria-hidden="true">›</i></button>'; }   // b217: 1 dòng trong nhóm lối tắt
   function vtZlCB(z) { return 'File Zalo lúc ' + gioPhut(z.luc) + ' chưa nhận: ' + z.l + '. Sale kiểm tra rồi chọn file đúng.'; }
-  function ganVtThe() { var b = document.getElementById('vtThe'); if (b) b.onclick = moVT; }
+  function ganVtThe() { var b = document.getElementById('vtThe'); if (b) b.onclick = moVT; var c = document.getElementById('cqVtThe'); if (c) c.onclick = cqVtChon; }
   function taiVTTep(cty) {
     apiT({ v: 'vtTep', cty: cty, im: 1 }).then(function (o) {
       if (o.loi) return;
