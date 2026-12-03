@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 317, luc: "03/12 22:12" };</script>
+<script>window.PB = { so: 317, luc: "03/12 23:03" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -1600,6 +1600,11 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
 .tt9l .tt9-g b{font-size:15px;font-weight:700;line-height:20px}
 .tt9l .tt9-g small{margin-top:1px}
 .tt9l.xau .tt9-ic{background:var(--card)}
+.tt9c{display:flex;align-items:center;gap:8px;margin:8px 0 2px;font-size:13px}
+.tt9c-ic{font-size:16px;line-height:1;flex:none}
+.tt9c2{margin:10px 0 4px}
+.tt9c2-d{display:flex;gap:8px;align-items:flex-start}
+.tt9c2-d .tt9c-ic{font-size:18px;margin-top:1px}
 .tt9-mui{font-size:22px;line-height:1;color:var(--muted)}
 .tt9-tieu{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .tt9-seg{margin:10px 0 2px}
@@ -7350,6 +7355,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       TTH.dang = 0; if (!o || !o.khe) return;
       TTH.d = o; TTH.luc = Date.now();
       if (S.tab === 'ld' && !S.dtMo) tthVe();
+      if (document.querySelector('.dkxThe') && !document.querySelector('.tt9c,.tt9c2')) try { ccVe(); } catch (e) { }   // màn Đăng ký đi làm đang mở
       setTimeout(tthHopTu, 700);
     }, function () { TTH.dang = 0; });
   }
@@ -7357,7 +7363,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function tthHn() { var d = new Date(Date.now() + 7 * 3600000); return d.toISOString().slice(0, 10); }   // ngày theo giờ Việt Nam
   function tthDm(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
   function tthThu(iso) { var d = new Date(iso + 'T00:00:00Z').getUTCDay(); return d ? 'thứ ' + (d + 1) : 'Chủ nhật'; }
-  function tthNgayTen(iso, thuong) { var h = tthHn(), t = iso === h ? 'Hôm nay' : 'Ngày mai'; return thuong ? t.toLowerCase() : t; }
+  function tthMai() { var d = new Date(Date.now() + 31 * 3600000); return d.toISOString().slice(0, 10); }
+  function tthNgayTen(iso, thuong) { var h = tthHn(), t = iso === h ? 'Hôm nay' : iso === tthMai() ? 'Ngày mai' : tthThu(iso).replace(/^t/, 'T'); return thuong ? t.toLowerCase() : t; }
   function tthIcon(x) {
     var m = String(x.mo || ''); if (x.ret && !x.mua && !x.gong) return '🌡️';
     if (/giông/i.test(m)) return TTH_IC.gong; if (/mưa/i.test(m)) return TTH_IC.mua; if (/sương/i.test(m)) return TTH_IC.mu;
@@ -7379,8 +7386,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     return a;
   }
   function tthNhac(k) {   // lời nhắc gửi nhóm Zalo lao động
-    var gio = k.gio + ':00', ng = tthNgayTen(k.d, 1) + ' (' + tthThu(k.d) + ', ' + tthDm(k.d) + ')', ve = [];
-    if (k.mua || k.gong) ve.push('dự báo ' + (k.gong ? 'có giông' : String(k.mo).toLowerCase()) + ' khoảng ' + k.tu + 'h – ' + k.den + 'h');
+    var gio = k.gio + ':00', ve = [], ng = k.d === tthHn() || k.d === tthMai() ? tthNgayTen(k.d, 1) + ' (' + tthThu(k.d) + ', ' + tthDm(k.d) + ')' : tthThu(k.d) + ', ' + tthDm(k.d);
+    if (k.mua || k.gong) ve.push('dự báo ' + (k.gong ? 'có giông' : String(k.mo).toLowerCase()) + ' khoảng ' + k.tu + 'h\u00a0–\u00a0' + k.den + 'h');
     if (k.ret) ve.push('trời rét khoảng ' + k.t + '°C');
     var lam = [];
     if (k.mua || k.gong) lam.push('nhớ mang áo mưa, đi sớm hơn 15 phút');
@@ -7413,7 +7420,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (xau.length) {
       var k0 = xau[0];
       b = tthNgayTen(ng) + ': ' + (k0.ret && !k0.mua && !k0.gong ? 'Trời rét' : k0.mo);
-      phu = 'Lúc ' + k0.tu + 'h – ' + k0.den + 'h' + (xau.length > 1 ? ' và ' + (xau.length - 1) + ' giờ đi làm khác' : '') + '. Chạm để chép lời nhắc.';
+      phu = 'Lúc ' + k0.tu + 'h\u00a0–\u00a0' + k0.den + 'h' + (xau.length > 1 ? ' và ' + (xau.length - 1) + ' giờ đi làm khác' : '') + '. Chạm để chép lời nhắc.';
       ic = tthIcon(k0);
     } else {
       b = ten + (nd.tmin != null ? ' · ' + nd.tmin + '–' + nd.tmax + '°C' : '');
@@ -7427,9 +7434,9 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var o = TTH.d, nd = o.ngay.filter(function (x) { return x.d === ng; })[0] || o.ngay[0], ks = tthKhe(ng), h = '<div class="tt9 tt9-hop" id="tt9ct">';
     h += '<div class="seg tt9-seg">' + o.ngay.map(function (x) {
       var xau = tthKhe(x.d).some(function (k) { return k.xau; });
-      return '<button data-ttn="' + x.d + '"' + (x.d === ng ? ' class="on"' : '') + '>' + tthNgayTen(x.d) + ' ' + tthDm(x.d) + (xau ? ' <span class="tt9-cham" aria-label="Có thời tiết bất lợi"></span>' : '') + '</button>';
+      return '<button data-ttn="' + x.d + '"' + (x.d === ng ? ' class="on"' : '') + '>' + tthNgayTen(x.d) + (xau ? ' <span class="tt9-cham" aria-label="Có thời tiết bất lợi"></span>' : '') + '</button>';
     }).join('') + '</div>';
-    if (nd.tmin != null) h += '<div class="tt9-ngay"><span class="tt9-ic">' + tthIcon(nd) + '</span><span class="cau">Cả ngày: ' + esc(nd.mo) + ', ' + nd.tmin + '–' + nd.tmax + '°C.</span></div>';
+    if (nd.tmin != null) h += '<div class="tt9-ngay"><span class="tt9-ic">' + tthIcon(nd) + '</span><span class="cau">Cả ngày ' + tthDm(ng) + ': ' + esc(nd.mo) + ', ' + nd.tmin + '–' + nd.tmax + '°C.</span></div>';
     if (!ks.length) h += '<div class="tt9-trong cau">' + (ng === tthHn() ? 'Hôm nay đã qua giờ vào các ca.' : 'Chưa có dự báo cho giờ đi làm.') + '</div>';
     ks.forEach(function (k) { h += tthDong(k); });
     var luc = new Date(o.luc + 7 * 3600000), hh = ('0' + luc.getUTCHours()).slice(-2) + ':' + ('0' + luc.getUTCMinutes()).slice(-2);
@@ -7449,6 +7456,19 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       ct.outerHTML = tthChiTiet(b.getAttribute('data-ttn')); tthGan(box);
     }; });
     box.querySelectorAll('[data-tti]').forEach(function (b) { b.onclick = function () { var k = TTH.d.khe[Number(b.getAttribute('data-tti'))]; if (k) tthChep(tthNhac(k)); }; });
+  }
+  function tthCaHtml(cty, ngay, ca) {   // màn Đăng ký đi làm: thời tiết đúng giờ đi làm của ca đang xem
+    if (!TTH.d) { tthTai(); return ''; }
+    var k = (TTH.d.khe || []).filter(function (x) { return x.d === ngay && tthCon(x) && x.cty.some(function (c) { return c[0] === cty && c[1] === ca; }); })[0];
+    if (!k) return '';
+    var gio = k.tu + 'h\u00a0–\u00a0' + k.den + 'h', ic = tthIcon(k);
+    if (!k.xau) return '<div class="tt9c meta"><span class="tt9c-ic">' + ic + '</span><span class="cau">' + esc(k.mo) + ' lúc ' + gio + (k.t != null ? ' · ' + k.t + '°C' : '') + ' · Mưa ' + k.p + '%</span></div>';
+    var a = [];
+    if (k.mua || k.gong) a.push((k.gong && !k.mua ? 'Có giông' : k.mo) + ' lúc ' + gio + ', đúng giờ đi làm.', 'Khả năng mưa ' + k.p + '%.');
+    if (k.ret) { if (!k.mua && !k.gong) a.push('Trời rét lúc ' + gio + ', đúng giờ đi làm.'); a.push('Nhiệt độ khoảng ' + k.t + '°C.'); }
+    a.push('Nên đăng ký thêm người dự phòng và nhắc lao động.');
+    return '<div class="tt9-canh tt9c2"><div class="tt9c2-d"><span class="tt9c-ic">' + ic + '</span><div class="cau">' + yDong(a.map(esc)) + '</div></div>' +
+      '<button class="tt9-chep" data-tti="' + TTH.d.khe.indexOf(k) + '">Sao chép lời nhắc</button></div>';
   }
   function tthVe() {   // vẽ lại riêng dòng thời tiết ở đầu trang Đối tác
     var box = document.getElementById('dtDs'); if (!box || S.tab !== 'ld' || S.dtMo || String(S.qDt || '').trim()) return;
@@ -8197,7 +8217,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     // 2. thẻ ca: số + người theo sale
     var pill = tt.chot ? '<span class="pill mo">Đã khoá</span>' : !tt.can ? '' : n < tt.can ? '<span class="pill warn">Còn thiếu ' + (tt.can - n) + '</span>' : n > tt.can ? '<span class="pill warn">Thừa ' + (n - tt.can) + '</span>' : '<span class="pill good">Đủ người</span>';
     h += '<div class="card dsd1 dkxThe"><div class="dkxDau"><div class="dkxSo"><b class="num">' + n + '</b><span>' + (tt.can ? '/ ' + tt.can + ' người' + (CQ ? ' thời vụ' : '') : CQ ? 'người thời vụ' : 'người đã đăng ký') + '</span>' + pill + '</div>' +
-      (true ? '<button class="dkxMn" id="dkxQl" aria-label="Mở khoá, số người cần cho ca này"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>' : '') + '</div>' +
+      (true ? '<button class="dkxMn" id="dkxQl" aria-label="Mở khoá, số người cần cho ca này"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>' : '') + '</div>' + tthCaHtml(L.cty, L.ngay, L.ca) /* b318: thời tiết giờ đi làm */ +
       (tt.chot ? '<div class="meta cau dkxKhoa">' + yDong(['Ca đã khoá vì đã qua giờ vào ca.', 'Bấm nút ⋯ ở trên, chọn Mở khoá để thêm, bỏ, chuyển người.']) + '</div>' : tt.moKhoa && dkQuaGio(L.ngay, L.ca) ? '<div class="meta cau">' + esc('Đã mở khoá lúc ' + tt.moKhoa + (tt.moBoi ? ' (' + tt.moBoi + ')' : '') + '.') + '</div>' : '') +
       (tt.xuat ? '<div class="meta cau">' + yDong(['Đã xuất danh sách lúc ' + esc(tt.xuat) + '.', /* b264: người thêm sau lần xuất */ (function () { if (!tt.xs.length) return ''; var k = tt.ds.filter(function (x) { return tt.xs.indexOf(x.so) < 0; }).length; return k ? k + ' người thêm sau lần xuất, chưa có trong danh sách đã in.' : ''; })()]) + '</div>' : '') + dknTheHtml(L.cty, L.ngay, L.ca, tt) /* b297 */ + dkGtHtml(L.cty, L.ngay, L.ca) +   /* b268: In thẻ ra vào luôn hiện (HOJEONG) */
       (CQ && nCT ? '<div class="meta cau">' + yDong([nCT + ' người phỏng vấn chính thức.', 'Không tính vào số người cần.']) + '</div>' : '') +   // b314
@@ -8303,6 +8323,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     document.getElementById('dlThem').onclick = function () { dkxThem(fi); };
     document.getElementById('dlXuat').onclick = function () { dkxXuat(ds); };
     if (L.kq) dslKqNoi(t, L.kq);
+    t.querySelectorAll('.tt9c2 [data-tti]').forEach(function (b) { b.onclick = function () { var k = TTH.d && TTH.d.khe[Number(b.getAttribute('data-tti'))]; if (k) tthChep(tthNhac(k)); }; });   // b318
     var shT = document.querySelector('.dkxSh'); if (shT && L.dkxVe && document.body.contains(shT) && !/INPUT/.test((document.activeElement || {}).tagName || '')) L.dkxVe();
     dkDongBo();
   }
