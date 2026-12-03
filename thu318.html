@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 317, luc: "03/12 22:06" };</script>
+<script>window.PB = { so: 317, luc: "03/12 22:12" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -1595,6 +1595,12 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
 .dtSec{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.dtSec small{font-size:13px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0}
 .dtDs{display:flex;flex-direction:column;gap:12px}
 .tt9{background:var(--card);border-radius:20px;padding:14px 16px 12px}
+.tt9l{display:grid;grid-template-columns:36px minmax(0,1fr) auto;column-gap:12px;align-items:center;width:100%;text-align:left;border:0;border-radius:16px;padding:10px 14px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tt9l.xau{background:var(--warn-bg)}
+.tt9l .tt9-g b{font-size:15px;font-weight:700;line-height:20px}
+.tt9l .tt9-g small{margin-top:1px}
+.tt9l.xau .tt9-ic{background:var(--card)}
+.tt9-mui{font-size:22px;line-height:1;color:var(--muted)}
 .tt9-tieu{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .tt9-seg{margin:10px 0 2px}
 .tt9-seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
@@ -7396,15 +7402,29 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       '<button class="tt9-chep" data-tti="' + TTH.d.khe.indexOf(k) + '">Sao chép lời nhắc gửi lao động</button></div>';
     return h;
   }
-  function tthMacDinh() {   // trước 14:00 xem hôm nay (nếu còn ca chưa vào), sau đó xem ngày mai
-    var h = tthHn(), gioVN = new Date(Date.now() + 7 * 3600000).getUTCHours();
-    return gioVN < 14 && tthKhe(h).length ? h : ((TTH.d.ngay[1] || {}).d || h);
+  function tthMacDinh() {   // ngày hiện ở dòng gọn: hôm nay nếu còn ca chưa vào bị bất lợi, không thì ngày mai
+    var h = tthHn();
+    return tthKhe(h).some(function (k) { return k.xau; }) ? h : ((TTH.d.ngay[1] || {}).d || h);
   }
-  function tthHtml() {
+  function tthHtml() {   // dòng gọn ở đầu trang Đối tác, chạm mở chi tiết
     if (!TTH.d || !TTH.d.ngay || !TTH.d.ngay.length) return '';
-    var o = TTH.d, ng = TTH.n && o.ngay.some(function (x) { return x.d === TTH.n; }) ? TTH.n : tthMacDinh(), nd = o.ngay.filter(function (x) { return x.d === ng; })[0] || o.ngay[0];
-    var ks = tthKhe(ng), h = '<div class="tt9" id="tt9">';
-    h += '<div class="tt9-dau"><span class="tt9-tieu">Thời tiết giờ đi làm</span></div>';
+    var o = TTH.d, ng = tthMacDinh(), nd = o.ngay.filter(function (x) { return x.d === ng; })[0] || o.ngay[0], ks = tthKhe(ng), xau = ks.filter(function (k) { return k.xau; });
+    var ten = tthNgayTen(ng) + ' ' + tthDm(ng), b, phu, ic;
+    if (xau.length) {
+      var k0 = xau[0];
+      b = tthNgayTen(ng) + ': ' + (k0.ret && !k0.mua && !k0.gong ? 'Trời rét' : k0.mo);
+      phu = 'Lúc ' + k0.tu + 'h – ' + k0.den + 'h' + (xau.length > 1 ? ' và ' + (xau.length - 1) + ' giờ đi làm khác' : '') + '. Chạm để chép lời nhắc.';
+      ic = tthIcon(k0);
+    } else {
+      b = ten + (nd.tmin != null ? ' · ' + nd.tmin + '–' + nd.tmax + '°C' : '');
+      phu = !ks.length ? 'Đã qua giờ vào các ca.' : ks.some(function (k) { return /mưa/i.test(k.mo); }) ? 'Giờ đi làm có thể mưa nhẹ.' : 'Giờ đi làm không mưa.';
+      ic = ks.length ? tthIcon(ks[0]) : tthIcon(nd);
+    }
+    return '<button class="tt9l' + (xau.length ? ' xau' : '') + '" id="tt9" data-ttng="' + ng + '"><span class="tt9-ic">' + ic + '</span>' +
+      '<span class="tt9-g"><b class="cau">' + esc(b) + '</b><small class="cau">' + esc(phu) + '</small></span><span class="tt9-mui" aria-hidden="true">›</span></button>';
+  }
+  function tthChiTiet(ng) {   // nội dung hộp chi tiết: Hôm nay / Ngày mai, từng giờ đi làm, nguồn
+    var o = TTH.d, nd = o.ngay.filter(function (x) { return x.d === ng; })[0] || o.ngay[0], ks = tthKhe(ng), h = '<div class="tt9 tt9-hop" id="tt9ct">';
     h += '<div class="seg tt9-seg">' + o.ngay.map(function (x) {
       var xau = tthKhe(x.d).some(function (k) { return k.xau; });
       return '<button data-ttn="' + x.d + '"' + (x.d === ng ? ' class="on"' : '') + '>' + tthNgayTen(x.d) + ' ' + tthDm(x.d) + (xau ? ' <span class="tt9-cham" aria-label="Có thời tiết bất lợi"></span>' : '') + '</button>';
@@ -7416,12 +7436,21 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     h += '<div class="tt9-nguon cau">' + yDong(['Dự báo ' + (o.nguon === 'ECMWF' ? 'ECMWF (Châu Âu)' : 'Open-Meteo') + ' tại ' + esc(String(o.diem).replace(' – ', ', ')) + '.', (o.loi ? 'Số liệu lúc ' : 'Cập nhật lúc ') + hh + '.']) + '</div>';
     return h + '</div>';
   }
+  function tthMoCT(ng) {
+    if (!TTH.d) return;
+    moSheet('<div class="row sp"><b style="font-size:17px">Thời tiết giờ đi làm</b></div>' + tthChiTiet(ng || tthMacDinh()));
+    var sh = document.querySelectorAll('.sheet'); tthGan(sh[sh.length - 1]);
+  }
   function tthGan(box) {
     if (!box) return;
-    box.querySelectorAll('[data-ttn]').forEach(function (b) { b.onclick = function () { TTH.n = b.getAttribute('data-ttn'); tthVe(); }; });
+    if (box.id === 'tt9') { box.onclick = function () { tthMoCT(box.getAttribute('data-ttng')); }; return; }
+    box.querySelectorAll('[data-ttn]').forEach(function (b) { b.onclick = function () {
+      var ct = box.querySelector('#tt9ct'); if (!ct) return;
+      ct.outerHTML = tthChiTiet(b.getAttribute('data-ttn')); tthGan(box);
+    }; });
     box.querySelectorAll('[data-tti]').forEach(function (b) { b.onclick = function () { var k = TTH.d.khe[Number(b.getAttribute('data-tti'))]; if (k) tthChep(tthNhac(k)); }; });
   }
-  function tthVe() {   // vẽ lại riêng khối thời tiết ở đầu trang Đối tác
+  function tthVe() {   // vẽ lại riêng dòng thời tiết ở đầu trang Đối tác
     var box = document.getElementById('dtDs'); if (!box || S.tab !== 'ld' || S.dtMo || String(S.qDt || '').trim()) return;
     var cu = document.getElementById('tt9'), h = tthHtml();
     if (cu) { if (!h) { cu.remove(); return; } cu.outerHTML = h; }
