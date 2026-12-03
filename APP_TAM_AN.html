@@ -8918,6 +8918,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 316, ds: [{ i: '⏱', t: 'Tăng ca: chọn nhiều ảnh', m: 'Mục Tăng ca 30 phút trưa đọc được nhiều ảnh một lần, máy chia lượt đọc hết, không bỏ sót tờ nào. Đơn tăng ca 0:00 – 0:30 của ca đêm được cộng vào tăng ca đêm.' }] },
     { so: 315, ds: [{ i: '⏱', t: 'Tăng ca 30 phút trưa', m: 'Trang HOJEONG có mục Tăng ca 30 phút trưa: chọn ảnh đơn tăng ca HOJEONG gửi, máy lọc người của Tâm An đã ký tên, bỏ tích người không duyệt rồi bấm Duyệt, máy cộng giờ vào bảng công.' }] },
     { so: 314, ds: [{ i: '✅', t: 'CHUNQIU: Thời vụ hay chính thức', m: 'Đăng ký đi làm CHUNQIU bắt buộc tích Thời vụ hoặc Chính thức cho từng người, danh sách xuất ra tự ghi TV hoặc CT.' }] },
     { so: 313, ds: [{ i: '👤', t: 'Người tuyển, chuyển chính thức', m: 'Chọn người tuyển ngay khi ghi kết quả phỏng vấn; CHUNQIU chuyển được người thời vụ dưới 1 tháng lên chính thức.' }] },
@@ -11086,7 +11087,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       f.onchange = function () {
         var ds = Array.prototype.slice.call(f.files || []).filter(function (x) { return /^image\//.test(x.type || '') || /\.(jpe?g|png|heic|webp)$/i.test(x.name || ''); });
         if (!ds.length) return;
-        if (ds.length > 10) { toast('Mỗi lần chọn tối đa 10 ảnh. Máy đọc 10 ảnh đầu, phần còn lại chọn ở lượt sau.'); ds = ds.slice(0, 10); }
+        if (ds.length > 40) { toast('Mỗi lần chọn tối đa 40 ảnh. Máy đọc 40 ảnh đầu, phần còn lại chọn ở lượt sau.'); ds = ds.slice(0, 40); }   // b316: chia lượt 8 ảnh, không còn cắt ở 10 ảnh
         tctDocAnh(ds);
       };
       document.getElementById('tctDong').onclick = function () { TCT.sh.remove(); };
@@ -11122,15 +11123,26 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     (x.ly || []).forEach(function (l) { h += '<div class="bca-l3 cau">' + esc(l) + '</div>'; });
     return h + '</div>';
   }
-  function tctDocAnh(fs) {
+  function tctDocAnh(fs) {   // b316: chia lượt 8 ảnh / lần gọi máy chủ (trước cắt ở 10 ảnh làm sót tờ), gộp kết quả, cùng người cùng ngày tính 1 lần
     TCT.dang = 'Đang chuẩn bị ' + fs.length + ' ảnh…'; tctVe();
     Promise.all(fs.map(bcaNen)).then(function (ds) {
-      TCT.dang = 'Đang đọc ' + ds.length + ' ảnh đơn tăng ca… (khoảng 30 giây đến 1 phút)'; tctVe();
-      apiT({ v: 'tctDoc', cty: 'HOJEONG', ds: ds, lang: 1 }).then(function (o) {
-        TCT.dang = '';
-        if (!o || o.loi) { TCT.d = null; tctVe(); toastLoi((o && o.loi) || 'Chưa đọc được ảnh.'); return; }
-        TCT.d = o; tctVe();
-      }, function (e) { TCT.dang = ''; TCT.d = null; tctVe(); toastLoi(e.message); });
+      var LUOT = 8, n = Math.ceil(ds.length / LUOT), gop = { ds: [], ngoai: 0, trung: 0, canh: [], luot: '' }, co = {};
+      var chay = function (k) {
+        if (k >= n) {
+          TCT.dang = '';
+          gop.ds.sort(function (a, b) { return a.s - b.s || (a.ten < b.ten ? -1 : a.ten > b.ten ? 1 : 0); });
+          TCT.d = gop; tctVe(); return;
+        }
+        var phan = ds.slice(k * LUOT, (k + 1) * LUOT);
+        TCT.dang = 'Đang đọc ' + ds.length + ' ảnh đơn tăng ca' + (n > 1 ? ' · lượt ' + (k + 1) + '/' + n : '') + '… (khoảng 1 phút mỗi lượt)'; tctVe();
+        apiT({ v: 'tctDoc', cty: 'HOJEONG', ds: phan, base: k * LUOT, lang: 1 }).then(function (o) {
+          if (!o || o.loi) { TCT.dang = ''; TCT.d = gop.ds.length ? gop : null; tctVe(); toastLoi((o && o.loi) || 'Chưa đọc được ảnh.'); return; }
+          (o.ds || []).forEach(function (x) { var kk = x.k + (x.kyTruoc ? '|T' : ''); if (co[kk]) { gop.trung++; return; } co[kk] = 1; gop.ds.push(x); });
+          gop.ngoai += o.ngoai || 0; gop.trung += o.trung || 0; gop.canh = gop.canh.concat(o.canh || []); gop.luot = gop.luot || o.luot;
+          chay(k + 1);
+        }, function (e) { TCT.dang = ''; TCT.d = gop.ds.length ? gop : null; tctVe(); toastLoi(e.message); });
+      };
+      chay(0);
     }, function (e) { TCT.dang = ''; tctVe(); toastLoi(e.message); });
   }
   function tctGhi() {
