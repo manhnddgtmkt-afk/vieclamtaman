@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 317, luc: "03/12 21:58" };</script>
+<script>window.PB = { so: 317, luc: "03/12 22:06" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -7357,7 +7357,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (/giông/i.test(m)) return TTH_IC.gong; if (/mưa/i.test(m)) return TTH_IC.mua; if (/sương/i.test(m)) return TTH_IC.mu;
     if (m === 'Trời quang') return TTH_IC.quang; if (m === 'Ít mây' || m === 'Có mây') return TTH_IC.may; return TTH_IC.u;
   }
-  function tthKheTen(g) { return g < 12 ? 'Đi làm sáng' : g < 17 ? 'Đi làm chiều' : 'Đi ca đêm'; }
+  function tthKheTen(g) { return g < 12 ? 'Đi làm sáng' : g < 17 ? 'Phỏng vấn chiều' : 'Đi ca đêm'; }   // 14:00 hiện chỉ có phỏng vấn chiều CHUNQIU
   function tthCtyTen(c) {   // tên công ty theo tài khoản (chỉ những công ty tài khoản này xem được)
     var u = S.toi || {}, ds = (u.cty || []).concat(u.ctt || []);
     var x = ds.filter(function (y) { return y.ma === c[0] || y.ma === c[0] + '_CT'; })[0];
@@ -7390,7 +7390,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function tthDong(k) {   // 1 khung giờ đi làm: trái tên khung + công ty, phải tình trạng + nhiệt độ, khả năng mưa
     var mo = k.ret && !k.mua && !k.gong ? 'Trời rét' : k.mo;
     var h = '<div class="tt9-d' + (k.xau ? ' xau' : '') + '"><span class="tt9-ic">' + tthIcon(k) + '</span>' +
-      '<span class="tt9-g"><b>' + tthKheTen(k.gio) + '</b><small>Lúc ' + k.tu + 'h – ' + k.den + 'h</small><small class="cau">' + esc(tthCtyDs(k).join(', ')) + '</small></span>' +
+      '<span class="tt9-g"><b>' + tthKheTen(k.gio) + '</b><small>Lúc ' + k.tu + 'h – ' + k.den + 'h</small>' + (k.xau ? '<small class="cau">' + esc(tthCtyDs(k).join(', ')) + '</small>' : '') + '</span>' +
       '<span class="tt9-s"><b>' + esc(mo) + '</b><small>' + (k.t != null ? k.t + '°C · ' : '') + 'Mưa ' + k.p + '%</small></span></div>';
     if (k.xau) h += '<div class="tt9-canh"><div class="cau">' + yDong(tthLy(k).map(esc).concat(['Nên đăng ký thêm người dự phòng và nhắc lao động.'])) + '</div>' +
       '<button class="tt9-chep" data-tti="' + TTH.d.khe.indexOf(k) + '">Sao chép lời nhắc gửi lao động</button></div>';
@@ -7413,7 +7413,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (!ks.length) h += '<div class="tt9-trong cau">' + (ng === tthHn() ? 'Hôm nay đã qua giờ vào các ca.' : 'Chưa có dự báo cho giờ đi làm.') + '</div>';
     ks.forEach(function (k) { h += tthDong(k); });
     var luc = new Date(o.luc + 7 * 3600000), hh = ('0' + luc.getUTCHours()).slice(-2) + ':' + ('0' + luc.getUTCMinutes()).slice(-2);
-    h += '<div class="tt9-nguon cau">Dự báo ' + (o.nguon === 'ECMWF' ? 'ECMWF (Châu Âu)' : 'Open-Meteo') + ' tại ' + esc(o.diem) + ' · ' + (o.loi ? 'Số liệu lúc ' : 'Cập nhật ') + hh + '</div>';
+    h += '<div class="tt9-nguon cau">' + yDong(['Dự báo ' + (o.nguon === 'ECMWF' ? 'ECMWF (Châu Âu)' : 'Open-Meteo') + ' tại ' + esc(String(o.diem).replace(' – ', ', ')) + '.', (o.loi ? 'Số liệu lúc ' : 'Cập nhật lúc ') + hh + '.']) + '</div>';
     return h + '</div>';
   }
   function tthGan(box) {
@@ -7487,6 +7487,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   function tbMo(d) {   // chạm thông báo lúc app đang mở (sw.js gửi {moTab, p, cty, dk})
     if (!d || !d.moTab || !S.t || !S.toi || !cacTab().some(function (x) { return x[0] === d.moTab; })) return;
+    if (d.tt) { S.dtMo = false; moTab('ld'); TTH.mo = 1; if (TTH.d) tthHopTu(); else tthTai(1); return; }   // b318: thông báo thời tiết bất lợi
     if (d.moTab === 'vdo') KBV.phan = d.p === 'kb' ? 'kb' : 'vdo';
     var cty = String(d.cty || '').toUpperCase(), m = /^(\d{4}-\d{2}-\d{2})\.([ND])$/.exec(String(d.dk || ''));
     if (d.moTab === 'ld' && cty && (S.toi.cty || []).concat(S.toi.ctt || []).some(function (c) { return c.ma === cty; })) {
