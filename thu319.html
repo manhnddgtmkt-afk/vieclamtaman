@@ -11359,7 +11359,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var stt = n.stt ? 'STT ' + n.stt : 'STT chưa đọc được';
     var t = String(n.chu || '').split(' · ').filter(function (p) { return !/^STT /.test(p); }).join(' · ');
     var co = TCT.anh && TCT.anh[n.a];
-    return '<div class="tct-vt"><div class="vtc">' + esc(t) + '<br><b>' + stt + '</b></div>' + (co ? '<a class="link tct-xem" role="button" data-a="' + n.a + '" data-k="' + esc(k) + '">Xem trên ảnh</a>' : '') + '</div>';
+    return '<div class="tct-vt"><div class="vtc"><div>' + esc(t) + '</div><div><b>' + stt + '</b></div></div>' + (co ? '<a class="link tct-xem" role="button" data-a="' + n.a + '" data-k="' + esc(k) + '">Xem trên ảnh</a>' : '') + '</div>';
   }
   function tctDau(a) {   // các dòng Tâm An trên ảnh a -> [{vt, nhan, chon, k}]
     var d = TCT.d || {}, ra = [];
@@ -11401,12 +11401,13 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         c.beginPath(); q.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath();
         c.fillStyle = m.chon ? (dam ? 'rgba(229,57,53,.30)' : 'rgba(229,57,53,.18)') : 'rgba(158,158,158,.30)'; c.fill();
         c.setLineDash(m.vt.chac ? [] : [lw * 4, lw * 3]); c.lineWidth = dam ? lw * 2.2 : lw; c.strokeStyle = m.chon ? '#E53935' : '#8A8A8A'; c.stroke(); c.setLineDash([]);
-        var xs = q.map(function (p) { return p[0]; }), ys = q.map(function (p) { return p[1]; }), fz = Math.round(Math.max(13, cv.width / 70));
-        c.font = '600 ' + fz + 'px -apple-system,Segoe UI,Arial,sans-serif';
-        var tw = c.measureText(m.nhan).width + fz * 0.8, lx = Math.max(0, Math.min(cv.width - tw, Math.min.apply(null, xs))), ly = Math.min.apply(null, ys) - fz * 1.45;
-        if (ly < 0) ly = Math.max.apply(null, ys) + 2;
-        c.fillStyle = m.chon ? '#E53935' : '#757575'; c.fillRect(lx, ly, tw, fz * 1.4);
-        c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.fillText(m.nhan, lx + fz * 0.4, ly + fz * 0.72);
+        // nhãn nằm TRONG dải, ở khoảng giữa dòng (cột chức vụ / bộ phận), không che STT, mã, tên, chữ ký hay dòng khác
+        var mx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4 * 0.6 + (q[1][0] + q[2][0]) / 2 * 0.4, my = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4;
+        var bh = Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]), fz = Math.max(11, Math.round(bh * 0.62));
+        c.font = '700 ' + fz + 'px -apple-system,Segoe UI,Arial,sans-serif';
+        var tw = c.measureText(m.nhan).width + fz * 0.8, lh = Math.min(bh * 0.9, fz * 1.35);
+        c.fillStyle = m.chon ? '#E53935' : '#757575'; c.fillRect(mx - tw / 2, my - lh / 2, tw, lh);
+        c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillText(m.nhan, mx, my + fz * 0.04); c.textAlign = 'start';
       });
       // phóng to: chụm 2 ngón / chạm đúp; mặc định vừa chiều ngang, cuộn tới dòng đang chọn
       var z = 1, vua = function () { return kh.clientWidth / cv.width; };
