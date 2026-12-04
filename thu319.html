@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 319, luc: "04/12 11:08" };</script>
+<script>window.PB = { so: 319, luc: "04/12 11:17" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -11359,7 +11359,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var stt = n.stt ? 'STT ' + n.stt : 'STT chưa đọc được';
     var t = String(n.chu || '').split(' · ').filter(function (p) { return !/^STT /.test(p); }).join(' · ');
     var co = TCT.anh && TCT.anh[n.a];
-    return '<div class="tct-vt"><div class="vtc">' + esc(t) + ' · <b>' + stt + '</b></div>' + (co ? '<a class="link tct-xem" role="button" data-a="' + n.a + '" data-k="' + esc(k) + '">Xem trên ảnh</a>' : '') + '</div>';
+    return '<div class="tct-vt"><div class="vtc">' + esc(t) + '<br><b>' + stt + '</b></div>' + (co ? '<a class="link tct-xem" role="button" data-a="' + n.a + '" data-k="' + esc(k) + '">Xem trên ảnh</a>' : '') + '</div>';
   }
   function tctDau(a) {   // các dòng Tâm An trên ảnh a -> [{vt, nhan, chon, k}]
     var d = TCT.d || {}, ra = [];
@@ -11374,6 +11374,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     (TCT.d.ds || []).some(function (x) { return (x.noi || []).some(function (n) { if (n.a === a) { n0 = n; return true; } }); });
     var tieuDe = n0 ? String(n0.chu || '').split(' · ').filter(function (p) { return !/^STT /.test(p); }).join(' · ') : g ? tctTd(g.td, g.trang) : '';
     var hd = [dau.length ? dau.length + ' người của Tâm An được tô đỏ.' : 'Máy chưa xác định được vị trí người của Tâm An trên tờ này.'];
+    var xk = k ? (TCT.d.ds || []).filter(function (x) { return x.k === k; })[0] : null, nk = xk ? (xk.noi || []).filter(function (n) { return n.a === a; })[0] : null;
+    if (nk && !nk.vt) hd.push(hoaDau(xk.ten) + ': máy chưa tìm được dòng trên ảnh, dò theo ' + (nk.stt ? 'STT ' + nk.stt : 'mã ' + xk.ma) + '.');
     if (ganDung) hd.push('Khung nét đứt là vị trí gần đúng, dò lại theo STT.');
     hd.push('Chụm hai ngón hoặc chạm đúp để phóng to.');
     var w = document.createElement('div'); w.className = 'tctx';
