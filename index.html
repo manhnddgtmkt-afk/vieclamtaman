@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 319, luc: "04/12 11:37" };</script>
+<script>window.PB = { so: 320, luc: "04/12 17:30" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -5136,7 +5136,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     function copy(cv) { var c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); return c; }
     // 03/11: ảnh chụp màn hình VNeID (nền trắng, 1–2 thẻ xếp dọc, mép thẳng) -> [4 góc từng thẻ trên ảnh gốc, trên xuống]; không phải -> null
     function tachVN(cv) {
-      var W0 = cv.width, H0 = cv.height; if (H0 < W0 * 1.6) return null;
+      var W0 = cv.width, H0 = cv.height; if (H0 < W0 * 1.25) return null;   // 04/12: ảnh VNeID cắt gọn chỉ cao ~1,45 lần bề ngang (trước đây đòi ≥1,6 nên chỉ cắt được 1 mặt)
       var k = 400 / W0, w = 400, h = Math.round(H0 * k), c = document.createElement('canvas'); c.width = w; c.height = h;
       var x = c.getContext('2d'); x.drawImage(cv, 0, 0, w, h); var d = x.getImageData(0, 0, w, h).data;
       function px(xx, y) { var i = (y * w + xx) * 4; return [d[i], d[i + 1], d[i + 2]]; }
@@ -5148,6 +5148,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       var bang = [], s0 = -1;
       for (y = 0; y <= h; y++) { var v = y < h && on[y]; if (v && s0 < 0) s0 = y; if (!v && s0 >= 0) { if (y - s0 > w * 0.35) bang.push([s0, y - 1]); s0 = -1; } }
       if (!bang.length || bang.length > 2) return null;
+      if (H0 < W0 * 1.6 && bang.length !== 2) return null;   // 04/12: ảnh thấp hơn 1,6 lần chỉ tách khi thấy đủ 2 khung thẻ (tránh nhầm ảnh thường)
       var out = [];
       for (var b = 0; b < bang.length; b++) {
         var y0 = bang[b][0], y1 = bang[b][1], ym = Math.round((y0 + y1) / 2), nen2 = tb(1, 4, ym), x0 = 0, x1 = w - 1;
@@ -9137,6 +9138,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 320, ds: [{ i: '🪪', t: 'Ảnh VNeID đủ 2 mặt', m: 'Ảnh chụp màn hình VNeID có cả mặt trước và mặt sau, kể cả ảnh đã cắt gọn, nay app tách đủ 2 mặt thay vì chỉ nhận mặt trước.' }] },
     { so: 319, ds: [{ i: '📍', t: 'Vị trí trên tờ tăng ca', m: 'Danh sách tăng ca 30 phút trưa ghi rõ tờ nào, STT số mấy và có nút Xem trên ảnh tô đỏ đúng dòng người của Tâm An.' }] },
     { so: 318, ds: [{ i: '🌧️', t: 'Thời tiết giờ đi làm', m: 'Trang Đối tác có dự báo thời tiết lúc công nhân đi làm hôm nay và ngày mai. Trời mưa, giông hoặc rét thì có cảnh báo và nút chép lời nhắc gửi lao động.' }] },
     { so: 317, ds: [{ i: '📅', t: 'Đơn tăng ca bị khuất ngày', m: 'Ảnh đơn tăng ca bị khuất ngày ở đầu tờ: máy lấy ngày viết tay ở khung ký duyệt, có ghi chú kiểm lại. Không đọc được ngày thì bạn chọn ngày cho tờ đó, máy gợi ý sẵn theo bảng công.' }] },
