@@ -4675,7 +4675,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       }
       var r = tot.r, g = tot.g;
       var khit = !choDuyet && r.bc.v >= 0.6 && Math.abs(r.bc.sx - 1) <= 0.021 && Math.abs(r.bc.sy - 1) <= 0.021 && Math.abs(r.bc.dx) <= 1 && Math.abs(r.bc.dy) <= 1;
-      if (!khit && g.some(function (a) { return a[0] < 0.004 * cv.width || a[1] < 0.004 * cv.height || a[0] > 0.996 * cv.width || a[1] > 0.996 * cv.height; })) return null;   // thẻ chạm mép ảnh (có thể mất 1 phần thẻ): như xuLy, không tự nhận
+      var catSan = !choDuyet && r.bc.v >= 0.5 && g.some(function (a) { return a[0] < 0.004 * cv.width; }) && g.some(function (a) { return a[0] > 0.996 * cv.width; });   // 04/12 (b322): ảnh đã cắt sẵn (khung chạm cả mép trái lẫn phải) mà đo thẳng, chữ ngang, khớp mẫu ≥0,5 thì nhận; thẻ bị mất góc thường chỉ chạm 1 phía
+      if (!khit && !catSan && g.some(function (a) { return a[0] < 0.004 * cv.width || a[1] < 0.004 * cv.height || a[0] > 0.996 * cv.width || a[1] > 0.996 * cv.height; })) return null;   // thẻ chạm mép ảnh (có thể mất 1 phần thẻ): như xuLy, không tự nhận
       return { the: r.mat, q: g, tim: { q: g, nguon: 'claude' }, mat: r.pl.mat, chac: r.pl.chac, f: r.pl.f, ro: true, kem: [], ng: r.ng, cn: r.cn, bc: { v: r.bc.v, sx: r.bc.sx, sy: r.bc.sy, dx: r.bc.dx, dy: r.bc.dy, mau: r.bc.mau }, sua: choDuyet ? 'Claude cắt, chưa khớp thẻ mẫu' : 'Claude tìm khung thẻ', choDuyet: choDuyet };
     }
     // ---- 15/11: TÌM THẺ THEO THẺ MẪU – khi cách tìm khung thường hỏng (thẻ nhỏ trong ảnh, thẻ dựng đứng, nền sọc): rà cả ảnh tìm chỗ giống thẻ mẫu nhất
@@ -9159,6 +9160,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 322, ds: [{ i: '🪪', t: 'Ảnh CCCD cắt sát mép', m: 'Ảnh đã cắt sẵn sát mép thẻ nay được Claude hỗ trợ tách bình thường.' }] },
     { so: 321, ds: [{ i: '🤖', t: 'Claude hỗ trợ tách CCCD', m: 'Khi máy tự tách không được, app nhờ Claude xem ảnh (có cả ảnh 2 mặt), bắt đầu bằng mô hình rẻ rồi mới đến mô hình mạnh.' }] },
     { so: 320, ds: [{ i: '🪪', t: 'Ảnh VNeID đủ 2 mặt', m: 'Ảnh chụp màn hình VNeID có cả mặt trước và mặt sau, kể cả ảnh đã cắt gọn, nay app tách đủ 2 mặt thay vì chỉ nhận mặt trước.' }] },
     { so: 319, ds: [{ i: '📍', t: 'Vị trí trên tờ tăng ca', m: 'Danh sách tăng ca 30 phút trưa ghi rõ tờ nào, STT số mấy và có nút Xem trên ảnh tô đỏ đúng dòng người của Tâm An.' }] },
