@@ -898,7 +898,8 @@ textarea.inp{font-family:inherit}
 .cck i{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(47,107,255,.25);border:3px solid #2F6BFF;touch-action:none}
 #inCC{display:none}
 @media print{@page{size:A4 portrait;margin:0}html,body{background:#fff!important}body.dangIn>*:not(#inCC){display:none!important}body.dangIn #inCC{display:block!important}
-.inTr{width:100%;box-sizing:border-box;padding-top:65.7mm;display:flex;justify-content:center;align-items:flex-start;break-after:page;page-break-after:always}html.ios .inTr{padding-top:42mm}.inTr:last-child{break-after:auto;page-break-after:auto}.inTr img{width:128.4mm;height:auto;max-height:256mm}.inTr.the,html.ios .inTr.the{padding-top:19.5mm}.inTr.the img{width:168mm;max-height:none}.inTr.the5{padding-top:6.4mm}html.ios .inTr.the5{padding-top:0}.inTr.the5 img{width:115mm;max-height:none}.inTr.dsl,html.ios .inTr.dsl{padding-top:5mm}.inTr.dsl img{width:200mm;max-height:287mm}}
+.inTr{width:100%;box-sizing:border-box;padding-top:65.7mm;display:flex;justify-content:center;align-items:flex-start;break-after:page;page-break-after:always}html.ios .inTr{padding-top:42mm}.inTr:last-child{break-after:auto;page-break-after:auto}.inTr img{width:128.4mm;height:auto;max-height:256mm}.inTr.the,html.ios .inTr.the{padding-top:19.5mm}.inTr.the img{width:168mm;max-height:none}.inTr.the5{padding-top:6.4mm}html.ios .inTr.the5{padding-top:0}.inTr.the5 img{width:115mm;max-height:none}.inTr.dsl,html.ios .inTr.dsl,.inTr.bm,html.ios .inTr.bm{padding-top:5mm}.inTr.dsl img,.inTr.bm img{width:200mm;max-height:287mm}}
+.bmSo{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0 4px}.bmSo button{width:56px;height:56px;min-height:56px;border-radius:28px;font-size:28px;line-height:1;border:1.5px solid var(--tint);background:var(--card);color:var(--blue)}.bmSo input{width:104px;height:56px;text-align:center;font-size:26px;font-weight:700;border:1.5px solid var(--tint);border-radius:14px;background:var(--card);color:var(--fg);-webkit-appearance:none;appearance:none}.bmNhan{text-align:center;margin-bottom:6px}.bmSo input::-webkit-outer-spin-button,.bmSo input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.bmSo input{-moz-appearance:textfield}
 .vtThe{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;border:1.5px solid var(--tint);border-radius:18px;padding:12px 16px;background:var(--card);color:var(--fg);text-align:left}
 .vtThe .vtIc{width:40px;height:40px;border-radius:20px;background:var(--tint);color:var(--blue);display:grid;place-items:center;flex:none}.vtThe .vtIc svg{width:22px;height:22px}
 .vtTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.vtTx b{font-size:16px;font-weight:600}.vtTx small{font-size:13px;color:var(--muted)}.vtTx small.cu{color:var(--warn);font-weight:600}
@@ -5832,6 +5833,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   var KHONG_IN = document.documentElement.classList.contains('ios') && (navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches));
   function inPdf(urls, kieu) {
     if (kieu === 'dsl') { ccGui(Promise.resolve(urls), 'Danh_sach_di_lam_' + theNgay() + '.pdf', { rong: 200, tren: 5 }, 'dsl'); return; }
+    if (kieu === 'bm') { ccGui(Promise.resolve(urls), 'Bao_mat_' + urls.length + '_to_' + theNgay() + '.pdf', { rong: 200, tren: 5 }, 'bm'); return; }   // b324
     var the = kieu === 'the' || kieu === 'the5', a5 = kieu === 'the5';
     ccGui(Promise.resolve(urls), the ? 'The_HOJEONG_' + urls.length + '_to_' + theNgay() + (a5 ? '_A5' : '') + '.pdf' : 'CCCD_' + new Date().toISOString().slice(0, 10) + '.pdf',
       the ? (a5 ? { rong: THE_TR5.rong, tren: THE_TR5.tren, kho: 'A5' } : { rong: THE_TR.rong, tren: THE_TR.tren }) : undefined, the ? kieu : 'cc');
@@ -5852,7 +5854,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function inSan(urls, kieu, k, n) {   // trang in chưa dựng sẵn: dựng xong hiện nút In để chạm (cú chạm mới)
     if (KHONG_IN) { inPdf(urls, kieu); return; }
     inDung(urls, kieu, k).then(function () {
-      var sh = moSheet('<h3>Đã sẵn sàng in</h3><div class="meta">' + n + ' tờ ' + (INS.kieu === 'the5' ? 'khổ 5 × 7 inch' : 'A4') + '. Bấm In để mở hộp in' + (INS.kieu === 'dsl' ? ', kiểm tra tên máy in là máy đen trắng' : '') + '.</div>' + ccMay(INS.kieu === 'the' || INS.kieu === 'the5') + '<button class="btn" id="isI">In ' + n + ' tờ</button><button class="btn lk" id="isK">Thôi</button>');
+      var sh = moSheet('<h3>Đã sẵn sàng in</h3><div class="meta">' + n + ' tờ ' + (INS.kieu === 'the5' ? 'khổ 5 × 7 inch' : 'A4') + '. Bấm In để mở hộp in' + (INS.kieu === 'dsl' || INS.kieu === 'bm' ? ', kiểm tra tên máy in là máy đen trắng' : '') + '.</div>' + ccMay(INS.kieu === 'the' || INS.kieu === 'the5') + '<button class="btn" id="isI">In ' + n + ' tờ</button><button class="btn lk" id="isK">Thôi</button>');
       sh.querySelector('#isI').onclick = function () { sh.remove(); inGoi(); };
       sh.querySelector('#isK').onclick = function () { sh.remove(); };
     });
@@ -5877,13 +5879,16 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     them('%PDF-1.4\n%\xC2\xB5\xC2\xB6\n');
     obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
     obj(2, '<< /Type /Pages /Count ' + ds.length + ' /Kids [' + ds.map(function (x, i) { return (3 + i * 3) + ' 0 R'; }).join(' ') + '] >>');
+    var dau = [];   // b324: nhiều trang cùng 1 ảnh (in nhiều tờ bảo mật) -> ảnh chỉ nhúng 1 lần, các trang sau trỏ về
+    ds.forEach(function (x, i) { var j = -1; for (var k = 0; k < i; k++) if (ds[k].b === x.b) { j = k; break; } dau[i] = j; });
     ds.forEach(function (x, i) {
       var PW = bo && bo.kho === 'A5' ? 360 : 595.28, PH = bo && bo.kho === 'A5' ? 504 : 841.89;   // thẻ A5: trang 5 × 7 inch; A4 210 × 297 mm
       var p = 3 + i * 3, W = ((bo && bo.rong) || 128.4) * 72 / 25.4, H = W * x.h / x.w, X = (PW - W) / 2, Y = bo && bo.tren ? PH - bo.tren * 72 / 25.4 - H : (PH - H) / 2;   // CCCD: giữa tờ
       if (Y < 0) { H = PH - 40; W = H * x.w / x.h; X = (PW - W) / 2; Y = 20; }
-      obj(p, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /I0 ' + (p + 2) + ' 0 R >> >> /Contents ' + (p + 1) + ' 0 R >>');
+      obj(p, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /I0 ' + (dau[i] >= 0 ? 3 + dau[i] * 3 + 2 : p + 2) + ' 0 R >> >> /Contents ' + (p + 1) + ' 0 R >>');
       var c = 'q ' + W.toFixed(2) + ' 0 0 ' + H.toFixed(2) + ' ' + X.toFixed(2) + ' ' + Y.toFixed(2) + ' cm /I0 Do Q';
       obj(p + 1, '<< /Length ' + c.length + ' >>\nstream\n' + c + '\nendstream');
+      if (dau[i] >= 0) { obj(p + 2, 'null'); return; }
       off[p + 2] = len; them((p + 2) + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + x.w + ' /Height ' + x.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + x.b.length + ' >>\nstream\n');
       them(x.b); them('\nendstream\nendobj\n');
     });
@@ -6309,8 +6314,10 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     return 'CCCD_' + (t || x.so || 'nguoi') + '_' + ng + '.pdf';
   }
   function ccPdfTao(urls, bo) {   // ảnh JPEG -> Blob PDF (mỗi người 1 trang A4 như bản in)
+    var da = {};   // b324: cùng 1 ảnh nhiều lần chỉ giải mã 1 lần (cùng mảng byte)
     return Promise.all(urls.map(function (u) {
-      return new Promise(function (ok, hong) {
+      if (da[u]) return da[u];
+      return da[u] = new Promise(function (ok, hong) {
         var im = new Image(); im.onload = function () {
           var b = atob(u.split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
           ok({ b: a, w: im.naturalWidth, h: im.naturalHeight });
@@ -6325,7 +6332,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       var mb = o.bl.size / 1048576, f = null;
       try { f = new File([o.bl], ten, { type: 'application/pdf' }); } catch (e) { }
       var cl = o.n + ' trang · ' + (mb < 1 ? Math.max(1, Math.round(mb * 1024)) + ' KB' : mb.toFixed(1).replace('.', ',') + ' MB');
-      var sh = inK ? moSheet('<h3>' + (inK === 'cc' ? 'In CCCD' : inK === 'dsl' ? 'In danh sách đi làm' : 'In thẻ HOJEONG') + '</h3><div class="meta">' + cl + '</div>' + ccMay(inK === 'the' || inK === 'the5') +
+      var sh = inK ? moSheet('<h3>' + (inK === 'cc' ? 'In CCCD' : inK === 'dsl' ? 'In danh sách đi làm' : inK === 'bm' ? 'In tờ bảo mật' : 'In thẻ HOJEONG') + '</h3><div class="meta">' + cl + '</div>' + ccMay(inK === 'the' || inK === 'the5') +
         '<div class="meta">Bấm In, trong bảng hiện ra chọn <b>In</b>, rồi chọn đúng máy in và khổ giấy như dòng trên.</div><button class="btn" id="gP">In</button><button class="btn lk" id="gK">Thôi</button>') :
         moSheet('<h3>PDF sẵn sàng</h3><div class="meta">' + esc(ten) + ' · ' + cl + '</div>' +
         (mb > 20 ? '<div class="note warn">File lớn, gửi email có thể bị chặn (thường giới hạn 25 MB). Nên chia làm nhiều lượt ít người hơn.</div>' : '') +
@@ -8515,11 +8522,47 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var g = dkGtDs(cty, ngay, ca), n = g.ds.length;
     var inCc = g.tt.inCc || [], nMoi = g.ds.filter(dkmMoi).length;
     return '<div class="dkGt"><div class="dkGtT">Giấy tờ cho người đi làm</div>' +
-      (n ? '<button class="btn ghost" data-gt="cc">In CCCD · ' + n + ' người</button>' : '') + '<button class="btn ghost" data-gt="the">In thẻ ra vào' + (nMoi ? ' · ' + nMoi + ' người mới' : '') + '</button>' +
+      (n ? '<button class="btn ghost" data-gt="cc">In CCCD · ' + n + ' người</button>' : '') + '<button class="btn ghost" data-gt="the">In thẻ ra vào' + (nMoi ? ' · ' + nMoi + ' người mới' : '') + '</button><button class="btn ghost" data-gt="bm">In Bảo mật</button>' +
       (g.tt.inLuc ? '<div class="meta cau">' + esc('Đã in CCCD ' + inCc.length + ' người lúc ' + g.tt.inLuc + '.') + '</div>' : '') + '</div>';
   }
   function dkGtNoi(root, cty, ngay, ca) { (root || document).querySelectorAll('[data-gt]').forEach(function (b) { b.onclick = function () { dkGtMo(b.getAttribute('data-gt'), cty, ngay, ca); }; }); }
+  // ---- b324 (anh Mạnh 04/12): nút In Bảo mật – tờ cam kết bảo mật SEV in trắng, chọn số tờ tuỳ ý (in trước được), không theo số người ----
+  var BMI = { anh: null, p: null };
+  function bmTai() {   // ảnh A4 của tờ bảo mật từ Drive (qua máy chủ, phải đăng nhập); nhớ trong lượt dùng
+    if (BMI.anh) return Promise.resolve(BMI.anh);
+    if (BMI.p) return BMI.p;
+    BMI.p = apiT({ v: 'bmLay' }).then(function (o) {
+      BMI.p = null;
+      if (!o || !o.anh) throw new Error((o && o.loi) || 'Chưa tải được tờ bảo mật.');
+      return (BMI.anh = o.anh);
+    }, function (e) { BMI.p = null; throw e; });
+    return BMI.p;
+  }
+  function bmMo() {
+    var n = 1; try { n = Math.min(100, Math.max(1, parseInt(localStorage.getItem('vlta_bmN'), 10) || 1)); } catch (e) { }
+    var sh = moSheet('<div class="dkxSh"></div>'), box = sh.querySelector('.dkxSh');
+    box.innerHTML = '<h3>In tờ bảo mật</h3><div class="meta cau">' + yDong(['Cam kết bảo mật dự án SEV, in tờ trắng.', 'Người đi làm tự điền họ tên, CCCD, ngày và ký.']) + '</div>' +
+      '<div class="bmSo"><button id="bmT" aria-label="Bớt 1 tờ">−</button><input id="bmN" type="number" inputmode="numeric" min="1" max="100" value="' + n + '"><button id="bmC" aria-label="Thêm 1 tờ">+</button></div>' +
+      '<div class="meta bmNhan">Số tờ cần in (tối đa 100)</div>' + ccMay(0) + '<div id="bmLoi"></div>' +
+      '<button class="btn" id="bmIn" disabled>Đang tải tờ bảo mật…</button><button class="btn lk" id="bmTh">Thôi</button>';
+    var ip = box.querySelector('#bmN'), bi = box.querySelector('#bmIn');
+    function so() { var v = parseInt(ip.value, 10); return v >= 1 ? Math.min(100, v) : 1; }
+    function ve() { bi.textContent = BMI.anh ? 'In ' + so() + ' tờ' : 'Đang tải tờ bảo mật…'; bi.disabled = !BMI.anh; }
+    function dat(v) { ip.value = Math.min(100, Math.max(1, v)); ve(); }
+    box.querySelector('#bmT').onclick = function () { dat(so() - 1); };
+    box.querySelector('#bmC').onclick = function () { dat(so() + 1); };
+    ip.oninput = ve; ip.onblur = function () { dat(so()); };
+    box.querySelector('#bmTh').onclick = function () { sh.remove(); };
+    bi.onclick = function () {
+      var k = so(), urls = []; if (!BMI.anh) return;
+      try { localStorage.setItem('vlta_bmN', String(k)); } catch (e) { }
+      for (var i = 0; i < k; i++) urls.push(BMI.anh);
+      sh.remove(); inSan(urls, 'bm', 'bm#' + k + '#' + Date.now(), k);
+    };
+    bmTai().then(ve, function (e) { box.querySelector('#bmLoi').innerHTML = '<div class="note warn cau">' + esc(e.message) + '</div>'; bi.textContent = 'Chưa có tờ để in'; });
+  }
   function dkGtMo(kieu, cty, ngay, ca) {   // hộp chọn người: mặc định tích người mới chưa in
+    if (kieu === 'bm') { bmMo(); return; }
     if (kieu === 'the') theLsTai();
     var g = dkGtDs(cty, ngay, ca), inCc = g.tt.inCc || [];
     var ds = g.ds.map(function (x) {
@@ -9160,6 +9203,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 324, ds: [{ i: '📄', t: 'In tờ bảo mật', m: 'Tờ cam kết bảo mật SEV in trắng, chọn số tờ tuỳ ý, in trước được. Đối tác → HOJEONG → Đăng ký đi làm → nút In Bảo mật → chọn số tờ → In.' }] },
     { so: 322, ds: [{ i: '🪪', t: 'Ảnh CCCD cắt sát mép', m: 'Ảnh đã cắt sẵn sát mép thẻ nay được Claude hỗ trợ tách bình thường.' }] },
     { so: 321, ds: [{ i: '🤖', t: 'Claude hỗ trợ tách CCCD', m: 'Khi máy tự tách không được, app nhờ Claude xem ảnh (có cả ảnh 2 mặt), bắt đầu bằng mô hình rẻ rồi mới đến mô hình mạnh.' }] },
     { so: 320, ds: [{ i: '🪪', t: 'Ảnh VNeID đủ 2 mặt', m: 'Ảnh chụp màn hình VNeID có cả mặt trước và mặt sau, kể cả ảnh đã cắt gọn, nay app tách đủ 2 mặt thay vì chỉ nhận mặt trước.' }] },
