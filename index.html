@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 320, luc: "04/12 17:30" };</script>
+<script>window.PB = { so: 321, luc: "04/12 17:50" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -5390,19 +5390,51 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     g.putImageData(im, 0, 0); return c.toDataURL('image/jpeg', 0.8);
   }
   function ccNho(cv, w) { var c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * cv.height / cv.width); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.8); }
-  // 29/11 (b300): ảnh máy cắt chưa đạt -> nhờ Claude chỉ 4 góc thẻ, máy tự căn lại theo thẻ mẫu và đo chuẩn như cũ.
-  // Đạt -> trả kết quả mới; không đạt / chưa có khoá Claude -> null (vẫn kéo tay, 4 góc đặt sẵn theo Claude nếu có: f.qAi)
-  function ccAiCuu(f, cv) {
-    cv = cv || f.cv;
-    if (!f || !cv || !(f.kem && f.kem.length) || f.vn || XNHU) return Promise.resolve(null);
+  // 29/11 (b300) + 04/12 (b321): ảnh máy cắt chưa đạt -> nhờ Claude xem ảnh có 1 hay 2 thẻ và chỉ 4 góc từng thẻ; máy căn lại theo thẻ mẫu và đo chuẩn như cũ.
+  // Thử mô hình nhỏ (Haiku) trước; máy đo không đạt mới hỏi mô hình mạnh (Sonnet). Kết quả: { hai: [r1, r2] } (2 mặt đã đo đạt, đúng 1 trước + 1 sau) | { mot: r } | null (vẫn kéo tay, 4 góc đặt sẵn theo Claude nếu có: f.qAi)
+  function ccAiTim(cv, f) {
+    if (!cv || XNHU) return Promise.resolve(null);
     var k = Math.min(1, 1024 / Math.max(cv.width, cv.height)), c = document.createElement('canvas');
     c.width = Math.round(cv.width * k); c.height = Math.round(cv.height * k); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height);
-    return apiT({ v: 'aiGoc', anh: c.toDataURL('image/jpeg', 0.85), lang: 1 }).then(function (o) {
-      if (!o || !o.q) return null;
-      var g = o.q.map(function (p) { return [p[0] * cv.width, p[1] * cv.height]; }); f.qAi = g;
-      var r = null; try { r = CC.xuLyAi(cv, g); } catch (e) { r = null; }
-      if (!r) return null; r.cv = cv; return r;
-    }, function () { return null; });
+    var anh = c.toDataURL('image/jpeg', 0.85);
+    function goc(t) { return t.q.map(function (p) { return [p[0] * cv.width, p[1] * cv.height]; }); }
+    function xet(o) {
+      var the = o && o.the; if (!the || !the.length || o.soThe > 2) return null;
+      var rs = the.map(function (t) { var r = null; try { r = CC.xuLyAi(cv, goc(t)); } catch (e) { r = null; } if (r) r.cv = cv; return r; });
+      if (the.length === 2) {
+        if (!rs[0] || !rs[1] || [rs[0].mat, rs[1].mat].sort().join() !== 'sau,truoc') return null;   // phải đúng 1 mặt trước + 1 mặt sau
+        if (o.manHinh) rs.forEach(function (r) { r.vn = 1; });   // ảnh chụp màn hình VNeID: giữ nguyên màu như bộ tách VNeID
+        return { hai: rs };
+      }
+      return rs[0] ? { mot: rs[0] } : null;
+    }
+    function hoi(mh) {
+      return apiT({ v: 'aiGoc', anh: anh, mh: mh, lang: 1 }).then(function (o) {
+        if (!o || o.khong) return { dung: 1 };   // chưa có khoá / Claude tạm dừng: khỏi hỏi thêm
+        if (f && o.q && o.soThe === 1) f.qAi = goc({ q: o.q });
+        return { kq: o.loi ? null : xet(o) };
+      }, function () { return { dung: 1 }; });
+    }
+    return hoi('nhe').then(function (a) { if (a.dung) return null; if (a.kq) return a.kq; return hoi('manh').then(function (b) { return b.kq || null; }); });
+  }
+  function ccAiCuu(f, cv) {   // 1 thẻ: ảnh máy cắt chưa đạt -> Claude tìm khung
+    cv = cv || f.cv;
+    if (!f || !cv || !(f.kem && f.kem.length) || f.vn || XNHU) return Promise.resolve(null);
+    return ccAiTim(cv, f).then(function (res) { return res && res.mot ? res.mot : null; });
+  }
+  function ccAiHai(cv) { return ccAiTim(cv).then(function (res) { return res && res.hai ? res.hai : null; }); }   // ảnh có cả 2 mặt (vd chụp màn hình VNeID kiểu lạ máy chưa tách được)
+  function ccHaiTuAi(cvs, ds, chiKem) {   // chọn 1 ảnh mà ra 1 mặt: hỏi Claude xem ảnh có đủ 2 mặt không (chiKem: chỉ khi máy cắt chưa chuẩn)
+    if (cvs.length !== 1 || ds.length !== 1 || !ds[0].cv) return Promise.resolve(ds);
+    if (chiKem && !(ds[0].kem && ds[0].kem.length)) return Promise.resolve(ds);
+    ccXl('Đang nhờ Claude xem ảnh có đủ 2 mặt thẻ không…');
+    return ccAiHai(ds[0].cv).then(function (rs) { ccXl(''); return rs || ds; });
+  }
+  function ccTachHai(x, rs, file) {   // tab CCCD: 1 dòng chờ xử lý hoá ra ảnh 2 mặt -> tách thành 2 dòng cùng 1 người
+    var y = { id: ++ccId, v: 0, file: file, doc: 'cho', tam: '', docSan: null };
+    ccDat(x, rs[0]); ccDat(y, rs[1]);
+    [[x, rs[0]], [y, rs[1]]].forEach(function (z) { z[0].aiSua = 1; z[0].choDuyet = z[1].choDuyet ? 1 : 0; z[0].sua = z[1].sua; z[0].tay = 1; z[0].ro = true; if (z[1].vn) z[0].chinh = { sang: 50, tp: 50, net: 50, nguyen: 1 }; });
+    x.cap = y.id; y.cap = x.id; x.gocDoc = null;
+    CCS.ds.push(y); if (!x.so) ccDocThem(x); if (!y.so) ccDocThem(y);
   }
   function ccTachVN(cv) {   // 03/11: ảnh chụp màn hình VNeID -> từng mặt (cắt đúng khung thẻ); ảnh thường -> [xuLy cả ảnh]
     var q = null; try { q = CC.tachVN(cv); } catch (e) { q = null; }
@@ -5422,7 +5454,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       setTimeout(function () {
         ccMo(files[i]).then(function (cv) {
           var ds0 = ccTachVN(cv), xs = ds0.map(function (r, j) { var x = { id: ++ccId, v: 0, file: files[i], doc: 'cho', tam: j ? '' : files[i].tamId || '', docSan: files[i].docSan && files[i].docSan.so ? files[i].docSan : null }; ccDat(x, r); if (r.vn) x.chinh = { sang: 50, tp: 50, net: 50, nguyen: 1 }; if (r.kem && r.kem.length && ds0.length === 1) x.gocDoc = ccGocDoc(cv); return x; }); xs.forEach(function (x, j) { var r0 = ds0[j]; if (!(r0.kem && r0.kem.length) || r0.vn) return; var v0 = x.v; x.aiDang = 1;   // 29/11 (b300): khung chưa chuẩn -> Claude tìm khung, đạt thì thay ngay
-            ccAiCuu(r0, cv).then(function (r2) { x.aiDang = 0; if (r0.qAi) x.qAi = r0.qAi; if (r2 && x.v === v0) { ccDat(x, r2); x.aiSua = 1; x.choDuyet = r2.choDuyet ? 1 : 0; x.sua = r2.sua; if (!x.so) ccDocThem(x); } ccVe(); }); });   // 27/11: khung cắt chưa chuẩn -> giữ bản nhẹ ảnh gốc để đọc lại số khi ảnh cắt không ra số
+            (ds0.length === 1 ? ccAiTim(cv, r0) : ccAiCuu(r0, cv).then(function (z) { return z ? { mot: z } : null; })).then(function (res) { x.aiDang = 0; if (r0.qAi) x.qAi = r0.qAi; var r2 = res && res.mot; if (res && res.hai && x.v === v0) { ccTachHai(x, res.hai, files[i]); ccVe(); return; } if (r2 && x.v === v0) { ccDat(x, r2); x.aiSua = 1; x.choDuyet = r2.choDuyet ? 1 : 0; x.sua = r2.sua; if (!x.so) ccDocThem(x); } ccVe(); }); });   // 27/11: khung cắt chưa chuẩn -> giữ bản nhẹ ảnh gốc để đọc lại số khi ảnh cắt không ra số
           if (xs.length === 2) { xs[0].cap = xs[1].id; xs[1].cap = xs[0].id; xs.forEach(function (x) { x.tay = 1; x.ro = true; }); if (xs[0].mat === xs[1].mat) { xs[0].mat = 'truoc'; xs[1].mat = 'sau'; } }   // 2 mặt cùng 1 ảnh VNeID = 1 người
           xs.forEach(function (x) { CCS.ds.push(x); moi.push(x); }); buoc(i + 1);
         }, function () { loi++; buoc(i + 1); });
@@ -8604,7 +8636,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
             if (vn && vn.length === 2) vn.forEach(function (q) { var r = CC.xuLy(cv, q); r.cv = cv; ds.push(r); });
             else { var r = CC.xuLy(cv); r.cv = cv; ds.push(r); }
           });
-        }, Promise.resolve()).then(function () { ccXl(''); return ds; });
+        }, Promise.resolve()).then(function () { ccXl(''); return ccHaiTuAi(cvs, ds, !!moi); });
       }).then(function (ds) {
         if (moi && ds.length === 1 && ds[0].mat !== 'sau') { mat = ds; throw { motMat: 1 }; }   // b268: chỉ có mặt trước -> làm thẻ, chưa lưu kho
         if (ds.length !== 2) throw new Error(ds.length < 2 ? 'Mới có 1 mặt thẻ – chọn cùng lúc 2 ảnh 2 mặt (hoặc 1 ảnh VNeID đủ 2 mặt).' : 'Chọn ra ' + ds.length + ' mặt thẻ – chỉ chọn 2 mặt của 1 người.');
@@ -9138,6 +9170,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 321, ds: [{ i: '🤖', t: 'Claude hỗ trợ tách CCCD', m: 'Khi máy tự tách không được, app nhờ Claude xem ảnh (có cả ảnh 2 mặt), bắt đầu bằng mô hình rẻ rồi mới đến mô hình mạnh.' }] },
     { so: 320, ds: [{ i: '🪪', t: 'Ảnh VNeID đủ 2 mặt', m: 'Ảnh chụp màn hình VNeID có cả mặt trước và mặt sau, kể cả ảnh đã cắt gọn, nay app tách đủ 2 mặt thay vì chỉ nhận mặt trước.' }] },
     { so: 319, ds: [{ i: '📍', t: 'Vị trí trên tờ tăng ca', m: 'Danh sách tăng ca 30 phút trưa ghi rõ tờ nào, STT số mấy và có nút Xem trên ảnh tô đỏ đúng dòng người của Tâm An.' }] },
     { so: 318, ds: [{ i: '🌧️', t: 'Thời tiết giờ đi làm', m: 'Trang Đối tác có dự báo thời tiết lúc công nhân đi làm hôm nay và ngày mai. Trời mưa, giông hoặc rét thì có cảnh báo và nút chép lời nhắc gửi lao động.' }] },
@@ -15424,7 +15457,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
             if (vn && vn.length === 2) vn.forEach(function (q) { var r = CC.xuLy(cv, q); r.cv = cv; ds.push(r); });
             else { var r = CC.xuLy(cv); r.cv = cv; ds.push(r); }
           });
-        }, Promise.resolve()).then(function () { ccXl(''); return ds; });
+        }, Promise.resolve()).then(function () { ccXl(''); return ccHaiTuAi(cvs, ds, false); });
       }).then(function (ds) {
         if (ds.length !== 2) throw new Error(ds.length < 2 ? 'Mới có 1 mặt thẻ – chọn cùng lúc 2 ảnh 2 mặt (hoặc 1 ảnh VNeID đủ 2 mặt).' : 'Chọn ra ' + ds.length + ' mặt thẻ – chỉ chọn 2 mặt của 1 người.');
         if (ds[0].mat === 'sau' && ds[1].mat !== 'sau') ds.reverse();
