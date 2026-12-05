@@ -9203,6 +9203,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 325, ds: [{ i: '⏱', t: 'Giữ kết quả dò tăng ca', m: 'Lỡ bấm ra ngoài hộp Tăng ca 30 phút trưa thì danh sách đã dò vẫn còn: mở lại mục là thấy ngay để duyệt tiếp, giữ trong 24 giờ. Đang đọc ảnh mà đóng hộp thì máy vẫn đọc tiếp.' }] },
     { so: 324, ds: [{ i: '📄', t: 'In tờ bảo mật', m: 'Tờ cam kết bảo mật SEV in trắng, chọn số tờ tuỳ ý, in trước được. Đối tác → HOJEONG → Đăng ký đi làm → nút In Bảo mật → chọn số tờ → In.' }] },
     { so: 322, ds: [{ i: '🪪', t: 'Ảnh CCCD cắt sát mép', m: 'Ảnh đã cắt sẵn sát mép thẻ nay được Claude hỗ trợ tách bình thường.' }] },
     { so: 321, ds: [{ i: '🤖', t: 'Claude hỗ trợ tách CCCD', m: 'Khi máy tự tách không được, app nhờ Claude xem ảnh (có cả ảnh 2 mặt), bắt đầu bằng mô hình rẻ rồi mới đến mô hình mạnh.' }] },
@@ -11346,9 +11347,15 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   // ---------- b315 (03/12, anh Mạnh): TĂNG CA 30 PHÚT TRƯA HOJEONG – ảnh đơn tăng ca ký tay -> Claude đọc, máy lọc người Tâm An đã ký, sale bỏ tích người không duyệt -> máy cộng vào bảng công ----------
   var TCT = { sh: null, d: null, kq: null, dang: '' };
   var ICON_TCT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>';
-  function tctTheHtml() { return '<button class="it v7ro" id="moTCT"><span class="v7ti">' + ICON_TCT + '</span><div><div class="nm" style="font-weight:600">Tăng ca 30 phút trưa</div><div class="sub">Đọc ảnh đơn tăng ca HOJEONG gửi</div></div><i class="v7ch" aria-hidden="true">›</i></button>'; }
+  function tctTheHtml() { return '<button class="it v7ro" id="moTCT"><span class="v7ti">' + ICON_TCT + '</span><div><div class="nm" style="font-weight:600">Tăng ca 30 phút trưa</div><div class="sub">' + (function () { var d = TCT.d || tctNap(); return TCT.dang ? 'Đang đọc ảnh đơn tăng ca…' : d ? 'Có kết quả dò chưa duyệt · ' + (d.ds || []).length + ' người' : 'Đọc ảnh đơn tăng ca HOJEONG gửi'; })() + '</div></div><i class="v7ch" aria-hidden="true">›</i></button>'; }
+  // b325 (anh 05/12): bấm ra ngoài hộp là mất danh sách đã dò -> giữ kết quả chưa duyệt (trong máy + lưu máy 24 giờ), mở lại là thấy ngay
+  var TCT_LUU = 'vlta_tct_kq1';
+  function tctLuu() { try { if (TCT.d) localStorage.setItem(TCT_LUU, JSON.stringify({ t: Date.now(), d: TCT.d })); else localStorage.removeItem(TCT_LUU); } catch (e) { } }
+  function tctNap() { try { var o = JSON.parse(localStorage.getItem(TCT_LUU) || 'null'); if (o && o.d && Date.now() - o.t < 864e5) return o.d; localStorage.removeItem(TCT_LUU); } catch (e) { } return null; }
+  function tctXoaLuu() { TCT.d = null; TCT.anh = {}; tctLuu(); }
   function tctMo() {
-    TCT.d = null; TCT.kq = null; TCT.dang = ''; TCT.anh = {};
+    if (TCT.kq) { TCT.kq = null; tctXoaLuu(); }   // lượt trước đã ghi xong -> mở mới
+    if (!TCT.d && !TCT.dang) { TCT.d = tctNap(); if (!TCT.d) TCT.anh = {}; }
     if (TCT.sh) TCT.sh.remove();
     TCT.sh = moSheet('<div id="tctNd"></div>');
     TCT.sh.firstChild.classList.add('bca-k');
@@ -11386,7 +11393,9 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       return;
     }
     var d = TCT.d, ds = d.ds.filter(function (x) { return !x.khoa; }), chon = ds.filter(function (x) { return x.chon; }).length, bo = ds.length - chon, cn = d.choNgay || [];
+    tctLuu();
     var dau = [d.ds.length ? d.ds.length + ' người của Tâm An đã ký tên trên đơn.' : cn.length ? 'Chọn ngày cho các tờ bên dưới để máy lọc người của Tâm An.' : 'Không có người nào của Tâm An đã ký tên trong các ảnh này.'];
+    if (d.luc) { var lc = new Date(d.luc); dau.unshift('Kết quả dò lúc ' + ('0' + lc.getHours()).slice(-2) + ':' + ('0' + lc.getMinutes()).slice(-2) + ' ngày ' + ('0' + lc.getDate()).slice(-2) + '/' + ('0' + (lc.getMonth() + 1)).slice(-2) + ', chưa duyệt.'); }
     if (d.ngoai) dau.push('Đã bỏ qua ' + d.ngoai + ' người của nhà thầu khác.');
     if (d.trung) dau.push(d.trung + ' dòng trùng (cùng người, cùng ngày) chỉ tính 1 lần.');
     h += '<div class="meta cau">' + yDong(dau.map(esc)) + '</div>';
@@ -11411,7 +11420,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       el.querySelector('.tct-dung').onclick = function () { tctChonNgay(g, el.querySelector('input').value); };
       el.querySelector('.tct-bo').onclick = function () { d.choNgay = cn.filter(function (y) { return y !== g; }); tctVe(); };
     });
-    document.getElementById('tctLai').onclick = function () { TCT.d = null; TCT.anh = {}; tctVe(); };
+    document.getElementById('tctLai').onclick = function () { tctXoaLuu(); tctVe(); };
     nd.querySelectorAll('.tct-xem').forEach(function (el) { el.onclick = function () { tctXem(+el.getAttribute('data-a'), el.getAttribute('data-k') || ''); }; });
     var g = document.getElementById('tctGhi'); if (g) g.onclick = tctGhi;
   }
@@ -11541,7 +11550,9 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         if (k >= n) {
           TCT.dang = '';
           gop.ds.sort(function (a, b) { return a.s - b.s || (a.ten < b.ten ? -1 : a.ten > b.ten ? 1 : 0); });
-          TCT.d = gop; tctVe(); return;
+          gop.luc = Date.now(); TCT.d = gop; tctLuu(); tctVe();
+          if (!document.getElementById('tctNd')) toast('Đã đọc xong đơn tăng ca. Mở mục Tăng ca 30 phút trưa để duyệt.');
+          return;
         }
         var phan = ds.slice(k * LUOT, (k + 1) * LUOT);
         TCT.dang = 'Đang đọc ' + ds.length + ' ảnh đơn tăng ca' + (n > 1 ? ' · lượt ' + (k + 1) + '/' + n : '') + '… (khoảng 1 phút mỗi lượt)'; tctVe();
@@ -11562,7 +11573,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     apiT({ v: 'tctGhi', cty: 'HOJEONG', luot: d.luot, ds: ds, lang: 1 }).then(function (o) {
       TCT.dang = '';
       if (!o || o.loi && !o.ok) { tctVe(); toastLoi((o && o.loi) || 'Chưa ghi được.'); return; }
-      TCT.kq = o; tctVe();
+      TCT.kq = o; TCT.d = null; tctLuu(); tctVe();
     }, function (e) { TCT.dang = ''; tctVe(); toastLoi(e.message + ' Mở trang Tăng ca 30P trưa trong file nhập liệu để xem đã ghi chưa rồi mới ghi lại.'); });
   }
   function moUTTuDs() { S.utQ = ''; moUT(); }
