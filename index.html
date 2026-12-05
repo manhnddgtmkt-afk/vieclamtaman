@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 327, luc: "05/12 11:37" };</script>
+<script>window.PB = { so: 328, luc: "05/12 12:02" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -6870,18 +6870,35 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       var g = theMaDk(e.so);   // b283: người có trên tờ đăng ký HOJEONG -> dùng đúng mã máy chủ đã cấp, không tự sinh số mới (lỗi Vũ Việt Quang 27/11: tờ 44157, thẻ in 44158)
       if (g.ma) { e.ma = g.ma; e.maTay = 1; dang[e.ma] = 1; return; }
       if (g.co && Date.now() - (e.choMa || (e.choMa = Date.now())) < 90000) return;   // máy chủ đang cấp mã -> chờ, không đoán số; b285: quá 90 giây (ca đã xuất từ trước, máy chủ không cấp) thì điền số như cũ
+      if (!g.co && /^\d{12}$/.test(theSo(e)) && !e.svLoi && Date.now() - (e.choMa || (e.choMa = Date.now())) < 90000) { theCapMaGoi(); return; }   // b328 (anh 05/12): thẻ in riêng -> máy chủ cấp mã (người đã chấm công giữ mã cũ, người bùng mã mới), không tự đoán số
       delete e.choMa;
       var m = kho.shift();
       if (!m) { while (dang[String(nx)] || D[String(nx)]) nx++; m = String(nx++); }
       e.ma = m; e.maGY = kho0.indexOf(m) >= 0 ? 'kho' : 'moi'; dang[m] = 1;
     });
   }
+  function theSo(e) { return String(e.so || (e.p && e.p.so) || '').replace(/\D/g, ''); }   // b328
+  function theCapMaGoi() {   // b328: gom người đang chờ mã (thẻ in riêng, có CCCD) -> 1 lần gọi máy chủ theCapMa
+    if (CCS.capMaDang) return;
+    var cho = theDs().filter(function (e) { return e.chon && !e.ma && e.choMa && !e.svLoi && /^\d{12}$/.test(theSo(e)) && !theMaDk(theSo(e)).co; });
+    if (!cho.length) return;
+    CCS.capMaDang = 1;
+    apiT({ v: 'theCapMa', ds: cho.map(function (e) { return { so: theSo(e), ten: e.ten }; }), im: 1 }).then(function (o) {
+      CCS.capMaDang = 0;
+      var m = {}; ((o && o.ds) || []).forEach(function (x) { m[x.so] = x; });
+      cho.forEach(function (e) { var x = m[theSo(e)]; if (x && x.ma && !e.ma) { e.ma = x.ma; e.maGY = x.loai; e.maSv = 1; delete e.choMa; } else if (!x || !x.ma) e.svLoi = 1; });
+      if (o && o.loi) toastLoi('Chưa cấp được mã thẻ: ' + o.loi);
+      theCapMaVe();
+    }, function () { CCS.capMaDang = 0; cho.forEach(function (e) { e.svLoi = 1; }); theCapMaVe(); });
+  }
+  function theCapMaVe() { var ae = document.activeElement; if (S.tab === 'cc' && CCS.theMo && !document.querySelector('.sheet') && !(ae && /INPUT|TEXTAREA/.test(ae.tagName))) ccVe(); }   // b328: như theMaTai, không vẽ lại khi đang gõ
   function theMaGhiChu(e) {   // dòng nhỏ dưới ô mã
     var D = (CCS.maThe && CCS.maThe.dung) || {}, d = e.ma ? D[e.ma] : null;
-    if (e.choMa && !e.ma && Date.now() - e.choMa < 90000) return '<span class="warn">Đang chờ máy cấp mã theo tờ đăng ký đi làm</span>';   // b283
+    if (e.choMa && !e.ma && Date.now() - e.choMa < 90000) return '<span class="warn">' + (theMaDk(e.so).co ? 'Đang chờ máy cấp mã theo tờ đăng ký đi làm' : 'Đang chờ máy cấp mã…') + '</span>';   // b283; b328 thẻ in riêng
+    if (e.maSv && e.maGY === 'cu') return 'Mã cũ – người này đã đi làm HOJEONG với mã này';   // b328
     var g = theMaDk(e.so); if (g.ma && e.ma && g.ma !== String(e.ma)) return '<span class="warn">Tờ đăng ký đi làm ghi mã ' + esc(g.ma) + '</span>';
     if (d && d.t && theTenC(d.t) !== theTenC(e.ten)) return '<span class="warn">Mã ' + esc(e.ma) + ' đang là của ' + esc(d.t) + (d.n ? ' (' + esc(d.n) + ')' : '') + '</span>';
-    if (e.maGY) return 'Mã đề xuất' + (e.maGY === 'kho' ? ' – mã cũ in thẻ nhưng người đó không đi làm' : ' – số tiếp theo') + ', sửa được';
+    if (e.maGY) return (e.maSv ? 'Máy cấp mã' : 'Mã đề xuất') + (e.maGY === 'kho' ? ' – mã cũ in thẻ nhưng người đó không đi làm' : ' – số tiếp theo') + ', sửa được';
     return '';
   }
   function theAnhLuu(e) {   // ảnh chân dung đúng tỉ lệ ô ảnh trên thẻ (29,6 × 44,6 mm) -> JPEG 360 × 542
@@ -9214,6 +9231,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 328, ds: [{ i: '🪪', t: 'Mã thẻ in riêng do máy cấp', m: 'In thẻ cho người không có trong danh sách đăng ký thì máy cấp mã. Người đã đi làm HOJEONG giữ mã cũ, người chưa từng đi làm được mã mới.' }] },
     { so: 327, ds: [{ i: '🗂', t: 'Xem lại lượt dò tăng ca', m: 'Mục Tăng ca 30 phút trưa có danh sách các lượt dò trong 7 ngày gần đây, ghi đã duyệt hay chưa. Chạm vào một lượt để mở lại danh sách người và xem ảnh đơn.' }] },
     { so: 326, ds: [{ i: '🖼', t: 'Xem lại ảnh đơn tăng ca', m: 'Mở lại kết quả dò tăng ca sau khi đã tắt app vẫn bấm Xem trên ảnh được: máy tải ảnh đơn đã lưu trên Drive về.' }] },
     { so: 325, ds: [{ i: '⏱', t: 'Giữ kết quả dò tăng ca', m: 'Lỡ bấm ra ngoài hộp Tăng ca 30 phút trưa thì danh sách đã dò vẫn còn: mở lại mục là thấy ngay để duyệt tiếp, giữ trong 24 giờ. Đang đọc ảnh mà đóng hộp thì máy vẫn đọc tiếp.' }] },
