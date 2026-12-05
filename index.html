@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 326, luc: "05/12 11:36" };</script>
+<script>window.PB = { so: 327, luc: "05/12 11:37" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -9214,6 +9214,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 327, ds: [{ i: '🗂', t: 'Xem lại lượt dò tăng ca', m: 'Mục Tăng ca 30 phút trưa có danh sách các lượt dò trong 7 ngày gần đây, ghi đã duyệt hay chưa. Chạm vào một lượt để mở lại danh sách người và xem ảnh đơn.' }] },
     { so: 326, ds: [{ i: '🖼', t: 'Xem lại ảnh đơn tăng ca', m: 'Mở lại kết quả dò tăng ca sau khi đã tắt app vẫn bấm Xem trên ảnh được: máy tải ảnh đơn đã lưu trên Drive về.' }] },
     { so: 325, ds: [{ i: '⏱', t: 'Giữ kết quả dò tăng ca', m: 'Lỡ bấm ra ngoài hộp Tăng ca 30 phút trưa thì danh sách đã dò vẫn còn: mở lại mục là thấy ngay để duyệt tiếp, giữ trong 24 giờ. Đang đọc ảnh mà đóng hộp thì máy vẫn đọc tiếp.' }] },
     { so: 324, ds: [{ i: '📄', t: 'In tờ bảo mật', m: 'Tờ cam kết bảo mật SEV in trắng, chọn số tờ tuỳ ý, in trước được. Đối tác → HOJEONG → Đăng ký đi làm → nút In Bảo mật → chọn số tờ → In.' }] },
@@ -11392,7 +11393,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (!TCT.d) {   // màn đầu: chọn ảnh
       nd.innerHTML = h + '<div class="meta cau">' + yDong(['Chọn ảnh các tờ đơn tăng ca HOJEONG gửi, chọn được nhiều ảnh cùng lúc.', 'Máy chỉ lấy người của Tâm An có chữ ký trên đơn.', 'Bỏ tích người không duyệt rồi bấm Duyệt, máy cộng giờ vào bảng công.']) + '</div>' +
         '<button class="btn" id="tctAnh">Chọn ảnh đơn tăng ca</button><input type="file" id="tctF" accept="image/*" multiple hidden>' +
-        '<button class="btn ghost" id="tctDong">Đóng</button>';
+        '<button class="btn ghost" id="tctDong">Đóng</button>' +
+        '<div class="bca-sec">Các lượt dò 7 ngày gần đây</div><div id="tctLs"><div class="sk" style="height:56px"></div></div>';   // b327
       var f = document.getElementById('tctF');
       document.getElementById('tctAnh').onclick = function () { f.click(); };
       f.onchange = function () {
@@ -11402,12 +11404,13 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         tctDocAnh(ds);
       };
       document.getElementById('tctDong').onclick = function () { TCT.sh.remove(); };
+      tctLsTai();
       return;
     }
     var d = TCT.d, ds = d.ds.filter(function (x) { return !x.khoa; }), chon = ds.filter(function (x) { return x.chon; }).length, bo = ds.length - chon, cn = d.choNgay || [];
     tctLuu();
     var dau = [d.ds.length ? d.ds.length + ' người của Tâm An đã ký tên trên đơn.' : cn.length ? 'Chọn ngày cho các tờ bên dưới để máy lọc người của Tâm An.' : 'Không có người nào của Tâm An đã ký tên trong các ảnh này.'];
-    if (d.luc) { var lc = new Date(d.luc); dau.unshift('Kết quả dò lúc ' + ('0' + lc.getHours()).slice(-2) + ':' + ('0' + lc.getMinutes()).slice(-2) + ' ngày ' + ('0' + lc.getDate()).slice(-2) + '/' + ('0' + (lc.getMonth() + 1)).slice(-2) + ', chưa duyệt.'); }
+    if (d.luc) dau.unshift('Kết quả dò lúc ' + tctGio(d.luc) + (d.duyetLuc ? ', đã duyệt lúc ' + tctGio(d.duyetLuc) + (d.duyetAi ? ' (' + d.duyetAi + ')' : '') + '. Duyệt lại không bị cộng trùng.' : ', chưa duyệt.'));
     if (d.ngoai) dau.push('Đã bỏ qua ' + d.ngoai + ' người của nhà thầu khác.');
     if (d.trung) dau.push(d.trung + ' dòng trùng (cùng người, cùng ngày) chỉ tính 1 lần.');
     h += '<div class="meta cau">' + yDong(dau.map(esc)) + '</div>';
@@ -11457,6 +11460,34 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     (d.ds || []).forEach(function (x) { (x.noi || []).forEach(function (n) { if (n.a === a && n.vt) ra.push({ vt: n.vt, nhan: (n.stt ? n.stt + ' · ' : '') + hoaDau(x.ten), chon: !!x.chon && !x.khoa, k: x.k }); }); });
     (d.choNgay || []).forEach(function (g) { if (g.a === a) (g.dong || []).forEach(function (y) { if (y.ta && y.vt) ra.push({ vt: y.vt, nhan: (y.stt ? y.stt + ' · ' : '') + hoaDau(y.tenDon || y.maDon), chon: true, k: '' }); }); });
     return ra;
+  }
+  function tctGio(t) { var x = new Date(t); return ('0' + x.getHours()).slice(-2) + ':' + ('0' + x.getMinutes()).slice(-2) + ' ngày ' + ('0' + x.getDate()).slice(-2) + '/' + ('0' + (x.getMonth() + 1)).slice(-2); }
+  function tctLuuMayChu(d, duyet) {   // b327: lưu lượt dò lên Drive để xem lại 7 ngày trên mọi máy (chạy ngầm)
+    if (!d) return;
+    var gui = {}; Object.keys(d).forEach(function (k) { if (k !== 'duyetLuc' && k !== 'duyetAi') gui[k] = d[k]; });
+    apiT({ v: 'tctLuuKq', cty: 'HOJEONG', id: d.kqId || '', d: gui, duyet: duyet ? 1 : 0, lang: 1 }).then(function (o) { if (o && o.id && !duyet && TCT.d === d) { d.kqId = o.id; tctLuu(); } }, function () { });
+  }
+  function tctLsTai() {
+    var el = document.getElementById('tctLs'); if (!el) return;
+    apiT({ v: 'tctLs', cty: 'HOJEONG', lang: 1 }).then(function (o) {
+      el = document.getElementById('tctLs'); if (!el) return;
+      if (!o || o.loi) { el.innerHTML = '<div class="meta cau">' + esc((o && o.loi) || 'Chưa tải được danh sách lượt dò.') + '</div>'; return; }
+      if (!(o.ds || []).length) { el.innerHTML = '<div class="meta cau">Chưa có lượt dò nào trong 7 ngày gần đây.</div>'; return; }
+      el.innerHTML = '<div class="bca-ds">' + o.ds.map(function (x) {
+        return '<div class="bca-r tct-ls" role="button" data-id="' + esc(x.id) + '"><div class="bca-l1"><span class="ten">Dò lúc ' + tctGio(x.luc) + '</span>' +
+          (x.duyet ? '<span class="pill good">Đã duyệt</span>' : '<span class="pill warn">Chưa duyệt</span>') + '</div>' +
+          '<div class="bca-l2"><span class="ten">' + esc(x.n + ' người Tâm An' + (x.cn ? ' · ' + x.cn + ' tờ chưa có ngày' : '') + (x.ai ? ' · ' + x.ai + ' dò' : '') + (x.duyet ? ' · ' + (x.duyetAi || '') + ' duyệt ' + tctGio(x.duyet) : '')) + '</span></div></div>';
+      }).join('') + '</div>';
+      el.querySelectorAll('.tct-ls').forEach(function (r) { r.onclick = function () { tctMoLuot(r.getAttribute('data-id')); }; });
+    }, function (e) { el.innerHTML = '<div class="meta cau">' + esc(e.message) + '</div>'; });
+  }
+  function tctMoLuot(id) {
+    TCT.dang = 'Đang mở lượt dò…'; tctVe();
+    apiT({ v: 'tctKq', cty: 'HOJEONG', id: id, lang: 1 }).then(function (o) {
+      TCT.dang = '';
+      if (!o || o.loi || !o.d) { tctVe(); toastLoi((o && o.loi) || 'Chưa mở được lượt dò.'); return; }
+      TCT.anh = {}; TCT.d = o.d; tctLuu(); tctVe();
+    }, function (e) { TCT.dang = ''; tctVe(); toastLoi(e.message); });
   }
   function tctCoAnh(a) { return !!((TCT.anh && TCT.anh[a]) || (TCT.d && TCT.d.anhId && TCT.d.anhId[a])); }
   function tctXem(a, k) {   // b319: xem tờ đơn, tô đỏ dòng người Tâm An; dòng đang chọn đậm hơn; chụm 2 ngón / chạm đúp để phóng to
@@ -11573,7 +11604,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         if (k >= n) {
           TCT.dang = '';
           gop.ds.sort(function (a, b) { return a.s - b.s || (a.ten < b.ten ? -1 : a.ten > b.ten ? 1 : 0); });
-          gop.luc = Date.now(); TCT.d = gop; tctLuu(); tctVe();
+          gop.luc = Date.now(); TCT.d = gop; tctLuu(); tctVe(); tctLuuMayChu(gop, 0);
           if (!document.getElementById('tctNd')) toast('Đã đọc xong đơn tăng ca. Mở mục Tăng ca 30 phút trưa để duyệt.');
           return;
         }
@@ -11596,7 +11627,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     apiT({ v: 'tctGhi', cty: 'HOJEONG', luot: d.luot, ds: ds, lang: 1 }).then(function (o) {
       TCT.dang = '';
       if (!o || o.loi && !o.ok) { tctVe(); toastLoi((o && o.loi) || 'Chưa ghi được.'); return; }
-      TCT.kq = o; TCT.d = null; tctLuu(); tctVe();
+      tctLuuMayChu(d, 1); TCT.kq = o; TCT.d = null; tctLuu(); tctVe();
     }, function (e) { TCT.dang = ''; tctVe(); toastLoi(e.message + ' Mở trang Tăng ca 30P trưa trong file nhập liệu để xem đã ghi chưa rồi mới ghi lại.'); });
   }
   function moUTTuDs() { S.utQ = ''; moUT(); }
