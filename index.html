@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 325, luc: "05/12 11:26" };</script>
+<script>window.PB = { so: 326, luc: "05/12 11:36" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -9214,6 +9214,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 326, ds: [{ i: '🖼', t: 'Xem lại ảnh đơn tăng ca', m: 'Mở lại kết quả dò tăng ca sau khi đã tắt app vẫn bấm Xem trên ảnh được: máy tải ảnh đơn đã lưu trên Drive về.' }] },
     { so: 325, ds: [{ i: '⏱', t: 'Giữ kết quả dò tăng ca', m: 'Lỡ bấm ra ngoài hộp Tăng ca 30 phút trưa thì danh sách đã dò vẫn còn: mở lại mục là thấy ngay để duyệt tiếp, giữ trong 24 giờ. Đang đọc ảnh mà đóng hộp thì máy vẫn đọc tiếp.' }] },
     { so: 324, ds: [{ i: '📄', t: 'In tờ bảo mật', m: 'Tờ cam kết bảo mật SEV in trắng, chọn số tờ tuỳ ý, in trước được. Đối tác → HOJEONG → Đăng ký đi làm → nút In Bảo mật → chọn số tờ → In.' }] },
     { so: 322, ds: [{ i: '🪪', t: 'Ảnh CCCD cắt sát mép', m: 'Ảnh đã cắt sẵn sát mép thẻ nay được Claude hỗ trợ tách bình thường.' }] },
@@ -11448,7 +11449,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function tctVtHtml(n, k) {   // b319: "01/12 · Sản xuất Molding: CA B · STT 29" + Xem trên ảnh
     var stt = n.stt ? 'STT ' + n.stt : 'STT chưa đọc được';
     var t = String(n.chu || '').split(' · ').filter(function (p) { return !/^STT /.test(p); }).join(' · ');
-    var co = TCT.anh && TCT.anh[n.a];
+    var co = tctCoAnh(n.a);
     return '<div class="tct-vt"><div class="vtc"><div>' + esc(t) + '</div><div><b>' + stt + '</b></div></div>' + (co ? '<a class="link tct-xem" role="button" data-a="' + n.a + '" data-k="' + esc(k) + '">Xem trên ảnh</a>' : '') + '</div>';
   }
   function tctDau(a) {   // các dòng Tâm An trên ảnh a -> [{vt, nhan, chon, k}]
@@ -11457,8 +11458,19 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     (d.choNgay || []).forEach(function (g) { if (g.a === a) (g.dong || []).forEach(function (y) { if (y.ta && y.vt) ra.push({ vt: y.vt, nhan: (y.stt ? y.stt + ' · ' : '') + hoaDau(y.tenDon || y.maDon), chon: true, k: '' }); }); });
     return ra;
   }
+  function tctCoAnh(a) { return !!((TCT.anh && TCT.anh[a]) || (TCT.d && TCT.d.anhId && TCT.d.anhId[a])); }
   function tctXem(a, k) {   // b319: xem tờ đơn, tô đỏ dòng người Tâm An; dòng đang chọn đậm hơn; chụm 2 ngón / chạm đúp để phóng to
-    var src = TCT.anh && TCT.anh[a]; if (!src) { toast('Không còn ảnh trong máy. Chọn lại ảnh để xem.'); return; }
+    var src = TCT.anh && TCT.anh[a];
+    if (!src) {   // b326: máy không còn ảnh (mở lại từ bản lưu) -> tải ảnh đơn đã lưu trên Drive
+      var id = TCT.d && TCT.d.anhId && TCT.d.anhId[a]; if (!id) { toast('Không còn ảnh trong máy. Chọn lại ảnh để xem.'); return; }
+      if (TCT.taiAnh) return; TCT.taiAnh = 1; toast('Đang tải ảnh đơn từ Drive…');
+      apiT({ v: 'tctAnh', cty: 'HOJEONG', id: id, lang: 1 }).then(function (o) {
+        TCT.taiAnh = 0;
+        if (!o || o.loi || !o.anh) { toastLoi((o && o.loi) || 'Chưa tải được ảnh.'); return; }
+        TCT.anh = TCT.anh || {}; TCT.anh[a] = o.anh; tctXem(a, k);
+      }, function (e) { TCT.taiAnh = 0; toastLoi(e.message); });
+      return;
+    }
     var dau = tctDau(a), f = dau.filter(function (m) { return m.k && m.k === k; })[0] || dau[0], ganDung = dau.some(function (m) { return !m.vt.chac; });
     var g = (TCT.d.choNgay || []).filter(function (y) { return y.a === a; })[0], n0 = null;
     (TCT.d.ds || []).some(function (x) { return (x.noi || []).some(function (n) { if (n.a === a) { n0 = n; return true; } }); });
@@ -11533,7 +11545,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function tctNgayHtml(g, i) {   // b317: tờ bị khuất cả ngày in lẫn ngày ở khung ký duyệt -> sale chọn ngày (máy gợi ý theo bảng công)
     var hn = new Date(), max = hn.getFullYear() + '-' + ('0' + (hn.getMonth() + 1)).slice(-2) + '-' + ('0' + hn.getDate()).slice(-2);
     return '<div class="bca-r tct-cn" data-c="' + i + '"><div class="bca-l1"><span class="ten">' + esc(tctTd(g.td, g.trang) || 'Tờ không có tiêu đề') + '</span><span class="pill warn">Chưa có ngày</span></div>' +
-      '<div class="bca-l2"><span class="ten">' + g.n + ' người của Tâm An đã ký tên</span>' + (TCT.anh && TCT.anh[g.a] ? '<a class="link tct-xem" role="button" data-a="' + g.a + '">Xem trên ảnh</a>' : g.url ? '<a class="link" href="' + esc(g.url) + '" target="_blank" rel="noopener">Xem ảnh</a>' : '') + '</div>' +
+      '<div class="bca-l2"><span class="ten">' + g.n + ' người của Tâm An đã ký tên</span>' + (tctCoAnh(g.a) ? '<a class="link tct-xem" role="button" data-a="' + g.a + '">Xem trên ảnh</a>' : g.url ? '<a class="link" href="' + esc(g.url) + '" target="_blank" rel="noopener">Xem ảnh</a>' : '') + '</div>' +
       '<div class="meta cau">' + yDong(['Máy không đọc được ngày trên tờ này.', g.goi ? 'Máy gợi ý ngày ' + tctNgay(g.goi) + ' vì ' + g.goiN + ' người trên tờ có giờ đi làm ngày đó.' : 'Chọn đúng ngày ghi trên tờ.']) + '</div>' +
       '<div class="bca-tay"><input class="inp" type="date" max="' + max + '" value="' + (g.goi ? tctIso(g.goi) : '') + '"><button class="btn ghost tct-dung">Dùng ngày này</button></div>' +
       '<button class="btn ghost tct-bo">Bỏ tờ này</button></div>';
@@ -11570,7 +11582,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         apiT({ v: 'tctDoc', cty: 'HOJEONG', ds: phan, base: k * LUOT, lang: 1 }).then(function (o) {
           if (!o || o.loi) { TCT.dang = ''; TCT.d = gop.ds.length ? gop : null; tctVe(); toastLoi((o && o.loi) || 'Chưa đọc được ảnh.'); return; }
           (o.ds || []).forEach(function (x) { var kk = x.k + (x.kyTruoc ? '|T' : ''); if (co[kk]) { gop.trung++; return; } co[kk] = 1; gop.ds.push(x); });
-          gop.ngoai += o.ngoai || 0; gop.trung += o.trung || 0; gop.canh = gop.canh.concat(o.canh || []); gop.luot = gop.luot || o.luot; gop.choNgay = gop.choNgay.concat(o.choNgay || []);
+          gop.ngoai += o.ngoai || 0; gop.trung += o.trung || 0; gop.canh = gop.canh.concat(o.canh || []); gop.luot = gop.luot || o.luot; gop.choNgay = gop.choNgay.concat(o.choNgay || []); gop.anhId = Object.assign(gop.anhId || {}, o.anhId || {});
           chay(k + 1);
         }, function (e) { TCT.dang = ''; TCT.d = gop.ds.length ? gop : null; tctVe(); toastLoi(e.message); });
       };
