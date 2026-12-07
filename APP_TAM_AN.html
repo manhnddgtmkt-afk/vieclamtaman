@@ -2094,7 +2094,12 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       }).withFailureHandler(function (e) { hong(new Error((e && e.message) || 'Mất kết nối, thử lại.')); }).phieuTinh('__app', JSON.stringify(q));
     });
   }
-  function apiT(q) { q.t = S.t; return api(q); }
+  var BX_KY_V = { bxXem: 1, bxNho: 1, bxAnh2: 1, bxAnhChep: 1, bxAnhXn: 1, bxAnhXoa: 1, bxXuat: 1 };   // b331: lệnh BEST làm việc theo kỳ sale chọn (nút BEST luôn hiện)
+  function apiT(q) {
+    q.t = S.t;
+    if (q.cty === 'BEST' && BX_KY_V[q.v] && q.viec !== 'DT') { var ky = bxKy(); q.bky = ky.nam + '-' + (ky.thang < 10 ? '0' : '') + ky.thang; }
+    return api(q);
+  }
   // 03/11: iPhone khoá màn hình / thoát ra app khác thì trang bị dừng, lệnh đang gửi máy chủ hỏng hoặc treo.
   // Các lệnh CCCD dưới đây gửi lại không sinh trùng (đọc ảnh, tải ảnh, lưu: kho đã có số thì không lưu lại, chuyển ảnh gốc)
   // -> bị ngắt thì chờ mở lại app rồi tự gửi lại; mở lại 45 giây vẫn chưa có trả lời thì gửi lại (trả lời nào về trước thì nhận)
@@ -9220,6 +9225,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 331, ds: [{ i: '🪪', t: 'Xuất file CCCD tự kiểm lại', m: 'Mở hộp Xuất file CCCD mà lần xuất trước còn người thiếu ảnh thì máy tự Kiểm tra lại ngay. Danh sách thiếu là tình trạng kho hiện giờ, người vừa được thêm ảnh sẽ không còn báo thiếu, người còn thiếu có nút Bổ sung ảnh ngay bên dưới tên.' }, { i: '📤', t: 'Xuất bảng công gửi BEST luôn hiện', m: 'Trang BEST có nút Xuất bảng công gửi BEST suốt cả tháng để cập nhật ảnh check in-out thường xuyên. Chọn Kỳ trước hoặc Kỳ này ở đầu hộp; ngày 1–5 mở sẵn kỳ trước, còn lại mở sẵn kỳ này.' }, { i: '📨', t: 'Gửi Đại Thành hiện đúng ngày', m: 'Xuất bảng công gửi Đại Thành hiện từ ngày 25 đến mùng 5 (chủ, kế toán). Xuất file CCCD hiện từ ngày 25 đến cuối tháng.', v: 'chu,ketoan' }] },
     { so: 330, ds: [{ i: '🪪', t: 'Xuất file CCCD gửi DT Vina cho Trend', m: 'Tạo file PDF CCCD của những người có giờ trong bảng công Trend kỳ đó để gửi DT Vina. Máy chủ dựng file, thoát app vẫn chạy, xong báo về điện thoại.', c: [['Xuất', 'Trang TREND → chạm dòng [[Bảng công kỳ …]] → [[Xuất file CCCD gửi DT Vina]] → [[Kiểm tra danh sách]] → [[Tạo PDF]].'], ['Thiếu ảnh', 'Người nào chưa có ảnh thì chạm [[Bổ sung ảnh]] ngay trong hộp, chọn 2 mặt thẻ rồi tạo PDF.']], v: 'chu,ketoan' }] },
     { so: 329, ds: [{ i: '📊', t: 'Tổng quan mở đúng kỳ mới, đổi kỳ nhanh', m: 'Từ mùng 6 hằng tháng Tổng quan tự mở kỳ mới nhất. Chọn lại kỳ đã xem thì hiện ngay, số mới tải ngầm phía sau.', v: 'chu' }] },
     { so: 328, ds: [{ i: '🪪', t: 'Mã thẻ in riêng do máy cấp', m: 'In thẻ cho người không có trong danh sách đăng ký thì máy cấp mã. Người đã đi làm HOJEONG giữ mã cũ, người chưa từng đi làm được mã mới.' }] },
@@ -15030,11 +15036,12 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function ckxDot() { var d = new Date(), ng = d.getDate(), th = d.getMonth() + 1, nm = d.getFullYear(); if (ng >= 25) return { thang: th, nam: nm }; if (ng <= 5) { th--; if (!th) { th = 12; nm--; } return { thang: th, nam: nm }; } return null; }
   function ckxPN(cty) { var t = CKX.tt[cty]; return t && t.pn ? (t.pn === 'DT VINA' ? 'DT Vina' : t.pn === 'ĐẠI THÀNH' ? 'Đại Thành' : t.pn === 'JOBSMART' ? 'Jobsmart' : t.pn) : (CKX_PN[cty] || 'Đại Thành'); }
   function ckxDot2() { return new Date().getDate() >= 25 ? ckxDot() : null; }   // b310 (anh 01/12): Xuất file CCCD chỉ 25 -> hết cuối tháng (BEST giữ ckxDot)
-  function ckxCo(cty) {
-    if (!ckxDot2() || laCQ(cty)) return false;
+  function ckxQ(cty) {   // b331: quyền thấy việc cuối kỳ của công ty (không xét ngày)
+    if (laCQ(cty)) return false;
     var c = ((S.toi && S.toi.cty) || []).filter(function (x) { return x.ma === cty; })[0];
     return !!(c && c.het);
   }
+  function ckxCo(cty) { return !!ckxDot2() && ckxQ(cty); }
   function ckxTai(cty, ep) {
     if (!ep && CKX.luc[cty] && Date.now() - CKX.luc[cty] < 60000) return Promise.resolve(CKX.tt[cty]);
     CKX.luc[cty] = Date.now();
@@ -15065,12 +15072,20 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (ky) (CKX.ky = CKX.ky || {})[cty] = ky;
     var tr = cty === 'TREND';
     CKX.sh = moSheet('<h3>' + (ngan ? 'Xuất file CCCD' : 'Xuất file CCCD gửi ' + esc(ckxPN(cty))) + '</h3><div class="meta">' + esc(cty) + ' · kỳ ' + (tr ? esc(ckxKyTxt(ckxKy(cty))) : 'T' + ckxDot().thang) + ' · ' + (tr ? 'người có giờ trong bảng công Trend' : 'chỉ người có công trong kỳ') + '</div><div id="ckxNd"></div>');
-    ckxVeSh(); ckxTai(cty, 1);
+    ckxVeSh(); ckxTai(cty, 1).then(function (o) { ckxTuKiem(cty, o); });
     clearInterval(CKX.hen);
     CKX.hen = setInterval(function () {   // đang chạy trên máy chủ: 20 giây hỏi lại 1 lần (chỉ khi hộp còn mở)
       if (!CKX.sh || !document.body.contains(CKX.sh)) { clearInterval(CKX.hen); CKX.sh = null; return; }
       var t = CKX.tt[cty]; if (t && t.dang && !document.hidden) ckxTai(cty, 1);
     }, 20000);
+  }
+  // b331 (anh 07/12): lần xuất trước còn người thiếu ảnh -> mở hộp là tự Kiểm tra lại ngay (danh sách thiếu thật theo kho hiện tại, có nút Bổ sung ảnh); kiểm trong 5 phút gần đây thì không chạy lại
+  function ckxTuKiem(cty, o) {
+    if (!o || o.dang || !o.kq || o.kq.loi || !(o.kq.thieu || []).length) return;
+    if (!CKX.sh || CKX.cty !== cty || !document.body.contains(CKX.sh)) return;
+    var kt = CKX.kiem[cty];
+    if (kt && (kt.dang || (kt.o && Date.now() - kt.luc < 300000))) return;
+    ckxKiem(cty);
   }
   function ckxVeSh() {
     var nd = document.getElementById('ckxNd'); if (!nd || !CKX.sh) return;
@@ -15083,10 +15098,10 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       else {
         var d = [[nhanC, k.tong + ' người'], ['Có ảnh CCCD trong PDF', k.co + ' người']];
         if (k.moi) d.push(['Vừa ghép từ CCCD TẠM', k.moi + ' người']);
-        d.push(['Còn thiếu ảnh', (k.thieu || []).length + ' người']);
-        h += q2H('Lần xuất gần nhất', esc(ngayGio(k.luc))) + '<div class="grp v8kq">' + d.map(function (r) { var th = r[0] === 'Còn thiếu ảnh' && (k.thieu || []).length; return '<div class="it"><span class="nm" style="flex:1;min-width:0">' + esc(r[0]) + '</span><b class="num' + (th ? ' v8cam' : '') + '">' + esc(r[1]) + '</b></div>'; }).join('') + '</div>' +
+        d.push(['Thiếu ảnh lúc xuất', (k.thieu || []).length + ' người']);   // b331: số lúc xuất; ai còn thiếu bây giờ xem ở mục Kiểm tra (ảnh bổ sung sau đó không tính ở đây)
+        h += q2H('Lần xuất gần nhất', esc(ngayGio(k.luc))) + '<div class="grp v8kq">' + d.map(function (r) { var th = r[0] === 'Thiếu ảnh lúc xuất' && (k.thieu || []).length; return '<div class="it"><span class="nm" style="flex:1;min-width:0">' + esc(r[0]) + '</span><b class="num' + (th ? ' v8cam' : '') + '">' + esc(r[1]) + '</b></div>'; }).join('') + '</div>' +
           '<div class="meta v7nt">' + yDong([esc(k.ten || ''), (k.mb ? esc(k.mb) + ' MB' : '') + (k.ai ? ' · do ' + esc(k.ai) + ' bấm' : '')]) + '</div>' +
-          ((k.thieu || []).length ? '<div class="grp">' + k.thieu.map(function (x) { return '<div class="it" style="display:block"><div class="nm">' + esc(hoaDau(x.ten)) + '</div><div class="sub">' + esc(x.ly) + '</div></div>'; }).join('') + '</div>' : '') +
+          ((k.thieu || []).length ? '<div class="meta v7nt">' + yDong(['Đây là số lúc xuất, ảnh thêm vào kho sau đó chưa tính.', 'Ai còn thiếu hiện giờ xem ở mục Kiểm tra bên dưới.']) + '</div>' : '') +
           '<a class="btn" style="display:block;text-align:center;text-decoration:none" href="' + esc(k.link) + '" target="_blank" rel="noopener">Mở file PDF</a>' +
           '<div class="meta v7nt">' + yDong(['PDF mở trong Google Drive.', 'Muốn gửi Zalo / Gmail: trong Drive bấm ⋯ → Gửi bản sao (hoặc Chia sẻ).']) + '</div>';
       }
@@ -15120,9 +15135,18 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if ((b = document.getElementById('ckxTao'))) b.onclick = function () { ckxTao(cty, this); };
   }
   // ===== b274 (27/11/2026): CUỐI KỲ BEST – Xuất bảng công gửi BEST (kèm ảnh check in-out chọn từ album) + Gửi Đại Thành (Xuất bảng công, Xuất file CCCD)
-  //   Chỉ hiện từ ngày 25 đến mùng 5 (máy chủ cũng chặn). Ảnh gắn chặt với NGÀY + NGƯỜI: máy đọc dấu ngày giờ trên ảnh, sai ngày thì không gắn.
-  var BX = { tt: null, luc: 0, xem: null, xemDang: 0, xemLoi: '', sh: null, shDt: null, dt: null, dtDang: 0, dtLoi: '', file: {}, fileDang: {}, anhDang: {}, xuatDang: '', job: {}, hang: [], chay: 0, xnDang: {}, choXuat: 0, nho: {}, nhoDang: 0, capNhat: 0 };
+  //   b331 (07/12): nút Xuất bảng công gửi BEST luôn hiện (chọn kỳ trước / kỳ này); Gửi Đại Thành vẫn 25 → mùng 5 (máy chủ chặn). Ảnh gắn chặt với NGÀY + NGƯỜI: máy đọc dấu ngày giờ trên ảnh, sai ngày thì không gắn.
+  var BX = { kyChon: null, xemKy: '', tt: null, luc: 0, xem: null, xemDang: 0, xemLoi: '', sh: null, shDt: null, dt: null, dtDang: 0, dtLoi: '', file: {}, fileDang: {}, anhDang: {}, xuatDang: '', job: {}, hang: [], chay: 0, xnDang: {}, choXuat: 0, nho: {}, nhoDang: 0, capNhat: 0 };
   var BX_THU = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+  // b331 (anh 07/12): nút BEST luôn hiện, Hòa cập nhật ảnh thường xuyên -> sale chọn kỳ NÀY hoặc kỳ TRƯỚC; mặc định ngày 1–5 kỳ trước (đang chốt gửi BEST), còn lại kỳ này
+  function bxKyNay() { var d = new Date(); return { thang: d.getMonth() + 1, nam: d.getFullYear() }; }
+  function bxKyTruoc() { var k = bxKyNay(); return k.thang === 1 ? { thang: 12, nam: k.nam - 1 } : { thang: k.thang - 1, nam: k.nam }; }
+  function bxKyKhoa(k) { return k.nam + '-' + k.thang; }
+  function bxKy() {
+    var c = BX.kyChon, n = bxKyNay(), t = bxKyTruoc();
+    if (c && (bxKyKhoa(c) === bxKyKhoa(n) || bxKyKhoa(c) === bxKyKhoa(t))) return c;
+    return new Date().getDate() <= 5 ? t : n;
+  }
   var ICON_BX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
   var ICON_BXDT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/></svg>';
   function bxDm(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[3] + '/' + m[2] : ''; }
@@ -15141,13 +15165,14 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   function bxVe() {
     var b = document.getElementById('bxBox'); if (!b) return;
-    if (S.cty !== 'BEST' || !ckxCo('BEST')) { b.innerHTML = ''; return; }
-    var t = BX.tt, dot = ckxDot(), k = t && t.kq && t.kq.thang === dot.thang ? t.kq : null, ql = t ? t.dt : (S.toi && (S.toi.vai === 'chu' || S.toi.vai === 'ketoan'));
-    var sub = k ? 'Đã xuất ' + ngayGio(k.luc) + (k.canAnh ? ' · ảnh ' + k.soAnh + '/' + k.canAnh : '') : 'Kỳ T' + dot.thang + ' · mở từ ngày 25 đến mùng 5';
+    if (S.cty !== 'BEST' || !ckxQ('BEST')) { b.innerHTML = ''; return; }   // b331: luôn hiện (trước chỉ 25 → mùng 5)
+    var t = BX.tt, ky = bxKy(), k = t && t.kq && t.kq.thang === ky.thang && t.kq.nam === ky.nam ? t.kq : null, ql = t ? t.dt : (S.toi && (S.toi.vai === 'chu' || S.toi.vai === 'ketoan'));
+    var moDt = (ql && ckxDot()) || ckxDot2();   // Gửi Đại Thành: bảng công (chủ, kế toán) 25 → mùng 5; file CCCD 25 → cuối tháng
+    var sub = k ? 'Đã xuất ' + ngayGio(k.luc) + (k.canAnh ? ' · ảnh ' + k.soAnh + '/' + k.canAnh : '') : 'Kỳ T' + ky.thang + ' · ảnh check in-out và file gửi BEST';
     b.innerHTML = '<button class="it v7ro" id="moBX"><span class="v7ti">' + ICON_BX + '</span><div style="flex:1;min-width:0"><div class="nm" style="font-weight:600">Xuất bảng công gửi BEST</div><div class="sub">' + esc(sub) + '</div></div><i class="v7ch" aria-hidden="true">›</i></button>' +
-      '<button class="it v7ro" id="moBXDT"><span class="v7ti">' + ICON_BXDT + '</span><div style="flex:1;min-width:0"><div class="nm" style="font-weight:600">Gửi Đại Thành</div><div class="sub">' + (ql ? 'Xuất bảng công · Xuất file CCCD' : 'Xuất file CCCD') + '</div></div><i class="v7ch" aria-hidden="true">›</i></button>';
+      (moDt ? '<button class="it v7ro" id="moBXDT"><span class="v7ti">' + ICON_BXDT + '</span><div style="flex:1;min-width:0"><div class="nm" style="font-weight:600">Gửi Đại Thành</div><div class="sub">' + (ql && ckxDot() ? (ckxDot2() ? 'Xuất bảng công · Xuất file CCCD' : 'Xuất bảng công') : 'Xuất file CCCD') + '</div></div><i class="v7ch" aria-hidden="true">›</i></button>' : '');
     document.getElementById('moBX').onclick = bxMo;
-    document.getElementById('moBXDT').onclick = bxDtMo;
+    var bdt = document.getElementById('moBXDT'); if (bdt) bdt.onclick = bxDtMo;
     bxTai();
   }
   // ---- file vừa xuất: tải sẵn để bấm "Gửi file" là mở được bảng chia sẻ ngay (iPhone chỉ cho chia sẻ ngay trong cú chạm)
@@ -15174,7 +15199,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
   }
   function bxKqHtml(viec) {   // khối "File vừa xuất" + 2 nút Gửi file / Mở file
-    var k = bxKq(viec), dot = ckxDot(); if (!k || !dot || k.thang !== dot.thang) return '';
+    var k = bxKq(viec), dot = viec === 'DT' ? ckxDot() : bxKy(); if (!k || !dot || k.thang !== dot.thang || (k.nam && k.nam !== dot.nam)) return '';
     var d = [['Lúc xuất', ngayGio(k.luc) + (k.ai ? ' · ' + k.ai : '')]];
     if (viec === 'DT') { d.push(['Cộng', vnd(k.cong)]); d.push(['Thuế GTGT', vnd(k.thue)]); d.push(['Tổng thanh toán', vnd(k.tong)]); }
     else if (k.canAnh) d.push(['Ảnh check in-out đã gắn', k.soAnh + '/' + k.canAnh + ' ảnh']);
@@ -15184,20 +15209,38 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   function bxNoiNut(nd) { nd.querySelectorAll('[data-bxgui]').forEach(function (b) { b.onclick = function () { bxGui(b.getAttribute('data-bxgui')); }; }); }
   // ---- Xuất bảng công gửi BEST
-  function bxMo() {
+  function bxKyChonHtml() {   // b331: ô chọn kỳ trước | kỳ này
+    var t = bxKyTruoc(), n = bxKyNay();
+    return '<div class="seg" id="bxKy" style="margin:8px 0 10px">' + [['Kỳ trước · T' + t.thang, t], ['Kỳ này · T' + n.thang, n]].map(function (x) { return '<button data-k="' + bxKyKhoa(x[1]) + '">' + x[0] + '</button>'; }).join('') + '</div>';
+  }
+  function bxKyNoi() {
+    var sg = document.getElementById('bxKy'); if (!sg) return;
+    var kh = bxKyKhoa(bxKy());
+    sg.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-k') === kh); b.onclick = function () { bxKyDoi(b.getAttribute('data-k')); }; });
+  }
+  function bxKyDoi(kh) {
+    var t = bxKyTruoc(), n = bxKyNay(), moi = bxKyKhoa(t) === kh ? t : bxKyKhoa(n) === kh ? n : null;
+    if (!moi || bxKyKhoa(moi) === bxKyKhoa(bxKy())) return;
+    if (bxDangTai() || BX.xuatDang) { toast('Đang tải ảnh hoặc tạo file, chờ xong rồi đổi kỳ.'); return; }
+    BX.kyChon = moi; BX.xem = null; BX.xemLoi = ''; BX.xemDang = 0; BX.capNhat = 0; BX.nho = {};
+    bxKyNoi(); bxVe(); bxVeSh(); bxXemTai();
+  }
+  function bxMo() {   // b331: nút luôn hiện, sale chọn kỳ trước / kỳ này (mặc định ngày 1–5 kỳ trước, còn lại kỳ này)
     if (BX.sh) BX.sh.remove();
-    var dot = ckxDot(); if (!dot) return;
-    BX.sh = moSheet('<h3>Xuất bảng công gửi BEST</h3><div class="meta">Kỳ T' + dot.thang + '</div><div id="bxNd"></div><input type="file" accept="image/*" id="bxF" hidden>');
-    bxVeSh(); bxXemTai(); bxTai(1);
+    if (BX.xemKy !== bxKyKhoa(bxKy())) { BX.xem = null; BX.xemLoi = ''; }   // bảng công đang giữ là của kỳ khác
+    BX.sh = moSheet('<h3>Xuất bảng công gửi BEST</h3>' + bxKyChonHtml() + '<div id="bxNd"></div><input type="file" accept="image/*" id="bxF" hidden>');
+    bxKyNoi(); bxVeSh(); bxXemTai(); bxTai(1);
   }
   function bxXemTai(lai) {   // b276: lần đầu lấy bản máy chủ giữ sẵn (nhanh); bản đó cũ (file đã sửa) thì hiện trước rồi đọc lại ngầm
     BX.xemDang = 1; BX.xemLoi = ''; if (lai) BX.capNhat = 1; bxVeSh();
+    var kk = bxKyKhoa(bxKy());   // b331: đổi kỳ trong lúc chờ thì bỏ kết quả của kỳ cũ
     return apiT({ v: 'bxXem', cty: 'BEST', lang: 1, nhanh: lai ? 0 : 1 }).then(function (o) {
+      if (kk !== bxKyKhoa(bxKy())) return;
       BX.xemDang = 0; BX.capNhat = 0;
       if (!o || o.loi) { if (!BX.xem) BX.xemLoi = (o && o.loi) || 'Không đọc được bảng công.'; else toastLoi((o && o.loi) || 'Chưa cập nhật được bảng công.'); bxVeSh(); return; }
-      BX.xem = bxGop(o.xem); bxVeSh(); bxTaiNho();
+      BX.xem = bxGop(o.xem); BX.xemKy = kk; bxVeSh(); bxTaiNho();
       if (!lai && o.moi === 0) bxXemTai(1);
-    }, function (e) { BX.xemDang = 0; BX.capNhat = 0; if (!BX.xem) BX.xemLoi = e.message; bxVeSh(); });
+    }, function (e) { if (kk !== bxKyKhoa(bxKy())) return; BX.xemDang = 0; BX.capNhat = 0; if (!BX.xem) BX.xemLoi = e.message; bxVeSh(); });
   }
   function bxGop(moi) {   // bảng mới thay bảng cũ: giữ ảnh vừa gắn trên máy (máy chủ chưa kịp có) và câu hỏi chờ xác nhận
     var cu = {}; ((BX.xem && BX.xem.anh) || []).forEach(function (a) { cu[bxRk(a)] = a; });
@@ -15565,7 +15608,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       }
       h += '</div>';
     }
-    h += '<div class="bxPh">' + q2H('Xuất file CCCD', '') + '<div class="grp"><button class="it v7ro" id="bxCk"><span class="v7ti">' + ICON_CKX + '</span><div style="flex:1;min-width:0"><div class="nm" style="font-weight:600">Xuất file CCCD</div><div class="sub">Chỉ người có công trong kỳ</div></div><i class="v7ch" aria-hidden="true">›</i></button></div></div>';
+    if (ckxDot2()) h += '<div class="bxPh">' + q2H('Xuất file CCCD', '') + '<div class="grp"><button class="it v7ro" id="bxCk"><span class="v7ti">' + ICON_CKX + '</span><div style="flex:1;min-width:0"><div class="nm" style="font-weight:600">Xuất file CCCD</div><div class="sub">Chỉ người có công trong kỳ</div></div><i class="v7ch" aria-hidden="true">›</i></button></div></div>';
     nd.innerHTML = h; bxNoiNut(nd);
     var b;
     if ((b = document.getElementById('bxDtLai'))) b.onclick = bxDtTai;
