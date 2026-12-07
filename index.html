@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 329, luc: "07/12 09:23" };</script>
+<script>window.PB = { so: 330, luc: "07/12 13:06" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -9231,6 +9231,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 330, ds: [{ i: '🪪', t: 'Xuất file CCCD gửi DT Vina cho Trend', m: 'Tạo file PDF CCCD của những người có giờ trong bảng công Trend kỳ đó để gửi DT Vina. Máy chủ dựng file, thoát app vẫn chạy, xong báo về điện thoại.', c: [['Xuất', 'Trang TREND → chạm dòng [[Bảng công kỳ …]] → [[Xuất file CCCD gửi DT Vina]] → [[Kiểm tra danh sách]] → [[Tạo PDF]].'], ['Thiếu ảnh', 'Người nào chưa có ảnh thì chạm [[Bổ sung ảnh]] ngay trong hộp, chọn 2 mặt thẻ rồi tạo PDF.']], v: 'chu,ketoan' }] },
     { so: 329, ds: [{ i: '📊', t: 'Tổng quan mở đúng kỳ mới, đổi kỳ nhanh', m: 'Từ mùng 6 hằng tháng Tổng quan tự mở kỳ mới nhất. Chọn lại kỳ đã xem thì hiện ngay, số mới tải ngầm phía sau.', v: 'chu' }] },
     { so: 328, ds: [{ i: '🪪', t: 'Mã thẻ in riêng do máy cấp', m: 'In thẻ cho người không có trong danh sách đăng ký thì máy cấp mã. Người đã đi làm HOJEONG giữ mã cũ, người chưa từng đi làm được mã mới.' }] },
     { so: 327, ds: [{ i: '🗂', t: 'Xem lại lượt dò tăng ca', m: 'Mục Tăng ca 30 phút trưa có danh sách các lượt dò trong 7 ngày gần đây, ghi đã duyệt hay chưa. Chạm vào một lượt để mở lại danh sách người và xem ảnh đơn.' }] },
@@ -12965,9 +12966,10 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       (ti.thKy ? dongT('Thưởng chia 3 kỳ', '−' + vnd0(ti.thKy) + ' đ', esc(ti.nKy + ' người theo công kỳ này, trả ngày ' + ti.ngayTraTh)) : '') +
       '<div class="tbcR tbcLai"><span>Lãi TREND</span><span class="tien num ' + (ti.lai < 0 ? 'c-do' : 'c-xanh') + '">' + vnd0(ti.lai) + ' đ</span></div>' +
       '<div class="meta cau" style="margin-top:8px">' + yDong([ti.thCon ? 'Thưởng Tâm An còn phải trả ' + vnd0(ti.thCon) + ' đ cho ' + ti.nCon + ' người đang làm, trả dần các kỳ sau.' : '', ti.ung ? 'Đã ứng thưởng ' + vnd0(ti.ung) + ' đ cho người của ven, trừ khi trả ven.' : '']) + '</div></div>';
-    h += '<button class="btn" id="cq2BcBk" style="margin-top:14px">Xuất bảng kê gửi Trend</button><button class="btn ghost" id="cq2BcTai">Cập nhật bảng công mới</button><button class="btn ghost" id="cq2BcX">Đóng</button>';
+    h += '<button class="btn" id="cq2BcBk" style="margin-top:14px">Xuất bảng kê gửi Trend</button><button class="btn ghost" id="cq2BcCc">Xuất file CCCD gửi DT Vina</button><button class="btn ghost" id="cq2BcTai">Cập nhật bảng công mới</button><button class="btn ghost" id="cq2BcX">Đóng</button>';   // b330: file CCCD gửi DT Vina (người có giờ trong bảng công kỳ này)
     var sh = moSheet(h);
     sh.querySelector('#cq2BcX').onclick = function () { sh.remove(); };
+    sh.querySelector('#cq2BcCc').onclick = function () { sh.remove(); ckxMo('TREND', 0, bc.ky); };
     sh.querySelector('#cq2BcTai').onclick = function () { sh.remove(); tbcMo(); };
     sh.querySelector('#cq2BcBk').onclick = function () { sh.remove(); tbkMo(bc.ky); };
   }
@@ -15032,7 +15034,9 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   //   Chỉ hiện từ ngày 25 đến mùng 5 (25–31: kỳ tháng này; 1–5: kỳ tháng trước); chủ, kế toán, sale phụ trách công ty.
   //   Kiểm tra = đối chiếu người có công với kho CCCD; Tạo PDF = máy chủ GitHub dựng PDF (thoát app vẫn chạy, xong báo về điện thoại).
   var CKX = { tt: {}, luc: {}, kiem: {}, bs: {}, sh: null, hen: 0 };
-  var CKX_PN = { MINGJIE: 'DT Vina', CHUNQIU: 'DT Vina' };
+  var CKX_PN = { MINGJIE: 'DT Vina', CHUNQIU: 'DT Vina', TREND: 'DT Vina' };
+  function ckxKy(cty) { return (CKX.ky && CKX.ky[cty]) || ''; }   // b330: Trend – kỳ bảng công đang xuất (2026-T11); công ty khác không có kỳ riêng
+  function ckxKyTxt(ky) { var m = /^(\d{4})-T(\d{2})$/.exec(ky || ''); return m ? 'T' + Number(m[2]) + '/' + m[1] : ''; }
   var ICON_CKX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.8 15.8c.6-1.4 1.6-2.1 2.7-2.1s2.1.7 2.7 2.1M13.5 10h4.5M13.5 13.5h3"/></svg>';
   function ckxDot() { var d = new Date(), ng = d.getDate(), th = d.getMonth() + 1, nm = d.getFullYear(); if (ng >= 25) return { thang: th, nam: nm }; if (ng <= 5) { th--; if (!th) { th = 12; nm--; } return { thang: th, nam: nm }; } return null; }
   function ckxPN(cty) { var t = CKX.tt[cty]; return t && t.pn ? (t.pn === 'DT VINA' ? 'DT Vina' : t.pn === 'ĐẠI THÀNH' ? 'Đại Thành' : t.pn === 'JOBSMART' ? 'Jobsmart' : t.pn) : (CKX_PN[cty] || 'Đại Thành'); }
@@ -15066,10 +15070,12 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     document.getElementById('moCKX').onclick = function () { ckxMo(cty); };
     ckxTai(cty);
   }
-  function ckxMo(cty, ngan) {
+  function ckxMo(cty, ngan, ky) {
     if (CKX.sh) CKX.sh.remove();
     CKX.cty = cty;
-    CKX.sh = moSheet('<h3>' + (ngan ? 'Xuất file CCCD' : 'Xuất file CCCD gửi ' + esc(ckxPN(cty))) + '</h3><div class="meta">' + esc(cty) + ' · kỳ T' + ckxDot().thang + ' · chỉ người có công trong kỳ</div><div id="ckxNd"></div>');
+    if (ky) (CKX.ky = CKX.ky || {})[cty] = ky;
+    var tr = cty === 'TREND';
+    CKX.sh = moSheet('<h3>' + (ngan ? 'Xuất file CCCD' : 'Xuất file CCCD gửi ' + esc(ckxPN(cty))) + '</h3><div class="meta">' + esc(cty) + ' · kỳ ' + (tr ? esc(ckxKyTxt(ckxKy(cty))) : 'T' + ckxDot().thang) + ' · ' + (tr ? 'người có giờ trong bảng công Trend' : 'chỉ người có công trong kỳ') + '</div><div id="ckxNd"></div>');
     ckxVeSh(); ckxTai(cty, 1);
     clearInterval(CKX.hen);
     CKX.hen = setInterval(function () {   // đang chạy trên máy chủ: 20 giây hỏi lại 1 lần (chỉ khi hộp còn mở)
@@ -15079,14 +15085,14 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   function ckxVeSh() {
     var nd = document.getElementById('ckxNd'); if (!nd || !CKX.sh) return;
-    var cty = CKX.cty, t = CKX.tt[cty], kt = CKX.kiem[cty], h = '';
+    var cty = CKX.cty, t = CKX.tt[cty], kt = CKX.kiem[cty], h = '', nhanC = cty === 'TREND' ? 'Người có giờ trong bảng công' : 'Người có công';
     if (!t) { nd.innerHTML = '<div class="meta" style="margin-top:10px">Đang tải…</div>'; return; }
     if (t.dang) h += '<div class="card"><b>Máy chủ đang tạo PDF…</b><div class="meta v7nt">' + yDong(['Do ' + esc(t.dang.ten || '') + ' bấm lúc ' + esc(ngayGio(t.dang.luc)) + '.', 'Thường mất 3–5 phút.', 'Thoát app vẫn chạy, xong sẽ báo về điện thoại.']) + '</div></div>';
     if (t.kq && t.kq.luc) {
       var k = t.kq;
       if (k.loi) h += q2H('Lần xuất gần nhất', esc(ngayGio(k.luc))) + '<div class="note warn">' + yDong(['Bị lỗi: ' + esc(k.loi), 'Bấm Tạo PDF để thử lại. Lỗi lặp lại thì chụp màn hình gửi Claude.']) + '</div>';
       else {
-        var d = [['Người có công', k.tong + ' người'], ['Có ảnh CCCD trong PDF', k.co + ' người']];
+        var d = [[nhanC, k.tong + ' người'], ['Có ảnh CCCD trong PDF', k.co + ' người']];
         if (k.moi) d.push(['Vừa ghép từ CCCD TẠM', k.moi + ' người']);
         d.push(['Còn thiếu ảnh', (k.thieu || []).length + ' người']);
         h += q2H('Lần xuất gần nhất', esc(ngayGio(k.luc))) + '<div class="grp v8kq">' + d.map(function (r) { var th = r[0] === 'Còn thiếu ảnh' && (k.thieu || []).length; return '<div class="it"><span class="nm" style="flex:1;min-width:0">' + esc(r[0]) + '</span><b class="num' + (th ? ' v8cam' : '') + '">' + esc(r[1]) + '</b></div>'; }).join('') + '</div>' +
@@ -15100,7 +15106,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (kt && kt.dang) h += '<div class="meta">Đang đối chiếu danh sách người có công với kho CCCD… (có thể mất 1–2 phút nếu kho có ảnh mới)</div>';
     else if (kt && kt.o) {
       var o = kt.o;
-      h += '<div class="grp v8kq">' + [['Người có công', o.tong], ['Đã có ảnh CCCD', o.co], ['Ghép được từ CCCD TẠM', o.tam.length], ['Còn thiếu ảnh', o.thieu.length]].filter(function (r, i) { return i !== 2 || r[1]; })
+      h += '<div class="grp v8kq">' + [[nhanC, o.tong], ['Đã có ảnh CCCD', o.co], ['Ghép được từ CCCD TẠM', o.tam.length], ['Còn thiếu ảnh', o.thieu.length]].filter(function (r, i) { return i !== 2 || r[1]; })
         .map(function (r) { return '<div class="it"><span class="nm" style="flex:1;min-width:0">' + esc(r[0]) + '</span><b class="num' + (r[0] === 'Còn thiếu ảnh' && r[1] ? ' v8cam' : '') + '">' + r[1] + ' người</b></div>'; }).join('') + '</div>';
       var bs = CKX.bs[cty] || {};
       if (o.thieu.length) h += '<div class="grp">' + o.thieu.map(function (x, i) {
@@ -15110,7 +15116,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
             '<div class="sub">' + esc(x.ly) + '</div>' + (x.goiY ? '<div class="sub">' + esc(x.goiY) + '</div>' : '') +
             '<button class="btn ghost" data-bs="' + i + '" style="margin-top:8px;padding:10px 12px;font-size:15px"' + (CKX.bsDang ? ' disabled' : '') + '>' + (dang ? esc(CKX.bsTT || 'Đang xử lý…') : 'Bổ sung ảnh') + '</button>') + '</div>';
       }).join('') + '</div>' +
-        '<div class="meta v7nt">' + yDong(['Bấm Bổ sung ảnh → chọn 2 ảnh 2 mặt thẻ (hoặc 1 ảnh VNeID đủ 2 mặt).', 'Máy tự cắt, ghép, đọc số kiểm đúng người rồi lưu vào kho CCCD.', 'DANH_SACH còn trống số CCCD / ngày sinh thì máy tự điền.']) + '</div>';
+        '<div class="meta v7nt">' + yDong(['Bấm Bổ sung ảnh → chọn 2 ảnh 2 mặt thẻ (hoặc 1 ảnh VNeID đủ 2 mặt).', 'Máy tự cắt, ghép, đọc số kiểm đúng người rồi lưu vào kho CCCD.'].concat(cty === 'TREND' ? [] : ['DANH_SACH còn trống số CCCD / ngày sinh thì máy tự điền.'])) + '</div>';
       h += '<div class="meta v7nt">' + yDong(['Kiểm lúc ' + esc(ngayGio(kt.luc)) + '.']) + '</div>';
     } else h += '<div class="meta v7nt">' + yDong(['Bấm Kiểm tra để xem ai đã có ảnh, ai còn thiếu.', 'Có thể bỏ qua, bấm Tạo PDF luôn.']) + '</div>';
     if (kt && kt.loi) h += '<div class="note warn">' + esc(kt.loi) + '</div>';
@@ -15661,13 +15667,13 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   function ckxKiem(cty) {
     CKX.kiem[cty] = { dang: 1 }; ckxVeSh();
-    apiT({ v: 'ckxKiem', cty: cty, lang: 1 }).then(function (o) {
+    apiT({ v: 'ckxKiem', cty: cty, ky: ckxKy(cty), lang: 1 }).then(function (o) {
       CKX.kiem[cty] = o.loi ? { loi: o.loi } : { o: o, luc: Date.now() }; if (!o.loi) CKX.bs[cty] = {}; ckxVeSh();
     }, function (e) { CKX.kiem[cty] = { loi: e.message }; ckxVeSh(); });
   }
   function ckxTao(cty, b) {
     b.disabled = true; b.textContent = 'Đang gửi lệnh…';
-    apiT({ v: 'ckxChay', cty: cty }).then(function (o) {
+    apiT({ v: 'ckxChay', cty: cty, ky: ckxKy(cty) }).then(function (o) {
       if (o.loi) { toastLoi(o.loi); ckxVeSh(); return; }
       var t = CKX.tt[cty] = CKX.tt[cty] || {}; t.dang = o.dang;
       toast(o.ok ? 'Máy chủ bắt đầu tạo PDF, khoảng 3–5 phút. Thoát app vẫn chạy, xong sẽ báo về điện thoại.' : 'Máy chủ đang tạo PDF lượt trước, chờ lượt đó xong nhé.');
