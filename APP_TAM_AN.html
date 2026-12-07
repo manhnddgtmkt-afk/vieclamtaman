@@ -2187,7 +2187,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function dangXuat(het) {
     if (XNHU) { xnhuThoat(); return; }
     if (!het && S.t) api({ v: 'ra', t: S.t }).catch(function () { });
-    S.t = null; S.toi = null; S.data = {}; luu('vlta_t', null); luu('vlta_bl', null); luu('vlta_lk', null); LK = null; BL.d = {}; luu('vlta_ds', null); luu('vlta_toi', null); luuSo('vlta_tq', null); luuSo('vlta_tn', null); luuSo('vlta_quy', null); QUY = null; TQ = null; TN = null; PC = {};
+    S.t = null; S.toi = null; S.data = {}; luu('vlta_t', null); luu('vlta_bl', null); luu('vlta_lk', null); LK = null; BL.d = {}; luu('vlta_ds', null); luu('vlta_toi', null); luuSo('vlta_tq', null); tqkXoa(); luuSo('vlta_tn', null); luuSo('vlta_quy', null); QUY = null; TQ = null; TN = null; PC = {};
     var wh = document.querySelector('.wpHop'); if (wh) wh.remove();
     veDangNhap(); if (het) setTimeout(function () { toast('Phiên đăng nhập đã hết, mời đăng nhập lại.'); }, 50);
   }
@@ -2582,7 +2582,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       var doiCt = o.toi && S.toi && JSON.stringify(o.toi.ctt || []) !== JSON.stringify(S.toi.ctt || []);   // 12/11: vừa có / bỏ công ty chính thức
       if (o.toi) { delete o.toi.anhGiu; S.toi = o.toi; }
       if (doiCt) { luuDs(); if (S.tab === 'ld' && !S.hs && !S.utMo && !S.vtMo && !document.querySelector('.sheet')) veDs(); (S.toi.ctt || []).forEach(function (c) { cqTai(c.ma, 1); }); }
-      if (doiVai) { S.data = {}; QUY = TQ = TN = null; PC = {}; luuSo('vlta_tq', null); luuSo('vlta_tn', null); luuSo('vlta_quy', null); luuDs(); vaoApp(); return; }   // quyền vừa đổi: vẽ lại theo vai trò mới
+      if (doiVai) { S.data = {}; QUY = TQ = TN = null; PC = {}; luuSo('vlta_tq', null); tqkXoa(); luuSo('vlta_tn', null); luuSo('vlta_quy', null); luuDs(); vaoApp(); return; }   // quyền vừa đổi: vẽ lại theo vai trò mới
       var doi = false;
       (o.cty || []).forEach(function (c) {
         if (c.giong) { if (S.data[c.cty]) S.data[c.cty].luc = o.luc; return; }
@@ -9220,6 +9220,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 329, ds: [{ i: '📊', t: 'Tổng quan mở đúng kỳ mới, đổi kỳ nhanh', m: 'Từ mùng 6 hằng tháng Tổng quan tự mở kỳ mới nhất. Chọn lại kỳ đã xem thì hiện ngay, số mới tải ngầm phía sau.', v: 'chu' }] },
     { so: 328, ds: [{ i: '🪪', t: 'Mã thẻ in riêng do máy cấp', m: 'In thẻ cho người không có trong danh sách đăng ký thì máy cấp mã. Người đã đi làm HOJEONG giữ mã cũ, người chưa từng đi làm được mã mới.' }] },
     { so: 327, ds: [{ i: '🗂', t: 'Xem lại lượt dò tăng ca', m: 'Mục Tăng ca 30 phút trưa có danh sách các lượt dò trong 7 ngày gần đây, ghi đã duyệt hay chưa. Chạm vào một lượt để mở lại danh sách người và xem ảnh đơn.' }] },
     { so: 326, ds: [{ i: '🖼', t: 'Xem lại ảnh đơn tăng ca', m: 'Mở lại kết quả dò tăng ca sau khi đã tắt app vẫn bấm Xem trên ảnh được: máy tải ảnh đơn đã lưu trên Drive về.' }] },
@@ -14762,7 +14763,36 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
 
   // ---------- tổng quan (chủ) ----------
   var TQ = null, TN = null;
+  // 07/12: nhớ số Tổng quan của từng kỳ trong máy (tối đa 4 kỳ): chọn lại kỳ đã xem thì hiện ngay, số mới tải ngầm phía sau;
+  //        mở Tổng quan thì tải ngầm kỳ liền trước (nếu chưa có / quá 2 giờ) để chọn sang là có sẵn
+  function tqkBoCu(o) { var u = {}, k; for (k in o) if (k !== 'cu') u[k] = o[k]; return u; }
+  function tqkDoc(k) { var x = docSo('vlta_tqk_' + k); return x && x.o && !x.o.loi ? x : null; }
+  function tqkLuu(o) {
+    try {
+      if (!o || o.loi || !/^\d{4}-T\d{2}$/.test(o.ky || '')) return;
+      var ds = docSo('vlta_tqk_ds') || [];
+      luuSo('vlta_tqk_' + o.ky, { o: tqkBoCu(o), t: Date.now() });
+      if (ds.indexOf(o.ky) < 0) ds.push(o.ky);
+      ds.sort(); while (ds.length > 4) luuSo('vlta_tqk_' + ds.shift(), null);
+      luuSo('vlta_tqk_ds', ds);
+    } catch (e) { }
+  }
+  function tqkXoa() { try { (docSo('vlta_tqk_ds') || []).forEach(function (k) { luuSo('vlta_tqk_' + k, null); }); luuSo('vlta_tqk_ds', null); } catch (e) { } }
+  function tqNgam(o) {
+    try {
+      if (XNHU || !o || !o.ky || !o.thangDs) return;
+      var ds = o.thangDs.slice().sort(), i = ds.indexOf(o.ky), k = i > 0 ? ds[i - 1] : '', c = k ? tqkDoc(k) : null;
+      if (!k || (c && Date.now() - c.t < 2 * 3600e3)) return;
+      if (S.tqNgamK === k && Date.now() - (S.tqNgamT || 0) < 3 * 60e3) return;   // vừa xin xong
+      S.tqNgamK = k; S.tqNgamT = Date.now();
+      setTimeout(function () {
+        if (dangTQ || S.tab !== 'tq' || XNHU) return;   // đang bận / đã rời Tổng quan: để lần sau
+        apiT({ v: 'tq', thang: k, lamMoi: 1, im: 1, lang: 1 }).then(function (x) { if (x && !x.loi && x.ky === k) tqkLuu(x); }, function () { });
+      }, 4000);
+    } catch (e) { }
+  }
   function veTQ() {
+    if (S.tqThang && Date.now() - (S.tqThangLuc || 0) > 30 * 60e3) { S.tqThang = null; TQ = docSo('vlta_tq') || TQ; }   // 07/12: ứng dụng nằm nền lâu rồi mở lại -> về kỳ mới nhất, không giữ kỳ đã chọn từ hôm trước
     khung('Tổng quan', '', '', '<div class="sk" style="height:200px"></div><div class="sk" style="height:300px"></div>');
     if (TQ) hienTQ(TQ);
     taiTQ(TQ ? { im: 1 } : {});
@@ -14775,10 +14805,15 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     q.v = 'tq'; var im = q.im;
     function xongTQ() { dangTQ = false; if (tqCho) { var c = tqCho; tqCho = null; setTimeout(function () { taiTQ(c); }, 50); } }
     if (q.thang === undefined && S.tqThang) q.thang = S.tqThang;   // 21/10: đang xem kỳ khác -> tải lại đúng kỳ đó (kỳ trên máy tính không đổi theo app)
+    var laMd = !q.thang;   // 07/12: lần tải kỳ mặc định (máy chủ chọn kỳ mới nhất từ mùng 6)
     apiT(q).then(function (o) {
       xongTQ();
+      if (!o.loi) tqkLuu(o);   // 07/12: nhớ số từng kỳ trong máy
+      if (!o.loi && S.tqThang && o.ky && o.ky !== S.tqThang) return;   // 07/12: anh đã chọn kỳ khác trong lúc chờ -> không vẽ đè
       if (im && (o.loi || giongJ(o, TQ))) return;
-      if (!o.loi) { TQ = o; luuSo('vlta_tq', o); } hienTQ(o);
+      if (!o.loi) { TQ = o; if (laMd) luuSo('vlta_tq', tqkBoCu(o)); } hienTQ(o);   // vlta_tq = kỳ mặc định, để lần mở sau hiện ngay đúng kỳ
+      if (!o.loi && o.cu) setTimeout(function () { taiTQ({ thang: o.ky, lamMoi: 1, im: 1, lang: 1 }); }, 50);   // máy chủ trả bản gần nhất -> xin số mới ngầm
+      else if (!o.loi && laMd) tqNgam(o);
     }, function (e) {
       xongTQ(); if (im) return; var t = document.getElementById('than'); if (t && !TQ) t.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; else toast(e.message); if (TQ) hienTQ(TQ);
     });
@@ -15977,8 +16012,11 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       var gv = document.getElementById('glVao'); if (gv) gv.onclick = function () { S.tqTruoc = nhom; S.tqNhom = 'gl'; luu('vlta_tqn', 'gl'); hienTQ(o); window.scrollTo(0, 0); };
       document.getElementById('tqKy').onchange = function () {
         var k = this.value;
+        S.tqThang = k; S.tqThangLuc = Date.now();
+        var c = tqkDoc(k);
+        if (c) { TQ = c.o; hienTQ(c.o); taiTQ({ thang: k, im: 1, lang: 1 }); return; }   // 07/12: kỳ đã xem trong máy -> hiện ngay, số mới tải ngầm
         var bm = document.getElementById('tqMoi'); bm.disabled = this.disabled = true; bm.textContent = 'Đang tải kỳ…';
-        S.tqThang = k; taiTQ({ thang: k, lang: 1 });
+        taiTQ({ thang: k, lang: 1 });
       };
       document.getElementById('tqMoi').onclick = function () {
         this.disabled = true; this.textContent = 'Đang lấy số…'; taiTQ({ moi: 1, lang: 1 });
