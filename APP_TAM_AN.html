@@ -9249,6 +9249,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 334, ds: [{ i: '🗑️', t: 'Hủy lịch phỏng vấn nhập nhầm', m: 'Trang TREND và CHUNQIU chính thức: mở lịch phỏng vấn chưa nhận việc, bấm Hủy lịch này. Lịch biến khỏi danh sách, bản ghi vẫn giữ ở trang LICH_PV_DA_HUY trên Google Sheet.' }, { i: '🎁', t: 'Thưởng 7 ngày chỉ hiện khi Tâm An có thưởng', m: 'Đợt nào Tâm An thưởng 0 (như CHUNQIU hiện tại) thì app không hiện việc Thưởng 7 ngày nữa. Ghi mức thưởng Tâm An khác 0 cho đợt hoặc cho từng người thì việc này hiện lại.' }, { i: '✏️', t: 'Gọn form và chữ ở trang chính thức', m: 'Bỏ ô Số điện thoại khi thêm lịch phỏng vấn. Chữ Trend đổi theo tên công ty đang xem. CHUNQIU chính thức không còn nút Gửi danh sách.' }] },
     { so: 333, ds: [{ i: '💼', v: 'gv', t: 'Giá vendor theo vị trí', m: 'Công ty có 2 vị trí như MINGJIE (Ngồi máy, Lắp ráp) được đặt giá vendor riêng cho từng vị trí.' }] },
     { so: 332, ds: [{ i: '🪪', t: 'In thẻ, In CCCD lấy cả người đăng ký sau khi xuất', m: 'Người đăng ký sau khi đã xuất danh sách vẫn hiện trong hộp In CCCD và In thẻ ra vào, có nhãn Chưa vào danh sách xuất. Mở hộp là máy tải lại tờ đăng ký ngay nên người mới và mã thẻ luôn là bản mới nhất.' }, { i: '🔢', t: 'Làm thẻ không lệch mã', m: 'Người đã đăng ký đi làm thì thẻ luôn lấy đúng mã trên tờ đăng ký, kể cả khi Thêm người từ kho CCCD.' }] },
     { so: 331, ds: [{ i: '🪪', t: 'Xuất file CCCD tự kiểm lại', m: 'Mở hộp Xuất file CCCD mà lần xuất trước còn người thiếu ảnh thì máy tự Kiểm tra lại ngay. Danh sách thiếu là tình trạng kho hiện giờ, người vừa được thêm ảnh sẽ không còn báo thiếu, người còn thiếu có nút Bổ sung ảnh ngay bên dưới tên.' }, { i: '📤', t: 'Xuất bảng công gửi BEST luôn hiện', m: 'Trang BEST có nút Xuất bảng công gửi BEST suốt cả tháng để cập nhật ảnh check in-out thường xuyên. Chọn Kỳ trước hoặc Kỳ này ở đầu hộp; ngày 1–5 mở sẵn kỳ trước, còn lại mở sẵn kỳ này.' }, { i: '📨', t: 'Gửi Đại Thành hiện đúng ngày', m: 'Xuất bảng công gửi Đại Thành hiện từ ngày 25 đến mùng 5 (chủ, kế toán). Xuất file CCCD hiện từ ngày 25 đến cuối tháng.', v: 'chu,ketoan' }] },
@@ -12641,6 +12642,13 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   // Số liệu: file "DANH SÁCH NHẬN VIỆC" (trang NHAN_VIEC / LICH_PV / CO_CHE) qua lệnh ctDs. Giá Trend trả, giá ven không có ở đây.
   var CQ = { d: (function () { try { return JSON.parse(doc('vlta_cq') || '{}') || {}; } catch (e) { return {}; } })(), dang: {}, moNghi: 0, moCu: 0 };
   function cqTC() { var d = CQ.d[S.cty]; return S.cty === 'TREND' ? 'Trend' : (d && d.ten) || S.cty; }   // b308: tên công ty chính thức trong câu chữ
+  function cqCoT7(d, p) {   // PB: thưởng 7 ngày chỉ có khi Tâm An có thưởng cho người đó (ô THƯỞNG TÂM AN > 0); ô trống thì theo đợt. CHUNQIU: Tâm An không thưởng nên không có việc này
+    if (typeof p.thA === 'number') return p.thA > 0;
+    if (p.thA) return true;   // chữ (vd Ven trả): giữ như cũ
+    var dot = ((d && d.cc && d.cc.dot) || []).slice().sort(function (a, b) { return a.tu < b.tu ? -1 : 1; }).filter(function (x) { return x.tu <= (p.nv || cqHn()); }).pop();
+    return !dot || (Number(dot.ta) || 0) > 0;   // không đọc được đợt: giữ như cũ
+  }
+  function cqCtDk(ma) { return /_CT$/.test(ma) && dkPV(ma.replace(/_CT$/, '')); }   // công ty chính thức đăng ký qua tờ Đăng ký đi làm (CHUNQIU): không gửi danh sách phỏng vấn riêng
   function laCQ(ma) { return ((S.toi && S.toi.ctt) || []).some(function (c) { return c.ma === ma; }); }
   function cqLuu() { try { luu('vlta_cq', JSON.stringify(CQ.d)); } catch (e) { } }
   function cqHn() { return ymdNay(); }
@@ -12675,7 +12683,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function cqCanGhi(d) { var hn = cqHn(); return d.pv.filter(function (p) { return p.ngay && p.ngay < hn && !p.kq && !p.dd; }); }   // b228: người đưa đón không ghi kết quả
   function cqBay(d) {
     var hn = cqHn();
-    return d.nv.filter(function (p) { return ((p.tt === 'Đang làm' && p.du7 && p.du7 <= hn) || (p.tt === 'Tạm nghỉ' && p.soNg >= 7)) && !p.tra && !cqLaVen(d, p); })
+    return d.nv.filter(function (p) { return ((p.tt === 'Đang làm' && p.du7 && p.du7 <= hn) || (p.tt === 'Tạm nghỉ' && p.soNg >= 7)) && !p.tra && !cqLaVen(d, p) && cqCoT7(d, p); })
       .sort(function (a, b) { return a.du7 < b.du7 ? -1 : 1; });
   }
   // b153: hẹn nhận việc – lịch PV kết quả "Hẹn nhận việc", đến ngày hẹn (8h) thì xác nhận đã đi làm chưa
@@ -12937,11 +12945,11 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         h += nhom(g.ten + ' · ' + g.ds.length, phai, g.ds.map(function (p) { return cq2DongNV(d, p, g.ven); }).join(''));
       });
     } else if (tab === 'pv') {
-      h += '<div class="cq2NH"><b class="ten">Hôm nay · ' + esc(cqThu(hn)) + ' ' + esc(cqDM(hn)) + ' · ' + nUV(pvHn) + ' người</b>' + (pvHn.length ? '<button class="link cq2Lk" data-gui="' + hn + '">Gửi danh sách</button>' : '') + '</div>' +
-        (pvHn.length ? '<div class="cq2Ds">' + xep(pvHn).map(function (p) { return cq2DongPV(p); }).join('') + '</div>' : '<div class="cq2Rong cau">Hôm nay chưa có lịch phỏng vấn. Bấm Thêm lịch phỏng vấn ở dưới để ghi.</div>');
+      h += '<div class="cq2NH"><b class="ten">Hôm nay · ' + esc(cqThu(hn)) + ' ' + esc(cqDM(hn)) + ' · ' + nUV(pvHn) + ' người</b>' + (pvHn.length && !cqCtDk(ma) ? '<button class="link cq2Lk" data-gui="' + hn + '">Gửi danh sách</button>' : '') + '</div>' +
+        (pvHn.length ? '<div class="cq2Ds">' + xep(pvHn).map(function (p) { return cq2DongPV(p); }).join('') + '</div>' : '<div class="cq2Rong cau">' + (cqCtDk(ma) ? 'Hôm nay chưa có ai phỏng vấn chính thức. Người mới đăng ký ở Đăng ký đi làm, tích Chính thức.' : 'Hôm nay chưa có lịch phỏng vấn. Bấm Thêm lịch phỏng vấn ở dưới để ghi.') + '</div>');
       var pvMai = d.pv.filter(function (p) { return p.ngay > hn; }).sort(function (a, b) { return a.ngay < b.ngay ? -1 : a.ngay > b.ngay ? 1 : 0; }), mai = cqCong(hn, 1), ngs = [];
       pvMai.forEach(function (p) { if (ngs.indexOf(p.ngay) < 0) ngs.push(p.ngay); });
-      ngs.forEach(function (n) { var ds = pvMai.filter(function (p) { return p.ngay === n; }); h += '<div class="cq2NH"><b class="ten">' + (n === mai ? 'Ngày mai' : esc(cqThu(n))) + ' ' + esc(cqDM(n)) + ' · ' + nUV(ds) + ' người</b><button class="link cq2Lk" data-gui="' + n + '">Gửi danh sách</button></div><div class="cq2Ds">' + xep(ds).map(function (p) { return cq2DongPV(p); }).join('') + '</div>'; });
+      ngs.forEach(function (n) { var ds = pvMai.filter(function (p) { return p.ngay === n; }); h += '<div class="cq2NH"><b class="ten">' + (n === mai ? 'Ngày mai' : esc(cqThu(n))) + ' ' + esc(cqDM(n)) + ' · ' + nUV(ds) + ' người</b>' + (cqCtDk(ma) ? '' : '<button class="link cq2Lk" data-gui="' + n + '">Gửi danh sách</button>') + '</div><div class="cq2Ds">' + xep(ds).map(function (p) { return cq2DongPV(p); }).join('') + '</div>'; });
       h += '<div class="cq2NH"><b class="ten">Chờ nhận việc · ' + sapToi.length + '</b></div>' + (sapToi.length ? '<div class="cq2Ds">' + sapToi.map(function (p) {
         return cq2Dong('data-xn="' + p.r + '"', p.ten, ['Phỏng vấn ' + cqDM(p.ngay), cqTenNg(p.ng)].join(' · ') + (!p.hen && p.ly ? ' · ' + p.ly : ''), '<span class="pill warn">' + (p.hen ? 'Hẹn ' + esc(cqDM(p.hen)) : 'Chưa có ngày') + '</span>');
       }).join('') + '</div>' : '<div class="cq2Rong cau">Không có ai đang hẹn ngày nhận việc.</div>');
@@ -12964,7 +12972,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (dot || lg) h += '<div class="cq2CD"><div class="cq2Nhan">Chế độ báo ứng viên mới</div>' +
       (lg ? kv('Lương cơ bản ' + cqTC(), vnd0(lg.so) + ' đ/tháng') : '') +
       (dot ? kv('Thưởng ' + cqTC() + ' (chia 3 tháng)', vnd0(dot.trend) + ' đ') + kv('Thưởng Tâm An', vnd0(dot.ta) + ' đ') + kv('Tổng thưởng người mới', vnd0((dot.trend || 0) + (dot.ta || 0)) + ' đ', 'tong') +
-        '<div class="meta cau" style="margin-top:6px">' + yDong([esc(dot.ten) + ', nhận việc từ ' + esc(cqDM(dot.tu)) + '.', 'Tâm An trả: ' + esc(dot.cach) + '.']) + '</div>' : '') + '</div>';
+        '<div class="meta cau" style="margin-top:6px">' + yDong([esc(dot.ten) + ', nhận việc từ ' + esc(cqDM(dot.tu)) + '.', dot.cach ? ((Number(dot.ta) > 0 ? 'Tâm An trả: ' : '') + esc(String(dot.cach).replace(/[.\s]+$/, '')) + '.') : '']) + '</div>' : '') + '</div>';
     if (d.luc) { var t = new Date(d.luc); h += '<div class="meta" style="text-align:center;margin-top:10px">Số liệu lúc ' + ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2) + ' · kéo xuống để lấy số mới</div>'; }
     hd.innerHTML = '<div id="choBox"></div>'; l.innerHTML = h; veCho();
     cqGan(l, d);
@@ -13077,7 +13085,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         var tag = p.xn === 'Đủ 7 ngày' ? '<span class="pill good">Chờ trả</span>' : (p.xn === 'Chưa đủ' ? '<span class="pill bad">Chưa đủ</span>' : '<span class="pill warn">Chờ ' + cqTC() + '</span>');
         return cq2Dong('data-nv="' + p.r + '"', p.ten, [p.tt === 'Tạm nghỉ' ? 'Đã làm ' + p.soNg + ' ngày, đang tạm nghỉ' : 'Đủ 7 ngày từ ' + cqDM(p.du7), p.ma].filter(String).join(' · '), tag);
       }).join('') + '</div>' +
-      (choXN.length ? '<button class="btn" id="cq2GuiXN" style="margin-top:14px">Gửi Trend kiểm tra · ' + choXN.length + ' người</button>' : '') + '<button class="btn ghost" id="cq2B7X">Đóng</button>');
+      (choXN.length ? '<button class="btn" id="cq2GuiXN" style="margin-top:14px">Gửi ' + esc(cqTC()) + ' kiểm tra · ' + choXN.length + ' người</button>' : '') + '<button class="btn ghost" id="cq2B7X">Đóng</button>');
     sh.querySelectorAll('[data-nv]').forEach(function (b) { b.onclick = function () { var r = Number(b.getAttribute('data-nv')), p = d.nv.filter(function (x) { return x.r === r; })[0]; if (p) { sh.remove(); cqMoNV(p); } }; });
     var g = sh.querySelector('#cq2GuiXN'); if (g) g.onclick = function () { sh.remove(); cqGuiXN(d); };
     sh.querySelector('#cq2B7X').onclick = function () { sh.remove(); };
@@ -13148,9 +13156,9 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var t = 'Chào chị, bên em nhờ chị kiểm tra giúp bảng công 7 ngày làm việc đầu tiên của các bạn sau:\n' +
       ds.map(function (p, i) { return (i + 1) + '. ' + p.ten + (p.ma ? ' (' + p.ma + ')' : '') + ' – nhận việc ' + cqDM(p.nv, 1); }).join('\n') +
       '\nBạn nào đã đủ 7 ngày công chị báo giúp em ạ. Em cảm ơn chị.';
-    var sh = moSheet('<h3>Gửi ' + cqTC() + ' kiểm tra 7 ngày</h3><div class="meta">' + ds.length + ' người đã qua ngày dự kiến đủ 7 ngày, chưa có xác nhận của Trend. Chép rồi dán vào nhóm Zalo với Trend.</div>' +
+    var sh = moSheet('<h3>Gửi ' + cqTC() + ' kiểm tra 7 ngày</h3><div class="meta">' + ds.length + ' người đã qua ngày dự kiến đủ 7 ngày, chưa có xác nhận của ' + esc(cqTC()) + '. Chép rồi dán vào nhóm Zalo với ' + esc(cqTC()) + '.</div>' +
       '<pre class="cqPre">' + esc(t) + '</pre><button class="btn" id="cqChepXN">Chép để gửi Zalo</button><button class="btn ghost" id="cqThoi">Đóng</button>' +
-      (cqQuanLy() ? '<div class="meta" style="margin-top:10px">Trend trả lời xong: chạm vào từng tên ở mục Thưởng 7 ngày để ghi Trend xác nhận.</div>' : ''));
+      (cqQuanLy() ? '<div class="meta" style="margin-top:10px">' + esc(cqTC()) + ' trả lời xong: chạm vào từng tên ở mục Thưởng 7 ngày để ghi ' + esc(cqTC()) + ' xác nhận.</div>' : ''));
     sh.querySelector('#cqChepXN').onclick = function () { cqChep(t); };
     sh.querySelector('#cqThoi').onclick = function () { sh.remove(); };
   }
@@ -13430,7 +13438,6 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       '<button class="btn ghost cqChup" id="cqChup">' + ICON.cc + ' Chụp hoặc chọn ảnh CCCD (2 mặt)</button><div class="meta cau" id="cqChupTt">App đọc họ tên, số CCCD, ngày sinh từ ảnh. Có đủ 2 mặt rõ nét thì lưu luôn vào kho CCCD.</div>' +
       '<div><label class="lb">Họ và tên *</label><input class="inp" id="cqTen" value="' + esc(x.ten) + '"></div>' +
       '<div><label class="lb">Số CCCD *</label><input class="inp" id="cqCc" inputmode="numeric" maxlength="12" placeholder="12 số" value="' + esc(x.cccd) + '"><div class="meta" id="cqCcTt"></div></div>' +
-      '<div><label class="lb">Số điện thoại</label><input class="inp" id="cqSdt" type="tel" inputmode="numeric" value="' + esc(x.sdt) + '"></div>' +
       '<div class="g2"><div><label class="lb">Ngày phỏng vấn *</label><input class="inp" id="cqNgay" type="date" value="' + esc(x.ngay) + '"></div><div><label class="lb">Giờ</label><div class="seg" id="cqGio">' + ['08:00', '14:00'].map(function (g) { return '<button data-g="' + g + '"' + (x.gio === g ? ' class="on"' : '') + '>' + g + '</button>'; }).join('') + '</div></div></div>' +
       (laSale ? '' : '<div><label class="lb">Người tuyển *</label><div class="cqChips" id="cqNg">' + ngs.map(function (y) { return '<button data-n="' + esc(y.ten) + '"' + (kd(x.ng) === kd(y.ten) ? ' class="on"' : '') + '>' + esc(tenSale(y.ten)) + '</button>'; }).join('') + '</div></div>') +
       '<div><label class="lb">Ghi chú</label><input class="inp" id="cqGhi"></div>' +
@@ -13459,13 +13466,12 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     };
     $('cqOk').onclick = function () {
       var btn = this, m = $('cqM'), cc = $('cqCc').value.replace(/\D/g, '');
-      var q = { v: 'ctPvThem', id: 'pv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), x: { ten: $('cqTen').value.trim(), cccd: cc, sdt: $('cqSdt').value.replace(/\D/g, ''), ngay: $('cqNgay').value, gio: x.gio, ng: laSale ? (cua ? cua.ten : S.toi.saleTen) : x.ng, ghi: $('cqGhi').value.trim(), dd: $('cqDd').checked ? 1 : 0 } };
+      var q = { v: 'ctPvThem', id: 'pv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), x: { ten: $('cqTen').value.trim(), cccd: cc, sdt: x.sdt || '', ngay: $('cqNgay').value, gio: x.gio, ng: laSale ? (cua ? cua.ten : S.toi.saleTen) : x.ng, ghi: $('cqGhi').value.trim(), dd: $('cqDd').checked ? 1 : 0 } };
       if (x.ns && x.nsSo === cc) q.x.ns = x.ns.split('/').reverse().join('-');   // ngày sinh đọc từ ảnh, chỉ gửi khi số CCCD không bị sửa
       if (q.x.ten.split(' ').filter(String).length < 2) { m.textContent = 'Nhập đủ họ và tên.'; return; }
       if (!cqCCCDHopLe(cc)) { m.textContent = 'Số CCCD phải đủ 12 số và đúng mã tỉnh.'; return; }
       if (!q.x.ngay) { m.textContent = 'Chọn ngày phỏng vấn.'; return; }
       if (!q.x.ng && !q.x.dd) { m.textContent = 'Chọn người tuyển.'; return; }
-      if (q.x.sdt && !/^0\d{9}$/.test(q.x.sdt)) { m.textContent = 'Số điện thoại phải đủ 10 số.'; return; }
       m.textContent = '';
       cqGhi(q, function () {
         sh.remove(); if (!q.x.dd) dkbGhi(1); toast((q.x.dd ? 'Đã thêm người đưa đón ' : 'Đã thêm lịch phỏng vấn ') + q.x.ten + ' ngày ' + cqDM(q.x.ngay));
@@ -13559,8 +13565,18 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var sh = moSheet('<h3 class="ell">' + esc(p.ten) + '</h3><div class="meta cau">Phỏng vấn ' + esc(cqThu(p.ngay)) + ' ' + esc(cqDM(p.ngay, 1)) + ' lúc ' + esc(p.gio) + ' · ' + esc(cqTenNg(p.ng)) + '</div>' +
       '<div class="meta">CCCD ' + esc(p.cccd) + (ns ? ' · ' + esc(ns.gioi) + ', sinh năm ' + ns.nam : '') + (p.sdt ? ' · <a href="tel:' + esc(p.sdt) + '">' + esc(p.sdt) + '</a>' : '') + '</div>' +
       (p.r < 0 ? '<div class="note warn" style="margin-top:10px">Lịch này vừa thêm, đang lưu lên Google Sheet. Chờ vài giây rồi mở lại để ghi kết quả.</div>' : '<div id="cqPvF"></div>') +
-      '<div class="msg" id="cqM"></div>' + (p.r < 0 ? '' : '<button class="btn" id="cqOk">Lưu kết quả</button>') + '<button class="btn ghost" id="cqHuy">' + (p.r < 0 ? 'Đóng' : 'Thôi') + '</button>');
+      '<div class="msg" id="cqM"></div>' + (p.r < 0 ? '' : '<button class="btn" id="cqOk">Lưu kết quả</button>') + '<button class="btn ghost" id="cqHuy">' + (p.r < 0 ? 'Đóng' : 'Thôi') + '</button>' + (p.r < 0 || p.kq === 'Nhận việc' ? '' : '<button class="btn ghost xoa" id="cqPvXoa">Hủy lịch này (nhập nhầm)</button>'));
     sh.querySelector('#cqHuy').onclick = function () { sh.remove(); };
+    var bx = sh.querySelector('#cqPvXoa'); if (bx) bx.onclick = function () {   // 10/12: hủy lịch nhập nhầm (máy chủ ctPvHuy: chuyển sang trang LICH_PV_DA_HUY, không mất dấu vết)
+      sh.remove();
+      var s2 = moSheet('<h3>Hủy lịch phỏng vấn?</h3><div class="meta cau">' + yDong([esc(p.ten) + ' · ' + esc(cqThu(p.ngay)) + ' ' + esc(cqDM(p.ngay, 1)) + ' lúc ' + esc(p.gio) + '.', 'Lịch sẽ biến khỏi danh sách. Bản ghi vẫn được giữ ở trang LICH_PV_DA_HUY trên Google Sheet để đối chiếu.', /^dk/.test(p.ma || '') ? 'Người này còn trên tờ Đăng ký đi làm. Muốn không hiện lại khi xuất danh sách, hãy bỏ khỏi tờ đăng ký trước.' : '']) + '</div><button class="btn ghost xoa" id="cqXoaOk">Hủy lịch</button><button class="btn lk" id="cqXoaTh">Thôi</button>');
+      s2.querySelector('#cqXoaTh').onclick = function () { s2.remove(); };
+      s2.querySelector('#cqXoaOk').onclick = function () {
+        cqGhi({ v: 'ctPvHuy', r: p.r, khoa: { ten: p.ten, cccd: p.cccd, ngay: p.ngay } }, function () {
+          s2.remove(); var i = d.pv.indexOf(p); if (i >= 0) d.pv.splice(i, 1); cqVe(); cqDaiNhac(); toast('Đã hủy lịch phỏng vấn của ' + p.ten);
+        }, this);
+      };
+    };
     if (p.r < 0) return;
     var f = sh.querySelector('#cqPvF');
     function ve() {
@@ -13602,16 +13618,16 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   // ---- hồ sơ người đã nhận việc ----
   function cqMoNV(p) {
     var d = CQ.d[S.cty]; if (!d) return;
-    var ql = cqQuanLy(), ven = cqLaVen(d, p), hn = cqHn(), ns = p.ns ? cqDM(p.ns, 1) : '', nsCc = cqNamSinh(p.cccd);
+    var ql = cqQuanLy(), ven = cqLaVen(d, p), hn = cqHn(), t7 = cqCoT7(d, p) || !!p.tra, ns = p.ns ? cqDM(p.ns, 1) : '', nsCc = cqNamSinh(p.cccd);
     var lech = p.ns && nsCc && Number(p.ns.slice(0, 4)) !== nsCc.nam;
     var dong = function (a, b, cls) { return '<div class="row sp cqHs"><span class="meta">' + a + '</span><span class="' + (cls || '') + '">' + b + '</span></div>'; };
     var h = '<h3 class="ell">' + esc(p.ten) + '</h3><div class="meta">' + esc([p.tt, p.dot, cqTenNg(p.ng)].filter(String).join(' · ')) + '</div>' + cqCanh(p.canh) +
       '<div class="cqKhoi">' + dong('CCCD', esc(p.cccd || '–')) + dong('Ngày sinh', esc(ns || (nsCc ? 'năm ' + nsCc.nam : '–')) + (lech ? ' <span class="pill bad">lệch năm sinh trên CCCD</span>' : '')) +
       dong('Mã nhân viên ' + cqTC(), p.ma ? esc(p.ma) : '<span class="mo">Chưa có</span>') + dong('Phỏng vấn', esc(cqDM(p.pv, 1) || '–')) + dong('Nhận việc', esc(cqDM(p.nv, 1) || '–')) +
       (p.nghi ? dong(p.tt === 'Tạm nghỉ' ? 'Tạm nghỉ từ' : 'Nghỉ từ', esc(cqDM(p.nghi, 1))) : '') + dong('Số ngày đã làm', p.soNg + ' ngày' + (p.mot ? ' <span class="pill mo">Làm 1 ngày</span>' : '')) + (p.tn ? dong('Số ngày đã nghỉ', p.tn + ' ngày (đã trừ khỏi số ngày đã làm)') : '') + (p.lyN ? dong('Lý do nghỉ', esc(p.lyN)) : '') + '</div>' +
-      '<div class="cqKhoi">' + dong('Thưởng Trend', p.thT ? '<span class="tien">' + vnd0(p.thT) + ' đ</span>' : '–') + dong('Thưởng Tâm An', typeof p.thA === 'number' ? '<span class="tien">' + vnd0(p.thA) + ' đ</span>' : esc(p.thA || '–')) +
-      dong('Dự kiến đủ 7 ngày', esc(cqDM(p.du7, 1) || '–')) + dong('Trend xác nhận 7 ngày', p.xn ? esc(p.xn) : '<span class="mo">Chưa có</span>') +
-      dong(ven ? 'Tâm An đã ứng cho ven' : 'Đã trả thưởng 7 ngày', p.tra ? '<span class="tien" style="color:var(--good)">' + vnd0(p.tra) + ' đ</span>' + (p.ngTra ? ' <span class="meta">' + esc(cqDM(p.ngTra)) + '</span>' : '') : '<span class="mo">Chưa</span>') + '</div>' +
+      '<div class="cqKhoi">' + dong('Thưởng ' + cqTC(), p.thT ? '<span class="tien">' + vnd0(p.thT) + ' đ</span>' : '–') + dong('Thưởng Tâm An', typeof p.thA === 'number' ? '<span class="tien">' + vnd0(p.thA) + ' đ</span>' : esc(p.thA || '–')) +
+      (t7 ? dong('Dự kiến đủ 7 ngày', esc(cqDM(p.du7, 1) || '–')) + dong(cqTC() + ' xác nhận 7 ngày', p.xn ? esc(p.xn) : '<span class="mo">Chưa có</span>') +
+      dong(ven ? 'Tâm An đã ứng cho ven' : 'Đã trả thưởng 7 ngày', p.tra ? '<span class="tien" style="color:var(--good)">' + vnd0(p.tra) + ' đ</span>' + (p.ngTra ? ' <span class="meta">' + esc(cqDM(p.ngTra)) + '</span>' : '') : '<span class="mo">Chưa</span>') : '') + '</div>' +
       cqLsHtml(p) +
       (p.ghi ? '<div class="note" style="margin-top:10px;background:var(--soft)">' + esc(p.ghi) + '</div>' : '') +
       '<div id="cqAct"></div><div class="msg" id="cqM"></div><button class="btn ghost" id="cqHuy">Đóng</button>';
@@ -13619,19 +13635,19 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     sh.querySelector('#cqHuy').onclick = function () { sh.remove(); };
     function ghiNv(f, gt, them, nut, sau) { var q = { v: 'ctNvSua', r: p.r, khoa: { ten: p.ten, cccd: p.cccd }, f: f, gt: gt }; for (var k in them || {}) q[k] = them[k]; return cqGhi(q, function () { sh.remove(); if (sau) sau(); }, nut); }
     var a = '';
-    a += '<div class="cqDong"><input class="inp" id="cqMa" placeholder="Ví dụ VT000785" value="' + esc(p.ma) + '" autocapitalize="characters"><button class="btn sm" id="cqLuuMa">Lưu mã</button></div>';
+    a += '<div class="cqDong"><input class="inp" id="cqMa" placeholder="Ví dụ ' + (S.cty === 'TREND' ? 'VT000785' : 'YN26110438') + '" value="' + esc(p.ma) + '" autocapitalize="characters"><button class="btn sm" id="cqLuuMa">Lưu mã</button></div>';
     a += '<label class="lb" style="margin-top:14px">Trạng thái</label><div class="seg" id="cqTT">' + ['Đang làm', 'Tạm nghỉ', 'Đã nghỉ'].map(function (t) { return '<button data-t="' + t + '"' + (p.tt === t ? ' class="on"' : '') + '>' + t + '</button>'; }).join('') + '</div>';
-    if (ql && p.tt === 'Đang làm') {
-      if (!ven) a += '<div class="lb" style="margin-top:14px">Trend kiểm tra bảng công 7 ngày</div><div class="seg" id="cqXn"><button data-x="Đủ 7 ngày"' + (p.xn === 'Đủ 7 ngày' ? ' class="on"' : '') + '>Đủ 7 ngày</button><button data-x="Chưa đủ"' + (p.xn === 'Chưa đủ' ? ' class="on"' : '') + '>Chưa đủ</button><button data-x=""' + (!p.xn ? ' class="on"' : '') + '>Chưa trả lời</button></div>';
+    if (ql && p.tt === 'Đang làm' && t7) {
+      if (!ven) a += '<div class="lb" style="margin-top:14px">' + esc(cqTC()) + ' kiểm tra bảng công 7 ngày</div><div class="seg" id="cqXn"><button data-x="Đủ 7 ngày"' + (p.xn === 'Đủ 7 ngày' ? ' class="on"' : '') + '>Đủ 7 ngày</button><button data-x="Chưa đủ"' + (p.xn === 'Chưa đủ' ? ' class="on"' : '') + '>Chưa đủ</button><button data-x=""' + (!p.xn ? ' class="on"' : '') + '>Chưa trả lời</button></div>';
       if (!p.tra) {
         var duoc = ven || p.xn === 'Đủ 7 ngày';
         a += '<div class="lb" style="margin-top:14px">' + (ven ? 'Tâm An ứng trước cho ven (trừ vào tiền trả ven)' : 'Trả thưởng 7 ngày') + '</div><div class="cqDong"><input class="inp" id="cqSoTra" inputmode="numeric" value="500.000"' + (duoc ? '' : ' disabled') + '><button class="btn sm" id="cqTra"' + (duoc ? '' : ' disabled') + '>' + (ven ? 'Ghi đã ứng' : 'Ghi đã trả') + '</button></div>' +
-          (duoc ? '' : '<div class="meta">Chờ Trend xác nhận đủ 7 ngày rồi mới ghi trả.</div>');
+          (duoc ? '' : '<div class="meta">Chờ ' + esc(cqTC()) + ' xác nhận đủ 7 ngày rồi mới ghi trả.</div>');
       }
     }
     act.innerHTML = a;
     var $ = function (id) { return sh.querySelector('#' + id); };
-    $('cqLuuMa').onclick = function () { var v = $('cqMa').value.trim().toUpperCase(); if (v === p.ma) { sh.remove(); return; } if (v && !/^[A-Z]{1,4}\d{3,8}$/.test(v)) { $('cqM').textContent = 'Mã nhân viên Trend có dạng VT000785.'; return; } ghiNv('ma', v, null, this, function () { p.ma = v; cqVe(); toast('Đã lưu mã ' + (v || '(trống)') + ' cho ' + p.ten); }); };
+    $('cqLuuMa').onclick = function () { var v = $('cqMa').value.trim().toUpperCase(); if (v === p.ma) { sh.remove(); return; } if (v && !/^[A-Z]{1,4}\d{3,8}$/.test(v)) { $('cqM').textContent = 'Mã nhân viên ' + cqTC() + ' có dạng ' + (S.cty === 'TREND' ? 'VT000785' : 'YN26110438') + '.'; return; } ghiNv('ma', v, null, this, function () { p.ma = v; cqVe(); toast('Đã lưu mã ' + (v || '(trống)') + ' cho ' + p.ten); }); };
     sh.querySelectorAll('#cqTT button').forEach(function (b) { b.onclick = function () {
       var t = b.getAttribute('data-t'); if (t === p.tt) return;
       sh.remove();
@@ -13793,7 +13809,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       (L && L.den >= cqCong(hn, -30) ? '<div class="meta cau" style="margin-top:6px">Nếu lần cập nhật đi làm lại ngày ' + esc(cqDM(L.den)) + ' là nhầm, chọn ngày nghỉ từ ' + esc(cqDM(L.tu)) + ' để tiếp tục đợt nghỉ cũ.</div>' : '') +
       '<div class="note" id="cqSoNg" style="margin-top:10px"></div>' +
       '<label class="lb" style="margin-top:12px">Lý do</label><div class="cqChips" id="cqLy">' + lyN.map(function (s) { return '<button data-l="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div><input class="inp" id="cqLyKhac" placeholder="Lý do khác" style="margin-top:8px">' +
-      (tt === 'Đã nghỉ' ? '<div class="meta cau" style="margin-top:8px">Người nghỉ trước ngày trả thưởng thì mất phần thưởng chưa tới hạn. Trend vẫn trả Tâm An những ngày đã làm (từ 2 ngày trở lên).</div>' : '<div class="meta cau" style="margin-top:8px">Tạm nghỉ vẫn tính là đang làm. Quá 3 ngày app nhắc người tuyển gọi hỏi lại.</div>') +
+      (tt === 'Đã nghỉ' ? '<div class="meta cau" style="margin-top:8px">Người nghỉ trước ngày trả thưởng thì mất phần thưởng chưa tới hạn.' + (S.cty === 'TREND' ? ' Trend vẫn trả Tâm An những ngày đã làm (từ 2 ngày trở lên).' : '') + '</div>' : '<div class="meta cau" style="margin-top:8px">Tạm nghỉ vẫn tính là đang làm. Quá 3 ngày app nhắc người tuyển hỏi lại lý do.</div>') +
       '<div class="msg" id="cqM"></div><button class="btn" id="cqOk">Lưu</button><button class="btn ghost" id="cqHuy">Thôi</button>');
     var $ = function (id) { return sh.querySelector('#' + id); };
     function soNg() {
