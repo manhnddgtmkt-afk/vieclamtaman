@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 340, luc: "10/12 04:49" };</script>
+<script>window.PB = { so: 340, luc: "10/12 04:58" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -4013,14 +4013,21 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   var UTCHO = (function () { try { return JSON.parse(doc('vlta_utcho') || '[]') || []; } catch (e) { return []; } })(), utChoTm = 0, UTCHO_HAN = 8 * 60000;
   function utChoLuu() { luu('vlta_utcho', UTCHO.length ? JSON.stringify(UTCHO) : null); }
   function utLaKhoa(loi) { return /^File đang .*chờ khoảng 1 phút/.test(loi || ''); }
-  function utChoTen(x) { return (x.q.loai === 'tra' ? 'trả lương ' : 'ứng ') + vnd(x.q.so); }
-  function utChoThem(q) {
-    UTCHO.push({ q: q, sdt: String((S.toi || {}).sdt || ''), t0: Date.now(), lan: 0 }); utChoLuu(); chuongCap();
-    toast('File đang cập nhật vân tay. App tự ghi ' + (q.loai === 'tra' ? 'trả lương ' : 'ứng ') + vnd(q.so) + ' cho ' + hoaDau(q.ten) + ' khi xong, không cần bấm lại.');
+  function utChoTen(x) {   // việc của lệnh, dạng "ghi ứng 200.000 đ" / "xoá trả lương …" / "ghi người trả Hòa"
+    var q = x.q, cu = q.cu || {};
+    if (q.v === 'utNT') return 'ghi người trả ' + q.nguoi;
+    if (q.v === 'suaUT') return (q.xoa ? 'xoá ' : 'sửa ') + String(cu.loai || '').toLowerCase() + ' ' + vnd(cu.so);
+    return 'ghi ' + (q.loai === 'tra' ? 'trả lương ' : 'ứng ') + vnd(q.so);
+  }
+  function utChoNg(x) { return hoaDau(x.q.ten || (x.q.cu || {}).ten || ''); }
+  function utChoThem(q) {   // b341: ghiUT, suaUT, utNT – đều dò lại dòng / chống làm 2 lần trên máy chủ nên gửi lại an toàn
+    var x = { q: q, sdt: String((S.toi || {}).sdt || ''), t0: Date.now(), lan: 0 };
+    UTCHO.push(x); utChoLuu(); chuongCap();
+    toast('File đang cập nhật vân tay. App tự ' + utChoTen(x) + ' – ' + utChoNg(x) + ' khi xong, không cần bấm lại.');
     utChoHen(20000);
   }
   function utChoHen(ms) { clearTimeout(utChoTm); utChoTm = setTimeout(utChoChay, ms); }
-  function utChoHong(x, ly) { x.hong = ly; utChoLuu(); chuongCap(); toastLoi('Chưa ghi ' + utChoTen(x) + ' cho ' + hoaDau(x.q.ten) + ': ' + ly + ' Mở chuông để xem.'); }
+  function utChoHong(x, ly) { x.hong = ly; utChoLuu(); chuongCap(); toastLoi('Chưa ' + utChoTen(x) + ' – ' + utChoNg(x) + ': ' + ly + ' Mở chuông để xem.'); }
   function utChoChay() {
     var toi = String((S.toi || {}).sdt || ''); if (!toi || XNHU_MEM) { utChoHen(20000); return; }
     var x = UTCHO.filter(function (y) { return !y.hong && !y.dang && y.sdt === toi; })[0]; if (!x) return;
@@ -4030,8 +4037,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       x.dang = 0;
       if (o.ok) {
         UTCHO.splice(UTCHO.indexOf(x), 1); utChoLuu(); chuongCap();
-        toast('Đã ghi ' + utChoTen(x) + ' cho ' + hoaDau(x.q.ten) + '.');
-        var cty = x.q.cty; PC = {};
+        toast(o.daCo ? 'Dòng của ' + utChoNg(x) + ' đã có người trả: ' + o.daCo : o.khongDoi ? 'Không có gì thay đổi' : 'Đã ' + utChoTen(x) + ' – ' + utChoNg(x) + '.');
+        var cty = x.q.cty; PC = {}; try { delete UTT[cty]; if (S.cty === cty && x.q.v === 'utNT') taiUTT(1); } catch (eT) { }
         if (x.q.loai === 'tra' && S.cho && S.cho.ds) S.cho.ds = S.cho.ds.filter(function (y) { return !(y.cty === cty && kd(y.ten) === kd(x.q.ten)); });
         delete UTG[cty]; if (S.utMo && S.cty === cty) taiUT();
         if (S.cty === cty) taiDs(false, 1);
@@ -4042,11 +4049,11 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (e) { x.dang = 0; utChoHong(x, 'Mạng lỗi lúc gửi lại (' + e.message + '), chưa rõ đã ghi chưa. Xem Ứng / trả gần đây trước khi gửi lại.'); });
   }
   function utChoMo(x) {
-    var sh = moSheet('<h3>' + (x.hong ? 'Chưa ghi được' : 'Đang chờ ghi') + '</h3><div class="meta cau">' + esc(hoaDau(x.q.ten)) + ' · ' + esc(utChoTen(x)) + ' · bấm lúc ' + esc(gioPhut(x.t0)) + '</div>' +
+    var sh = moSheet('<h3>' + (x.hong ? 'Chưa làm được' : 'Đang chờ gửi') + '</h3><div class="meta cau">' + esc(utChoNg(x)) + ' · ' + esc(utChoTen(x)) + ' · bấm lúc ' + esc(gioPhut(x.t0)) + '</div>' +
       '<div class="note ' + (x.hong ? 'bad' : 'warn') + '" style="margin-top:10px">' + esc(x.hong || 'File đang cập nhật vân tay. App tự gửi lại 20 giây một lần, tối đa 8 phút.') + '</div>' +
-      '<button class="btn" id="ucGui">' + (x.hong ? 'Gửi lại' : 'Gửi ngay') + '</button><button class="btn ghost xoa" id="ucBo">Bỏ lệnh này (không ghi)</button><button class="btn ghost" id="ucDong">Đóng</button>');
+      '<button class="btn" id="ucGui">' + (x.hong ? 'Gửi lại' : 'Gửi ngay') + '</button><button class="btn ghost xoa" id="ucBo">Bỏ lệnh này (sổ không đổi)</button><button class="btn ghost" id="ucDong">Đóng</button>');
     sh.querySelector('#ucDong').onclick = function () { sh.remove(); };
-    sh.querySelector('#ucBo').onclick = function () { var i = UTCHO.indexOf(x); if (i >= 0) UTCHO.splice(i, 1); utChoLuu(); chuongCap(); sh.remove(); toast('Đã bỏ lệnh, sổ không ghi gì.'); };
+    sh.querySelector('#ucBo').onclick = function () { var i = UTCHO.indexOf(x); if (i >= 0) UTCHO.splice(i, 1); utChoLuu(); chuongCap(); sh.remove(); toast('Đã bỏ lệnh, sổ không đổi gì.'); };
     sh.querySelector('#ucGui').onclick = function () { if (x.hong) { x.hong = ''; x.tay = 1; x.t0 = Date.now(); utChoLuu(); chuongCap(); } sh.remove(); utChoHen(0); };   // gửi lại cùng mã: đã ghi rồi thì máy chủ không ghi thêm
   }
   if (UTCHO.length) utChoHen(5000);
@@ -10979,7 +10986,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       out.push({ ai: x.toi ? '' : x.nguoi, k: 'ph:' + x.ma, loai: 'tien', t: hoaDau(x.ten) + ' – phiếu đã gửi, chưa ghi chuyển khoản', p: [ctyTen(x.cty), x.tuan, vnd0(x.so) + ' đ', 'gửi ' + gioPhut(x.luc)].join(' · '), luc: x.luc || 0, gap: laQua(x), mo: function () { moChoViec(x); }, g: 'ph|' + x.cty, gTen: ctyTen(x.cty), so: x.so, tn: hoaDau(x.ten), pn: [x.tuan, vnd0(x.so) + ' đ', 'gửi ' + gioPhut(x.luc)].join(' · ') });
     });
     (UTCHO || []).filter(function (x) { return x.sdt === String((S.toi || {}).sdt || ''); }).forEach(function (x) {   // b341 (UTCHO khai báo ở mục ghi ứng / trả, có thể chưa chạy tới): lệnh ứng / trả chờ gửi lại
-      out.push({ k: 'uc:' + x.q.id + (x.hong ? ':h' : ''), loai: 'tien', t: hoaDau(x.q.ten) + ' – ' + (x.hong ? 'chưa ghi được ' : 'đang chờ ghi ') + utChoTen(x), p: x.hong || 'File đang cập nhật vân tay, app tự ghi lại', luc: x.t0, gap: !!x.hong, mo: function () { utChoMo(x); } });
+      out.push({ k: 'uc:' + x.t0 + (x.hong ? ':h' : ''), loai: 'tien', t: utChoNg(x) + ' – ' + (x.hong ? 'chưa ' : 'đang chờ ') + utChoTen(x), p: x.hong || 'File đang cập nhật vân tay, app tự ghi lại', luc: x.t0, gap: !!x.hong, mo: function () { utChoMo(x); } });
     });
     var nh = {}, thu = [];
     tbDs().forEach(function (x) { if (!nh[x.cty]) { nh[x.cty] = []; thu.push(x.cty); } nh[x.cty].push(x); });
@@ -11991,7 +11998,9 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
           var nt = b.getAttribute('data-n');
           if (!confirmLan(b, 'Bấm lần nữa: ' + nt + ' đã trả')) return;
           g.querySelectorAll('button').forEach(function (c) { c.disabled = true; }); b.textContent = 'Đang ghi…';
-          apiT({ v: 'utNT', cty: cty, dong: x.dong, cu: { ngay: x.ngay, ten: x.ten, loai: x.loai, so: x.so }, nguoi: nt }).then(function (k) {
+          var qN = { v: 'utNT', cty: cty, dong: x.dong, cu: { ngay: x.ngay, ten: x.ten, loai: x.loai, so: x.so }, nguoi: nt };
+          apiT(qN).then(function (k) {
+            if (utLaKhoa(k.loi)) { sh.remove(); utChoThem(qN); return; }   // b341: file bận -> lệnh chờ
             if (k.loi) { document.getElementById('ntm').textContent = k.loi; g.querySelectorAll('button').forEach(function (c) { c.disabled = false; }); b.textContent = nt; return; }
             sh.remove(); toast(k.daCo ? 'Dòng này đã có người trả: ' + k.daCo : 'Đã ghi ' + nt + ' trả ' + vnd(x.so) + ' cho ' + hoaDau(x.ten));
             delete UTG[cty]; delete UTT[cty];
@@ -12048,7 +12057,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   function xoaUT(x) {
     var cty = S.cty; toast('Đang xoá…');
-    apiT({ v: 'suaUT', cty: cty, dong: x.dong, cu: utCu(x), xoa: 1 }).then(function (o) { utXong(cty, o, 'Đã xoá ' + x.loai.toLowerCase() + ' ' + vnd(x.so) + ' của ' + hoaDau(x.ten)); }, function (e) { toastLoi(e.message); });
+    var qX = { v: 'suaUT', cty: cty, dong: x.dong, cu: utCu(x), xoa: 1 };
+    apiT(qX).then(function (o) { if (utLaKhoa(o.loi)) { utChoThem(qX); return; } utXong(cty, o, 'Đã xoá ' + x.loai.toLowerCase() + ' ' + vnd(x.so) + ' của ' + hoaDau(x.ten)); }, function (e) { toastLoi(e.message); });   // b341: file bận -> lệnh chờ
   }
   function moSuaUT(x) {
     var cty = S.cty, tra = x.loai === 'Trả lương', iso = soVeIso(x.ngay);
@@ -12068,7 +12078,9 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       if (so < 1000) { m.textContent = 'Nhập số tiền.'; return; }
       if (!document.getElementById('suN').value) { m.textContent = 'Chọn ngày.'; return; }
       btn.disabled = true; btn.textContent = 'Đang lưu…';
-      apiT({ v: 'suaUT', cty: cty, dong: x.dong, cu: utCu(x), moi: { loai: loai, so: so, ngay: document.getElementById('suN').value, nguoi: x.nguoi || '', ghi: document.getElementById('suG').value.trim() } }).then(function (o) {
+      var qS = { v: 'suaUT', cty: cty, dong: x.dong, cu: utCu(x), moi: { loai: loai, so: so, ngay: document.getElementById('suN').value, nguoi: x.nguoi || '', ghi: document.getElementById('suG').value.trim() } };
+      apiT(qS).then(function (o) {
+        if (utLaKhoa(o.loi)) { sh.remove(); utChoThem(qS); return; }   // b341: file bận -> lệnh chờ
         if (o.loi) { btn.disabled = false; btn.textContent = 'Lưu'; m.textContent = o.loi; return; }
         sh.remove(); utXong(cty, o, 'Đã sửa');
       }, function (e) { btn.disabled = false; btn.textContent = 'Lưu'; m.textContent = e.message; });
