@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 333, luc: "10/12 01:29" };</script>
+<script>window.PB = { so: 333, luc: "10/12 01:32" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -11000,7 +11000,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         }).join('');
     }
     h += '<div class="gvAi cau">' + (ds.length ? 'Áp dụng cho ' + ds.map(function (v) { return esc(v.ten); }).join(', ') + '.' : esc(cty) + ' chưa có vendor nào.') + '</div>';
-    if (g.lech) {
+    if (g.lech && c) {   // 10/12: chưa vendor nào có giá thì chỉ hiện nút Đặt giá, không báo "chưa giống nhau"
       var ly = ds.filter(function (v) { return v.thieu || (g.sua && c && v.giu !== c.giu); }).map(function (v) { return esc(v.ten) + (v.thieu ? ' chưa có giá' : ' đang nhận ' + vnd(v.dg[0])); });
       h += '<div class="gvNote bad cau">' + (g.sua ? yDong(['Giá các vendor đang chưa giống nhau.'].concat(ly.length ? [ly.join(', ') + '.'] : [])) : yDong(['Giá các vendor đang chưa giống nhau.', 'Báo chủ kiểm tra trước khi đối chiếu với vendor.'])) + '</div>';
     }
@@ -11025,7 +11025,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var hai = !!(g.ten2 && g.P2 > 0), P2 = g.P2, cu2 = c && c.dg2 ? c.dg2[0] : '', l1 = '', l2 = hai ? blHoa(g.ten2) : '';
     ((BL.d[cty] || {}).bang || []).forEach(function (b) { if (!l1 && b.loai) l1 = blHoa(b.loai); });
     l1 = l1 || 'Loại chính';
-    var sh = moSheet('<h3>' + (them ? 'Thêm vendor' : (!c ? 'Đặt giá vendor' : g.lech ? 'Đặt giá chung cho tất cả vendor' : 'Sửa giá vendor')) + '</h3><div class="meta cau">' + yDong([esc(cty) + ', kỳ ' + esc(g.ky || 'đang chạy') + '.', 'Giá công ty ' + vnd(P) + ' / giờ ' + esc(m0) + '.']) + '</div>' +
+    var sh = moSheet('<h3>' + (them ? 'Thêm vendor' : (!c ? 'Đặt giá vendor' : g.lech ? 'Đặt giá chung cho tất cả vendor' : 'Sửa giá vendor')) + '</h3><div class="meta cau">' + yDong([esc(cty) + ', kỳ ' + esc(g.ky || 'đang chạy') + '.'].concat(hai ? ['Giá công ty ' + esc(l1) + ' ' + vnd(P) + ', ' + esc(l2) + ' ' + vnd(P2) + ' / giờ ' + esc(m0) + '.'] : ['Giá công ty ' + vnd(P) + ' / giờ ' + esc(m0) + '.'])) + '</div>' +
       (them ? '<input class="inp" id="gvTen" maxlength="40" placeholder="Tên vendor *">' : '') +
       (canGia ? '<label class="lb">Vendor nhận' + (hai ? ' – ' + esc(l1) : '') + ' (đ / giờ ' + esc(m0) + ')</label><input class="inp" id="gvGia" inputmode="numeric" placeholder="Ví dụ 31.500" value="' + (cu === '' ? '' : vnd0(cu)) + '">' +
         (hai ? '<label class="lb">Vendor nhận – ' + esc(l2) + ' (đ / giờ ' + esc(m0) + ')</label><input class="inp" id="gvGia2" inputmode="numeric" placeholder="Ví dụ 30.000" value="' + (cu2 === '' ? '' : vnd0(cu2)) + '">' : '')
