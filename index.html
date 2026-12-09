@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 337, luc: "10/12 03:11" };</script>
+<script>window.PB = { so: 338, luc: "10/12 03:19" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -3302,7 +3302,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       (sdt ? '<a class="icb" href="tel:' + sdt + '" aria-label="Gọi điện">' + ICON.goi + '</a><a class="icb" href="https://zalo.me/' + sdt + '" target="_blank" aria-label="Nhắn Zalo">' + ICON.zalo + '</a>' : '') + '</div></div>' +
       '<div id="hsTim" class="hidden"><input class="search" id="hsQ" type="search" placeholder="Xem người khác: tên, mã NV hoặc SĐT…" autocomplete="off"><div id="hsKq" style="margin-top:8px;max-height:45vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:20px"></div></div>' +
       '<h2 style="margin-top:4px;font-size:24px">' + esc(hoaDau(p.ten)) + '</h2><small>' + esc([p.ma, S.cty, p.sale ? tenSale(p.sale) : '', cu ? 'tháng ' + String(p.thang).replace(/^T/, '') : ''].filter(String).join(' · ')) + '</small>' +
-      (p.r && !cu && S.toi && S.toi.vai === 'chu' && p.ma ? '<div class="row" style="margin-top:6px;gap:12px;flex-wrap:wrap;align-items:baseline"><span class="meta">Nguồn tuyển: <b>' + esc(p.ng ? hoaDau(p.ng) : 'Chưa có') + '</b></span><button class="link" id="hsChNg" style="padding:0;font-size:14px">Chuyển nguồn</button></div>' : '') +
+      (p.r && !cu && S.toi && S.toi.vai === 'chu' && p.ma ? '<div id="hsChRow"></div>' : '') +
       (S.cn && S.cn.cty === S.cty ? S.cn.ds.filter(function (x) { return x.ma && x.ma === p.ma; }).map(function (x) { return '<div class="meta"' + (String(x.tt).charAt(0) === '✔' ? '' : ' style="color:var(--warn)"') + '>' + (x.loai === 'Vào' ? 'Vào Tâm An' : 'Ra khỏi Tâm An') + ' từ ' + esc(ngayCN(x.ngay)) + '</div>'; }).join('') : '') + '</div>' +
       '<main>' + (cu ? heroCu(p, nay) : !p.r && !p.con && !p.ung && !p.tra ? '<div class="card hero"><div class="meta">Tình trạng</div><div style="font-size:20px;font-weight:700;margin:2px 0 4px">Chưa có bảng công</div><div class="meta cau">Lần cập nhật chấm công tới sẽ có bảng công và phiếu lương.</div></div>' : '<div class="card hero"><div class="meta">Còn phải trả' + ((p.ky || (S.data[S.cty] || {}).ky) ? ' · kỳ ' + esc(String(p.ky || S.data[S.cty].ky).replace(/\/\d{4}/g, '')) : '') + '</div><div class="row" style="align-items:baseline;flex-wrap:wrap;gap:10px"><span class="big num" style="color:' + (p.con < 0 ? 'var(--bad)' : p.con > 0 ? 'inherit' : 'var(--good)') + '">' + vnd(p.con) + '</span>' +
       (p.con < 0 ? '<span class="pill bad">Trả dư</span>' : p.con > 0 ? '<span class="pill warn">' + (new Date().getDay() === 3 ? 'Hôm nay trả lương' : 'Trả vào thứ Tư') + '</span>' : '') + '</div>' +
@@ -3331,7 +3331,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (cu) { ganSeg(); taiPhieu(); return; }
     document.getElementById('gUng').onclick = function () { moGhiUT(p, 'ung'); };
     document.getElementById('gTra').onclick = function () { moGhiUT(p, 'tra'); };
-    var hsC = document.getElementById('hsChNg'); if (hsC) hsC.onclick = function () { chNgMo(p); };
+    chNgHien(p);
     var hsU = document.getElementById('hsUT'); if (hsU) hsU.onclick = function () { S.utQ = p.ten; S.utHet = 0; S.hs = null; moUT(); };
     ganSeg();
     taiPhieu();
@@ -3826,9 +3826,25 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function chNgDMY(y) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(y || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
   function chNgSo(x) { return String(Math.round((Number(x) || 0) * 10) / 10).replace('.', ','); }
   function chNgDoi(p, nguon) {   // đổi nguồn ở bản nhớ trong máy để hồ sơ và danh sách hiện đúng ngay
-    p.ng = nguon;
+    p.ng = nguon; chNgHien.c = null;
     ((S.data[S.cty] || {}).ds || []).forEach(function (x) { if (x.r === p.r && kd(x.ten) === kd(p.ten)) x.ng = nguon; });
     luuDs();
+  }
+  function chNgVen(d, ng) { var x = ((d && d.nguon) || []).filter(function (y) { return kd(y.t) === kd(ng); })[0]; return !!(x && x.ven); }
+  function chNgHien(p) {   // 10/12: nút Chuyển nguồn chỉ hiện với người của ven (hoặc người đã chuyển trong kỳ, để còn Hủy)
+    var c = S.cty, d = S.data[c] || {}, h = chNgHien;
+    function ve(daCo) {
+      var r = document.getElementById('hsChRow'); if (!r || !S.hs || S.hs.p !== p) return;
+      if (!daCo && !chNgVen(d, p.ng)) return;
+      r.innerHTML = '<div class="row" style="margin-top:6px;gap:12px;flex-wrap:wrap;align-items:baseline"><span class="meta">Nguồn tuyển: <b>' + esc(p.ng ? hoaDau(p.ng) : 'Chưa có') + '</b></span><button class="link" id="hsChNg" style="padding:0;font-size:14px">Chuyển nguồn</button></div>';
+      document.getElementById('hsChNg').onclick = function () { chNgMo(p); };
+    }
+    var cu = h.c && h.c.cty === c && Date.now() - h.c.at < 60000 ? h.c : null;
+    Promise.all([d.nguon && d.nguon.length ? Promise.resolve({ ds: d.nguon }) : apiT({ v: 'ntDs', cty: c }), cu ? Promise.resolve({ ds: cu.ds }) : apiT({ v: 'ngDs', cty: c })]).then(function (r) {
+      if (!r[0].loi && r[0].ds) d.nguon = r[0].ds;
+      if (!r[1].loi) h.c = { cty: c, at: Date.now(), ds: r[1].ds || [] };
+      ve(!r[1].loi && (r[1].ds || []).some(function (x) { return String(x.ma) === String(p.ma); }));
+    }, function () { });
   }
   function chNgMo(p) {
     var c = S.cty, d = S.data[c] || {}, cu = p.ng || '', B = function () { return document.getElementById('chB'); };
@@ -3853,6 +3869,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     function veForm(ds, tuCu, nguonCu) {
       var ven = (ds.filter(function (x) { return kd(x.t) === kd(cu); })[0] || {}).ven, sale = ds.filter(function (x) { return !x.ven && kd(x.t) !== kd(cu); });
       if (!cu) { B().innerHTML = '<div class="note warn" style="margin-top:12px">Người này chưa có nguồn tuyển. Chọn nguồn tuyển trước, không cần chuyển giữa kỳ.</div><button class="btn ghost" id="chThoi">Thôi</button>'; thoi(); return; }
+      if (!ven) { B().innerHTML = '<div class="note warn" style="margin-top:12px">Chuyển nguồn chỉ áp dụng cho người của vendor.</div><button class="btn ghost" id="chThoi">Thôi</button>'; thoi(); return; }
       B().innerHTML = '<div class="meta cau" style="margin-top:8px">Hiện đang là nguồn ' + esc(hoaDau(cu)) + (ven ? ' (Vendor)' : '') + '. Trước ngày chuyển vẫn tính cho nguồn này, từ ngày chuyển tính cho nguồn mới.</div>' +
         '<div class="meta" style="margin-top:12px">Chuyển sang</div><select class="inp" id="chNg">' + sale.map(function (x) { return '<option value="' + esc(x.t) + '"' + (nguonCu && kd(nguonCu) === kd(x.t) ? ' selected' : '') + '>' + esc(hoaDau(x.t)) + '</option>'; }).join('') + '</select>' +
         '<div class="meta" style="margin-top:12px">Từ ngày</div><input class="inp" type="date" id="chNgay" value="' + esc(tuCu || '') + '">' +
