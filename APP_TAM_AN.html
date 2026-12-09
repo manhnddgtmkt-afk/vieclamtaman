@@ -9344,6 +9344,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 339, ds: [{ i: '🪪', t: 'Form thêm lịch phỏng vấn gọn hơn', m: 'Chỉ một nút Tải CCCD, bấm xong chọn ảnh trong album hoặc ảnh trong kho. Người đưa đón là ô xổ xuống nhỏ, chưa có CCCD thì tải ảnh lên một lần là app nhớ.' }, { i: '🔽', t: 'Nguồn tuyển chọn trong ô xổ xuống', m: 'Chọn sale hoặc một trong các ven. Chọn nhầm thì mở lịch phỏng vấn và chọn lại ở ô Nguồn tuyển, không cần xóa tạo lại.' }] },
     { so: 337, ds: [{ i: '🔀', t: 'Chuyển nguồn tuyển giữa kỳ', m: 'Chủ mở hồ sơ người, bấm Chuyển nguồn để chuyển người của vendor sang sale từ một ngày trong kỳ. App tính sẵn tiền bù cho vendor các ngày trước đó.' }] },
     { so: 336, ds: [{ i: '🪪', t: 'Thêm lịch phỏng vấn TREND chỉ cần ảnh CCCD', m: 'Chụp, chọn ảnh hoặc chọn người từ kho CCCD là app điền họ tên, số CCCD, ngày sinh. Ngày, giờ, người tuyển điền sẵn, muốn đổi thì bấm Đổi ngày / giờ. Ảnh 2 mặt rõ nét tự lưu vào kho CCCD sau khi lưu lịch. Người đưa đón chọn ở nút đầu form.' }] },
     { so: 334, ds: [{ i: '🗑️', t: 'Hủy lịch phỏng vấn nhập nhầm', m: 'Trang TREND và CHUNQIU chính thức: mở lịch phỏng vấn chưa nhận việc, bấm Hủy lịch này. Lịch biến khỏi danh sách, bản ghi vẫn giữ ở trang LICH_PV_DA_HUY trên Google Sheet.' }, { i: '🎁', t: 'Thưởng 7 ngày chỉ hiện khi Tâm An có thưởng', m: 'Đợt nào Tâm An thưởng 0 (như CHUNQIU hiện tại) thì app không hiện việc Thưởng 7 ngày nữa. Ghi mức thưởng Tâm An khác 0 cho đợt hoặc cho từng người thì việc này hiện lại.' }, { i: '✏️', t: 'Gọn form và chữ ở trang chính thức', m: 'Bỏ ô Số điện thoại khi thêm lịch phỏng vấn. Chữ Trend đổi theo tên công ty đang xem. CHUNQIU chính thức không còn nút Gửi danh sách.' }] },
@@ -13233,7 +13234,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function cqGuiDs(d, ngay) {
     var tat = d.pv.filter(function (p) { return p.ngay === ngay && p.kq !== 'Không đến'; }), ds = tat.filter(function (p) { return !p.dd; }), ddN = tat.filter(function (p) { return p.dd; });   // b228
     var don = (d.cc.don || []).slice(); ddN.forEach(function (p) { if (!don.some(function (x) { return x.cccd === p.cccd; })) don.push({ ten: p.ten, cccd: p.cccd }); });
-    var dau = don.map(function (x) { return ddN.length ? (ddN.some(function (p) { return p.cccd === x.cccd; }) ? 1 : 0) : 1; });   // ngày có người tích đưa đón: chỉ tích sẵn những người đó
+    var dau = don.map(function (x) { return ddN.length ? (ddN.some(function (p) { return p.cccd === x.cccd; }) ? 1 : 0) : (don.length === 1 ? 1 : 0); });   // ngày có người đưa đón (chọn ở form thêm lịch): chỉ tích sẵn những người đó; ngày chưa chọn: có đúng 1 người trong danh sách thì tích sẵn, nhiều người thì để trống cho anh tích
     function noiDung() {
       var dong = ['LỊCH ĐĂNG KÝ PHỎNG VẤN ' + cqDM(ngay, 1)], i = 0;
       don.forEach(function (x, j) { if (dau[j]) dong.push((++i) + '. ' + x.ten + ' – ' + x.cccd + ' – Người đón'); });
@@ -13241,7 +13242,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       return dong.join('\n');
     }
     var sh = moSheet('<h3>Danh sách phỏng vấn ' + esc(cqDM(ngay)) + '</h3><div class="meta">Gửi ' + cqTC() + ' để đăng ký vào cổng. ' + ds.length + ' ứng viên.</div>' +
-      (don.length ? '<div class="lb" style="margin-top:12px">Người đưa đón đi cùng</div>' + don.map(function (x, j) { return '<label class="cqChk"><input type="checkbox" data-dj="' + j + '"' + (dau[j] ? ' checked' : '') + '><span class="ell">' + esc(x.ten) + '</span></label>'; }).join('') : '') +
+      (don.length ? '<div class="lb" style="margin-top:12px">Người đưa đón đi cùng</div>' + (ddN.length || don.length === 1 ? '' : '<div class="meta cau">Ngày này chưa chọn người đưa đón. Tích bên dưới nếu có.</div>') + don.map(function (x, j) { return '<label class="cqChk"><input type="checkbox" data-dj="' + j + '"' + (dau[j] ? ' checked' : '') + '><span class="ell">' + esc(x.ten) + '</span></label>'; }).join('') : '') +
       '<pre class="cqPre" id="cqPre"></pre><button class="btn" id="cqChepDs">Chép để gửi Zalo</button><button class="btn ghost" id="cqThoi">Đóng</button>');
     var pre = sh.querySelector('#cqPre'); pre.textContent = noiDung();
     sh.querySelectorAll('[data-dj]').forEach(function (c) { c.onchange = function () { dau[Number(c.getAttribute('data-dj'))] = c.checked ? 1 : 0; pre.textContent = noiDung(); }; });
@@ -13524,46 +13525,58 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (e) { if (nutEl) { nutEl.disabled = false; nutEl.textContent = nutEl.dataset.cu; } toastLoi('Chưa lưu được: ' + e.message); return null; });
   }
   // ---- thêm lịch phỏng vấn (chụp CCCD tự điền) ----
+  /* 10/12 (anh Mạnh, lần 2): form gọn – MỘT nút Tải CCCD (chọn: ảnh trong album / ảnh trong kho), nguồn tuyển là ô xổ xuống (sale + mọi ven), người đưa đón là ô xổ xuống nhỏ
+     (Không có / Long / Hòa / Mạnh… lấy ở mục 5 CO_CHE; thiếu CCCD thì bắt tải ảnh CCCD, máy chủ ghi vào mục 5). Chọn nhầm nguồn tuyển thì mở lịch và chọn lại (máy chủ ctPvNguon) */
+  function cqNgChon(d) {   // nguồn tuyển chọn được: sale = chính mình + mọi ven; chủ / kế toán = tất cả
+    var laSale = S.toi.vai === 'sale' && !d.het;
+    return (d.cc.nguoi || []).filter(function (y) { return !laSale || kd(y.ten) === kd(S.toi.saleTen) || kd(y.loai) === 'ven'; });
+  }
+  function cqNgSelHtml(d, id, chon, trong) {   // ô xổ xuống nguồn tuyển, 2 nhóm: Nhân viên / Ven
+    var ds = cqNgChon(d), nv = ds.filter(function (y) { return kd(y.loai) !== 'ven'; }), ven = ds.filter(function (y) { return kd(y.loai) === 'ven'; });
+    var o = function (y) { return '<option value="' + esc(y.ten) + '"' + (kd(chon) === kd(y.ten) ? ' selected' : '') + '>' + esc(tenSale(y.ten)) + '</option>'; };
+    return '<select class="inp" id="' + id + '">' + (trong ? '<option value="">Chọn nguồn tuyển…</option>' : '') + (nv.length ? '<optgroup label="Nhân viên">' + nv.map(o).join('') + '</optgroup>' : '') + (ven.length ? '<optgroup label="Ven">' + ven.map(o).join('') + '</optgroup>' : '') + '</select>';
+  }
+  function cqDvNhan(don, y) {   // nhãn ngắn của người đưa đón: tên cuối (Long, Hòa, Mạnh); trùng tên cuối thì ghi đủ họ tên
+    var w = String(y.ten || '').trim().split(/\s+/), cuoi = w[w.length - 1], trung = don.filter(function (z) { return kd(String(z.ten).trim().split(/\s+/).pop()) === kd(cuoi); }).length > 1;
+    return trung ? hoaDau(y.ten) : tenSale(cuoi);
+  }
   function cqThemPV(mau) {
     var d = CQ.d[S.cty]; if (!d) return;
     var now = new Date(), hn = cqHn(), macDinh = mau && mau.ngay ? mau.ngay : (now.getHours() < 8 ? hn : cqCong(hn, now.getDay() === 6 ? 2 : 1));
-    var ngs = (d.cc.nguoi || []), laSale = S.toi.vai === 'sale' && !d.het;
-    var cua = ngs.filter(function (y) { return kd(y.ten) === kd(S.toi.saleTen); })[0];
-    var x = { ten: (mau && mau.ten) || '', cccd: (mau && mau.cccd) || '', sdt: (mau && mau.sdt) || '', ngay: macDinh, gio: (mau && mau.gio) || '08:00', ng: (mau && mau.ng) || (cua ? cua.ten : ''), ghi: '', anh: null };
-    /* 10/12 (anh Mạnh): TREND và CHUNQIU gần như giống nhau, chỉ TREND thêm người đưa đón → ảnh CCCD làm chính (chụp, chọn ảnh hoặc chọn từ kho), ngày/giờ/người tuyển điền sẵn, đưa đón là nút chọn ở đầu form */
+    var laSale = S.toi.vai === 'sale' && !d.het, don = d.cc.don || [];
+    var cua = (d.cc.nguoi || []).filter(function (y) { return kd(y.ten) === kd(S.toi.saleTen); })[0];
+    var x = { ten: (mau && mau.ten) || '', cccd: (mau && mau.cccd) || '', sdt: (mau && mau.sdt) || '', ngay: macDinh, gio: (mau && mau.gio) || '08:00', ng: (mau && mau.ng) || (laSale && cua ? cua.ten : ''), ghi: '', anh: null };
+    var xd = { anh: null, ns: '', nsSo: '' }, dvTay = false;   // xd: người đưa đón đọc từ ảnh (khi mục 5 CO_CHE chưa có CCCD)
     var sh = moSheet('<h3>Thêm lịch phỏng vấn · ' + esc(d.ten) + '</h3>' +
-      '<div class="seg" id="cqLoai"><button data-l="0" class="on">Ứng viên</button><button data-l="1">Người đưa đón</button></div>' +
-      '<div class="g2" style="margin-top:12px"><button class="btn ghost cqChup" id="cqChup">' + ICON.cc + ' Chụp / chọn ảnh</button><button class="btn ghost cqChup" id="cqKhoB">Chọn từ kho CCCD</button></div>' +
+      '<button class="btn cqChup" id="cqTai">' + ICON.cc + ' Tải CCCD</button>' +
+      '<div class="g2" id="cqLc" hidden style="margin-top:8px"><button class="btn ghost" id="cqAlbum">Tải ảnh trong album</button><button class="btn ghost" id="cqKhoB">Chọn ảnh trong kho</button></div>' +
       '<div class="meta cau" id="cqChupTt">App đọc họ tên, số CCCD, ngày sinh từ ảnh. Có đủ 2 mặt rõ nét thì tự lưu vào kho CCCD sau khi lưu lịch.</div>' +
       '<div id="cqKhoP" hidden style="margin-top:10px"><input class="inp" id="cqKhoQ" type="search" autocomplete="off" spellcheck="false" placeholder="Tên, năm sinh, số CCCD · gõ không dấu"><div id="cqKhoKq" style="margin-top:6px"></div></div>' +
       '<div class="cqKhoi" style="margin-top:10px;padding:10px 14px"><div id="cqTomTen"></div><div class="meta cau" id="cqCcTt"></div><button class="btn ghost sm" id="cqTayB" style="margin-top:8px">Gõ tay / sửa họ tên, CCCD</button></div>' +
       '<div id="cqTay" hidden><div><label class="lb">Họ và tên *</label><input class="inp" id="cqTen" value="' + esc(x.ten) + '"></div>' +
       '<div><label class="lb">Số CCCD *</label><input class="inp" id="cqCc" inputmode="numeric" maxlength="12" placeholder="12 số" value="' + esc(x.cccd) + '"></div></div>' +
-      '<div class="cqKhoi" style="margin-top:10px;padding:10px 14px"><div class="cau" id="cqNgTt"></div><button class="btn ghost sm" id="cqNgB" style="margin-top:8px">Đổi ngày / giờ' + (laSale ? '' : ' / người tuyển') + '</button></div>' +
-      '<div id="cqNgP" hidden><div class="g2"><div><label class="lb">Ngày phỏng vấn *</label><input class="inp" id="cqNgay" type="date" value="' + esc(x.ngay) + '"></div><div><label class="lb">Giờ</label><div class="seg" id="cqGio">' + ['08:00', '14:00'].map(function (g) { return '<button data-g="' + g + '"' + (x.gio === g ? ' class="on"' : '') + '>' + g + '</button>'; }).join('') + '</div></div></div>' +
-      (laSale ? '' : '<div><label class="lb">Người tuyển *</label><div class="cqChips" id="cqNg">' + ngs.map(function (y) { return '<button data-n="' + esc(y.ten) + '"' + (kd(x.ng) === kd(y.ten) ? ' class="on"' : '') + '>' + esc(tenSale(y.ten)) + '</button>'; }).join('') + '</div></div>') + '</div>' +
+      '<div class="cqKhoi" style="margin-top:10px;padding:10px 14px"><div class="cau" id="cqNgTt"></div><button class="btn ghost sm" id="cqNgB" style="margin-top:8px">Đổi ngày / giờ</button></div>' +
+      '<div id="cqNgP" hidden><div class="g2"><div><label class="lb">Ngày phỏng vấn *</label><input class="inp" id="cqNgay" type="date" value="' + esc(x.ngay) + '"></div><div><label class="lb">Giờ</label><div class="seg" id="cqGio">' + ['08:00', '14:00'].map(function (g) { return '<button data-g="' + g + '"' + (x.gio === g ? ' class="on"' : '') + '>' + g + '</button>'; }).join('') + '</div></div></div></div>' +
+      '<div id="cqNgW" style="margin-top:10px"><label class="lb">Nguồn tuyển *</label>' + cqNgSelHtml(d, 'cqNg', x.ng, !x.ng) + '</div>' +
+      (don.length ? '<div id="cqDvW" style="margin-top:10px"><label class="lb">Người đưa đón</label><select class="inp" id="cqDv"><option value="">Không có</option>' + don.map(function (y) { return '<option value="' + esc(y.ten) + '">' + esc(cqDvNhan(don, y)) + '</option>'; }).join('') + '</select>' +
+        '<div id="cqDvP" hidden class="cqKhoi" style="margin-top:8px;padding:10px 14px"><div class="meta cau" id="cqDvTt"></div><button class="btn ghost sm" id="cqDvB" style="margin-top:8px">Tải CCCD người đưa đón</button><input type="hidden" id="cqDvTen"><input type="hidden" id="cqDvCc"></div></div>' : '') +
       '<input type="checkbox" id="cqDd" hidden><div class="meta cau" id="cqDdTt" hidden>' + yDong(['Người đưa đón đi cùng ứng viên.', 'Không tính vào số người phỏng vấn.']) + '</div>' +
       '<button class="btn ghost sm" id="cqGhiB" style="margin-top:10px">Thêm ghi chú</button><div id="cqGhiP" hidden><label class="lb">Ghi chú</label><input class="inp" id="cqGhi"></div>' +
       '<div class="msg" id="cqM"></div><button class="btn" id="cqOk">Lưu lịch phỏng vấn</button><button class="btn ghost" id="cqHuy">Thôi</button>');
     var $ = function (id) { return sh.querySelector('#' + id); };
-    if ($('cqTvM')) $('cqTvM').onclick = function () { sh.remove(); cqTvMo(); };
-    function setLoai(v) {
-      $('cqDd').checked = !!v;
-      sh.querySelectorAll('#cqLoai button').forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-l')) === (v ? 1 : 0)); });
-      $('cqDdTt').hidden = !v; $('cqOk').textContent = v ? 'Lưu người đưa đón' : 'Lưu lịch phỏng vấn'; capNhatNg();
+    function setDd(v) {   // số CCCD nằm trong danh sách người đưa đón → lưu là dòng người đưa đón, không tính ứng viên
+      $('cqDd').checked = !!v; $('cqDdTt').hidden = !v; $('cqOk').textContent = v ? 'Lưu người đưa đón' : 'Lưu lịch phỏng vấn'; $('cqNgW').hidden = !!v; if ($('cqDvW')) $('cqDvW').hidden = !!v;
     }
     function capNhatTom() {   // dòng tóm tắt người đang chọn; đọc thiếu thì mở ô gõ tay
       var ten = $('cqTen').value.trim(), cc = $('cqCc').value.replace(/\D/g, ''), ok = ten.split(' ').filter(String).length >= 2 && cqCCCDHopLe(cc);
-      $('cqTomTen').innerHTML = ten || cc ? '<b>' + esc(hoaDau(ten) || 'Chưa có họ tên') + '</b>' + (cc ? ' · ' + esc(cc) : '') : '<span class="meta">Chưa có người nào. Chụp / chọn ảnh, chọn từ kho hoặc gõ tay.</span>';
+      $('cqTomTen').innerHTML = ten || cc ? '<b>' + esc(hoaDau(ten) || 'Chưa có họ tên') + '</b>' + (cc ? ' · ' + esc(cc) : '') : '<span class="meta">Chưa có người nào. Bấm Tải CCCD hoặc gõ tay.</span>';
       if ((ten || cc) && !ok) $('cqTay').hidden = false;
     }
-    function capNhatNg() {   // dòng tóm tắt ngày, giờ, người tuyển
-      var ng = laSale ? (cua ? cua.ten : S.toi.saleTen) : x.ng, nga = $('cqNgay').value;
-      $('cqNgTt').innerHTML = nga ? 'Phỏng vấn <b>' + esc(cqThu(nga) + ' ' + cqDM(nga, 1)) + '</b> lúc <b>' + esc(x.gio) + '</b>' + (ng ? ' · ' + esc(cqTenNg(ng)) : ($('cqDd').checked ? '' : ' · <span style="color:var(--warn)">chưa chọn người tuyển</span>')) : '<span style="color:var(--bad)">Chưa chọn ngày phỏng vấn</span>';
-    }
+    function capNhatNg() { var nga = $('cqNgay').value; $('cqNgTt').innerHTML = nga ? 'Phỏng vấn <b>' + esc(cqThu(nga) + ' ' + cqDM(nga, 1)) + '</b> lúc <b>' + esc(x.gio) + '</b>' : '<span style="color:var(--bad)">Chưa chọn ngày phỏng vấn</span>'; dvTuNgay(); }
     function kiemCC() {
-      var cc = $('cqCc').value.replace(/\D/g, ''), t = $('cqCcTt'), ns = cqNamSinh(cc), trung = [];
-      if (cc.length === 12 && (d.cc.don || []).some(function (y) { return y.cccd === cc; })) { setLoai(1); t.innerHTML = 'Người này có trong danh sách người đưa đón.<br>Không tính vào số người phỏng vấn.'; return; }   // b228
+      var cc = $('cqCc').value.replace(/\D/g, ''), t = $('cqCcTt'), ns = cqNamSinh(cc), trung = [], esDon = cc.length === 12 && don.some(function (y) { return y.cccd === cc; });
+      setDd(esDon);
+      if (esDon) { t.innerHTML = 'Người này có trong danh sách người đưa đón.<br>Không tính vào số người phỏng vấn.'; return; }   // b228
       if (cc.length === 12) {
         d.nv.forEach(function (p) { if (p.cccd === cc) trung.push('Đã nhận việc ngày ' + cqDM(p.nv) + (p.tt === 'Đã nghỉ' ? ', đã nghỉ từ ' + cqDM(p.nghi) : '')); });
         d.pv.forEach(function (p) { if (p.cccd === cc) trung.push('Đã có lịch phỏng vấn ' + cqDM(p.ngay) + (p.kq ? ' (' + p.kq.toLowerCase() + ')' : '')); });
@@ -13572,16 +13585,39 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         (trung.length ? '<div style="color:var(--warn)">' + esc(trung.join('. ')) + '.</div>' : '') : (cc ? 'Còn thiếu ' + (12 - cc.length) + ' số.' : '');
     }
     function sauDoc() { kiemCC(); capNhatTom(); }
+    // ---- người đưa đón: ô xổ xuống; ngày đó đã có người đưa đón thì chọn sẵn; chưa có CCCD ở mục 5 thì bắt tải ảnh ----
+    function dvChon() { var v = $('cqDv') ? $('cqDv').value : ''; return v ? don.filter(function (y) { return y.ten === v; })[0] : null; }
+    function dvTuNgay() {
+      var sel = $('cqDv'); if (!sel || dvTay) return;
+      var nga = $('cqNgay').value, co = d.pv.filter(function (p) { return p.dd && p.ngay === nga && don.some(function (y) { return y.cccd && y.cccd === p.cccd; }); })[0], y = co && don.filter(function (z) { return z.cccd === co.cccd; })[0];
+      sel.value = y ? y.ten : ''; dvDoi(1);
+    }
+    function dvDoi(tuDong) {
+      var y = dvChon(), p = $('cqDvP'); if (!p) return;
+      $('cqDvCc').value = ''; $('cqDvTen').value = ''; xd.anh = null;
+      p.hidden = !(y && !y.cccd);
+      if (y && !y.cccd) { $('cqDvTt').innerHTML = 'Chưa có CCCD của <b>' + esc(cqDvNhan(don, y)) + '</b>. Tải ảnh CCCD lên, app lưu lại vào danh sách, lần sau không hỏi nữa.'; $('cqDvB').textContent = 'Tải CCCD của ' + cqDvNhan(don, y); }
+    }
+    if ($('cqDv')) {
+      $('cqDv').onchange = function () { dvTay = true; dvDoi(); };
+      $('cqDvB').onclick = function () {
+        var fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.multiple = true;
+        fi.onchange = function () { if (fi.files && fi.files.length) cqDocAnh([].slice.call(fi.files, 0, 4), xd, sh, function () { }, { ten: 'cqDvTen', cc: 'cqDvCc', tt: 'cqDvTt' }); };
+        fi.click();
+      };
+    }
     $('cqCc').oninput = sauDoc; $('cqTen').oninput = capNhatTom;
     $('cqTayB').onclick = function () { var p = $('cqTay'); p.hidden = !p.hidden; };
     $('cqNgB').onclick = function () { var p = $('cqNgP'); p.hidden = !p.hidden; };
     $('cqGhiB').onclick = function () { var p = $('cqGhiP'); p.hidden = !p.hidden; if (!p.hidden) $('cqGhi').focus(); };
     $('cqNgay').onchange = capNhatNg; $('cqNgay').oninput = capNhatNg;
-    sh.querySelectorAll('#cqLoai button').forEach(function (b) { b.onclick = function () { setLoai(Number(b.getAttribute('data-l'))); }; });
     sh.querySelectorAll('#cqGio button').forEach(function (b) { b.onclick = function () { x.gio = b.getAttribute('data-g'); sh.querySelectorAll('#cqGio button').forEach(function (z) { z.classList.toggle('on', z === b); }); capNhatNg(); }; });
-    sh.querySelectorAll('#cqNg button').forEach(function (b) { b.onclick = function () { x.ng = b.getAttribute('data-n'); sh.querySelectorAll('#cqNg button').forEach(function (z) { z.classList.toggle('on', z === b); }); capNhatNg(); }; });
+    $('cqNg').onchange = function () { x.ng = this.value; };
     $('cqHuy').onclick = function () { sh.remove(); };
-    $('cqChup').onclick = function () {
+    // một nút Tải CCCD → chọn: ảnh trong album / ảnh trong kho CCCD
+    $('cqTai').onclick = function () { var p = $('cqLc'); p.hidden = !p.hidden; };
+    $('cqAlbum').onclick = function () {
+      $('cqLc').hidden = true; $('cqKhoP').hidden = true;
       var fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.multiple = true;
       fi.onchange = function () { if (fi.files && fi.files.length) cqDocAnh([].slice.call(fi.files, 0, 4), x, sh, sauDoc); };
       fi.click();
@@ -13592,7 +13628,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       if (!n) { kq.innerHTML = '<div class="meta">Đang tải kho CCCD…</div>'; return; }
       if (!q) { kq.innerHTML = '<div class="meta">Gõ tên, năm sinh hoặc số CCCD để tìm trong kho (' + n + ' người).</div>'; return; }
       var ds = dbLoc(q, '').slice(0, 8);
-      kq.innerHTML = ds.length ? ds.map(function (y, i) { return '<button class="it" data-k="' + i + '"><div style="flex:1;min-width:0;text-align:left"><div class="nm">' + esc(hoaDau(y.ten)) + '</div><div class="sub">' + esc((ckNgay(y.ngs) ? 'sinh ' + ckNgay(y.ngs) : 'sinh năm ' + y.nam) + ' · ' + y.so) + '</div></div></button>'; }).join('') : '<div class="meta">Không có ai khớp trong kho. Chụp ảnh CCCD để thêm vào kho.</div>';
+      kq.innerHTML = ds.length ? ds.map(function (y, i) { return '<button class="it" data-k="' + i + '"><div style="flex:1;min-width:0;text-align:left"><div class="nm">' + esc(hoaDau(y.ten)) + '</div><div class="sub">' + esc((ckNgay(y.ngs) ? 'sinh ' + ckNgay(y.ngs) : 'sinh năm ' + y.nam) + ' · ' + y.so) + '</div></div></button>'; }).join('') : '<div class="meta">Không có ai khớp trong kho. Bấm Tải CCCD để thêm ảnh mới vào kho.</div>';
       kq.querySelectorAll('[data-k]').forEach(function (b) {
         b.onclick = function () {
           var y = ds[Number(b.getAttribute('data-k'))]; if (!y) return;
@@ -13604,31 +13640,42 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       });
     }
     $('cqKhoB').onclick = function () {
-      var p = $('cqKhoP'); p.hidden = !p.hidden; if (p.hidden) return;
+      $('cqLc').hidden = true; $('cqKhoP').hidden = false;
       dbNap(khoVe); khoVe(); setTimeout(function () { try { $('cqKhoQ').focus(); } catch (e) { } }, 50);
     };
     $('cqKhoQ').oninput = khoVe;
-    sauDoc(); setLoai(0);
-    if (!laSale && !x.ng) $('cqNgP').hidden = false;   // chủ phải chọn người tuyển → mở sẵn
+    sauDoc(); capNhatNg();
     $('cqOk').onclick = function () {
-      var btn = this, m = $('cqM'), cc = $('cqCc').value.replace(/\D/g, '');
-      var q = { v: 'ctPvThem', id: 'pv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), x: { ten: $('cqTen').value.trim(), cccd: cc, sdt: x.sdt || '', ngay: $('cqNgay').value, gio: x.gio, ng: laSale ? (cua ? cua.ten : S.toi.saleTen) : x.ng, ghi: $('cqGhi').value.trim(), dd: $('cqDd').checked ? 1 : 0 } };
+      var btn = this, m = $('cqM'), cc = $('cqCc').value.replace(/\D/g, ''), dvY = $('cqDd').checked ? null : dvChon();
+      var q = { v: 'ctPvThem', id: 'pv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), x: { ten: $('cqTen').value.trim(), cccd: cc, sdt: x.sdt || '', ngay: $('cqNgay').value, gio: x.gio, ng: $('cqDd').checked ? '' : (laSale && !$('cqNg').value && cua ? cua.ten : $('cqNg').value), ghi: $('cqGhi').value.trim(), dd: $('cqDd').checked ? 1 : 0 } };
       if (x.ns && x.nsSo === cc) q.x.ns = x.ns.split('/').reverse().join('-');   // ngày sinh đọc từ ảnh, chỉ gửi khi số CCCD không bị sửa
       if (q.x.ten.split(' ').filter(String).length < 2) { m.textContent = 'Nhập đủ họ và tên.'; $('cqTay').hidden = false; return; }
       if (!cqCCCDHopLe(cc)) { m.textContent = 'Số CCCD phải đủ 12 số và đúng mã tỉnh.'; $('cqTay').hidden = false; return; }
       if (!q.x.ngay) { m.textContent = 'Chọn ngày phỏng vấn.'; $('cqNgP').hidden = false; return; }
-      if (!q.x.ng && !q.x.dd) { m.textContent = 'Chọn người tuyển.'; $('cqNgP').hidden = false; return; }
+      if (!q.x.ng && !q.x.dd) { m.textContent = 'Chọn nguồn tuyển.'; return; }
+      if (dvY) {
+        var ccD = dvY.cccd || $('cqDvCc').value.replace(/\D/g, '');
+        if (!cqCCCDHopLe(ccD)) { m.textContent = 'Chưa có CCCD của ' + cqDvNhan(don, dvY) + '. Bấm Tải CCCD người đưa đón.'; $('cqDvP').hidden = false; return; }
+        q.x.dv = { ten: dvY.ten, cccd: ccD };
+      }
       m.textContent = '';
       cqGhi(q, function () {
         sh.remove(); if (!q.x.dd) dkbGhi(1); toast((q.x.dd ? 'Đã thêm người đưa đón ' : 'Đã thêm lịch phỏng vấn ') + q.x.ten + ' ngày ' + cqDM(q.x.ngay));
-        d.pv.push({ r: -1, ngay: q.x.ngay, gio: q.x.gio, ten: q.x.ten, cccd: cc, sdt: q.x.sdt, ng: q.x.ng, den: false, kq: '', ly: '', ghi: q.x.ghi, ma: q.id, dd: q.x.dd }); cqVe();
+        d.pv.push({ r: -1, ngay: q.x.ngay, gio: q.x.gio, ten: q.x.ten, cccd: cc, sdt: q.x.sdt, ng: q.x.ng, den: false, kq: '', ly: '', ghi: q.x.ghi, ma: q.id, dd: q.x.dd });
+        if (dvY) {
+          var thieuCc = !dvY.cccd; if (thieuCc) dvY.cccd = q.x.dv.cccd;
+          if (!d.pv.some(function (p) { return p.dd && p.ngay === q.x.ngay && p.cccd === q.x.dv.cccd; })) d.pv.push({ r: -1, ngay: q.x.ngay, gio: q.x.gio, ten: dvY.ten, cccd: q.x.dv.cccd, sdt: '', ng: '', den: false, kq: '', ly: '', ghi: '', ma: q.id + '-d', dd: 1 });
+          if (thieuCc && xd.anh && xd.anh.so === q.x.dv.cccd) cqLuuKho(xd, $('cqDvTen') && $('cqDvTen').value ? $('cqDvTen').value : dvY.ten);
+        }
+        cqVe();
         if (x.anh && x.anh.so === cc) cqLuuKho(x, q.x.ten); else if (x.anh) toast('Số CCCD đã sửa khác số đọc từ ảnh nên chưa lưu ảnh vào kho.');
       }, btn);
     };
   }
   // đọc ảnh CCCD: cắt thẳng từng mặt (giống tab CCCD), máy chủ đọc chữ; điền họ tên, số, ngày sinh
-  function cqDocAnh(files, x, sh, sau) {
-    var tt = sh.querySelector('#cqChupTt'), mat = [];
+  function cqDocAnh(files, x, sh, sau, ids) {
+    ids = ids || { ten: 'cqTen', cc: 'cqCc', tt: 'cqChupTt' };   // 10/12: ô đích (người đưa đón dùng ô ẩn riêng)
+    var tt = sh.querySelector('#' + ids.tt), mat = [];
     tt.textContent = 'Đang mở ảnh…';
     Promise.all(files.map(function (f) { return ccMo(f).then(function (cv) { return ccTachVN(cv); }, function () { return []; }); })).then(function (dsR) {
       dsR.forEach(function (rs) { rs.forEach(function (r) { if (r && r.the) mat.push(r); }); });
@@ -13638,8 +13685,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       var nhan = function (kq) {
         var so = '', ten = '', ns = '';
         kq.forEach(function (o, i) { if (!o) return; if (o.so && !so) so = o.so; if ((o.ten || o.tenMrz) && !ten) ten = o.ten || o.tenMrz; if (o.ngs && !ns && o.mat !== 'sau') ns = o.ngs; if (mat[i]) mat[i].mat2 = o.mat || mat[i].mat; });
-        if (ten) sh.querySelector('#cqTen').value = hoaDau(ten);
-        if (so) sh.querySelector('#cqCc').value = so;
+        if (ten) sh.querySelector('#' + ids.ten).value = hoaDau(ten);
+        if (so) sh.querySelector('#' + ids.cc).value = so;
         x.ns = /^\d{8}$/.test(ns) ? ns.slice(0, 2) + '/' + ns.slice(2, 4) + '/' + ns.slice(4) : ''; x.nsSo = so;
         var tr = mat.filter(function (r) { return (r.mat2 || r.mat) === 'truoc'; })[0], sa = mat.filter(function (r) { return (r.mat2 || r.mat) === 'sau'; })[0];
         x.anh = tr && sa && tr.ro && sa.ro && !(tr.kem && tr.kem.length) && !(sa.kem && sa.kem.length) && so ? { truoc: tr.the, sau: sa.the, so: so, ns: ns } : null;
@@ -13708,11 +13755,19 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var nvCo = d.nv.filter(function (y) { return y.cccd && y.cccd === p.cccd; })[0];
     if (nvCo && nvCo.nv) st.ngayNV = nvCo.nv;
     var ns = cqNamSinh(p.cccd);
-    var sh = moSheet('<h3 class="ell">' + esc(p.ten) + '</h3><div class="meta cau">Phỏng vấn ' + esc(cqThu(p.ngay)) + ' ' + esc(cqDM(p.ngay, 1)) + ' lúc ' + esc(p.gio) + ' · ' + esc(cqTenNg(p.ng)) + '</div>' +
+    var sh = moSheet('<h3 class="ell">' + esc(p.ten) + '</h3><div class="meta cau">Phỏng vấn ' + esc(cqThu(p.ngay)) + ' ' + esc(cqDM(p.ngay, 1)) + ' lúc ' + esc(p.gio) + ' · <span id="cqNgTen">' + esc(cqTenNg(p.ng)) + '</span></div>' +
+      (p.ng && p.r >= 0 && p.kq !== 'Nhận việc' && cqNgChon(d).some(function (y) { return kd(y.ten) === kd(p.ng); }) ? '<div style="margin-top:10px"><label class="lb">Nguồn tuyển (chọn nhầm thì chọn lại)</label>' + cqNgSelHtml(d, 'cqNgDoi', p.ng, false) + '</div>' : '') +
       '<div class="meta">CCCD ' + esc(p.cccd) + (ns ? ' · ' + esc(ns.gioi) + ', sinh năm ' + ns.nam : '') + (p.sdt ? ' · <a href="tel:' + esc(p.sdt) + '">' + esc(p.sdt) + '</a>' : '') + '</div>' +
       (p.r < 0 ? '<div class="note warn" style="margin-top:10px">Lịch này vừa thêm, đang lưu lên Google Sheet. Chờ vài giây rồi mở lại để ghi kết quả.</div>' : '<div id="cqPvF"></div>') +
       '<div class="msg" id="cqM"></div>' + (p.r < 0 ? '' : '<button class="btn" id="cqOk">Lưu kết quả</button>') + '<button class="btn ghost" id="cqHuy">' + (p.r < 0 ? 'Đóng' : 'Thôi') + '</button>' + (p.r < 0 || p.kq === 'Nhận việc' ? '' : '<button class="btn ghost xoa" id="cqPvXoa">Hủy lịch này (nhập nhầm)</button>'));
     sh.querySelector('#cqHuy').onclick = function () { sh.remove(); };
+    var sn = sh.querySelector('#cqNgDoi'); if (sn) sn.onchange = function () {   // 10/12: chọn lại nguồn tuyển (máy chủ ctPvNguon: sale chỉ đổi sang chính mình hoặc ven)
+      var moi = sn.value, cu = p.ng; if (!moi || kd(moi) === kd(cu)) return;
+      sn.disabled = true;
+      cqGhi({ v: 'ctPvNguon', r: p.r, khoa: { ten: p.ten, cccd: p.cccd, ngay: p.ngay }, ng: moi }, function (o) {
+        p.ng = (o && o.ng) || moi; var t = sh.querySelector('#cqNgTen'); if (t) t.textContent = cqTenNg(p.ng); toast('Đã đổi nguồn tuyển của ' + p.ten + ' sang ' + tenSale(p.ng));
+      }, null).then(function (o) { sn.disabled = false; if (!o) sn.value = cu; });
+    };
     var bx = sh.querySelector('#cqPvXoa'); if (bx) bx.onclick = function () {   // 10/12: hủy lịch nhập nhầm (máy chủ ctPvHuy: chuyển sang trang LICH_PV_DA_HUY, không mất dấu vết)
       sh.remove();
       var s2 = moSheet('<h3>Hủy lịch phỏng vấn?</h3><div class="meta cau">' + yDong([esc(p.ten) + ' · ' + esc(cqThu(p.ngay)) + ' ' + esc(cqDM(p.ngay, 1)) + ' lúc ' + esc(p.gio) + '.', 'Lịch sẽ biến khỏi danh sách. Bản ghi vẫn được giữ ở trang LICH_PV_DA_HUY trên Google Sheet để đối chiếu.', /^dk/.test(p.ma || '') ? 'Người này còn trên tờ Đăng ký đi làm. Muốn không hiện lại khi xuất danh sách, hãy bỏ khỏi tờ đăng ký trước.' : '']) + '</div><button class="btn ghost xoa" id="cqXoaOk">Hủy lịch</button><button class="btn lk" id="cqXoaTh">Thôi</button>');
