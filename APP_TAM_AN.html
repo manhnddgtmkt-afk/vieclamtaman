@@ -6890,6 +6890,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var D = (CCS.maThe && CCS.maThe.dung) || {}, d = e.ma ? D[e.ma] : null;
     if (e.choMa && !e.ma && Date.now() - e.choMa < 90000) return '<span class="warn">' + (theMaDk(e.so).co ? 'Đang chờ máy cấp mã theo tờ đăng ký đi làm' : 'Đang chờ máy cấp mã…') + '</span>';   // b283; b328 thẻ in riêng
     if (e.maSv && e.maGY === 'cu') return 'Mã cũ – người này đã đi làm HOJEONG với mã này';   // b328
+    if (e.maSv && e.maGY === 'to') return 'Mã theo tờ đăng ký đi làm';   // b332
     var g = theMaDk(e.so); if (g.ma && e.ma && g.ma !== String(e.ma)) return '<span class="warn">Tờ đăng ký đi làm ghi mã ' + esc(g.ma) + '</span>';
     if (d && d.t && theTenC(d.t) !== theTenC(e.ten)) return '<span class="warn">Mã ' + esc(e.ma) + ' đang là của ' + esc(d.t) + (d.n ? ' (' + esc(d.n) + ')' : '') + '</span>';
     if (e.maGY) return (e.maSv ? 'Máy cấp mã' : 'Mã đề xuất') + (e.maGY === 'kho' ? ' – mã cũ in thẻ nhưng người đó không đi làm' : ' – số tiếp theo') + ', sửa được';
@@ -6981,6 +6982,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     });
   }
   function theThemMenu() {   // b268: Thêm người ở Thẻ ra vào – 4 cách
+    dkTai(1);   // b332 (anh Mạnh 07/12): tải lại tờ đăng ký trước, để người đã đăng ký lấy đúng mã trên tờ
     var sh = moSheet('<h3>Thêm người làm thẻ</h3>' +
       '<button class="btn" id="tmK">Chọn trong kho CCCD</button><button class="btn ghost" id="tmA">Chọn ảnh 2 mặt CCCD trong album</button>' +
       '<div class="meta cau">' + yDong(['Người chưa có trong kho thì ảnh được lưu luôn vào kho.']) + '</div>' +
@@ -7094,6 +7096,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function theTuKho(ds) {   // ds: [{so, ten?, id}] -> thêm vào danh sách thẻ (tích sẵn) rồi mở mục Thẻ HOJEONG
     var n = ds.length, xong = 0, i = 0, loi = 0;
     if (!n) return;
+    dkTai(1);   // b332: tờ đăng ký mới nhất, người đã đăng ký lấy đúng mã trên tờ
     ccTd('Đang lấy ảnh 0/' + n + '…');
     function mot() {
       if (i >= n) return Promise.resolve();
@@ -8534,9 +8537,17 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       }, function (er) { b.disabled = false; b.textContent = 'Lưu mã thẻ'; toastLoi(er.message); });
     };
   }
-  function dkGtDs(cty, ngay, ca) {   // người cần giấy tờ: người đã xuất trong danh sách (chưa xuất thì cả tờ)
-    var tt = dkCaTT(cty, ngay, ca), xs = tt.xs || [];
-    return { tt: tt, ds: xs.length ? tt.ds.filter(function (x) { return xs.indexOf(x.so) >= 0; }) : tt.ds };
+  function dkGtDs(cty, ngay, ca) {   // b332 (anh Mạnh 07/12): người cần giấy tờ = cả tờ đăng ký của ca (người đăng ký SAU khi xuất danh sách vẫn in được); xs = người đã nằm trong danh sách xuất
+    var tt = dkCaTT(cty, ngay, ca);
+    return { tt: tt, xs: tt.xs || [], ds: tt.ds };
+  }
+  function dkGtChua(g, x) { return g.xs.length > 0 && g.xs.indexOf(x.so) < 0; }   // b332: đăng ký sau khi xuất danh sách
+  function dkTaiCho(ms, fn) {   // b332: tải lại tờ đăng ký rồi chạy fn (chờ tối đa ms; đang có lượt tải khác thì chờ lượt đó)
+    if (!DK || !S.t) return;
+    var xong = 0, ok = function () { if (xong) return; xong = 1; fn(); };
+    setTimeout(ok, ms);
+    if (DK.dang) { var h = setInterval(function () { if (!DK.dang || xong) { clearInterval(h); ok(); } }, 300); }
+    else dkTai(1, ok);
   }
   function dkCoThe(x) { return (CCS.thLs || []).some(function (t) { return (x.so && String(t.so) === x.so) || (x.ma && String(t.ma) === String(x.ma) && theTenC(t.ten) === theTenC(x.ten)); }); }
   function dkGtHtml(cty, ngay, ca) {   // 2 nút In CCCD / In thẻ ra vào (thẻ ca đã xuất + hộp kết quả xuất)
@@ -8586,27 +8597,33 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function dkGtMo(kieu, cty, ngay, ca) {   // hộp chọn người: mặc định tích người mới chưa in
     if (kieu === 'bm') { bmMo(); return; }
     if (kieu === 'the') theLsTai();
-    var g = dkGtDs(cty, ngay, ca), inCc = g.tt.inCc || [];
-    var ds = g.ds.map(function (x) {
-      var da = kieu === 'cc' ? inCc.indexOf(x.so) >= 0 : dkCoThe(x);
-      return { x: x, da: da, chon: dkmMoi(x) && !da };
-    });
+    var g = dkGtDs(cty, ngay, ca), tay = {};   // tay: người sale đã tự bấm chọn / bỏ chọn (b332: tải lại tờ không đổi lựa chọn này)
+    function mkDs(g2, cu) {
+      var inC = g2.tt.inCc || [];
+      return g2.ds.map(function (x) {
+        var da = kieu === 'cc' ? inC.indexOf(x.so) >= 0 : dkCoThe(x);
+        return { x: x, da: da, chon: tay[x.so] && cu ? !!cu[x.so] : dkmMoi(x) && !da };
+      });
+    }
+    var ds = mkDs(g);
     if (!ds.some(function (d) { return d.chon; }) && !ds.some(function (d) { return d.da; })) ds.forEach(function (d) { d.chon = true; });   // chưa rõ ai mới, chưa in ai: tích hết
     var sh = moSheet('<div class="dkxSh"></div>'), box = sh.querySelector('.dkxSh');
     function ve() {
       var n = ds.filter(function (d) { return d.chon; }).length, het = n === ds.length;
+      var chuaN = ds.filter(function (d) { return dkGtChua(g, d.x); }).length;
       box.innerHTML = '<h3>' + (kieu === 'cc' ? 'In CCCD' : 'In thẻ ra vào') + ' · ' + esc(dkCau(ngay, ca, cty)) + '</h3>' +
+        (chuaN ? '<div class="meta cau">' + esc(chuaN + ' người đăng ký sau khi xuất danh sách, chưa có trong danh sách đã xuất.') + '</div>' : '') +
         (ds.length ? '<div class="row sp"><span class="meta cau">' + (kieu === 'cc' ? 'Đã tích sẵn người mới chưa in CCCD.' : 'Đã tích sẵn người mới chưa có thẻ.') + '</span><button class="btn lk" id="gtHet">' + (het ? 'Bỏ chọn hết' : 'Chọn hết') + '</button></div>' : '') +
         (ds.length ? '' : '<div class="meta cau">' + yDong(kieu === 'cc' ? ['Ca này chưa có ai.'] : ['Ca này chưa có ai.', 'Bấm Thêm người để làm thẻ.']) + '</div>') +
         '<div class="dkxDs">' + ds.map(function (d, i) {
           var x = d.x, nhan = d.da ? (kieu === 'cc' ? 'Đã in' : 'Đã có thẻ') : dkmMoi(x) ? 'Mới' : '';
-          return '<button class="dkxTk' + (d.chon ? ' on' : '') + '" data-gi="' + i + '"><span class="thc">' + (d.chon ? '✓' : '') + '</span><span class="nm">' + esc(hoaDau(x.ten || x.so)) + '</span><small>' + esc((x.ma ? 'Mã ' + x.ma : '') + (nhan ? (x.ma ? ' · ' : '') + nhan : '')) + '</small></button>';
+          return '<button class="dkxTk dknTk' + (d.chon ? ' on' : '') + '" data-gi="' + i + '"><span class="thc">' + (d.chon ? '✓' : '') + '</span><span class="dknTen"><span class="nm">' + esc(hoaDau(x.ten || x.so)) + '</span><small>' + esc([x.ma ? 'Mã ' + x.ma : '', nhan, dkGtChua(g, x) ? 'Chưa vào danh sách xuất' : ''].filter(String).join(' · ')) + '</small></span></button>';
         }).join('') + '</div>' + (kieu === 'cc' ? ccMay(0) : ccMay(1)) +
         (kieu === 'cc' ? '<div class="dkxHai"><button class="btn" id="gtIn"' + (n ? '' : ' disabled') + '>' + (n ? 'In ' + n + ' tờ' : 'Chưa chọn ai') + '</button><button class="btn ghost" id="gtPdf"' + (n ? '' : ' disabled') + '>Gửi PDF</button></div>'
           : '<button class="btn" id="gtThe"' + (n ? '' : ' disabled') + '>' + (n ? 'Làm thẻ · ' + n + ' người' : 'Chưa chọn ai') + '</button><button class="btn ghost" id="gtThem">Thêm người</button>') +
         '<button class="btn lk" id="gtTh">Thôi</button>';
-      box.querySelectorAll('[data-gi]').forEach(function (b) { b.onclick = function () { var d = ds[Number(b.getAttribute('data-gi'))]; d.chon = !d.chon; ve(); }; });
-      var bh = box.querySelector('#gtHet'); if (bh) bh.onclick = function () { ds.forEach(function (d) { d.chon = !het; }); ve(); };
+      box.querySelectorAll('[data-gi]').forEach(function (b) { b.onclick = function () { var d = ds[Number(b.getAttribute('data-gi'))]; d.chon = !d.chon; tay[d.x.so] = 1; ve(); }; });
+      var bh = box.querySelector('#gtHet'); if (bh) bh.onclick = function () { ds.forEach(function (d) { d.chon = !het; tay[d.x.so] = 1; }); ve(); };
       box.querySelector('#gtTh').onclick = function () { sh.remove(); };
       var chon = ds.filter(function (d) { return d.chon; }).map(function (d) { return d.x; });
       if (kieu === 'cc') {
@@ -8618,6 +8635,13 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       }
     }
     ve();
+    dkTaiCho(10000, function () {   // b332 (anh Mạnh 07/12): mở hộp là tải lại tờ ngay – người vừa đăng ký, mã thẻ, lần xuất mới nhất tự cập nhật vào hộp, giữ nguyên lựa chọn đã bấm
+      if (!document.body.contains(sh)) return;
+      var g2 = dkGtDs(cty, ngay, ca), cu = {}; ds.forEach(function (d) { cu[d.x.so] = d.chon; });
+      var ds2 = mkDs(g2, cu), kh = function (a, gg) { return a.map(function (d) { return d.x.so + '|' + d.x.ma + '|' + d.da + '|' + dkGtChua(gg, d.x) + '|' + d.chon; }).join(','); };
+      if (kh(ds2, g2) === kh(ds, g)) return;
+      ds = ds2; g = g2; ve();
+    });
   }
   function dkInCc(ds, pdf, ca) {   // ảnh CCCD trong kho -> in / PDF; người kho chưa có ảnh: hộp Bổ sung ảnh
     var n = ds.length, out = [], thieu = [], i = 0, xong = 0;
@@ -9225,6 +9249,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 333, ds: [{ i: '💼', v: 'gv', t: 'Giá vendor theo vị trí', m: 'Công ty có 2 vị trí như MINGJIE (Ngồi máy, Lắp ráp) được đặt giá vendor riêng cho từng vị trí.' }] },
+    { so: 332, ds: [{ i: '🪪', t: 'In thẻ, In CCCD lấy cả người đăng ký sau khi xuất', m: 'Người đăng ký sau khi đã xuất danh sách vẫn hiện trong hộp In CCCD và In thẻ ra vào, có nhãn Chưa vào danh sách xuất. Mở hộp là máy tải lại tờ đăng ký ngay nên người mới và mã thẻ luôn là bản mới nhất.' }, { i: '🔢', t: 'Làm thẻ không lệch mã', m: 'Người đã đăng ký đi làm thì thẻ luôn lấy đúng mã trên tờ đăng ký, kể cả khi Thêm người từ kho CCCD.' }] },
     { so: 331, ds: [{ i: '🪪', t: 'Xuất file CCCD tự kiểm lại', m: 'Mở hộp Xuất file CCCD mà lần xuất trước còn người thiếu ảnh thì máy tự Kiểm tra lại ngay. Danh sách thiếu là tình trạng kho hiện giờ, người vừa được thêm ảnh sẽ không còn báo thiếu, người còn thiếu có nút Bổ sung ảnh ngay bên dưới tên.' }, { i: '📤', t: 'Xuất bảng công gửi BEST luôn hiện', m: 'Trang BEST có nút Xuất bảng công gửi BEST suốt cả tháng để cập nhật ảnh check in-out thường xuyên. Chọn Kỳ trước hoặc Kỳ này ở đầu hộp; ngày 1–5 mở sẵn kỳ trước, còn lại mở sẵn kỳ này.' }, { i: '📨', t: 'Gửi Đại Thành hiện đúng ngày', m: 'Xuất bảng công gửi Đại Thành hiện từ ngày 25 đến mùng 5 (chủ, kế toán). Xuất file CCCD hiện từ ngày 25 đến cuối tháng.', v: 'chu,ketoan' }] },
     { so: 330, ds: [{ i: '🪪', t: 'Xuất file CCCD gửi DT Vina cho Trend', m: 'Tạo file PDF CCCD của những người có giờ trong bảng công Trend kỳ đó để gửi DT Vina. Máy chủ dựng file, thoát app vẫn chạy, xong báo về điện thoại.', c: [['Xuất', 'Trang TREND → chạm dòng [[Bảng công kỳ …]] → [[Xuất file CCCD gửi DT Vina]] → [[Kiểm tra danh sách]] → [[Tạo PDF]].'], ['Thiếu ảnh', 'Người nào chưa có ảnh thì chạm [[Bổ sung ảnh]] ngay trong hộp, chọn 2 mặt thẻ rồi tạo PDF.']], v: 'chu,ketoan' }] },
     { so: 329, ds: [{ i: '📊', t: 'Tổng quan mở đúng kỳ mới, đổi kỳ nhanh', m: 'Từ mùng 6 hằng tháng Tổng quan tự mở kỳ mới nhất. Chọn lại kỳ đã xem thì hiện ngay, số mới tải ngầm phía sau.', v: 'chu' }] },
@@ -10963,11 +10989,14 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         }).join('');
     }
     h += '<div class="gvAi cau">' + (ds.length ? 'Áp dụng cho ' + ds.map(function (v) { return esc(v.ten); }).join(', ') + '.' : esc(cty) + ' chưa có vendor nào.') + '</div>';
-    if (g.lech) {
+    if (g.lech && c) {   // 10/12: chưa vendor nào có giá thì chỉ hiện nút Đặt giá, không báo "chưa giống nhau"
       var ly = ds.filter(function (v) { return v.thieu || (g.sua && c && v.giu !== c.giu); }).map(function (v) { return esc(v.ten) + (v.thieu ? ' chưa có giá' : ' đang nhận ' + vnd(v.dg[0])); });
       h += '<div class="gvNote bad cau">' + (g.sua ? yDong(['Giá các vendor đang chưa giống nhau.'].concat(ly.length ? [ly.join(', ') + '.'] : [])) : yDong(['Giá các vendor đang chưa giống nhau.', 'Báo chủ kiểm tra trước khi đối chiếu với vendor.'])) + '</div>';
     }
-    if (g.sua && c) h += '<div class="gvChu"><span class="cau">Tâm An giữ lại <span class="lien">' + vnd(c.giu) + ' / giờ</span></span><button id="gvSuaC">' + (g.lech ? 'Đặt giá chung' : 'Sửa giá') + '</button></div>';
+    var hai = !!(c && g.ten2 && c.dg2 && c.giu2 !== undefined);   // 10/12: công ty có 2 vị trí (MINGJIE Ngồi máy / Lắp ráp) – giữ lại riêng từng vị trí
+    if (g.sua && c) h += '<div class="gvChu"><span class="cau">' + (hai ? yDong(['Tâm An giữ lại', esc(loai1 || 'Loại chính') + ' <span class="lien">' + vnd(c.giu) + ' / giờ</span>', esc(blHoa(g.ten2)) + ' <span class="lien">' + vnd(c.giu2) + ' / giờ</span>'])
+      : 'Tâm An giữ lại <span class="lien">' + vnd(c.giu) + ' / giờ</span>') + '</span><button id="gvSuaC">' + (g.lech ? 'Đặt giá chung' : 'Sửa giá') + '</button></div>';
+    else if (g.sua && ds.length) h += '<div class="gvChu"><span class="cau">Chưa đặt giá cho vendor ở ' + esc(cty) + '.</span><button id="gvSuaC">Đặt giá</button></div>';   // 10/12: trước đây vendor chưa có giá thì không có nút đặt giá
     h += '</div>';
     if (g.sua) h += '<button class="btn ghost" id="gvThem">Thêm vendor cho ' + esc(cty) + '</button>';
     h += '<div class="meta cau">' + yDong(['Mọi vendor ở ' + esc(cty) + ' nhận cùng một giá, đơn vị đồng mỗi giờ.'].concat(g.sua ? ['Sửa giá là áp dụng cho cả kỳ ' + esc(g.ky || 'đang chạy') + '.'] : []).concat(['Chỉ chủ và tài khoản được chủ cho phép mới thấy mục này.'])) + '</div>';
@@ -10981,35 +11010,48 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function gvSuaMo(cty, them) {
     var g = BL.gv[cty]; if (!g || !g.sua) return;
     var P = g.P, c = g.chung, m0 = ((g.muc || [])[0] || 'ngày thường').toLowerCase(), canGia = !them || !c, cu = c ? c.dg[0] : '';
-    var sh = moSheet('<h3>' + (them ? 'Thêm vendor' : (g.lech ? 'Đặt giá chung cho tất cả vendor' : 'Sửa giá vendor')) + '</h3><div class="meta cau">' + yDong([esc(cty) + ', kỳ ' + esc(g.ky || 'đang chạy') + '.', 'Giá công ty ' + vnd(P) + ' / giờ ' + esc(m0) + '.']) + '</div>' +
+    // 10/12: 2 vị trí (MINGJIE) – nhập giá vendor nhận cho từng vị trí (giá công ty khác nhau: P / P2)
+    var hai = !!(g.ten2 && g.P2 > 0), P2 = g.P2, cu2 = c && c.dg2 ? c.dg2[0] : '', l1 = '', l2 = hai ? blHoa(g.ten2) : '';
+    ((BL.d[cty] || {}).bang || []).forEach(function (b) { if (!l1 && b.loai) l1 = blHoa(b.loai); });
+    l1 = l1 || 'Loại chính';
+    var sh = moSheet('<h3>' + (them ? 'Thêm vendor' : (!c ? 'Đặt giá vendor' : g.lech ? 'Đặt giá chung cho tất cả vendor' : 'Sửa giá vendor')) + '</h3><div class="meta cau">' + yDong([esc(cty) + ', kỳ ' + esc(g.ky || 'đang chạy') + '.'].concat(hai ? ['Giá công ty ' + esc(l1) + ' ' + vnd(P) + ', ' + esc(l2) + ' ' + vnd(P2) + ' / giờ ' + esc(m0) + '.'] : ['Giá công ty ' + vnd(P) + ' / giờ ' + esc(m0) + '.'])) + '</div>' +
       (them ? '<input class="inp" id="gvTen" maxlength="40" placeholder="Tên vendor *">' : '') +
-      (canGia ? '<label class="lb">Vendor nhận (đ / giờ ' + esc(m0) + ')</label><input class="inp" id="gvGia" inputmode="numeric" placeholder="Ví dụ 31.500" value="' + (cu === '' ? '' : vnd0(cu)) + '">'
-        : '<div class="gvXem"><span>Vendor nhận</span><b>' + vnd(cu) + ' / giờ</b></div><div class="meta cau">Vendor mới nhận cùng giá với các vendor khác ở ' + esc(cty) + '.</div>') +
+      (canGia ? '<label class="lb">Vendor nhận' + (hai ? ' – ' + esc(l1) : '') + ' (đ / giờ ' + esc(m0) + ')</label><input class="inp" id="gvGia" inputmode="numeric" placeholder="Ví dụ 31.500" value="' + (cu === '' ? '' : vnd0(cu)) + '">' +
+        (hai ? '<label class="lb">Vendor nhận – ' + esc(l2) + ' (đ / giờ ' + esc(m0) + ')</label><input class="inp" id="gvGia2" inputmode="numeric" placeholder="Ví dụ 30.000" value="' + (cu2 === '' ? '' : vnd0(cu2)) + '">' : '')
+        : '<div class="gvXem"><span>Vendor nhận' + (hai ? ' – ' + esc(l1) : '') + '</span><b>' + vnd(cu) + ' / giờ</b></div>' + (hai && cu2 !== '' ? '<div class="gvXem"><span>Vendor nhận – ' + esc(l2) + '</span><b>' + vnd(cu2) + ' / giờ</b></div>' : '') +
+          '<div class="meta cau">Vendor mới nhận cùng giá với các vendor khác ở ' + esc(cty) + '.</div>') +
       '<div id="gvXem"></div>' + (!them && (g.vd || []).length ? '<div class="meta cau">Áp dụng cho ' + g.vd.map(function (v) { return esc(v.ten); }).join(', ') + '.</div>' : '') +
       '<div class="msg" id="gvM"></div><button class="btn" id="gvOk">Lưu</button><button class="btn ghost" id="gvHuy">Thôi</button>');
-    var o = sh.querySelector('#gvGia'), xem = sh.querySelector('#gvXem'), msg = sh.querySelector('#gvM');
-    function so() { if (!o) return cu; var x = String(o.value).replace(/\D/g, ''); return x ? Number(x) : NaN; }
+    var o = sh.querySelector('#gvGia'), o2 = sh.querySelector('#gvGia2'), xem = sh.querySelector('#gvXem'), msg = sh.querySelector('#gvM');
+    function so(oo, mac) { if (!oo) return mac; var x = String(oo.value).replace(/\D/g, ''); return x ? Number(x) : NaN; }
     function ve() {
       if (!o) return;
-      var x = so();
-      if (!(x > 0)) { xem.innerHTML = ''; return; }
-      if (x > P) { xem.innerHTML = '<div class="note bad cau">Giá vendor không được cao hơn giá công ty ' + vnd(P) + '.</div>'; return; }
-      xem.innerHTML = '<div class="gvXem"><span>Tâm An giữ lại</span><b>' + vnd(P - x) + ' / giờ</b></div>' +
-        (cu !== '' && x !== cu ? '<div class="gvXem"><span>Trước đây vendor nhận</span><b>' + vnd(cu) + ' / giờ</b></div>' : '');
+      var x = so(o, cu), x2 = so(o2, cu2), h = '';
+      [[x, P, cu, l1], hai ? [x2, P2, cu2, l2] : null].forEach(function (a) {
+        if (!a || !(a[0] > 0)) return;
+        var nh = hai ? ' – ' + esc(a[3]) : '';
+        if (a[0] > a[1]) { h += '<div class="note bad cau">Giá vendor' + nh + ' không được cao hơn giá công ty ' + vnd(a[1]) + '.</div>'; return; }
+        h += '<div class="gvXem"><span>Tâm An giữ lại' + nh + '</span><b>' + vnd(a[1] - a[0]) + ' / giờ</b></div>' +
+          (a[2] !== '' && a[0] !== a[2] ? '<div class="gvXem"><span>Trước đây vendor nhận' + nh + '</span><b>' + vnd(a[2]) + ' / giờ</b></div>' : '');
+      });
+      xem.innerHTML = h;
     }
-    if (o) o.oninput = function () { var x = so(); o.value = x > 0 ? vnd0(x) : ''; ve(); };
+    [o, o2].forEach(function (oo) { if (oo) oo.oninput = function () { var x = so(oo, ''); oo.value = x > 0 ? vnd0(x) : ''; ve(); }; });
     ve();
     sh.querySelector('#gvHuy').onclick = function () { sh.remove(); };
     sh.querySelector('#gvOk').onclick = function () {
-      var btn = this, x = so(), ten = them ? String(sh.querySelector('#gvTen').value).trim() : '';
+      var btn = this, x = so(o, cu), x2 = so(o2, cu2), ten = them ? String(sh.querySelector('#gvTen').value).trim() : '';
       if (them && !ten) { msg.textContent = 'Nhập tên vendor.'; return; }
-      if (!(x > 0) || x > P) { msg.textContent = 'Nhập giá vendor nhận, không cao hơn giá công ty.'; return; }
+      if (!(x > 0) || x > P) { msg.textContent = 'Nhập giá vendor nhận' + (hai ? ' ' + l1 : '') + ', không cao hơn giá công ty.'; return; }
+      if (hai && (!(x2 > 0) || x2 > P2)) { msg.textContent = 'Nhập giá vendor nhận ' + l2 + ', không cao hơn giá công ty ' + vnd(P2) + '.'; return; }
       btn.disabled = true; msg.textContent = 'Đang lưu…';
-      apiT(them ? { v: 'gvSua', cty: cty, ten: ten, giu: P - x, them: 1 } : { v: 'gvSua', cty: cty, giu: P - x, chung: 1 }).then(function (k) {
+      var gui = them ? { v: 'gvSua', cty: cty, ten: ten, giu: P - x, them: 1 } : { v: 'gvSua', cty: cty, giu: P - x, chung: 1 };
+      if (hai) gui.giu2 = P2 - x2;
+      apiT(gui).then(function (k) {
         btn.disabled = false;
         if (!k || k.loi) { msg.textContent = (k && k.loi) || 'Chưa lưu được.'; return; }
         BL.gv[cty] = k; sh.remove();
-        toast(them ? 'Đã thêm vendor ' + ten + ' ở ' + cty + '.' : 'Đã lưu giá vendor ' + cty + ': ' + vnd(x) + ' / giờ ' + m0 + '.');
+        toast(them ? 'Đã thêm vendor ' + ten + ' ở ' + cty + '.' : 'Đã lưu giá vendor ' + cty + ': ' + (hai ? l1 + ' ' + vnd(x) + ', ' + l2 + ' ' + vnd(x2) : vnd(x)) + ' / giờ ' + m0 + '.');
         if (k.canh) toastLoi(k.canh);
         if (BL.cty === cty) blVe();
       }, function (e) { btn.disabled = false; msg.textContent = 'Chưa lưu được. ' + e.message; });
