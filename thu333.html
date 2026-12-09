@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 333, luc: "10/12 01:26" };</script>
+<script>window.PB = { so: 333, luc: "10/12 01:29" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -11007,6 +11007,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var hai = !!(c && g.ten2 && c.dg2 && c.giu2 !== undefined);   // 10/12: công ty có 2 vị trí (MINGJIE Ngồi máy / Lắp ráp) – giữ lại riêng từng vị trí
     if (g.sua && c) h += '<div class="gvChu"><span class="cau">' + (hai ? yDong(['Tâm An giữ lại', esc(loai1 || 'Loại chính') + ' <span class="lien">' + vnd(c.giu) + ' / giờ</span>', esc(blHoa(g.ten2)) + ' <span class="lien">' + vnd(c.giu2) + ' / giờ</span>'])
       : 'Tâm An giữ lại <span class="lien">' + vnd(c.giu) + ' / giờ</span>') + '</span><button id="gvSuaC">' + (g.lech ? 'Đặt giá chung' : 'Sửa giá') + '</button></div>';
+    else if (g.sua && ds.length) h += '<div class="gvChu"><span class="cau">Chưa đặt giá cho vendor ở ' + esc(cty) + '.</span><button id="gvSuaC">Đặt giá</button></div>';   // 10/12: trước đây vendor chưa có giá thì không có nút đặt giá
     h += '</div>';
     if (g.sua) h += '<button class="btn ghost" id="gvThem">Thêm vendor cho ' + esc(cty) + '</button>';
     h += '<div class="meta cau">' + yDong(['Mọi vendor ở ' + esc(cty) + ' nhận cùng một giá, đơn vị đồng mỗi giờ.'].concat(g.sua ? ['Sửa giá là áp dụng cho cả kỳ ' + esc(g.ky || 'đang chạy') + '.'] : []).concat(['Chỉ chủ và tài khoản được chủ cho phép mới thấy mục này.'])) + '</div>';
@@ -11024,7 +11025,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var hai = !!(g.ten2 && g.P2 > 0), P2 = g.P2, cu2 = c && c.dg2 ? c.dg2[0] : '', l1 = '', l2 = hai ? blHoa(g.ten2) : '';
     ((BL.d[cty] || {}).bang || []).forEach(function (b) { if (!l1 && b.loai) l1 = blHoa(b.loai); });
     l1 = l1 || 'Loại chính';
-    var sh = moSheet('<h3>' + (them ? 'Thêm vendor' : (g.lech ? 'Đặt giá chung cho tất cả vendor' : 'Sửa giá vendor')) + '</h3><div class="meta cau">' + yDong([esc(cty) + ', kỳ ' + esc(g.ky || 'đang chạy') + '.', 'Giá công ty ' + vnd(P) + ' / giờ ' + esc(m0) + '.']) + '</div>' +
+    var sh = moSheet('<h3>' + (them ? 'Thêm vendor' : (!c ? 'Đặt giá vendor' : g.lech ? 'Đặt giá chung cho tất cả vendor' : 'Sửa giá vendor')) + '</h3><div class="meta cau">' + yDong([esc(cty) + ', kỳ ' + esc(g.ky || 'đang chạy') + '.', 'Giá công ty ' + vnd(P) + ' / giờ ' + esc(m0) + '.']) + '</div>' +
       (them ? '<input class="inp" id="gvTen" maxlength="40" placeholder="Tên vendor *">' : '') +
       (canGia ? '<label class="lb">Vendor nhận' + (hai ? ' – ' + esc(l1) : '') + ' (đ / giờ ' + esc(m0) + ')</label><input class="inp" id="gvGia" inputmode="numeric" placeholder="Ví dụ 31.500" value="' + (cu === '' ? '' : vnd0(cu)) + '">' +
         (hai ? '<label class="lb">Vendor nhận – ' + esc(l2) + ' (đ / giờ ' + esc(m0) + ')</label><input class="inp" id="gvGia2" inputmode="numeric" placeholder="Ví dụ 30.000" value="' + (cu2 === '' ? '' : vnd0(cu2)) + '">' : '')
