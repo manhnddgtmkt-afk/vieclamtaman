@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 340, luc: "10/12 04:45" };</script>
+<script>window.PB = { so: 340, luc: "10/12 04:49" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -3980,12 +3980,13 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   var DO_TEN = { ds: 'Mở danh sách người', phieuTuan: 'Phiếu lương tuần', phieu: 'Phiếu lương', dkDs: 'Đăng ký đi làm', dkSo: 'Số người đăng ký', dkGhi: 'Ghi đăng ký đi làm', dkCapMa: 'Cấp mã thẻ',
     ghiUT: 'Ghi ứng / trả', suaUT: 'Sửa ứng / trả', utGan: 'Ứng / trả gần đây', ctDs: 'Danh sách chính thức', ctPvThem: 'Thêm lịch phỏng vấn', ctPvKq: 'Kết quả phỏng vấn',
     vtTep: 'Tệp vân tay', capNhat: 'Cập nhật vân tay', tq: 'Tổng quan', thuChi: 'Thu chi', tn: 'Thu nhập', khoLamMoi: 'Làm mới ngầm', cccdLuu: 'Lưu ảnh CCCD', cccdTim: 'Tìm CCCD', vdoDs: 'Video', doXem: 'Xem tốc độ' };
+  var DO_NGAM = { khoLamMoi: 1 };   // việc chạy ngầm: không ai phải chờ, chỉ để biết
   function doGiay(ms) { return (Math.round(ms / 100) / 10).toFixed(1).replace('.', ',') + ' giây'; }
   function moTocDo(lui) {
     var d0 = new Date(Date.now() - lui * 864e5), ngay = d0.getFullYear() + ('0' + (d0.getMonth() + 1)).slice(-2) + ('0' + d0.getDate()).slice(-2);
     var sh = moSheet('<div class="row sp"><h3>Tốc độ app</h3><button class="link" id="doXong">Xong</button></div>' +
       '<div class="seg" id="doSeg" style="margin-top:8px"><button data-l="0"' + (lui ? '' : ' class="on"') + '>Hôm nay</button><button data-l="1"' + (lui ? ' class="on"' : '') + '>Hôm qua</button></div>' +
-      '<div class="meta cau" style="margin-top:8px">Thời gian máy chủ làm từng việc. Chưa tính đường truyền (thường thêm khoảng 1–2 giây).</div><div id="doBox"><div class="sk" style="height:220px;margin-top:12px"></div></div>');
+      '<div class="meta cau" style="margin-top:8px">Thời gian máy chủ làm từng việc, chưa tính đường truyền (thường thêm 1–2 giây). Việc Chạy ngầm không ai phải chờ.</div><div id="doBox"><div class="sk" style="height:220px;margin-top:12px"></div></div>');
     sh.querySelector('#doXong').onclick = function () { sh.remove(); };
     sh.querySelectorAll('#doSeg button').forEach(function (b) { b.onclick = function () { sh.remove(); moTocDo(Number(b.getAttribute('data-l'))); }; });
     apiT({ v: 'doXem', tho: 1, ngay: ngay }).then(function (o) {
@@ -3997,7 +3998,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       box.innerHTML = '<div class="sec" style="margin:14px 4px 8px">Theo việc · tốn thời gian nhất lên đầu</div><div class="grp">' + ds.map(function (v) {
         var x = a[v], tb = x[1] / x[0];
         return '<div class="it"><div style="min-width:0;flex:1"><div class="nm ell">' + esc(ten(v)) + '</div><div class="sub">' + esc(x[0] + ' lần · trung bình ' + doGiay(tb) + ' · lâu nhất ' + doGiay(x[2]) + (x[5] ? ' · ' + x[5] + ' lần lỗi' : '')) + '</div></div>' +
-          (x[4] ? '<span class="pill bad">' + x[4] + ' lần quá 8 giây</span>' : x[3] ? '<span class="pill warn">' + x[3] + ' lần quá 3 giây</span>' : '<span class="pill good">Nhanh</span>') + '</div>';
+          (DO_NGAM[v] ? '<span class="pill mo">Chạy ngầm</span>' : x[4] ? '<span class="pill bad">' + x[4] + ' lần quá 8 giây</span>' : x[3] ? '<span class="pill warn">' + x[3] + ' lần quá 3 giây</span>' : '<span class="pill good">Nhanh</span>') + '</div>';
       }).join('') + '</div>' +
         ((a._cham || []).length ? '<div class="sec" style="margin:18px 4px 8px">Những lần chậm nhất</div><div class="grp">' + a._cham.map(function (x) {
           return '<div class="it"><div style="min-width:0;flex:1"><div class="nm ell">' + esc(ten(x[1])) + ' · ' + esc(doGiay(x[2])) + '</div><div class="sub">' + esc('lúc ' + x[0] + (x[3] ? ' · ' + x[3] : '')) + '</div></div></div>';
