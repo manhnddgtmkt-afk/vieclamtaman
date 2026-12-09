@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 339, luc: "10/12 03:20" };</script>
+<script>window.PB = { so: 340, luc: "10/12 03:29" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -9355,6 +9355,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 340, ds: [{ i: '📋', t: 'Việc cần làm lên đầu trang chính thức', m: 'Ở trang TREND và CHUNQIU chính thức, khung Việc cần làm nằm ngay dưới số người đang làm. Thẻ Chính sách tuyển và Chế độ báo ứng viên mới đã gộp thành một, có thêm dòng Tổng thưởng người mới.' }] },
     { so: 339, ds: [{ i: '🪪', t: 'Form thêm lịch phỏng vấn gọn hơn', m: 'Chỉ một nút Tải CCCD, bấm xong chọn ảnh trong album hoặc ảnh trong kho. Người đưa đón là ô xổ xuống nhỏ, chưa có CCCD thì tải ảnh lên một lần là app nhớ.' }, { i: '🔽', t: 'Nguồn tuyển chọn trong ô xổ xuống', m: 'Chọn sale hoặc một trong các ven. Chọn nhầm thì mở lịch phỏng vấn và chọn lại ở ô Nguồn tuyển, không cần xóa tạo lại.' }] },
     { so: 337, ds: [{ i: '🔀', t: 'Chuyển nguồn tuyển giữa kỳ', m: 'Chủ mở hồ sơ người, bấm Chuyển nguồn để chuyển người của vendor sang sale từ một ngày trong kỳ. App tính sẵn tiền bù cho vendor các ngày trước đó.' }] },
     { so: 336, ds: [{ i: '🪪', t: 'Thêm lịch phỏng vấn TREND chỉ cần ảnh CCCD', m: 'Chụp, chọn ảnh hoặc chọn người từ kho CCCD là app điền họ tên, số CCCD, ngày sinh. Ngày, giờ, người tuyển điền sẵn, muốn đổi thì bấm Đổi ngày / giờ. Ảnh 2 mặt rõ nét tự lưu vào kho CCCD sau khi lưu lịch. Người đưa đón chọn ở nút đầu form.' }] },
@@ -12858,6 +12859,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     h += dong('Thưởng từ ' + esc(tenCt) + ' cho công nhân', tcT ? yDong([esc(csCtyTxt(tc) || ''), tc.dk ? esc(tc.dk) : ''].filter(String)) : '', tcT ? vnd(tcT) : 'Không có');
     var kh = x.thNt || [];
     h += dong('Thưởng từ Tâm An', kh.length ? yDong([].concat.apply([], kh.map(function (k) { return [esc(csKhoanTxt(k)), esc(csKhoanPhu(k))]; }))) : '', kh.length ? vnd(kh.reduce(function (a, k) { return a + csKhoanTong(k); }, 0)) : 'Không có');
+    var tNt = kh.reduce(function (a, k) { return a + csKhoanTong(k); }, 0);
+    if (tcT > 0 && tNt > 0) h += dong('Tổng thưởng người mới', 'Gồm thưởng từ ' + esc(tenCt) + ' và thưởng từ Tâm An.', vnd(tcT + tNt));   // b340: thay dòng Tổng của thẻ Chế độ báo ứng viên mới
     var ph = csPhi(cs, x);
     if (ql && ph) h += dong(esc(tenCt) + ' trả Tâm An', yDong(['Trong ' + ph.thang + ' tháng từ ngày nhận việc.', ph.minCong ? 'Chỉ tính khi công nhân đủ ' + ph.minCong + ' ngày công.' : '', ph.tv ? 'Không tính người đã làm thời vụ ở ' + esc(tenCt) + ' từ 1 tháng trở lên.' : '', 'Chỉ chủ và kế toán thấy dòng này.'].filter(String)), vnd(ph.gia) + '/giờ');
     if (ds.length > 1) h += '<button class="csCu" data-cs="cu"><span>Xem chính sách trước đây · ' + (ds.length - 1) + '</span><i>›</i></button>';
@@ -13021,8 +13024,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (coBc) h += bc && bc.ky ? '<button class="cq2Bc" id="cq2Bc"><span class="cq2Ic">✓</span><span class="cq2T"><b class="cau">Bảng công ' + esc(cqKy(bc.ky)) + ' đã cập nhật</b><small class="cau">' + bc.n + ' người · ' + tbcG(bc.gio) + (bc.tien ? ' · lãi ' + vnd0(bc.tien.lai) + ' đ' : '') + '</small></span><i class="cq2Ch">›</i></button>' :
       '<button class="cq2Bc" id="cq2Bc"><span class="cq2Ic mo">＋</span><span class="cq2T"><b class="cau">Chưa có bảng công Trend</b><small class="cau">Bấm để chọn file Trend gửi cuối kỳ</small></span><i class="cq2Ch">›</i></button>';
     h += '</div>';
-    h += csTheHtml(ma);   // b308
-    // việc cần làm
+    // việc cần làm (b340: lên ngay dưới thẻ tổng, trước thẻ Chính sách tuyển)
     var viec = [], cg = cqCanGhi(d), cho = cqCho(d), toiNgay = cho.filter(function (p) { return p.hen && p.hen <= hn; }), sapToi = cho.filter(function (p) { return !p.hen || p.hen > hn; }), b7 = cqBay(d);
     var pvHn = d.pv.filter(function (p) { return p.ngay === hn; }), hnChua = pvHn.filter(function (p) { return !p.dd && !p.kq; });
     cg.forEach(function (p) { viec.push({ t: 'Chưa ghi kết quả phỏng vấn', s: p.ten + ' · ' + cqDM(p.ngay), n: 'Ghi kết quả', a: 'data-pv="' + p.r + '"', do: 1 }); });
@@ -13034,6 +13036,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (viec.length) h += '<div class="cq2Viec"><div class="cq2VH">Việc cần làm · ' + viec.length + '</div>' + viec.map(function (v) {
       return '<button class="cq2VR" ' + v.a + '><i class="cq2Dot' + (v.do ? ' do' : '') + '"></i><span class="cq2T"><b class="cau">' + esc(v.t) + '</b><small class="cau">' + esc(v.s) + '</small></span><span class="cq2N">' + esc(v.n) + '</span></button>';
     }).join('') + '</div>';
+    h += csTheHtml(ma);   // b308 (b340: sau Việc cần làm)
     // 3 tab
     h += '<div class="cq2Tab" role="tablist">' + [['lam', 'Đang làm · ' + lam.length], ['pv', 'Phỏng vấn'], ['nghi', 'Đã nghỉ · ' + nghi.filter(function (p) { return !p.mot; }).length]].map(function (x) {
       return '<button role="tab" data-t="' + x[0] + '"' + (tab === x[0] ? ' class="on" aria-selected="true"' : '') + '>' + x[1] + '</button>';
@@ -13078,7 +13081,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     // chế độ báo ứng viên mới
     var dot = (d.cc.dot || []).slice().sort(function (a, b) { return a.tu < b.tu ? -1 : 1; }).filter(function (x) { return x.tu <= hn; }).pop(), lg = (d.cc.luong || []).slice().sort(function (a, b) { return a.tu < b.tu ? -1 : 1; }).filter(function (x) { return x.tu <= hn; }).pop();
     var kv = function (a, b, cls) { return '<div class="cq2K' + (cls ? ' ' + cls : '') + '"><span class="cau">' + a + '</span><span class="tien num">' + b + '</span></div>'; };
-    if (dot || lg) h += '<div class="cq2CD"><div class="cq2Nhan">Chế độ báo ứng viên mới</div>' +
+    var coCs = !!(CS.d[ma] && csDotNgay(CS.d[ma], cqHn()));   // b340: đã có thẻ Chính sách tuyển thì bỏ thẻ này cho đỡ trùng
+    if ((dot || lg) && !coCs) h += '<div class="cq2CD"><div class="cq2Nhan">Chế độ báo ứng viên mới</div>' +
       (lg ? kv('Lương cơ bản ' + cqTC(), vnd0(lg.so) + ' đ/tháng') : '') +
       (dot ? kv('Thưởng ' + cqTC() + ' (chia 3 tháng)', vnd0(dot.trend) + ' đ') + kv('Thưởng Tâm An', vnd0(dot.ta) + ' đ') + kv('Tổng thưởng người mới', vnd0((dot.trend || 0) + (dot.ta || 0)) + ' đ', 'tong') +
         '<div class="meta cau" style="margin-top:6px">' + yDong([esc(dot.ten) + ', nhận việc từ ' + esc(cqDM(dot.tu)) + '.', dot.cach ? ((Number(dot.ta) > 0 ? 'Tâm An trả: ' : '') + esc(String(dot.cach).replace(/[.\s]+$/, '')) + '.') : '']) + '</div>' : '') + '</div>';
