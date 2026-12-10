@@ -9463,6 +9463,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 345, ds: [{ i: '🛡️', t: 'Đặt giá vendor khó gõ nhầm hơn', m: 'Gõ 31 app hiểu là 31.000 đ / giờ. Dưới ô nhập hiện rõ Vendor nhận bao nhiêu, Tâm An giữ lại bao nhiêu (kèm %). Máy chủ từ chối giá khiến vendor còn nhận dưới 1.000 đ / giờ.' }] },
     { so: 344, ds: [{ i: '🪪', t: 'Đọc CCCD lỗi thì tự nhờ Claude', m: 'Mặt thẻ nào máy đọc lỗi hoặc chưa ra số, app tự nhờ Claude đọc lại. Hai mặt cùng số thì tự vào kho, chỉ khi Claude cũng không đọc được mới cần bấm xác nhận tay.' }] },
     { so: 341, ds: [{ i: '⚡', t: 'Đăng ký đi làm nhanh hơn', m: 'Mở tờ đăng ký đi làm và cấp mã thẻ không còn những lần chờ hơn 20 giây.' }, { i: '👆', t: 'Vuốt làm mới không chờ', m: 'Thả tay là màn hình trở lại ngay, phải kéo sâu hơn mới làm mới để tránh lỡ tay.' }, { i: '💸', t: 'Ghi ứng / trả không phải chờ', m: 'Lúc file đang cập nhật vân tay, bấm Ghi là xong. App tự ghi khi file cập nhật xong, chưa ghi được thì chuông báo.' }, { i: '📝', t: 'Thêm lịch phỏng vấn bấm là xong', m: 'Bấm Lưu là danh sách hiện người mới ngay, app lưu lên Google Sheet sau. Chưa lưu được thì dòng đó đỏ, bấm vào để nhập lại.', v: 'chu,sale,ketoan' }, { i: '⏱️', t: 'Tốc độ app', m: 'Tài khoản → Tốc độ app: việc nào chậm, chậm bao lâu, hôm nay và hôm qua.', v: 'chu' }] },
     { so: 340, ds: [{ i: '📋', t: 'Việc cần làm lên đầu trang chính thức', m: 'Ở trang TREND và CHUNQIU chính thức, khung Việc cần làm nằm ngay dưới số người đang làm. Thẻ Chính sách tuyển và Chế độ báo ứng viên mới đã gộp thành một, có thêm dòng Tổng thưởng người mới.' }] },
@@ -11248,14 +11249,16 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       '<div class="msg" id="gvM"></div><button class="btn" id="gvOk">Lưu</button><button class="btn ghost" id="gvHuy">Thôi</button>');
     var o = sh.querySelector('#gvGia'), o2 = sh.querySelector('#gvGia2'), xem = sh.querySelector('#gvXem'), msg = sh.querySelector('#gvM');
     function so(oo, mac) { if (!oo) return mac; var x = String(oo.value).replace(/\D/g, ''); return x ? Number(x) : NaN; }
+    function chuan(x) { return x > 0 && x < 1000 ? x * 1000 : x; }   // 10/12: gõ 31 = 31.000 (giá vendor mỗi giờ không bao giờ dưới 1.000 đ) – lỗi 35.969 ở Linh MINGJIE
     function ve() {
       if (!o) return;
-      var x = so(o, cu), x2 = so(o2, cu2), h = '';
+      var r1 = so(o, cu), r2 = so(o2, cu2), x = chuan(r1), x2 = chuan(r2), h = '';
+      if ((r1 > 0 && r1 < 1000) || (hai && r2 > 0 && r2 < 1000)) h += '<div class="note cau">Số dưới 1.000 được hiểu là nghìn: gõ 31 là 31.000 đ / giờ.</div>';
       [[x, P, cu, l1], hai ? [x2, P2, cu2, l2] : null].forEach(function (a) {
         if (!a || !(a[0] > 0)) return;
         var nh = hai ? ' – ' + esc(a[3]) : '';
         if (a[0] > a[1]) { h += '<div class="note bad cau">Giá vendor' + nh + ' không được cao hơn giá công ty ' + vnd(a[1]) + '.</div>'; return; }
-        h += '<div class="gvXem"><span>Tâm An giữ lại' + nh + '</span><b>' + vnd(a[1] - a[0]) + ' / giờ</b></div>' +
+        h += '<div class="gvXem"><span>Vendor nhận' + nh + '</span><b>' + vnd(a[0]) + ' / giờ</b></div><div class="gvXem"><span>Tâm An giữ lại' + nh + '</span><b>' + vnd(a[1] - a[0]) + ' / giờ (' + Math.round((a[1] - a[0]) / a[1] * 100) + '%)</b></div>' +
           (a[2] !== '' && a[0] !== a[2] ? '<div class="gvXem"><span>Trước đây vendor nhận' + nh + '</span><b>' + vnd(a[2]) + ' / giờ</b></div>' : '');
       });
       xem.innerHTML = h;
@@ -11264,7 +11267,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     ve();
     sh.querySelector('#gvHuy').onclick = function () { sh.remove(); };
     sh.querySelector('#gvOk').onclick = function () {
-      var btn = this, x = so(o, cu), x2 = so(o2, cu2), ten = them ? String(sh.querySelector('#gvTen').value).trim() : '';
+      var btn = this, x = chuan(so(o, cu)), x2 = chuan(so(o2, cu2)), ten = them ? String(sh.querySelector('#gvTen').value).trim() : '';
       if (them && !ten) { msg.textContent = 'Nhập tên vendor.'; return; }
       if (!(x > 0) || x > P) { msg.textContent = 'Nhập giá vendor nhận' + (hai ? ' ' + l1 : '') + ', không cao hơn giá công ty.'; return; }
       if (hai && (!(x2 > 0) || x2 > P2)) { msg.textContent = 'Nhập giá vendor nhận ' + l2 + ', không cao hơn giá công ty ' + vnd(P2) + '.'; return; }
