@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 341, luc: "10/12 05:06" };</script>
+<script>window.PB = { so: 344, luc: "10/12 12:27" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -5450,14 +5450,27 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     for (var i = 0; i < d.length; i += 4) { var y = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; d[i] = d[i + 1] = d[i + 2] = y; }
     g.putImageData(im, 0, 0); return c.toDataURL('image/jpeg', 0.8);
   }
+  // b344 (anh Mạnh 10/12, quy tắc "cứ máy đọc lỗi là phải nhờ Claude"): lệnh đọc hỏng hoặc đọc xong mà chưa ra số -> nhờ Claude đọc riêng mặt đó;
+  //   Claude cũng không ra số thì mới để mặt đó ở trạng thái lỗi (sale xác nhận tay). Mỗi lần lỗi báo máy chủ ghi nhật ký.
+  function ccLoiGhi(x, ly) { try { apiT({ v: 'cccdDocLoi', ly: (x.mat === 'truoc' ? 'mặt trước' : x.mat === 'sau' ? 'mặt sau' : 'mặt thẻ') + ': ' + ly }).then(function () { }, function () { }); } catch (e) { } }
+  function ccAiRoi(o) { return !!o && (o.ai === 'da' || o.ai === 'khong'); }   // máy chủ đã nhờ Claude đọc mặt này rồi (hoặc chưa có khoá Claude): nhờ lần nữa vô ích
+  function ccDocAi(x, loi, ly) {
+    if (x.so || x.aiThu || !x.the || ccTim(x.id) < 0) { x.doc = loi ? 'loi' : 'xong'; ccVe(); return; }
+    x.aiThu = 1; x.doc = 'dang'; ccVe();
+    function het(why) { x.doc = loi ? 'loi' : 'xong'; ccLoiGhi(x, (ly ? ly + ' · ' : '') + why); ccVe(); }
+    apiT({ v: 'cccdDocNhieu', ds: [ccAnhDoc(x)], lang: 1, ai: 1 }).then(function (o) {
+      var d = o && !o.loi && !o.drive ? (o.kq || [])[0] : null;
+      if (d && d.so) { ccNhanSo(x, d); ccVe(); } else het(o && o.loi ? o.loi : 'Claude cũng không đọc ra số');
+    }, function (er) { het('nhờ Claude bị lỗi: ' + ((er && er.message) || 'mạng')); });
+  }
   function ccNhanSo(x, o) {
-    if (!o || o.loi) { x.doc = 'loi'; ccQrDoc(x); return; }
+    if (!o || o.loi) { ccQrDoc(x); ccDocAi(x, 1, (o && o.loi) || 'lệnh đọc bị lỗi'); return; }
     x.doc = 'xong'; x.co = o.co || ''; x.coId = o.id || ''; x.day = o.day || ''; x.hh = o.hh || ''; x.tenMrz = o.tenMrz || '';
     if (x.qr) { if (o.so && o.so !== x.so) { x.co = ''; x.coId = ''; } }   // b287: đã có mã QR -> giữ số / tên / ngày sinh theo QR (máy đọc chữ hay sai dấu)
     else { x.so = o.so || ''; x.ten = o.ten || o.tenMrz || ''; x.ngs = o.ngs || x.ngs || ''; }
     if (!x.so && x.gocDoc && !x.gocThu) {   // 27/11: ảnh cắt sai khung (thẻ sát mép ảnh, ngón tay che góc…) không ra số -> đọc lại trên ảnh gốc nguyên tấm
       x.gocThu = 1; x.doc = 'dang';
-      var xongGoc = function (d) { if (d && d.so) { ccNhanSo(x, d); x.gocDoc = ''; } else { x.doc = 'xong'; ccQrDoc(x); } ccVe(); };
+      var xongGoc = function (d) { if (d && d.so) { ccNhanSo(x, d); x.gocDoc = ''; ccVe(); } else { ccQrDoc(x); if (ccAiRoi(d)) { x.doc = 'xong'; ccVe(); } else ccDocAi(x, 0, 'ảnh gốc cũng chưa ra số'); } };
       apiT({ v: 'cccdDocNhieu', ds: [x.gocDoc], lang: 1 }).then(function (o2) {
         if (o2 && o2.drive) apiT({ v: 'cccdDoc', anh: x.gocDoc, lang: 1 }).then(xongGoc, function () { xongGoc(null); });
         else xongGoc(o2 && !o2.loi ? (o2.kq || [])[0] : null);
@@ -5465,6 +5478,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       return;
     }
     ccQrDoc(x);   // b287: luôn đọc QR (tên có dấu chuẩn), không chỉ khi thiếu số
+    if (!x.so && !x.gocDoc && !ccAiRoi(o)) ccDocAi(x, 0, 'máy chủ đọc xong chưa ra số');   // b344: chưa ra số mà máy chủ chưa nhờ được Claude -> nhờ Claude đọc riêng
     var m = o.mat || (o.so ? (o.sau ? 'sau' : 'truoc') : '');   // máy chủ nhận mặt theo dòng mã IDVNM / chữ in sẵn trên thẻ
     if (m && !x.tay) { if (m !== x.mat) { x.mat = m; x.v++; } x.ro = true; }
   }
@@ -5570,11 +5584,11 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       apiT({ v: 'cccdDocNhieu', ds: lo.map(ccAnhDoc), lang: 1 }).then(function (o) {
         if (o.drive) { lo.forEach(ccDocMot); return; }
         lo.forEach(function (x, j) { ccNhanSo(x, o.loi ? o : (o.kq || [])[j]); }); ccVe();
-      }, function () { lo.forEach(function (x) { x.doc = 'loi'; }); ccVe(); });
+      }, function (er) { lo.forEach(function (x) { ccNhanSo(x, { loi: 'lô ' + lo.length + ' ảnh: ' + ((er && er.message) || 'mạng') }); }); ccVe(); });   // b344: lô hỏng -> từng mặt nhờ Claude đọc riêng
     })(ds.slice(i, i + 16));
   }
   function ccDocMot(x) {   // đọc bằng Drive (chậm hơn): mọi ảnh gửi cùng lúc
-    apiT({ v: 'cccdDoc', anh: ccAnhDoc(x), lang: 1 }).then(function (o) { ccNhanSo(x, o); ccVe(); }, function () { x.doc = 'loi'; ccVe(); });
+    apiT({ v: 'cccdDoc', anh: ccAnhDoc(x), lang: 1 }).then(function (o) { ccNhanSo(x, o); ccVe(); }, function (er) { ccNhanSo(x, { loi: 'đọc bằng Drive: ' + ((er && er.message) || 'mạng') }); ccVe(); });
   }
   function ccDocThem(x) { ccDocLo([x]); }
   function ccMo(file) {   // mở ảnh (Safari tự xoay theo EXIF), thu về tối đa 2200 px
@@ -9460,6 +9474,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 344, ds: [{ i: '🪪', t: 'Đọc CCCD lỗi thì tự nhờ Claude', m: 'Mặt thẻ nào máy đọc lỗi hoặc chưa ra số, app tự nhờ Claude đọc lại. Hai mặt cùng số thì tự vào kho, chỉ khi Claude cũng không đọc được mới cần bấm xác nhận tay.' }] },
     { so: 341, ds: [{ i: '⚡', t: 'Đăng ký đi làm nhanh hơn', m: 'Mở tờ đăng ký đi làm và cấp mã thẻ không còn những lần chờ hơn 20 giây.' }, { i: '👆', t: 'Vuốt làm mới không chờ', m: 'Thả tay là màn hình trở lại ngay, phải kéo sâu hơn mới làm mới để tránh lỡ tay.' }, { i: '💸', t: 'Ghi ứng / trả không phải chờ', m: 'Lúc file đang cập nhật vân tay, bấm Ghi là xong. App tự ghi khi file cập nhật xong, chưa ghi được thì chuông báo.' }, { i: '📝', t: 'Thêm lịch phỏng vấn bấm là xong', m: 'Bấm Lưu là danh sách hiện người mới ngay, app lưu lên Google Sheet sau. Chưa lưu được thì dòng đó đỏ, bấm vào để nhập lại.', v: 'chu,sale,ketoan' }, { i: '⏱️', t: 'Tốc độ app', m: 'Tài khoản → Tốc độ app: việc nào chậm, chậm bao lâu, hôm nay và hôm qua.', v: 'chu' }] },
     { so: 340, ds: [{ i: '📋', t: 'Việc cần làm lên đầu trang chính thức', m: 'Ở trang TREND và CHUNQIU chính thức, khung Việc cần làm nằm ngay dưới số người đang làm. Thẻ Chính sách tuyển và Chế độ báo ứng viên mới đã gộp thành một, có thêm dòng Tổng thưởng người mới.' }] },
     { so: 339, ds: [{ i: '🪪', t: 'Form thêm lịch phỏng vấn gọn hơn', m: 'Chỉ một nút Tải CCCD, bấm xong chọn ảnh trong album hoặc ảnh trong kho. Người đưa đón là ô xổ xuống nhỏ, chưa có CCCD thì tải ảnh lên một lần là app nhớ.' }, { i: '🔽', t: 'Nguồn tuyển chọn trong ô xổ xuống', m: 'Chọn sale hoặc một trong các ven. Chọn nhầm thì mở lịch phỏng vấn và chọn lại ở ô Nguồn tuyển, không cần xóa tạo lại.' }] },
