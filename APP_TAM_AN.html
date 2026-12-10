@@ -3312,7 +3312,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       (sdt ? '<a class="icb" href="tel:' + sdt + '" aria-label="Gọi điện">' + ICON.goi + '</a><a class="icb" href="https://zalo.me/' + sdt + '" target="_blank" aria-label="Nhắn Zalo">' + ICON.zalo + '</a>' : '') + '</div></div>' +
       '<div id="hsTim" class="hidden"><input class="search" id="hsQ" type="search" placeholder="Xem người khác: tên, mã NV hoặc SĐT…" autocomplete="off"><div id="hsKq" style="margin-top:8px;max-height:45vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:20px"></div></div>' +
       '<h2 style="margin-top:4px;font-size:24px">' + esc(hoaDau(p.ten)) + '</h2><small>' + esc([p.ma, S.cty, p.sale ? tenSale(p.sale) : '', cu ? 'tháng ' + String(p.thang).replace(/^T/, '') : ''].filter(String).join(' · ')) + '</small>' +
-      (p.r && !cu && S.toi && S.toi.vai === 'chu' && p.ma ? '<div id="hsChRow"></div>' : '') +
+      (p.r && !cu && S.toi && S.toi.vai === 'chu' ? '<div id="hsChRow"></div>' : '') +
       (S.cn && S.cn.cty === S.cty ? S.cn.ds.filter(function (x) { return x.ma && x.ma === p.ma; }).map(function (x) { return '<div class="meta"' + (String(x.tt).charAt(0) === '✔' ? '' : ' style="color:var(--warn)"') + '>' + (x.loai === 'Vào' ? 'Vào Tâm An' : 'Ra khỏi Tâm An') + ' từ ' + esc(ngayCN(x.ngay)) + '</div>'; }).join('') : '') + '</div>' +
       '<main>' + (cu ? heroCu(p, nay) : !p.r && !p.con && !p.ung && !p.tra ? '<div class="card hero"><div class="meta">Tình trạng</div><div style="font-size:20px;font-weight:700;margin:2px 0 4px">Chưa có bảng công</div><div class="meta cau">Lần cập nhật chấm công tới sẽ có bảng công và phiếu lương.</div></div>' : '<div class="card hero"><div class="meta">Còn phải trả' + ((p.ky || (S.data[S.cty] || {}).ky) ? ' · kỳ ' + esc(String(p.ky || S.data[S.cty].ky).replace(/\/\d{4}/g, '')) : '') + '</div><div class="row" style="align-items:baseline;flex-wrap:wrap;gap:10px"><span class="big num" style="color:' + (p.con < 0 ? 'var(--bad)' : p.con > 0 ? 'inherit' : 'var(--good)') + '">' + vnd(p.con) + '</span>' +
       (p.con < 0 ? '<span class="pill bad">Trả dư</span>' : p.con > 0 ? '<span class="pill warn">' + (new Date().getDay() === 3 ? 'Hôm nay trả lương' : 'Trả vào thứ Tư') + '</span>' : '') + '</div>' +
@@ -3915,12 +3915,23 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         }, function (e) { btn.disabled = false; btn.textContent = 'Xác nhận chuyển'; loi(e); });
       };
     }
+    function batDau() {
     Promise.all([apiT({ v: 'ngDs', cty: c }), d.nguon && d.nguon.length ? Promise.resolve({ ds: d.nguon }) : apiT({ v: 'ntDs', cty: c })]).then(function (r) {
       if (r[0].loi) { B().innerHTML = '<div class="note bad" style="margin-top:12px">' + esc(r[0].loi) + '</div><button class="btn ghost" id="chThoi">Thôi</button>'; thoi(); return; }
       if (r[1].loi) { B().innerHTML = '<div class="note bad" style="margin-top:12px">' + esc(r[1].loi) + '</div><button class="btn ghost" id="chThoi">Thôi</button>'; thoi(); return; }
       d.nguon = r[1].ds || [];
       var da = (r[0].ds || []).filter(function (x) { return String(x.ma) === String(p.ma); })[0];
       if (da) veDa(da); else veForm(d.nguon);
+    }, function (e) { var b = B(); if (b) b.innerHTML = '<div class="note bad" style="margin-top:12px">' + esc(e.message) + '</div><button class="btn ghost" id="chThoi">Thôi</button>'; thoi(); });
+    }
+    if (p.ma) { batDau(); return; }
+    // 10/12 (PB276): người chưa có mã NV (MINGJIE…) → máy cấp mã nội bộ trước, rồi mới chuyển nguồn
+    B().innerHTML = '<div class="meta" style="margin-top:12px">Người này chưa có mã NV. Đang cấp mã nội bộ…</div>';
+    apiT({ v: 'ngCapMa', cty: c, r: p.r, ten: p.ten }).then(function (o) {
+      if (o.loi || !o.ma) { var b = B(); if (b) b.innerHTML = '<div class="note bad" style="margin-top:12px">' + esc(o.loi || 'Không cấp được mã.') + '</div><button class="btn ghost" id="chThoi">Thôi</button>'; thoi(); return; }
+      p.ma = String(o.ma);
+      ((S.data[c] || {}).ds || []).forEach(function (x) { if (x.r === p.r && kd(x.ten) === kd(p.ten)) x.ma = p.ma; });
+      luuDs(); batDau();
     }, function (e) { var b = B(); if (b) b.innerHTML = '<div class="note bad" style="margin-top:12px">' + esc(e.message) + '</div><button class="btn ghost" id="chThoi">Thôi</button>'; thoi(); });
   }
 
@@ -9463,6 +9474,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 346, ds: [{ i: '🔁', t: 'Chuyển nguồn cho người chưa có mã NV', m: 'Người MINGJIE chưa có mã NV: mở hồ sơ → Chuyển nguồn, app tự cấp mã nội bộ (70001, 70002…) rồi mới chuyển. Chỉ chủ thấy, chỉ người của vendor.' }] },
     { so: 345, ds: [{ i: '🛡️', t: 'Đặt giá vendor khó gõ nhầm hơn', m: 'Gõ 31 app hiểu là 31.000 đ / giờ. Dưới ô nhập hiện rõ Vendor nhận bao nhiêu, Tâm An giữ lại bao nhiêu (kèm %). Máy chủ từ chối giá khiến vendor còn nhận dưới 1.000 đ / giờ.' }] },
     { so: 344, ds: [{ i: '🪪', t: 'Đọc CCCD lỗi thì tự nhờ Claude', m: 'Mặt thẻ nào máy đọc lỗi hoặc chưa ra số, app tự nhờ Claude đọc lại. Hai mặt cùng số thì tự vào kho, chỉ khi Claude cũng không đọc được mới cần bấm xác nhận tay.' }] },
     { so: 341, ds: [{ i: '⚡', t: 'Đăng ký đi làm nhanh hơn', m: 'Mở tờ đăng ký đi làm và cấp mã thẻ không còn những lần chờ hơn 20 giây.' }, { i: '👆', t: 'Vuốt làm mới không chờ', m: 'Thả tay là màn hình trở lại ngay, phải kéo sâu hơn mới làm mới để tránh lỡ tay.' }, { i: '💸', t: 'Ghi ứng / trả không phải chờ', m: 'Lúc file đang cập nhật vân tay, bấm Ghi là xong. App tự ghi khi file cập nhật xong, chưa ghi được thì chuông báo.' }, { i: '📝', t: 'Thêm lịch phỏng vấn bấm là xong', m: 'Bấm Lưu là danh sách hiện người mới ngay, app lưu lên Google Sheet sau. Chưa lưu được thì dòng đó đỏ, bấm vào để nhập lại.', v: 'chu,sale,ketoan' }, { i: '⏱️', t: 'Tốc độ app', m: 'Tài khoản → Tốc độ app: việc nào chậm, chậm bao lâu, hôm nay và hôm qua.', v: 'chu' }] },
