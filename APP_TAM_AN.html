@@ -9474,6 +9474,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 347, ds: [{ i: '🧾', v: 'chu,ketoan', t: 'Xuất bảng kê CHUNQIU', m: 'Trang CHUNQIU có nút Xuất bảng kê: chọn file bảng lương CHUNQIU gửi cuối kỳ là app làm ra bảng kê đúng mẫu CHUNQIU để gửi lại, kèm đối chiếu với bảng công.' }] },
     { so: 346, ds: [{ i: '🔁', t: 'Chuyển nguồn cho người chưa có mã NV', m: 'Người MINGJIE chưa có mã NV: mở hồ sơ → Chuyển nguồn, app tự cấp mã nội bộ (70001, 70002…) rồi mới chuyển. Chỉ chủ thấy, chỉ người của vendor.' }] },
     { so: 345, ds: [{ i: '🛡️', t: 'Đặt giá vendor khó gõ nhầm hơn', m: 'Gõ 31 app hiểu là 31.000 đ / giờ. Dưới ô nhập hiện rõ Vendor nhận bao nhiêu, Tâm An giữ lại bao nhiêu (kèm %). Máy chủ từ chối giá khiến vendor còn nhận dưới 1.000 đ / giờ.' }] },
     { so: 344, ds: [{ i: '🪪', t: 'Đọc CCCD lỗi thì tự nhờ Claude', m: 'Mặt thẻ nào máy đọc lỗi hoặc chưa ra số, app tự nhờ Claude đọc lại. Hai mặt cùng số thì tự vào kho, chỉ khi Claude cũng không đọc được mới cần bấm xác nhận tay.' }] },
@@ -12330,7 +12331,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   // b210: thẻ trên cùng tab Lao động. Công ty gửi bảng công (ảnh / Excel) mà không có file vân tay -> thẻ Nhập giờ bảng công thay thẻ vân tay
   function bcaCo(cty) { cty = cty || S.cty; return BCA_CTY.indexOf(cty) >= 0 && !(VTT[cty] && VTT[cty].luc); }
-  function theDauHtml(d) { if (S.cty === 'CHUNQIU') return d && d.het ? cqVtTheHtml() : ''; return bcaCo() ? (d && d.het ? bcaTheHtml(d) : '') : vtTheHtml(); }   // b312: CHUNQIU gửi bản chấm công tiếng Trung -> thẻ Cập nhật vân tay riêng
+  function theDauHtml(d) { if (S.cty === 'CHUNQIU') return d && d.het ? cqVtTheHtml() + (S.toi && (S.toi.vai === 'chu' || S.toi.vai === 'ketoan') ? cqBkTheHtml() : '') : ''; return bcaCo() ? (d && d.het ? bcaTheHtml(d) : '') : vtTheHtml(); }   // b312: CHUNQIU gửi bản chấm công tiếng Trung -> thẻ Cập nhật vân tay riêng
   // ---------- b312 (01/12, anh Mạnh): CẬP NHẬT VÂN TAY CHUNQIU – chọn file Excel CHUNQIU gửi qua Zalo, máy chủ đọc (cqVtNap) rồi ghi giờ vào bảng công đúng tháng ----------
   var CQV = { luc: 0 };
   function cqVtTheHtml() {
@@ -12358,6 +12359,56 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       var b = document.getElementById('cqVtThe'); if (b) { b.outerHTML = cqVtTheHtml(); ganVtThe(); }
     }, function (er) { ccXl(''); toastLoi('Chưa cập nhật được: ' + er.message); });
   }
+  // ---------- b347 (10/12, anh Mạnh): XUẤT BẢNG KÊ CHUNQIU – cuối kỳ chọn file bảng lương CHUNQIU gửi (薪资表), máy chủ (cqBkXuat) dựng file đúng mẫu, đối chiếu bảng công ----------
+  var ICON_BK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg>';
+  function cqBkTheHtml() {
+    return '<button class="vtThe" id="cqBkThe"><span class="vtIc">' + ICON_BK + '</span><span class="vtTx"><b>Xuất bảng kê</b><small class="ell1">Chọn file bảng lương CHUNQIU gửi cuối kỳ</small></span><i aria-hidden="true">›</i></button>';
+  }
+  function cqBkChon() {
+    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      if (!/\.xlsx?$/i.test(f.name)) { toastLoi('Chọn file Excel (.xls hoặc .xlsx) CHUNQIU gửi.'); return; }
+      var r = new FileReader();
+      r.onload = function () { var s = String(r.result); cqBkGui(f.name, s.slice(s.indexOf(',') + 1)); };
+      r.onerror = function () { toastLoi('Không đọc được file này.'); };
+      r.readAsDataURL(f);
+    };
+    inp.click();
+  }
+  function cqBkGui(ten, b64) {
+    ccXl('Đang đọc bảng lương CHUNQIU và dựng bảng kê');
+    apiT({ v: 'cqBkXuat', cty: 'CHUNQIU', ten: ten, b64: b64 }).then(function (o) {
+      ccXl('');
+      if (!o || o.loi) { moSheet('<h3>Chưa xuất được bảng kê</h3><div class="meta cau">' + yDong([esc((o && o.loi) || 'Máy chủ không trả lời.')]) + '</div>'); return; }
+      cqBkKq(o);
+    }, function (er) { ccXl(''); toastLoi('Chưa xuất được: ' + er.message); });
+  }
+  function cqBkKq(o) {
+    var so = function (x) { return String(x).replace('.', ','); }, d = o.doi, canh = [];
+    if (d) {
+      d.lech.forEach(function (x) { canh.push('• ' + esc(x.ten) + ': CHUNQIU tính ' + vnd(x.cq) + ', bảng công Tâm An ' + vnd(x.minh) + ' (lệch ' + (x.cq > x.minh ? '+' : '') + vnd(x.cq - x.minh) + ').'); });
+      d.thieu.forEach(function (x) { canh.push('• ' + esc(x.ten) + ' có ' + so(x.gio) + ' giờ trên bảng công nhưng ' + esc(x.ly) + '.'); });
+      d.thua.forEach(function (x) { canh.push('• ' + esc(x.ten) + ' (' + esc(x.ma) + ') có trong file CHUNQIU nhưng không có trên bảng công Tâm An.'); });
+    }
+    var h = '<h3>Đã xuất bảng kê tháng ' + esc(o.thang) + '</h3><div class="meta cau">' + yDong([esc(o.ten) + '.']) + '</div>' +
+      '<div class="card" style="margin-top:10px;padding:12px 14px"><div class="meta cau">' + yDong([o.n + ' người DT VINA, ' + so(o.gio) + ' giờ.', 'Tiền chưa VAT: ' + vnd(o.tong) + '.', 'VAT ' + so(o.vat) + '%. Thanh toán: ' + vnd(o.tt) + '.']) + '</div></div>' +
+      (o.ko && o.ko.length ? '<div class="meta cau" style="margin-top:8px">' + yDong(['CHUNQIU không tính tiền (chưa đủ điều kiện): ' + esc(o.ko.join(', ')) + '.']) + '</div>' : '') +
+      (!d ? '<div class="note warn cau" style="margin-top:8px">' + yDong(['Không thấy file chủ CHUNQIU tháng này nên chưa đối chiếu bảng công.']) + '</div>' :
+        canh.length ? '<div class="note warn cau" style="margin-top:8px"><b>Khác với bảng công Tâm An</b>' + yDong(canh) + '<span class="yL">Bảng kê vẫn lấy theo số CHUNQIU.</span></div>' :
+          '<div class="meta cau" style="margin-top:8px">' + yDong(['Đối chiếu ' + esc(o.chu) + ': khớp từng người.']) + '</div>') +
+      (o.ghiChu ? '<div class="meta cau" style="margin-top:8px">' + yDong([esc(o.ghiChu)]) + '</div>' : '') +
+      '<button class="btn" id="bkG">Gửi file (Zalo…)</button><button class="btn ghost" id="bkX">Xem file</button>';
+    var sh = moSheet(h);
+    var b = atob(o.b64), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    var ty = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', bl = new Blob([a], { type: ty }), f = null;
+    try { f = new File([bl], o.ten, { type: ty }); } catch (e) { }
+    sh.querySelector('#bkG').onclick = function () {
+      if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: o.ten }).catch(function () { }); return; }
+      var u = URL.createObjectURL(bl), l = document.createElement('a'); l.href = u; l.download = o.ten; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+    };
+    sh.querySelector('#bkX').onclick = function () { window.open(o.url, '_blank'); };
+  }
   function cqVtKq(ten, o) {
     var h = '<h3>Đã cập nhật vân tay</h3><div class="meta cau">' + yDong(['File: ' + esc(ten) + '.']) + '</div>';
     (o.kq || []).forEach(function (t) {
@@ -12384,7 +12435,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   function blTheHtml() { return '<button class="it v7ro" id="moBL"><span class="v7ti">' + ICON_BL + '</span><div><div class="nm" style="font-weight:600">Bảng lương công nhân</div><div class="sub">Lương theo số giờ làm</div></div><i class="v7ch" aria-hidden="true">›</i></button>'; }   // b217: 1 dòng trong nhóm lối tắt
   function vtZlCB(z) { return 'File Zalo lúc ' + gioPhut(z.luc) + ' chưa nhận: ' + z.l + '. Sale kiểm tra rồi chọn file đúng.'; }
-  function ganVtThe() { var b = document.getElementById('vtThe'); if (b) b.onclick = moVT; var c = document.getElementById('cqVtThe'); if (c) c.onclick = cqVtChon; }
+  function ganVtThe() { var b = document.getElementById('vtThe'); if (b) b.onclick = moVT; var c = document.getElementById('cqVtThe'); if (c) c.onclick = cqVtChon; var k = document.getElementById('cqBkThe'); if (k) k.onclick = cqBkChon; }
   function taiVTTep(cty) {
     apiT({ v: 'vtTep', cty: cty, im: 1 }).then(function (o) {
       if (o.loi) return;
