@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 354, luc: "11/12 19:13" };</script>
+<script>window.PB = { so: 355, luc: "11/12 19:25" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -2856,7 +2856,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (laCQ(ma)) { try { if (cqNhacDs().some(function (x) { return x.ma === ma; })) n++; } catch (e) { } }
     else {
       var d = S.data[ma];
-      if (d && d.ds) { if (ktDsCua(d).length) n++; if (new Date().getDay() === 3 && d.ds.some(function (p) { return p.con > 0; })) n++; }
+      if (d && d.ds) { if (ktDsCua(d).length || Number(d.khongTen) > 0) n++; if (new Date().getDay() === 3 && d.ds.some(function (p) { return p.con > 0; })) n++; }
       try { if (tbDs().some(function (x) { return x.cty === ma; })) n++; } catch (e) { }
     }
     try { if (choCuaCty(ma)) n++; } catch (e) { }
@@ -3157,14 +3157,15 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       var kGon = 'vlta_ktGon_' + S.cty, luu0 = null; try { luu0 = localStorage.getItem(kGon); } catch (eL) { }
       var coGon = ktDs.length > 3, gon = coGon && (luu0 === null ? ktDs.length >= 6 : luu0 === '1'), hien = gon ? ktDs.slice(0, 3) : ktDs;
       var nutGon = coGon ? '<button class="link ktGon" style="float:right;padding:0;font-size:13px">' + (gon ? 'Xem cả ' + ktDs.length : 'Thu gọn') + '</button>' : '';
-      ktB.innerHTML = ktDs.length ? '<div class="ktk"><div class="ktk-h">⚠ Cần kiểm tra · ' + ktDs.length + ' người' + nutGon + '</div>' + hien.map(function (p) {
+      var kt0 = Number(d.khongTen) || 0;   // PB284 / app 355: khối có giờ công nhưng chưa có họ tên (máy chủ đếm) – chỉ sửa được trên bảng chấm công
+      ktB.innerHTML = ktDs.length || kt0 ? '<div class="ktk"><div class="ktk-h">⚠ Cần kiểm tra · ' + (ktDs.length + (kt0 ? 1 : 0)) + (kt0 ? '' : ' người') + nutGon + '</div>' + hien.map(function (p) {
         var ly = lyDo(p) || (p.con < 0 ? 'Nhận trước' : p.moi ? 'Chưa lên bảng công' : '');
         if (thieuNguon(p) && !/nguồn/i.test(ly)) ly = 'Chưa có nguồn tuyển' + (ly ? ' · ' + ly : '');
         if (!dangLam(d, p) && d.moc && ly && !/nghỉ/i.test(ly)) ly += ' · nghỉ';
         return '<button class="ktr" data-i="' + d.ds.indexOf(p) + '"><span class="ktr-a">' + esc(hoaDau(p.ten).split(' ').slice(-2).map(function (w) { return w.charAt(0); }).join('')) + '</span>' +
           '<span class="ktr-t"><b class="ell">' + esc(hoaDau(p.ten)) + '</b><span class="ell">' + esc(soVN(ly)) + '</span></span>' +
           (p.con ? '<span class="ktr-s num">' + vnd(p.con) + '<small>' + (p.con < 0 ? 'nhận trước' : 'còn phải trả') + '</small></span>' : '') + '<i class="v7ch" aria-hidden="true">›</i></button>';
-      }).join('') + (gon ? '<button class="link ktGon" style="display:block;width:100%;padding:10px 0 4px;font-size:13px;text-align:center">Còn ' + (ktDs.length - 3) + ' người · Xem tất cả</button>' : '') + '</div>' : '';
+      }).join('') + (kt0 ? '<div class="ktr" style="cursor:default"><span class="ktr-a">!</span><span class="ktr-t"><b class="cau">' + kt0 + ' người có giờ công nhưng chưa có họ tên</b><span class="cau">Bổ sung họ tên trên bảng chấm công của công ty</span></span></div>' : '') + (gon ? '<button class="link ktGon" style="display:block;width:100%;padding:10px 0 4px;font-size:13px;text-align:center">Còn ' + (ktDs.length - 3) + ' người · Xem tất cả</button>' : '') + '</div>' : '';
       ktB.querySelectorAll('.ktr').forEach(function (b) { b.onclick = function () { moHs(d.ds[Number(b.getAttribute('data-i'))]); }; });
       ktB.querySelectorAll('.ktGon').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); try { localStorage.setItem(kGon, gon ? '0' : '1'); } catch (eS) { } veKt(); }; });
       veNha();
@@ -9504,6 +9505,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 355, ds: [{ i: '⏰', v: 'chu', t: 'Việc của sale quá 3 ngày thì lên Việc của anh', m: 'Việc của sale (giờ bất thường của một người, thiếu họ tên hoặc nguồn tuyển, ứng/trả chưa ghi người trả, kiểm tra lao động) trước hết chỉ báo trong chuông. Quá 3 ngày chưa xử lý xong thì tự lên khung Việc cần xử lý ở Tổng quan, có ghi chú để anh nhắc sale.' },
+      { i: '⚠️', t: 'Giờ công chưa có họ tên hiện ở Cần kiểm tra', m: 'Trang công ty → Cần kiểm tra giờ có thêm dòng cho biết bao nhiêu người đã có giờ công mà chưa có họ tên. Bổ sung họ tên trên bảng chấm công của công ty, dòng tự mất sau khi sửa.' }] },
     { so: 354, ds: [{ i: '🔔', v: 'chu', t: 'Tin chỉ để biết nằm trong chuông', m: 'Khung Để biết ở Tổng quan đã bỏ. Các dòng chỉ để biết, kể cả Chuẩn bị thu, giờ vào chuông thông báo: chuông đổi màu vàng và lắc khi có tin chưa xem, không cộng vào số đỏ. Chuông → bấm một tin để xem đủ câu và đi tới chỗ liên quan. Mở chuông là tính đã xem; tin còn nguyên sau 7 ngày thì hiện lại một lần. Khung Việc cần xử lý chỉ còn việc anh làm xong được ngay.' },
       { i: '⚠️', t: 'Người chưa có nguồn tuyển luôn hiện ở Cần kiểm tra', m: 'Trang công ty → Cần kiểm tra giờ có cả người đã có giờ công nhưng chưa có nguồn tuyển, ghi rõ "Chưa có nguồn tuyển". Bấm vào người đó → chọn nguồn tuyển. Chọn xong dòng tự mất khỏi danh sách.' }] },
     { so: 353, ds: [{ i: '🧾', t: 'Việc ở Thu chi rõ hơn', m: 'Bấm "Mở dòng lỗi" ở Việc cần xử lý sẽ mở đúng tháng có dòng lỗi của sổ thu chi. Dòng "Trả lại tiền ứng" chuyển sang Để biết, vì app chưa đánh dấu Đã trả được, phải đánh dấu trên bảng tính. Người đã ứng và trả vượt số được nhận ở lại Việc cần xử lý.', v: 'chu,ketoan' }] },
@@ -15413,7 +15416,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       if (!o.loi) tqkLuu(o);   // 07/12: nhớ số từng kỳ trong máy
       if (!o.loi && S.tqThang && o.ky && o.ky !== S.tqThang) return;   // 07/12: anh đã chọn kỳ khác trong lúc chờ -> không vẽ đè
       if (im && (o.loi || giongJ(o, TQ))) return;
-      if (!o.loi) { TQ = o; if (laMd) { luuSo('vlta_tq', tqkBoCu(o)); try { chuongCap(); } catch (eC) { } } } hienTQ(o);   // bản 354: tin để biết của chuông lấy từ số kỳ mặc định   // vlta_tq = kỳ mặc định, để lần mở sau hiện ngay đúng kỳ
+      if (!o.loi) { TQ = o; if (laMd) { luuSo('vlta_tq', tqkBoCu(o)); try { vdtDon(o); chuongCap(); } catch (eC) { } } } hienTQ(o);   // bản 354: tin để biết của chuông lấy từ số kỳ mặc định   // vlta_tq = kỳ mặc định, để lần mở sau hiện ngay đúng kỳ
       if (!o.loi && o.cu) setTimeout(function () { taiTQ({ thang: o.ky, lamMoi: 1, im: 1, lang: 1 }); }, 50);   // máy chủ trả bản gần nhất -> xin số mới ngầm
       else if (!o.loi && laMd) tqNgam(o);
     }, function (e) {
@@ -15628,21 +15631,44 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     while ((m = re.exec(s))) { d = new Date(t0.getFullYear(), +m[2] - 1, +m[1]); if (d > t0) d.setFullYear(d.getFullYear() - 1); mx = Math.max(mx, Math.round((t0 - d) / 864e5)); }
     return mx;
   }
-  function viecLoai(s, d) {   // 'viec' = xử lý dứt điểm được ngay trong app; 'biet' = chỉ để biết (vào chuông, bản 354). Loại lạ để ở Việc, không giấu nhầm
+  var VIEC_LEO = 3, VDT_K = 'vlta_vdt';   // bản 355: việc của sale quá 3 ngày chưa hết thì lên khung Việc của anh
+  function vdtDoc() { try { return JSON.parse(doc(VDT_K) || '{}') || {}; } catch (e) { return {}; } }   // { khoá: lúc máy này thấy lần đầu }
+  function viecCuaSale(s, d) {   // việc sale làm: giờ bất thường của 1 người, thiếu họ tên / nguồn tuyển, ứng/trả chưa ghi người trả, kiểm tra N lao động. Ứng/trả vượt số được nhận là việc của anh
+    if (/vượt số được nhận/.test(s)) return false;
+    if (d && (d.k === 'ut' || d.k === 'nt' || d.k === 'cb' || d.k === 'hs')) return true;
+    return /^(\S+): bổ sung họ tên cho/i.test(s);
+  }
+  function viecTuoi(khoa, s) {   // số ngày việc đã tồn tại: ưu tiên ngày ghi trong câu; không có thì tính từ lần đầu máy này thấy
+    var n = viecNgayCu(s); if (n >= 0) return n;
+    var t = vdtDoc()[khoa]; return t ? Math.floor((Date.now() - t) / 864e5) : 0;
+  }
+  function vdtDon(o) {   // số mới của kỳ mặc định về: nhớ lúc thấy lần đầu của việc sale chưa có ngày, bỏ việc đã hết
+    var m = vdtDoc(), moi = {}, now = Date.now(), ch = 0;
+    (o.viec || []).forEach(function (v) {
+      var s = String(v).replace(/^\d+\.\s*/, ''), d = viecDich(s);
+      if (!viecCuaSale(s, d) || viecNgayCu(s) >= 0) return;
+      var k = vdxKhoa(s); moi[k] = m[k] || now;
+    });
+    var a = Object.keys(m).sort().join(), b2 = Object.keys(moi).sort().join(), tr = 0;
+    Object.keys(moi).forEach(function (k) { if (m[k] !== moi[k]) tr = 1; });
+    if (a !== b2 || tr) luu(VDT_K, JSON.stringify(moi));
+  }
+  function viecLoai(s, d, tuoi) {   // 'viec' = anh xử lý dứt điểm được ngay trong app; 'biet' = chỉ để biết (vào chuông, bản 354). Việc của sale: để biết, quá 3 ngày chưa hết thì lên Việc (bản 355). Loại lạ để ở Việc, không giấu nhầm
+    if (viecCuaSale(s, d)) return (tuoi || 0) >= VIEC_LEO ? 'viec' : 'biet';
     if (d && d.k) {
-      if (d.k === 'ut' || d.k === 'nt' || d.k === 'sale') return 'viec';
+      if (d.k === 'sale') return 'viec';
       if (d.k === 'vs') return /^Trả vendor \(/i.test(s) ? 'viec' : 'biet';
-      if (d.k === 'lich') return /^Đôn đốc thu/i.test(s) ? 'viec' : 'biet';   // quá hạn là tiền thật chưa về: không để chìm trong "Để biết"
-      if (d.k === 'hs') return viecNgayCu(s) >= 2 || /vượt số được nhận/.test(s) ? 'viec' : 'biet';   // 11/12 (bản 353): ứng/trả vượt số được nhận là tiền đã chi thừa, ở lại Việc   // giờ bất thường quá 1 ngày chưa sửa: lương có thể tính sai, đưa lên Việc
+      if (d.k === 'lich') return /^Đôn đốc thu/i.test(s) ? 'viec' : 'biet';   // quá hạn là tiền thật chưa về: không để chìm
+      if (d.k === 'hs') return 'viec';   // ứng/trả vượt số được nhận: tiền đã chi thừa, ở lại Việc
       if (d.k === 'quy') return /kiểm tra lại sổ tiền ở file CAP_VEN/.test(s) ? 'biet' : 'viec';
-      return 'biet';   // cb, hs, lich, ln
+      return 'biet';   // ln
     }
     if (d && d.ghi) return 'biet';
     if (/^Hóa đơn /.test(s) || /^Tự đọc hóa đơn/.test(s) || /^Đọc tiền ứng\/trả/.test(s)) return 'biet';
     return 'viec';
   }
   function vdxHang(r) {   // 1 dòng Việc: bấm thẳng / dòng tĩnh / bung xem đủ câu (bản 350)
-    var x = r.x, d = r.d, ghi = d && d.ghi || '', co = d && d.k ? 1 : 0, tit = String(x[0] || ''), sub = x[3] || '';
+    var x = r.x, d = r.d, ghi = [d && d.ghi || '', r.leo ? 'Việc của sale, quá ' + VIEC_LEO + ' ngày chưa xử lý xong. Anh nhắc sale hoặc tự xử lý.' : ''].filter(String).join(' '), co = d && d.k ? 1 : 0, tit = String(x[0] || ''), sub = x[3] || '';
     var body = !sub && x[2] && x[2] !== x[0] && !(d && d.k === 'sale') ? chuSale(x[2]) : '';
     var num = x[1] ? '<b class="num">' + esc(soVN(x[1])) + '</b>' : '';
     var trai = '<span class="q2vt"><span class="vcxk">' + esc(soVN(tit)) + '</span>' + (sub ? '<small class="q2vs vcxs">' + yNoi(sub) + '</small>' : '') + '</span>';
@@ -15658,8 +15684,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var ds = (o.viec || []).filter(function (v) { return !/^(?:\d+\.\s*)?Không có việc tồn đọng/.test(String(v)); }), viec = [], biet = [];
     ds.forEach(function (v, i) {
       var s = String(v).replace(/^\d+\.\s*/, '').replace(/\(khách đã trả\)/gi, '(công ty đã trả)').replace(/Lương kinh doanh/g, 'Lương sale');
-      var d = viecDich(s), r = { i: i, k: vdxKhoa(s), x: tqViec(s), d: d };
-      (viecLoai(s, d) === 'viec' ? viec : biet).push(r);
+      var d = viecDich(s), k = vdxKhoa(s), sale = viecCuaSale(s, d), tuoi = sale ? viecTuoi(k, s) : 0, r = { i: i, k: k, x: tqViec(s), d: d, sale: sale, leo: sale && tuoi >= VIEC_LEO };
+      (viecLoai(s, d, tuoi) === 'viec' ? viec : biet).push(r);
     });
     return { viec: viec, biet: biet };
   }
@@ -15675,7 +15701,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     return VB_MEMO.ds;
   }
   function viecBietMo(r) {   // bấm tin trong chuông: hộp xem đủ câu, có nút đi tới chỗ liên quan nếu có
-    var x = r.x, d = r.d, ghi = d && d.ghi || '', sub = x[3] || '', body = !sub && x[2] && x[2] !== x[0] ? chuSale(x[2]) : '';
+    var x = r.x, d = r.d, ghi = [d && d.ghi || '', r.sale ? 'Việc của sale. Quá ' + VIEC_LEO + ' ngày chưa xử lý xong sẽ lên khung Việc cần xử lý của anh.' : ''].filter(String).join(' '), sub = x[3] || '', body = !sub && x[2] && x[2] !== x[0] ? chuSale(x[2]) : '';
     var sh = moSheet('<h3 class="cau">' + esc(soVN(x[0])) + '</h3>' + (x[1] ? '<div class="meta">' + esc(soVN(x[1])) + '</div>' : '') +
       (sub ? '<div class="note cau" style="white-space:pre-line">' + esc(soVN(sub)) + '</div>' : '') + (body ? '<div class="note cau" style="white-space:pre-line">' + esc(soVN(body)) + '</div>' : '') +
       (ghi ? '<div class="note cau">' + esc(ghi) + '</div>' : '') +
