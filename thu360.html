@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 358, luc: "12/12 02:03" };</script>
+<script>window.PB = { so: 358, luc: "12/12 02:08" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -16854,9 +16854,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(function () { }); return; }
     var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = ten; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
   }
-  function pdfNut(bt, tao, ten) {   // bấm lần 1: tạo PDF; bấm lần 2: gửi / lưu (iPhone đòi bấm trực tiếp mới cho chia sẻ). Có thêm nút "Xem PDF" sau khi tạo xong
-    var blob = null, dang = false, goc = bt.textContent, xb = null, gen = 0;
-    function bo() { if (xb && xb.parentNode) xb.parentNode.removeChild(xb); xb = null; }
+  function pdfNut(bt, tao, ten) {   // bấm lần 1: tạo PDF; bấm lần 2: gửi / lưu (iPhone đòi bấm trực tiếp mới cho chia sẻ).
+    var blob = null, dang = false, goc = bt.textContent, gen = 0;
     bt.onclick = function () {
       if (blob) { pdfGui(blob, ten); return; }
       if (dang) return;
@@ -16864,13 +16863,10 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       tao(function (t) { if (g === gen) bt.textContent = t; }).then(function (b) {
         dang = false; if (g !== gen) return;   // lựa chọn đã đổi trong lúc tạo -> bỏ kết quả cũ
         blob = b; bt.disabled = false; bt.textContent = 'Lưu / Gửi PDF';
-        bo(); xb = document.createElement('button'); xb.className = 'btn lk'; xb.textContent = 'Xem PDF';
-        xb.onclick = function () { var u = URL.createObjectURL(blob); var w = window.open(u, '_blank'); if (!w) { var a = document.createElement('a'); a.href = u; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); } };
-        bt.parentNode.insertBefore(xb, bt.nextSibling);
-        toast('PDF đã sẵn sàng – bấm Xem PDF để xem, Lưu / Gửi PDF để gửi.');
+        toast('PDF đã sẵn sàng – bấm Lưu / Gửi PDF để gửi.');
       }, function (e) { dang = false; if (g !== gen) return; bt.disabled = false; bt.textContent = goc; toastLoi(e && e.message ? e.message : String(e)); });
     };
-    return { reset: function () { gen++; dang = false; blob = null; bo(); bt.disabled = false; } };
+    return { reset: function () { gen++; dang = false; blob = null; bt.disabled = false; } };
   }
   // dựng các khối HTML của 1 khoản (đơn giá, từng công nhân, lịch đi làm) – dùng cho cả phiếu ảnh lẫn PDF
   function vdKhoi(k, x, pdf) {
