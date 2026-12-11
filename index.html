@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 351, luc: "11/12 17:48" };</script>
+<script>window.PB = { so: 352, luc: "11/12 17:53" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -9510,6 +9510,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 352, ds: [{ i: '⚠️', t: 'Việc tiền quá hạn và giờ bất thường không bị chìm', m: 'Đôn đốc thu (quá hạn) và giờ bất thường của một người quá 1 ngày chưa sửa nằm lại ở Việc cần xử lý, vì đây là tiền chưa về hoặc lương có thể tính sai. Các dòng chỉ để biết vẫn ở khung Để biết.', v: 'chu,ketoan' }] },
     { so: 351, ds: [{ i: '👁️', t: 'Việc cần xử lý chỉ còn việc thật, thông báo vào "Để biết"', m: 'Việc cần xử lý chỉ giữ những việc làm xong được ngay trong app, số trên đầu khung chỉ đếm các dòng này. Các dòng chỉ để biết nằm ở khung Để biết bên dưới (thu gọn). Tổng quan → Để biết → bấm một dòng để xem → Đã xem để ẩn, hoặc Đã xem tất cả. Dòng đã xem tự hiện lại sau 7 ngày nếu vấn đề còn đó; muốn xem lại sớm thì bấm Xem lại các dòng đã xem. Lương sale chỉ nhắc khi thiếu từ 10.000 đ trở lên, số nhỏ tự cộng vào tháng sau.', v: 'chu,ketoan' }] },
     { so: 350, ds: [{ i: '👆', t: 'Việc cần xử lý bấm là đi tới chỗ xử lý', m: 'Mỗi dòng thu gọn còn nhãn và số, câu giải thích không còn bị cắt. Tổng quan → Việc cần xử lý → bấm một dòng để xem đủ câu → bấm nút ở dưới để mở đúng hồ sơ, Lịch thu tiền, trang lương, Ứng / trả hoặc Thu chi.', v: 'chu,ketoan' }] },
     { so: 349, ds: [{ i: '🏷️', t: 'CHUNQIU ghi đúng tên CHUNQIU', m: 'File quản lý lao động CHUNQIU chính thức không còn chữ Trend: cột Mã NV CHUNQIU, Thưởng CHUNQIU, CHUNQIU xác nhận 7 ngày, trang GUI_CHUNQIU và GIO_CHUNQIU. App vẫn đọc đúng số như trước.' }] },
@@ -15631,10 +15632,17 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   function vdxDat(k, xem) { var m = vdxDoc(); if (xem) m[k] = Date.now(); else delete m[k]; luu(VDX_K, JSON.stringify(m)); }
   function vdxKhoa(s) { var t = String(s).replace(/\d+(?:[.,]\d+)*/g, '#'), h = 5381, i; for (i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  function viecNgayCu(s) {   // số ngày từ ngày cũ nhất nhắc trong câu ("Ngày 26/11 …") tới hôm nay; -1 nếu câu không có ngày
+    var re = /Ngày (\d{1,2})\/(\d{1,2})/gi, m, hn = new Date(), t0 = new Date(hn.getFullYear(), hn.getMonth(), hn.getDate()), mx = -1, d;
+    while ((m = re.exec(s))) { d = new Date(t0.getFullYear(), +m[2] - 1, +m[1]); if (d > t0) d.setFullYear(d.getFullYear() - 1); mx = Math.max(mx, Math.round((t0 - d) / 864e5)); }
+    return mx;
+  }
   function viecLoai(s, d) {   // 'viec' = xử lý dứt điểm được ngay trong app; 'biet' = chỉ để biết (bấm Đã xem). Loại lạ để ở Việc, không giấu nhầm
     if (d && d.k) {
       if (d.k === 'ut' || d.k === 'nt' || d.k === 'sale') return 'viec';
       if (d.k === 'vs') return /^Trả vendor \(/i.test(s) ? 'viec' : 'biet';
+      if (d.k === 'lich') return /^Đôn đốc thu/i.test(s) ? 'viec' : 'biet';   // quá hạn là tiền thật chưa về: không để chìm trong "Để biết"
+      if (d.k === 'hs') return viecNgayCu(s) >= 2 ? 'viec' : 'biet';   // giờ bất thường quá 1 ngày chưa sửa: lương có thể tính sai, đưa lên Việc
       if (d.k === 'quy') return /kiểm tra lại sổ tiền ở file CAP_VEN/.test(s) ? 'biet' : 'viec';
       return 'biet';   // cb, hs, lich, ln
     }
