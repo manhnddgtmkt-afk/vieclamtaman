@@ -9499,6 +9499,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 353, ds: [{ i: '🧾', t: 'Việc ở Thu chi rõ hơn', m: 'Bấm "Mở dòng lỗi" ở Việc cần xử lý sẽ mở đúng tháng có dòng lỗi của sổ thu chi. Dòng "Trả lại tiền ứng" chuyển sang Để biết, vì app chưa đánh dấu Đã trả được, phải đánh dấu trên bảng tính. Người đã ứng và trả vượt số được nhận ở lại Việc cần xử lý.', v: 'chu,ketoan' }] },
     { so: 352, ds: [{ i: '⚠️', t: 'Việc tiền quá hạn và giờ bất thường không bị chìm', m: 'Đôn đốc thu (quá hạn) và giờ bất thường của một người quá 1 ngày chưa sửa nằm lại ở Việc cần xử lý, vì đây là tiền chưa về hoặc lương có thể tính sai. Các dòng chỉ để biết vẫn ở khung Để biết.', v: 'chu,ketoan' }] },
     { so: 351, ds: [{ i: '👁️', t: 'Việc cần xử lý chỉ còn việc thật, thông báo vào "Để biết"', m: 'Việc cần xử lý chỉ giữ những việc làm xong được ngay trong app, số trên đầu khung chỉ đếm các dòng này. Các dòng chỉ để biết nằm ở khung Để biết bên dưới (thu gọn). Tổng quan → Để biết → bấm một dòng để xem → Đã xem để ẩn, hoặc Đã xem tất cả. Dòng đã xem tự hiện lại sau 7 ngày nếu vấn đề còn đó; muốn xem lại sớm thì bấm Xem lại các dòng đã xem. Lương sale chỉ nhắc khi thiếu từ 10.000 đ trở lên, số nhỏ tự cộng vào tháng sau.', v: 'chu,ketoan' }] },
     { so: 350, ds: [{ i: '👆', t: 'Việc cần xử lý bấm là đi tới chỗ xử lý', m: 'Mỗi dòng thu gọn còn nhãn và số, câu giải thích không còn bị cắt. Tổng quan → Việc cần xử lý → bấm một dòng để xem đủ câu → bấm nút ở dưới để mở đúng hồ sơ, Lịch thu tiền, trang lương, Ứng / trả hoặc Thu chi.', v: 'chu,ketoan' }] },
@@ -12102,7 +12103,12 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (d.k === 'lich') { S.tqNhom = 'tien'; luu('vlta_tqn', 'tien'); moTab('tq'); viecCuon('vLichThu'); return; }
     if (d.k === 'vs') { S.tqNhom = 'vs'; luu('vlta_tqn', 'vs'); moTab('tq'); viecCuon('vVendor'); return; }
     if (d.k === 'ln') { S.tqNhom = 'ln'; luu('vlta_tqn', 'ln'); moTab('tq'); return; }
-    if (d.k === 'quy') { if (!cacTab().some(function (x) { return x[0] === 'quy'; })) { toast('Bạn chưa được xem Thu chi.'); return; } moTab('quy'); return; }
+    if (d.k === 'quy') {
+      if (!cacTab().some(function (x) { return x[0] === 'quy'; })) { toast('Bạn chưa được xem Thu chi.'); return; }
+      var dl = d.loi && QUY && QUY.so && QUY.so.dong ? QUY.so.dong.filter(function (x) { return String(x.loiM || '') === '2' || /^LỖI:/.test(String(x.kt || '')); })[0] : null;   // 11/12 (bản 353): có dòng lỗi -> mở đúng tháng của nó
+      if (dl) { S.soLoai = 'tc'; var tk = soThangDong(dl); if (tk) S.soKy = tk; }
+      moTab('quy'); return;
+    }
   }
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('[data-vd]') : null; if (!b) return;
@@ -15601,7 +15607,9 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if ((m = /lương (?:kinh doanh|sale) tháng (\d+) còn thiếu:\s*(.+?)\s+([\d,.]+)$/i.exec(s))) return { k: 'sale', ten: m[2], nut: 'Mở trang lương ' + hoaDau(m[2]) + ' ›' };
     if (/^(?:Đôn đốc thu|Chuẩn bị thu)/i.test(s) || /^Hóa đơn .+ không khớp tháng nào/i.test(s)) return { k: 'lich', nut: 'Mở Lịch thu tiền ›' };
     if (/^Trả vendor \(/i.test(s) || /: vendor .+ đang nợ Tâm An/i.test(s)) return { k: 'vs', nut: 'Mở Phải trả vendor ›' };
-    if (/^Sổ thu chi có \d+ dòng lỗi/i.test(s) || /^Sổ thu chi ghi trả vendor/i.test(s) || /^Cấp ven .+ file CAP_VEN ghi nhà thầu trả/i.test(s)) return { k: 'quy', nut: 'Mở Thu chi ›' };
+    if (/^Trả lại tiền ứng:/i.test(s)) return { ghi: 'Trả tiền cho người đã ứng xong, đánh dấu ✔ Đã trả ở cột THANH TOÁN của sổ thu chi trên bảng tính (app chưa đánh dấu được).' };   // 11/12 (bản 353): app không có chỗ đánh dấu -> Để biết
+    if (/^Sổ thu chi có \d+ dòng lỗi/i.test(s)) return { k: 'quy', loi: 1, nut: 'Mở dòng lỗi ›' };   // 11/12 (bản 353): nhảy tới tháng có dòng lỗi
+    if (/^Sổ thu chi ghi trả vendor/i.test(s) || /^Cấp ven .+ file CAP_VEN ghi nhà thầu trả/i.test(s)) return { k: 'quy', nut: 'Mở Thu chi ›' };
     if (/^(\S+): đang lỗ .+ kỳ này/i.test(s)) return { k: 'ln', nut: 'Xem lỗ ở đâu ›' };
     if (/báo em sửa/.test(s)) return { ghi: 'Anh báo Claude để sửa phần này.' };
     if (/^Tự đọc hóa đơn chưa chạy được/.test(s)) return { ghi: 'Claude đang xử lý, anh không cần làm gì.' };
@@ -15631,7 +15639,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       if (d.k === 'ut' || d.k === 'nt' || d.k === 'sale') return 'viec';
       if (d.k === 'vs') return /^Trả vendor \(/i.test(s) ? 'viec' : 'biet';
       if (d.k === 'lich') return /^Đôn đốc thu/i.test(s) ? 'viec' : 'biet';   // quá hạn là tiền thật chưa về: không để chìm trong "Để biết"
-      if (d.k === 'hs') return viecNgayCu(s) >= 2 ? 'viec' : 'biet';   // giờ bất thường quá 1 ngày chưa sửa: lương có thể tính sai, đưa lên Việc
+      if (d.k === 'hs') return viecNgayCu(s) >= 2 || /vượt số được nhận/.test(s) ? 'viec' : 'biet';   // 11/12 (bản 353): ứng/trả vượt số được nhận là tiền đã chi thừa, ở lại Việc   // giờ bất thường quá 1 ngày chưa sửa: lương có thể tính sai, đưa lên Việc
       if (d.k === 'quy') return /kiểm tra lại sổ tiền ở file CAP_VEN/.test(s) ? 'biet' : 'viec';
       return 'biet';   // cb, hs, lich, ln
     }
