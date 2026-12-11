@@ -7159,6 +7159,11 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     sh.querySelector('#tlD').onclick = function () { sh.remove(); };
     nut.onclick = function () { sh.remove(); theTuLs(ds.filter(function (x) { return chon[x.ma]; })); };
   }
+  function theLsSau() {   // b342: mở thẳng hộp Thẻ đã in trước đây (danh sách đã tải sẵn khi mở hộp In thẻ ra vào; chưa có thì tải rồi mở)
+    if (CCS.thLs) { theLsMo(); return; }
+    ccTd('Đang tải danh sách thẻ đã in…');
+    apiT({ v: 'theDs', im: 1 }).then(function (o) { ccTd(''); if (o && o.ds) { CCS.thLs = o.ds; theLsMo(); } else toastLoi('Không tải được danh sách thẻ đã in.'); }, function (er) { ccTd(''); toastLoi(er.message); });
+  }
   function theTuLs(ls) {   // đưa thẻ cũ vào danh sách in, tải ảnh chân dung đã lưu
     var can = [];
     ls.forEach(function (x) {
@@ -7798,7 +7803,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   //      Máy chủ gộp cả lượt thành 1 thông báo cho mỗi ca (ai, bao nhiêu người, tổng của ca). App chỉ báo "đã xong lượt":
   //      ngừng 2 phút, hoặc rời màn đăng ký 20 giây. App bị tắt giữa chừng thì hẹn giờ 10 phút của máy chủ báo bù.
   var DKB = { cho: 0, ct: 0, hen: 0, ngoai: 0 };
-  function dkbGhi(ct) { if (XNHU) return; DKB.cho = Date.now(); DKB.ngoai = 0; if (ct) DKB.ct = 1; clearTimeout(DKB.hen); DKB.hen = setTimeout(dkbGui, 120000); }
+  function dkbGhi(ct) { if (XNHU) return; DKB.cho = Date.now(); DKB.ngoai = 0; if (ct) DKB.ct = 1; clearTimeout(DKB.hen); DKB.hen = setTimeout(dkbGui, 300000); }   // b348: yên 5 phút mới báo (trước 2 phút – thông báo bị chẻ nhỏ)
   function dkbGui() {
     if (!DKB.cho || !S.t) return;
     if (DK.gui) { clearTimeout(DKB.hen); DKB.hen = setTimeout(dkbGui, 3000); return; }   // còn người đang gửi lên tờ: chờ xong
@@ -7810,9 +7815,9 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (!DKB.cho) return;
     if (dkbTrong()) { DKB.ngoai = 0; return; }
     if (!DKB.ngoai) { DKB.ngoai = Date.now(); return; }
-    if (Date.now() - DKB.ngoai >= 20000) dkbGui();
+    if (Date.now() - DKB.ngoai >= 20000 && Date.now() - DKB.cho >= 300000) dkbGui();   // b348: rời màn cũng phải yên đủ 5 phút
   }, 5000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && DKB.cho && Date.now() - DKB.cho >= 120000) dkbGui(); });   // điện thoại ngưng hẹn giờ khi app chạy nền
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && DKB.cho && Date.now() - DKB.cho >= 300000) dkbGui(); });   // điện thoại ngưng hẹn giờ khi app chạy nền
   function dkbNhacHtml() {   // máy chưa bật thông báo: 1 dòng nhắc ở màn Đăng ký đi làm, không chặn
     if (XNHU || !wpTrangApp()) return '';
     var tt = wpTrangThai(); if (tt !== 'hoi' && tt !== 'chan' && tt !== 'cai') return '';
@@ -7988,6 +7993,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var dsG = [];
     es.forEach(function (e) { if (e.dk) { e.lhTam = lv; dsG.push({ id: e.dk.id, so: e.dk.so }); } else e.lv = lv; });
     ccVe(); if (!dsG.length) return;
+    if (DKB.cho) dkbGhi();   // b348: tích TV / CT là còn đang thao tác -> kéo dài cửa sổ yên, chưa báo sớm
     apiT({ v: 'dkLoai', ds: dsG, lv: lv }).then(function (o) {
       es.forEach(function (e) { delete e.lhTam; });
       if (!o || o.loi) { toastLoi((o && o.loi) || 'Chưa lưu được.'); if (o && o.dk) dkNhan(o.dk); dkVeLai(); ccVe(); return; }
@@ -8845,7 +8851,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
           return '<button class="dkxTk dknTk' + (d.chon ? ' on' : '') + '" data-gi="' + i + '"><span class="thc">' + (d.chon ? '✓' : '') + '</span><span class="dknTen"><span class="nm">' + esc(hoaDau(x.ten || x.so)) + '</span><small>' + esc([x.ma ? 'Mã ' + x.ma : '', nhan, dkGtChua(g, x) ? 'Chưa vào danh sách xuất' : ''].filter(String).join(' · ')) + '</small></span></button>';
         }).join('') + '</div>' + (kieu === 'cc' ? ccMay(0) : ccMay(1)) +
         (kieu === 'cc' ? '<div class="dkxHai"><button class="btn" id="gtIn"' + (n ? '' : ' disabled') + '>' + (n ? 'In ' + n + ' tờ' : 'Chưa chọn ai') + '</button><button class="btn ghost" id="gtPdf"' + (n ? '' : ' disabled') + '>Gửi PDF</button></div>'
-          : '<button class="btn" id="gtThe"' + (n ? '' : ' disabled') + '>' + (n ? 'Làm thẻ · ' + n + ' người' : 'Chưa chọn ai') + '</button><button class="btn ghost" id="gtThem">Thêm người</button>') +
+          : '<button class="btn" id="gtThe"' + (n ? '' : ' disabled') + '>' + (n ? 'Làm thẻ · ' + n + ' người' : 'Chưa chọn ai') + '</button><button class="btn ghost" id="gtLs">Thẻ đã in trước đây</button><button class="btn ghost" id="gtThem">Thêm người</button>') +
         '<button class="btn lk" id="gtTh">Thôi</button>';
       box.querySelectorAll('[data-gi]').forEach(function (b) { b.onclick = function () { var d = ds[Number(b.getAttribute('data-gi'))]; d.chon = !d.chon; tay[d.x.so] = 1; ve(); }; });
       var bh = box.querySelector('#gtHet'); if (bh) bh.onclick = function () { ds.forEach(function (d) { d.chon = !het; tay[d.x.so] = 1; }); ve(); };
@@ -8856,6 +8862,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         box.querySelector('#gtPdf').onclick = function () { sh.remove(); dkInCc(chon, 1, { cty: cty, ngay: ngay, ca: ca }); };
       } else {
         box.querySelector('#gtThe').onclick = function () { sh.remove(); dkTheMo(chon); };
+        box.querySelector('#gtLs').onclick = function () { sh.remove(); dkTheMo(chon, theLsSau); };   // b342 (anh Mạnh 10/12): xem / in lại thẻ cũ ngay từ hộp In thẻ ra vào, không phải qua Thêm người
         box.querySelector('#gtThem').onclick = function () { sh.remove(); dkTheMo(chon, theThemMenu); };   // b268: người đang tích + thêm người khác (kho, album 2 mặt, tự nhập, thẻ đã in)
       }
     }
@@ -9474,10 +9481,11 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 348, ds: [{ i: '🔔', t: 'Thông báo đăng ký đi làm gọn hơn', m: 'Thêm nhiều người thì chỉ báo 1 lần, sau khi anh chị ngừng thao tác 5 phút. CHUNQIU báo riêng Thời vụ và Chính thức. Chuyển người sang ca khác chỉ báo 1 thông báo, ghi số người cả 2 ca.' }] },
     { so: 347, ds: [{ i: '🧾', v: 'chu,ketoan', t: 'Xuất bảng kê CHUNQIU', m: 'Trang CHUNQIU có nút Xuất bảng kê: chọn file bảng lương CHUNQIU gửi cuối kỳ là app làm ra bảng kê đúng mẫu CHUNQIU để gửi lại, kèm đối chiếu với bảng công.' }] },
     { so: 346, ds: [{ i: '🔁', t: 'Chuyển nguồn cho người chưa có mã NV', m: 'Người MINGJIE chưa có mã NV: mở hồ sơ → Chuyển nguồn, app tự cấp mã nội bộ (70001, 70002…) rồi mới chuyển. Chỉ chủ thấy, chỉ người của vendor.' }] },
     { so: 345, ds: [{ i: '🛡️', t: 'Đặt giá vendor khó gõ nhầm hơn', m: 'Gõ 31 app hiểu là 31.000 đ / giờ. Dưới ô nhập hiện rõ Vendor nhận bao nhiêu, Tâm An giữ lại bao nhiêu (kèm %). Máy chủ từ chối giá khiến vendor còn nhận dưới 1.000 đ / giờ.' }] },
-    { so: 344, ds: [{ i: '🪪', t: 'Đọc CCCD lỗi thì tự nhờ Claude', m: 'Mặt thẻ nào máy đọc lỗi hoặc chưa ra số, app tự nhờ Claude đọc lại. Hai mặt cùng số thì tự vào kho, chỉ khi Claude cũng không đọc được mới cần bấm xác nhận tay.' }] },
+    { so: 344, ds: [{ i: '🪪', t: 'Đọc CCCD lỗi thì tự nhờ Claude', m: 'Mặt thẻ nào máy đọc lỗi hoặc chưa ra số, app tự nhờ Claude đọc lại. Hai mặt cùng số thì tự vào kho, chỉ khi Claude cũng không đọc được mới cần bấm xác nhận tay.' }, { i: '🗂️', t: 'Xem lại thẻ đã in ngay trong hộp In thẻ', m: 'Đăng ký đi làm → In thẻ ra vào → Thẻ đã in trước đây, không phải đi qua Thêm người.' }] },
     { so: 341, ds: [{ i: '⚡', t: 'Đăng ký đi làm nhanh hơn', m: 'Mở tờ đăng ký đi làm và cấp mã thẻ không còn những lần chờ hơn 20 giây.' }, { i: '👆', t: 'Vuốt làm mới không chờ', m: 'Thả tay là màn hình trở lại ngay, phải kéo sâu hơn mới làm mới để tránh lỡ tay.' }, { i: '💸', t: 'Ghi ứng / trả không phải chờ', m: 'Lúc file đang cập nhật vân tay, bấm Ghi là xong. App tự ghi khi file cập nhật xong, chưa ghi được thì chuông báo.' }, { i: '📝', t: 'Thêm lịch phỏng vấn bấm là xong', m: 'Bấm Lưu là danh sách hiện người mới ngay, app lưu lên Google Sheet sau. Chưa lưu được thì dòng đó đỏ, bấm vào để nhập lại.', v: 'chu,sale,ketoan' }, { i: '⏱️', t: 'Tốc độ app', m: 'Tài khoản → Tốc độ app: việc nào chậm, chậm bao lâu, hôm nay và hôm qua.', v: 'chu' }] },
     { so: 340, ds: [{ i: '📋', t: 'Việc cần làm lên đầu trang chính thức', m: 'Ở trang TREND và CHUNQIU chính thức, khung Việc cần làm nằm ngay dưới số người đang làm. Thẻ Chính sách tuyển và Chế độ báo ứng viên mới đã gộp thành một, có thêm dòng Tổng thưởng người mới.' }] },
     { so: 339, ds: [{ i: '🪪', t: 'Form thêm lịch phỏng vấn gọn hơn', m: 'Chỉ một nút Tải CCCD, bấm xong chọn ảnh trong album hoặc ảnh trong kho. Người đưa đón là ô xổ xuống nhỏ, chưa có CCCD thì tải ảnh lên một lần là app nhớ.' }, { i: '🔽', t: 'Nguồn tuyển chọn trong ô xổ xuống', m: 'Chọn sale hoặc một trong các ven. Chọn nhầm thì mở lịch phỏng vấn và chọn lại ở ô Nguồn tuyển, không cần xóa tạo lại.' }] },
@@ -14053,7 +14061,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var dong = function (a, b, cls) { return '<div class="row sp cqHs"><span class="meta">' + a + '</span><span class="' + (cls || '') + '">' + b + '</span></div>'; };
     var h = '<h3 class="ell">' + esc(p.ten) + '</h3><div class="meta">' + esc([p.tt, p.dot, cqTenNg(p.ng)].filter(String).join(' · ')) + '</div>' + cqCanh(p.canh) +
       '<div class="cqKhoi">' + dong('CCCD', esc(p.cccd || '–')) + dong('Ngày sinh', esc(ns || (nsCc ? 'năm ' + nsCc.nam : '–')) + (lech ? ' <span class="pill bad">lệch năm sinh trên CCCD</span>' : '')) +
-      dong('Mã nhân viên ' + cqTC(), p.ma ? esc(p.ma) : '<span class="mo">Chưa có</span>') + dong('Phỏng vấn', esc(cqDM(p.pv, 1) || '–')) + dong('Nhận việc', esc(cqDM(p.nv, 1) || '–')) +
+      dong('Mã nhân viên ' + cqTC(), p.ma ? esc(p.ma) : '<span class="mo">Chưa có</span>') + dong('Phỏng vấn', esc(cqDM(p.pv, 1) || '–')) + dong('Nhận việc', esc(cqDM(p.nv, 1) || '–') + ' <button class="link" id="cqSuaNV" style="padding:0 0 0 8px;font-size:14px">Sửa</button>') +   // b343: sale chọn nhầm ngày nhận việc thì sửa lại ở đây
       (p.nghi ? dong(p.tt === 'Tạm nghỉ' ? 'Tạm nghỉ từ' : 'Nghỉ từ', esc(cqDM(p.nghi, 1))) : '') + dong('Số ngày đã làm', p.soNg + ' ngày' + (p.mot ? ' <span class="pill mo">Làm 1 ngày</span>' : '')) + (p.tn ? dong('Số ngày đã nghỉ', p.tn + ' ngày (đã trừ khỏi số ngày đã làm)') : '') + (p.lyN ? dong('Lý do nghỉ', esc(p.lyN)) : '') + '</div>' +
       '<div class="cqKhoi">' + dong('Thưởng ' + cqTC(), p.thT ? '<span class="tien">' + vnd0(p.thT) + ' đ</span>' : '–') + dong('Thưởng Tâm An', typeof p.thA === 'number' ? '<span class="tien">' + vnd0(p.thA) + ' đ</span>' : esc(p.thA || '–')) +
       (t7 ? dong('Dự kiến đủ 7 ngày', esc(cqDM(p.du7, 1) || '–')) + dong(cqTC() + ' xác nhận 7 ngày', p.xn ? esc(p.xn) : '<span class="mo">Chưa có</span>') +
@@ -14078,6 +14086,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     act.innerHTML = a;
     var $ = function (id) { return sh.querySelector('#' + id); };
     $('cqLuuMa').onclick = function () { var v = $('cqMa').value.trim().toUpperCase(); if (v === p.ma) { sh.remove(); return; } if (v && !/^[A-Z]{1,4}\d{3,8}$/.test(v)) { $('cqM').textContent = 'Mã nhân viên ' + cqTC() + ' có dạng ' + (S.cty === 'TREND' ? 'VT000785' : 'YN26110438') + '.'; return; } ghiNv('ma', v, null, this, function () { p.ma = v; cqVe(); toast('Đã lưu mã ' + (v || '(trống)') + ' cho ' + p.ten); }); };
+    var bSnv = sh.querySelector('#cqSuaNV'); if (bSnv) bSnv.onclick = function () { sh.remove(); cqSuaNV(p); };
     sh.querySelectorAll('#cqTT button').forEach(function (b) { b.onclick = function () {
       var t = b.getAttribute('data-t'); if (t === p.tt) return;
       sh.remove();
@@ -14093,6 +14102,31 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         toastNut((ven ? 'Đã ghi ứng ' : 'Đã ghi trả thưởng ') + vnd0(so) + ' đ cho ' + p.ten, 'Hoàn tác', function () {
           cqGhi({ v: 'ctNvSua', r: p.r, khoa: { ten: p.ten, cccd: p.cccd }, f: 'tra', gt: '', cu: so }, function () { p.tra = cu; p.ngTra = ''; cqVe(); toast('Đã huỷ ghi trả cho ' + p.ten); });
         }, 10000);
+      });
+    };
+  }
+  // b343 (anh Mạnh 10/12): sửa ngày nhận việc người chính thức (sale chọn nhầm). Máy chủ ctNvSua f 'nv': chặn ngày sau hôm nay, trước ngày phỏng vấn, từ ngày nghỉ trở đi, đè lên đợt nghỉ
+  function cqSuaNV(p) {
+    var hn = cqHn(), st = { ngay: p.nv || hn }, cu = p.nv || '';
+    var sh = moSheet('<h3 class="ell">Sửa ngày nhận việc</h3><div class="meta ell">' + esc(p.ten) + '</div>' +
+      '<div class="meta cau">' + (cu ? 'Đang ghi nhận việc ngày ' + esc(cqDM(cu, 1)) + '.' : 'Chưa có ngày nhận việc.') + (p.pv ? ' Phỏng vấn ngày ' + esc(cqDM(p.pv, 1)) + '.' : '') + '</div>' +
+      '<div><label class="lb" style="margin-top:12px">Ngày nhận việc đúng</label><input class="inp" id="cqNgSua" type="date"' + (p.pv ? ' min="' + esc(p.pv) + '"' : '') + ' max="' + hn + '" value="' + esc(st.ngay) + '"></div>' +
+      '<div class="note" style="margin-top:10px">Số ngày đã làm, ngày dự kiến đủ 7 ngày, đợt và thưởng tự tính lại theo ngày mới. Chính sách tuyển áp dụng theo ngày nhận việc nên đổi sang đợt khác thì thưởng đổi theo.</div>' +
+      (p.tra ? '<div class="note warn" style="margin-top:8px">Đã trả thưởng 7 ngày ' + vnd0(p.tra) + ' đ' + (p.ngTra ? ' ngày ' + esc(cqDM(p.ngTra, 1)) : '') + '. Đổi ngày nhận việc có thể làm đổi điều kiện đủ 7 ngày.</div>' : '') +
+      '<div class="msg" id="cqM"></div><button class="btn" id="cqOk">Lưu</button><button class="btn ghost" id="cqHuy">Đóng</button>');
+    var $ = function (id) { return sh.querySelector('#' + id); };
+    $('cqNgSua').onchange = function () { st.ngay = this.value || cu; };
+    $('cqHuy').onclick = function () { sh.remove(); };
+    $('cqOk').onclick = function () {
+      var m = $('cqM');
+      if (!st.ngay) { m.textContent = 'Chọn ngày nhận việc.'; return; }
+      if (st.ngay === cu) { sh.remove(); return; }
+      if (st.ngay > hn) { m.textContent = 'Ngày nhận việc không được sau hôm nay.'; return; }
+      if (p.pv && st.ngay < p.pv) { m.textContent = 'Ngày nhận việc không được trước ngày phỏng vấn (' + cqDM(p.pv, 1) + ').'; return; }
+      if (p.nghi && st.ngay >= p.nghi) { m.textContent = 'Ngày nhận việc phải trước ngày nghỉ (' + cqDM(p.nghi, 1) + ').'; return; }
+      cqGoiNv(p, { f: 'nv', ngay: st.ngay, cu: cu }, this, function (o) {
+        sh.remove(); if (o && o.giong) return;
+        p.nv = st.ngay; cqVe(); toast('Đã sửa ngày nhận việc của ' + p.ten + (cu ? ': ' + cqDM(cu, 1) + ' → ' : ': ') + cqDM(st.ngay, 1));
       });
     };
   }
