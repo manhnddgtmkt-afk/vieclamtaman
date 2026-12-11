@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 349, luc: "11/12 15:00" };</script>
+<script>window.PB = { so: 350, luc: "11/12 16:04" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -733,6 +733,14 @@ textarea.inp{font-family:inherit}
 .q2viec summary span{flex:1;min-width:0}.q2viec summary b{max-width:45%;white-space:normal;overflow-wrap:break-word}
 .q2vt{display:flex;flex-direction:column;flex:1;min-width:0}.q2vt .ell{flex:none}.q2vs{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:1px;white-space:normal;overflow-wrap:anywhere}
 .q2viec-d{font-size:13px;color:var(--muted);padding:0 0 8px;white-space:pre-line}
+.q2viec .vcxk{flex:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35;overflow-wrap:anywhere}
+.q2viec .vcx:not([open]) .vcxs{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.q2viec .vcx[open] .vcxk{display:block;-webkit-line-clamp:unset;overflow:visible}
+.q2viec .vcxm{font-style:normal;flex:none;color:var(--warn);font-size:18px;line-height:1;transition:transform .2s}.q2viec .vcx[open] .vcxm{transform:rotate(180deg)}
+.q2viec .vcxb{display:flex;flex-direction:column;gap:8px;padding:0 0 10px}
+.q2viec .vcxc{font-size:13px;color:var(--muted);line-height:1.4;white-space:pre-line}
+.q2viec .vcxn{font-size:13px;color:var(--muted);line-height:1.4;background:rgba(180,110,0,.08);border-radius:10px;padding:8px 10px}
+.q2viec .vcxg{white-space:normal;min-height:44px}
 .q2bac .q2r{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:7px 0;font-size:14px}
 .q2bac .q2r span{white-space:normal;overflow-wrap:break-word}
 .q2bac .q2r span i{font-style:normal;color:var(--muted);font-size:12px;margin-left:5px}
@@ -2567,7 +2575,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   function moTab(t) {
     setTimeout(function () { if (typeof guiTomTat === 'function') guiTomTat(); }, 0);
-    S.tab = t; S.hs = null; S.utMo = 0; S.vtMo = 0; luu('vlta_tab', t); window.scrollTo(0, 0);
+    if (t !== 'ld' && S.loc === 'nt') S.loc = 'all';   // 11/12: lọc "chưa có nguồn tuyển" (mở từ Việc cần xử lý) không dính lại lần sau
+    S.tab = t; S.hs = null; S.hsVe = null; S.utMo = 0; S.vtMo = 0; luu('vlta_tab', t); window.scrollTo(0, 0);
     S.dtGt = null; MAN.length = 0; if (t === 'cc') { CCS.theMo = false; CCS.dslMo = false; }   // b225: Thẻ / Danh sách thuộc Đối tác, tab CCCD chỉ còn việc chung
     if (t === 'tn') veThuNhap(); else if (t === 'vdo') veVideo(); else if (t === 'quy') veQuy(); else if (t === 'tq') veTQ(); else if (t === 'cc') veCCCD(); else { veDs(); taiDs(false, !!S.data[S.cty]); }   // đã có danh sách trong máy: tải ngầm
   }
@@ -3104,7 +3113,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var lyDo = function (p) { var t = String(p.cb || '').trim(); return /vượt (?:lương|số được nhận)/i.test(t) ? '' : t; };   // b218: câu 'đã ứng và đã trả vượt số được nhận …' lặp số tiền nhận trước bên phải -> chỉ ghi Nhận trước
     var cb = d.ds.filter(lyDo), am = d.ds.filter(function (p) { return p.con < 0; }), moi = d.ds.filter(function (p) { return p.moi; });
     var loaiCb = {}; cb.forEach(function (p) { var t = lyDo(p); loaiCb[t] = (loaiCb[t] || 0) + 1; });
-    var tenLoc = function (f) { return f === 'am' ? 'Nhận trước' : f === 'moi' ? 'Người mới' : /^cb:/.test(f) ? f.slice(3) : 'Cần kiểm tra'; };
+    var tenLoc = function (f) { return f === 'nt' ? 'Chưa có nguồn tuyển' : f === 'am' ? 'Nhận trước' : f === 'moi' ? 'Người mới' : /^cb:/.test(f) ? f.slice(3) : 'Cần kiểm tra'; };
     var luc = '<button class="link" id="capNhat" style="padding:0;font-size:13px">Cập nhật ' + (S.cty === 'BEST' ? 'chấm công' : 'vân tay') + '</button>';
     var noiDs = !k && canTra.length > 0;   // b217: số tổng và danh sách Còn phải trả chung một khung
     hd.innerHTML = '<div id="taTop"></div><div id="dknBox"></div><div id="dlvBox"></div><div id="gtBox"></div><div id="v7w"><div class="sec v7sec">Bảng công</div><div class="v7viec" id="v7viec">' + theDauHtml(d) + blTheHtml() + (S.cty === 'HOJEONG' && d && d.het ? tctTheHtml() : '') + '</div>' +
@@ -3172,7 +3181,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }
     var h;
     if (k || S.loc !== 'all') {   // đang tìm / đang lọc: 1 danh sách kết quả
-      var kq = d.ds.filter(function (p) { return khop(p) && (/^cb:/.test(S.loc) ? lyDo(p) === S.loc.slice(3) : S.loc === 'cb' ? lyDo(p) : S.loc === 'am' ? p.con < 0 : S.loc === 'moi' ? p.moi : true); });
+      var kq = d.ds.filter(function (p) { return khop(p) && (/^cb:/.test(S.loc) ? lyDo(p) === S.loc.slice(3) : S.loc === 'cb' ? lyDo(p) : S.loc === 'nt' ? (p.r > 0 && !p.ng) : S.loc === 'am' ? p.con < 0 : S.loc === 'moi' ? p.moi : true); });
       h = '<div class="row sp" style="margin:18px 4px 8px"><span class="sec ell">' + esc(S.loc === 'all' ? 'Kết quả' : tenLoc(S.loc)) + ' · ' + kq.length + '</span>' + (S.loc !== 'all' ? '<button class="link" id="boLoc" style="padding:0;font-size:13px">Bỏ lọc</button>' : '') + '</div>' +
         (kq.length ? '<div class="grp soC">' + kq.map(dong).join('') + '</div>' : '<div class="empty" style="padding:18px 10px">' + (k ? 'Không có ai khớp "' + esc(S.q.trim()) + '" ở ' + esc(S.cty) + '.' : 'Không có ai khớp.') + '</div>');
       // 24/10: công ty đang chọn không có ai khớp -> tìm sang công ty khác (trong phạm vi tài khoản được xem)
@@ -3343,7 +3352,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       [['Ngày sinh', p.ns], ['Giới tính', inHoaThuong(p.gt)], ['CCCD', p.cccd], ['Ngày vào làm', p.nvao], ['Ca', p.ca], ['SĐT', p.sdt], ['Địa chỉ', inHoaThuong(p.dc)], cu ? ['Làm lần cuối', p.vt ? ngayDM(p.vt) + '/' + String(p.vt).slice(0, 4) : ''] : ['Tình trạng', /^LÀM$/i.test(p.ghi) ? 'Đang làm' : /^NGHỈ$/i.test(p.ghi) ? 'Đã nghỉ' : ''], ['Ghi chú', /^(LÀM|NGHỈ)$/i.test(p.ghi) ? '' : p.ghi]]
         .filter(function (x) { return x[1]; }).map(function (x) { return '<span>' + x[0] + '</span><b>' + esc(x[1]) + '</b>'; }).join('') + '</div>' +
       '</div></main>';
-    S.lui = function () { S.hs = null; veDs(); }; S.luiNode = $app.querySelector('.top');   // b225: nút ‹ và vuốt mép trái
+    S.lui = function () { S.hs = null; if (S.hsVe === 'tq') { S.hsVe = null; moTab('tq'); return; } veDs(); }; S.luiNode = $app.querySelector('.top');   // b225: nút ‹ và vuốt mép trái; 11/12: mở từ Việc cần xử lý thì ‹ về Tổng quan
     document.getElementById('bk').onclick = luiMan;
     ganTimHs();
     var bNay = document.getElementById('hsNay'); if (bNay) bNay.onclick = function () { moHs(nay); };
@@ -9492,6 +9501,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 350, ds: [{ i: '👆', t: 'Việc cần xử lý bấm là đi tới chỗ xử lý', m: 'Mỗi dòng thu gọn còn nhãn và số, câu giải thích không còn bị cắt. Tổng quan → Việc cần xử lý → bấm một dòng để xem đủ câu → bấm nút ở dưới để mở đúng hồ sơ, Lịch thu tiền, trang lương, Ứng / trả hoặc Thu chi.', v: 'chu,ketoan' }] },
     { so: 349, ds: [{ i: '🏷️', t: 'CHUNQIU ghi đúng tên CHUNQIU', m: 'File quản lý lao động CHUNQIU chính thức không còn chữ Trend: cột Mã NV CHUNQIU, Thưởng CHUNQIU, CHUNQIU xác nhận 7 ngày, trang GUI_CHUNQIU và GIO_CHUNQIU. App vẫn đọc đúng số như trước.' }] },
     { so: 348, ds: [{ i: '🔔', t: 'Thông báo đăng ký đi làm gọn hơn', m: 'Thêm nhiều người thì chỉ báo 1 lần, sau khi anh chị ngừng thao tác 5 phút. CHUNQIU báo riêng Thời vụ và Chính thức. Chuyển người sang ca khác chỉ báo 1 thông báo, ghi số người cả 2 ca.' }] },
     { so: 347, ds: [{ i: '🧾', v: 'chu,ketoan', t: 'Xuất bảng kê CHUNQIU', m: 'Trang CHUNQIU có nút Xuất bảng kê: chọn file bảng lương CHUNQIU gửi cuối kỳ là app làm ra bảng kê đúng mẫu CHUNQIU để gửi lại, kèm đối chiếu với bảng công.' }] },
@@ -12070,6 +12080,33 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var c = b.getAttribute('data-ut');
     if (!(S.toi && S.toi.cty || []).some(function (y) { return y.ma === c; })) { toast('Bạn chưa được xem ' + c + '.'); return; }
     S.cty = c; luu('vlta_cty', c); S.dtMo = true; moTab('ld'); S.utQ = ''; S.utHet = 0; moUT();
+  });
+
+  // ---------- 11/12: Việc cần xử lý (Tổng quan) – nút "Đi xử lý" nhảy tới đúng chỗ ----------
+  function viecCuon(id, n) { var e = document.getElementById(id); if (e) { e.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } if ((n || 0) < 25) setTimeout(function () { viecCuon(id, (n || 0) + 1); }, 160); }   // màn có thể đang tải: thử lại tới ~4 giây
+  function viecDen(d) {
+    if (!d || !d.k) return;
+    var cs = ((S.toi && S.toi.cty) || []).concat((S.toi && S.toi.ctt) || []);
+    function vao(c) {
+      if (!cs.some(function (y) { return y.ma === c; })) { toast('Bạn chưa được xem ' + c + '.'); return false; }
+      if (S.cty !== c) { S.cty = c; luu('vlta_cty', c); } return true;
+    }
+    if (d.k === 'ut') { if (!vao(d.cty)) return; S.dtMo = true; moTab('ld'); S.utQ = ''; S.utHet = 0; moUT(); return; }
+    if (d.k === 'hs') {
+      if (!vao(d.cty)) return;
+      timNguoi({ cty: d.cty, ten: d.ten }, function (p) { S.tab = 'ld'; luu('vlta_tab', 'ld'); S.dtMo = true; S.utMo = 0; S.hsVe = 'tq'; moHs(p); });
+      return;
+    }
+    if (d.k === 'cb' || d.k === 'nt') { if (!vao(d.cty)) return; S.dtMo = true; S.q = ''; S.loc = d.k; moTab('ld'); return; }
+    if (d.k === 'sale') { if (laChu()) S.tnSale = d.ten; moTab('tn'); return; }
+    if (d.k === 'lich') { S.tqNhom = 'tien'; luu('vlta_tqn', 'tien'); moTab('tq'); viecCuon('vLichThu'); return; }
+    if (d.k === 'vs') { S.tqNhom = 'vs'; luu('vlta_tqn', 'vs'); moTab('tq'); viecCuon('vVendor'); return; }
+    if (d.k === 'ln') { S.tqNhom = 'ln'; luu('vlta_tqn', 'ln'); moTab('tq'); return; }
+    if (d.k === 'quy') { if (!cacTab().some(function (x) { return x[0] === 'quy'; })) { toast('Bạn chưa được xem Thu chi.'); return; } moTab('quy'); return; }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-vd]') : null; if (!b) return;
+    viecDen(VDICH[Number(b.getAttribute('data-vd'))]);
   });
 
   // ---------- 27/10: xem / sửa / xoá 1 dòng ứng / trả (chủ, kế toán: mọi dòng; sale: dòng mình ghi trên app trong hôm nay) ----------
@@ -15445,7 +15482,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       if (!theoT[k]) { theoT[k] = { t: d ? 'Tháng ' + (d.getMonth() + 1) + (d.getFullYear() !== namNay ? '/' + d.getFullYear() : '') : 'Chưa có hạn', ds: [], tong: 0 }; thg.push(theoT[k]); }
       theoT[k].ds.push(r); theoT[k].tong += q2So(coHd && tqCo(tqGt(m6, r, cHd)) ? tqGt(m6, r, cHd) : tqGt(m6, r, cTn));
     });
-    var h = q2H('Lịch thu tiền các công ty', tg ? esc(soVN(tqGt(m6, tg, coHd ? cHd : cTn))) : '') +
+    var h = '<a id="vLichThu"></a>' + q2H('Lịch thu tiền các công ty', tg ? esc(soVN(tqGt(m6, tg, coHd ? cHd : cTn))) : '') +
       (quaThu ? '<div class="grp"><div class="it v8qua"><div style="flex:1;min-width:0"><div class="nm">Đã quá hạn</div><div class="sub">Các công ty chưa trả</div></div><div class="v8am"><b class="num">' + vnd(quaThu) + '</b><small>Thực nhận</small></div></div></div>' : '') + '<div class="cpDs">' + thg.map(function (g) { return '<div class="soNg"><div class="soNgH"><b>' + esc(g.t) + '</b><span class="num">' + vnd0(g.tong) + '</span></div><div class="card q2lich">' + g.ds.map(function (r) {
       var d = ngayHan(tqGt(m6, r, 'Hạn thanh toán')), tt = tqGt(m6, r, 'Tình trạng'), ng = tqGt(m6, r, 'Số ngày đến hạn'), kh = tqGt(m6, r, 'Khách hàng');
       var mau = /quá hạn/i.test(tt) ? 'd' : /sắp/i.test(tt) ? 'v' : '';
@@ -15499,6 +15536,13 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function boCP(x) { var y = chuSale(x).replace(/^Chi phí\s+/i, ''); return y.charAt(0).toUpperCase() + y.slice(1); }
   function tqViec(v) {   // câu việc cần xử lý → [nhãn ngắn, số, câu đầy đủ]
     var m;
+    // 11/12: nhãn ngắn cho các câu dài (dòng thu gọn; bấm mới xem đủ)
+    if ((m = /^(\S+): bổ sung họ tên hoặc nguồn tuyển cho (.+)$/i.exec(v))) { var gG = /([\d.,]+)\s*giờ/.exec(m[2]); return [m[1] + ' · Thiếu họ tên hoặc nguồn tuyển', gG ? gG[1] + ' giờ' : '', v, hoa1(m[2])]; }
+    if ((m = /^(\S+): bổ sung họ tên cho (.+)$/i.exec(v))) return [m[1] + ' · Thiếu họ tên', '', v, hoa1(m[2])];
+    if ((m = /^(\S+): xử lý (.+) trong bảng chấm công$/i.exec(v))) return [m[1] + ' · Cần xử lý trong bảng chấm công', '', v, hoa1(m[2])];
+    if ((m = /^(\S+): đang lỗ (.+?) kỳ này/i.exec(v))) return [m[1] + ' · Đang lỗ kỳ này', m[2], v, 'Kiểm tra giá, vendor, lương'];
+    if ((m = /^(\S+): vendor (.+?) đang nợ Tâm An ([\d.,]+)/i.exec(v))) return [m[1] + ' · Vendor ' + m[2] + ' đang nợ Tâm An', m[3], v];
+    if ((m = /^Sổ thu chi có (\d+) dòng lỗi/i.exec(v))) return ['Sổ thu chi · ' + m[1] + ' dòng lỗi', '', v];
     // 06/11: dòng ứng / trả có lỗi -> 1 dòng rõ ràng, chạm mở màn Ứng / trả (x[4] = công ty)
     if ((m = /^(\S+): ứng\/trả – (\d+) (lần|dòng) (.+?)(?: \((.+)\))?$/i.exec(v))) return [m[1] + ' · ' + (m[3] === 'lần' ? 'Chưa ghi người trả' : 'Ứng/trả ' + m[4]), m[2] + ' ' + m[3], v, m[5] ? 'Của ' + m[5] : 'Chạm để xem và sửa', m[1]];
     if ((m = /^(\S+): kiểm tra sheet UNG_TRA còn (\d+) dòng cảnh báo/i.exec(v))) return [m[1] + ' · Ứng/trả bị lỗi', m[2] + ' dòng', v, 'Chạm để xem dòng nào, lỗi gì', m[1]];
@@ -15509,7 +15553,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if ((m = /^Chuẩn bị thu:\s*(.+)$/i.exec(v))) { var ds = m[1].split(/,\s*(?=[A-ZĐ])/); return ['Chuẩn bị thu sắp đến hạn', ds.length + ' khoản', ds.join('\n')]; }
     // b203: "Đôn đốc thu (quá hạn): A, B" / "Trả vendor (công ty đã trả): Đức 1.935.450 (HOJEONG tháng 10)" -> dòng 1 nhãn, dòng 2 chi tiết
     if ((m = /^(.{3,40}?)\s*\(([^()]+)\):\s*(.+)$/.exec(v))) {
-      var dk = m[2], ds3 = m[3].split(/,\s*(?=[A-ZĐ])/), m2 = ds3.length === 1 && /^(.+?)\s+([\d.,]+)(?:\s*\((.+)\))?$/.exec(ds3[0]);
+      var dk = m[2], ds3 = m[3].split(/,\s*(?=[A-ZĐ])/), m2 = ds3.length === 1 && /^(.+?)\s+(\d{1,3}(?:[.,]\d{3})+|\d{4,})(?:\s*\((.+)\))?$/.exec(ds3[0]);   // 11/12: số tiền phải có dấu ngăn nghìn hoặc từ 4 chữ số (trước đây "BEST tháng 9" bị đọc nhầm thành số tiền 9)
       if (m2) return [m[1] + ' · ' + m2[1], m2[2], v, hoa1([m2[3], dk].filter(Boolean).join(' · '))];
       return [m[1] + ' · ' + hoa1(dk), ds3.length + ' khoản', v, ds3.join(' · ')];
     }
@@ -15523,15 +15567,43 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function q2Dot(c) { return '<i class="q2dot" style="background:' + c + '"></i>'; }
   function q2Tr(n) { return gioVN(n / 1e6) + ' tr'; }
   function q2H(chu, phai) { return '<div class="q2h"><span>' + esc(chu) + '</span>' + (phai ? '<span class="q2hp">' + phai + '</span>' : '') + '</div>'; }
+  var VDICH = [];   // 11/12: chỗ xử lý của từng dòng trong Việc cần xử lý (data-vd = chỉ số)
+  function viecDich(s) {   // câu việc -> { k, cty, ten, nut, ghi } (k = chỗ nhảy tới; ghi = lưu ý) hoặc null
+    var m;
+    if (/^(\S+): (?:ứng\/trả –|kiểm tra sheet UNG_TRA|kiểm tra UNG_TRA)/i.test(s)) return { k: 'ut', cty: /^(\S+):/.exec(s)[1], nut: 'Mở Ứng / trả ›' };
+    if ((m = /^(\S+): kiểm tra (\d+) lao động/i.exec(s)) || (m = /^(\S+): xử lý .+ trong bảng chấm công$/i.exec(s))) return { k: 'cb', cty: m[1], nut: 'Mở người cần kiểm tra ›' };
+    if ((m = /^(\S+): bổ sung họ tên hoặc nguồn tuyển/i.exec(s))) return { k: 'nt', cty: m[1], nut: 'Mở người chưa có nguồn tuyển ›', ghi: 'Dòng giờ công chưa có tên người chỉ sửa được trên bảng chấm công của công ty.' };
+    if (/^(\S+): bổ sung họ tên cho/i.test(s)) return { ghi: 'Dòng chưa có tên người chỉ sửa được trên bảng chấm công của công ty.' };
+    if ((m = /^(\S+): kiểm tra (.+?)\s+[–-]\s+/i.exec(s))) return { k: 'hs', cty: m[1], ten: m[2], nut: 'Mở hồ sơ ›' };
+    if ((m = /lương (?:kinh doanh|sale) tháng (\d+) còn thiếu:\s*(.+?)\s+([\d,.]+)$/i.exec(s))) return { k: 'sale', ten: m[2], nut: 'Mở trang lương ' + hoaDau(m[2]) + ' ›' };
+    if (/^(?:Đôn đốc thu|Chuẩn bị thu)/i.test(s) || /^Hóa đơn .+ không khớp tháng nào/i.test(s)) return { k: 'lich', nut: 'Mở Lịch thu tiền ›' };
+    if (/^Trả vendor \(/i.test(s) || /: vendor .+ đang nợ Tâm An/i.test(s)) return { k: 'vs', nut: 'Mở Phải trả vendor ›' };
+    if (/^Sổ thu chi có \d+ dòng lỗi/i.test(s) || /^Sổ thu chi ghi trả vendor/i.test(s) || /^Cấp ven .+ file CAP_VEN ghi nhà thầu trả/i.test(s)) return { k: 'quy', nut: 'Mở Thu chi ›' };
+    if (/^(\S+): đang lỗ .+ kỳ này/i.test(s)) return { k: 'ln', nut: 'Mở Lợi nhuận ›' };
+    if (/báo em sửa/.test(s)) return { ghi: 'Anh báo Claude để sửa phần này.' };
+    if (/^Tự đọc hóa đơn chưa chạy được/.test(s)) return { ghi: 'Claude đang xử lý, anh không cần làm gì.' };
+    if (/^Khai báo .+ vào danh sách nhân viên kinh doanh/.test(s)) return { ghi: 'Sửa trực tiếp trên file tổng hợp công nợ.' };
+    if (/file CAP_VEN/.test(s)) return { ghi: 'Kiểm tra trên file CAP_VEN.' };
+    return null;
+  }
   function q2Viec(o) {
     if (!o.viec.length) return '';
-    return '<div class="q2viec"><div class="q2viec-h">' + V7_CB + '<span>Việc cần xử lý</span><span class="pill mo">' + o.viec.length + '</span></div>' + o.viec.map(function (v) {
-      var x = tqViec(String(v).replace(/^\d+\.\s*/, '').replace(/\(khách đã trả\)/gi, '(công ty đã trả)').replace(/Lương kinh doanh/g, 'Lương sale'));
-      var trai = x[3] ? '<span class="q2vt"><span class="ell">' + esc(soVN(x[0])) + '</span><small class="q2vs">' + yNoi(x[3]) + '</small></span>' : '<span class="ell">' + esc(soVN(x[0])) + '</span>';
-      if (x[4]) return '<button class="q2vi q2vu" data-ut="' + esc(x[4]) + '">' + trai + (x[1] ? '<b class="num">' + esc(soVN(x[1])) + '</b>' : '') + '<i aria-hidden="true">›</i></button>';   // 06/11: chạm mở Ứng / trả
-      if (!x[1] && !x[3] && x[2] === x[0]) return '<div class="q2vi q2vp">' + esc(soVN(x[0])) + '</div>';
-      if (x[3]) return '<div class="q2vi q2vu" style="cursor:default">' + trai.replace('<span class="ell">', '<span class="q2vw">') + (x[1] ? '<b class="num">' + esc(soVN(x[1])) + '</b>' : '') + '</div>';   // đã có dòng 2 giải thích: không mở ra lặp lại câu   // 06/11: câu ngắn hiện đủ 1 lần, không lặp khi mở
-      return '<details class="q2vi"><summary>' + trai + (x[1] ? '<b class="num">' + esc(soVN(x[1])) + '</b>' : '') + '</summary><div class="q2viec-d">' + esc(soVN(x[2])) + '</div></details>';
+    VDICH = [];
+    // 11/12 (anh chốt): dòng thu gọn (nhãn + số), bấm để bung đủ câu, trong đó có nút "Đi xử lý" nhảy tới đúng chỗ
+    return '<div class="q2viec"><div class="q2viec-h">' + V7_CB + '<span>Việc cần xử lý</span><span class="pill mo">' + o.viec.length + '</span></div>' + o.viec.map(function (v, i) {
+      var s = String(v).replace(/^\d+\.\s*/, '').replace(/\(khách đã trả\)/gi, '(công ty đã trả)').replace(/Lương kinh doanh/g, 'Lương sale');
+      var x = tqViec(s), d = viecDich(s), ghi = d && d.ghi || '', co = d && d.k ? 1 : 0, tit = String(x[0] || ''), sub = x[3] || '';
+      var body = !sub && x[2] && x[2] !== x[0] && !(d && d.k === 'sale') ? chuSale(x[2]) : '';
+      var num = x[1] ? '<b class="num">' + esc(soVN(x[1])) + '</b>' : '';
+      if (co) VDICH[i] = d;
+      var trai = '<span class="q2vt"><span class="vcxk">' + esc(soVN(tit)) + '</span>' + (sub ? '<small class="q2vs vcxs">' + yNoi(sub) + '</small>' : '') + '</span>';
+      if (tit.length <= 48 && sub.length <= 40 && !body && !ghi) {   // đã đọc đủ trên dòng: không cần bung
+        if (co) return '<button class="q2vi q2vu vcxj" data-vd="' + i + '">' + trai + num + '<i aria-hidden="true">›</i></button>';
+        return '<div class="q2vi q2vu" style="cursor:default">' + trai + num + '</div>';
+      }
+      return '<details class="q2vi vcx"><summary>' + trai + num + '<i class="vcxm" aria-hidden="true">⌄</i></summary><div class="vcxb">' +
+        (body ? '<div class="vcxc cau">' + esc(soVN(body)) + '</div>' : '') + (ghi ? '<div class="vcxn cau">' + esc(ghi) + '</div>' : '') +
+        (co ? '<button class="btn ghost vcxg" data-vd="' + i + '">' + esc(d.nut) + '</button>' : '') + '</div></details>';
     }).join('') + '</div>';
   }
   // thác nước dạng thanh ngang: rows [nhãn, số (+ cộng / − trừ), 'moc'|''] ; thanh xám = đang có, xanh = cộng vào, đỏ = trừ đi
@@ -16457,7 +16529,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       var hop = function (x) { return '<div class="q2vr"' + (chuV && !/^ng(ư|u)ời cung (ứ|u)ng khác/i.test(x.ten) ? ' data-vdp="' + ds.indexOf(x) + '"' : '') + '>'; };   // khoản gộp "Người cung ứng khác": không có vendor để gửi phiếu   // 04/11: chủ chạm 1 khoản -> xuất phiếu đối chiếu gửi vendor
       var hang = function (t1, so, t2, tag) { return '<div class="q2l1"><div class="q2lk q2vdt"><span class="ell">' + t1 + '</span></div><div class="num q2lv">' + so + '</div></div><div class="q2l2"><span class="ell">' + t2 + '</span>' + tag + '</div>'; };
       var nhan = function (x) { return tqCo(x.han) ? '<span class="q2tag ' + mauH(x) + '">' + esc(chuH(x)) + '</span>' : ''; };
-      if (ds.length) h += q2H('Phải trả vendor', vnd(tongV)) + '<div class="cpDs">' + dsN.map(function (g) {   // b215: mỗi vendor 1 khung riêng như sổ thu chi
+      if (ds.length) h += '<a id="vVendor"></a>' + q2H('Phải trả vendor', vnd(tongV)) + '<div class="cpDs">' + dsN.map(function (g) {   // b215: mỗi vendor 1 khung riêng như sổ thu chi
         var mot = g.con.every(function (c) { return c.kh === g.som.kh; });
         return '<div class="soNg"><div class="soNgH"><b>' + (mot ? q2Dot(mauCty(g.som.kh)) : '') + esc(g.ten) + '</b><span class="num">' + vnd0(g.tong) + '</span></div><div class="card q2lich">' +
           g.con.map(function (c) { return hop(c) + hang((mot ? '' : q2Dot(mauCty(c.kh))) + esc(c.kh) + ' · ' + esc(c.thang) + (c.tam ? ' · Tạm tính' : ''), esc(soVN(c.so)), esc(soVN(c.them.filter(function (t) { return t !== 'Tạm tính'; }).join(' · '))), nhan(c)) + '</div>'; }).join('') + '</div></div>';
