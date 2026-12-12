@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 363, luc: "12/12 08:34" };</script>
+<script>window.PB = { so: 364, luc: "12/12 22:14" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -1154,6 +1154,10 @@ textarea.inp{font-family:inherit}
 .gvR.dau{border-top:0;padding-top:2px}.gvR.dau>b,.gvR.dau>span{font-size:12px;font-weight:700;color:var(--muted)}
 .gvNote{font-size:13px;line-height:1.45;color:var(--muted);padding:0 0 8px;white-space:normal}
 .gvNote.bad{color:var(--bad)}
+.gvKy{display:flex;gap:6px;margin:0 0 8px}.gvKy button{flex:1;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--muted);font-size:13.5px;font-weight:600}.gvKy button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.gvV{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.gvV.kh{opacity:.6;cursor:default}.gvV input{width:22px;height:22px}
+.gvVn b{display:block;font-size:15px}.gvTt{display:block;font-size:12px;color:var(--muted)}.gvTt.con{color:var(--warn)}.gvTt.da{color:var(--good)}
+.gvVg{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.gvVg small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
 .gvChu{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:6px;font-size:13px;color:var(--muted)}
 .gvChu span{min-width:0}
 .gvChu button{flex:none;border:0;background:none;color:var(--blue);font-weight:600;font-size:14px;min-height:40px;padding:0 2px;white-space:nowrap}
@@ -9792,6 +9796,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 364, ds: [{ i: '💼', v: 'chu', t: 'Sửa giá vendor của kỳ trước', m: 'Bảng lương công nhân → Giá vendor: chọn Kỳ trước hoặc Trước nữa, tick vendor chưa trả rồi sửa giá. Vendor đã trả đủ thì khóa, giữ giá cũ. App báo số tiền vendor đổi (ước tính) trước khi lưu.' }] },
     { so: 363, ds: [{ i: '🪪', t: 'Nhận ảnh CCCD ghép sẵn 2 mặt', m: 'Ảnh đã ghép sẵn mặt trước ở trên, mặt sau ở dưới (kể cả ảnh chỉnh bằng công cụ khác) nay app nhận đủ 2 mặt, giữ nguyên ảnh, không chỉnh lần hai. Ảnh dọc mà máy chỉ ra 1 mặt thì tự nhờ Claude xem còn thẻ nữa không. Mở: CCCD → Chọn ảnh trong album.' }, { i: '🔁', v: 'chu', t: 'Thay ảnh CCCD trong kho', m: 'Người đã có trong kho mà anh có ảnh tốt hơn: CCCD → chọn ảnh → Thay ảnh cũ bằng ảnh này → xem ảnh cũ và mới → Thay ảnh trong kho. Bản cũ tự cất vào thư mục sao lưu.' }] },
     { so: 362, ds: [{ i: '⚡', t: 'Tải ảnh CCCD không còn đơ máy', m: 'Lúc app tìm khung, cắt ghép ảnh CCCD và đọc mã QR, màn hình vẫn vuốt, bấm bình thường. Ảnh khó (thẻ trong túi nhựa, nền lạ) cũng tìm khung nhanh gấp khoảng 2 lần. Ảnh cắt ra giữ y như trước.' }] },
     { so: 361, ds: [{ i: '💰', v: 'chu', t: 'Lương sale thiếu ít tự cộng sang tháng sau', m: 'Lương sale còn thiếu dưới 100.000đ không hiện khung Quá hạn trả lương nữa. Máy tự cộng vào lương tháng sau và báo 1 dòng ở chuông. Thiếu từ 100.000đ trở lên mới ở lại Việc cần xử lý.' }] },
@@ -11540,21 +11545,107 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   // ---------- b243 (26/11): GIÁ VENDOR trong Bảng lương công nhân ----------
   //   Chỉ hiện khi máy chủ cho (toi.gv = chủ hoặc tài khoản có quyền "Xem giá vendor"); máy chủ không gửi số cho tài khoản khác.
   //   Không lưu vào bộ nhớ máy (chỉ giữ trong lúc mở app). Chủ sửa được: nhập giá vendor nhận / giờ ngày thường -> máy chủ ghi số Tâm An giữ lại vào file chủ kỳ đang chạy.
-  BL.gv = {}; BL.gvTai = {};
+  BL.gv = {}; BL.gvTai = {}; BL.gvOff = {};   // 12/12: gvOff = kỳ đang xem (0 = đang chạy, 1–2 = lùi 1–2 kỳ; chỉ chủ)
   function gvTai(cty) {
     if (!(S.toi || {}).gv) return Promise.resolve();
     if (BL.gvTai[cty]) return BL.gvTai[cty];
-    return BL.gvTai[cty] = apiT({ v: 'gvDs', cty: cty }).then(function (o) { delete BL.gvTai[cty]; BL.gv[cty] = o || { loi: 'Máy chủ không trả giá vendor.' }; },
+    return BL.gvTai[cty] = apiT({ v: 'gvDs', cty: cty, off: BL.gvOff[cty] || 0 }).then(function (o) { delete BL.gvTai[cty]; BL.gv[cty] = o || { loi: 'Máy chủ không trả giá vendor.' }; },
       function (e) { delete BL.gvTai[cty]; if (!BL.gv[cty]) BL.gv[cty] = { loi: e.message }; });
   }
   function gvHomNay(tu) { var m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(tu || ''); if (!m) return false; var d = new Date(+m[3], m[2] - 1, +m[1]), h = new Date(); h.setHours(0, 0, 0, 0); return d <= h; }
   function gvTien(n) { return n === null || n === undefined ? '–' : vnd(n); }
+  function gvDoiKy(cty, off) {   // 12/12: chủ chọn kỳ khác để xem / sửa giá vendor
+    BL.gvOff[cty] = off; delete BL.gv[cty]; delete BL.gvTai[cty];
+    blVe();
+    gvTai(cty).then(function () { if (BL.cty === cty && document.getElementById('blNd')) blVe(); });
+  }
+  function gvChipHtml(cty) {
+    if (!laChu()) return '';
+    var on = BL.gvOff[cty] || 0;
+    return '<div class="gvKy" id="gvKy">' + ['Kỳ này', 'Kỳ trước', 'Trước nữa'].map(function (t, i) { return '<button' + (i === on ? ' class="on"' : '') + ' data-gvk="' + i + '">' + t + '</button>'; }).join('') + '</div>';
+  }
+  function gvNorm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toUpperCase().replace(/\s+/g, ' ').replace(/ VEN(DOR)?$/, '').trim(); }
+  function gvTrang(g, cty, v) {   // kỳ cũ: 'con' = còn phải trả (sửa được) · 'da' = hết khoản phải trả (khóa, giữ giá cũ) · '?' = app chưa biết (chưa mở Tổng quan kỳ mới nhất)
+    var ds = S.vdDs, ky = String(S.vdKy || '');
+    if (!ds || !g.kyKey || ky < g.kyKey) return { t: '?' };
+    var k = gvNorm(v.ten), c = gvNorm(cty), y = ds.filter(function (x) { return gvNorm(x.ten) === k && gvNorm(x.kh) === c && x.th === g.th; })[0];
+    return y ? { t: 'con', so: y.so } : { t: 'da' };
+  }
+  function gvCuHtml(cty, g) {   // kỳ đã qua: mỗi vendor 1 dòng – tick vendor chưa trả để sửa giá; vendor đã trả đủ thì khóa
+    var ds = g.vd || [], hang = ds.map(function (v, i) {
+      var t = gvTrang(g, cty, v), mo = t.t === 'con';
+      var tt = t.t === 'con' ? '<small class="gvTt con">Còn phải trả ' + vnd0(t.so) + '</small>' : t.t === 'da' ? '<small class="gvTt da">Không còn khoản phải trả · giữ giá cũ</small>' : '<small class="gvTt">Chưa rõ đã trả chưa</small>';
+      return '<label class="gvV' + (t.t === 'da' ? ' kh' : '') + '"><input type="checkbox" data-gvc="' + i + '"' + (mo ? ' checked' : '') + (t.t === 'da' ? ' disabled' : '') + '><span class="gvVn"><b>' + esc(v.ten) + '</b>' + tt + '</span><b class="gvVg">' + (v.thieu ? 'Chưa có giá' : vnd0(v.dg[0])) + '<small>/ giờ</small></b></label>';
+    }).join('');
+    var chua = ds.some(function (v) { return gvTrang(g, cty, v).t === '?'; });
+    return '<div class="gvK"><div class="gvAi cau" style="border-top:0">' + yDong(['Kỳ ' + esc(g.ky || '') + ' · giá vendor nhận mỗi giờ ' + esc(((g.muc || [])[0] || 'ngày thường').toLowerCase()) + '.', 'Tick vendor muốn đổi giá. Vendor đã trả đủ thì khóa, giữ giá cũ.']) + '</div>' +
+      (ds.length ? hang : '<div class="gvAi cau">' + esc(cty) + ' không có vendor ở kỳ này.</div>') + '</div>' +
+      (chua ? '<div class="gvNote cau">' + yDong(['App chưa biết vendor nào đã trả.', 'Mở Tổng quan (kỳ mới nhất) một lần rồi quay lại đây, hoặc tự kiểm trước khi lưu.']) + '</div>' : '') +
+      (g.sua && ds.length ? '<button class="btn" id="gvSuaK">Sửa giá vendor đã tick</button>' : '') +
+      '<div class="meta cau">' + yDong(['Sửa giá kỳ đã qua làm đổi tiền vendor, công nợ vendor và lãi lỗ của kỳ đó.', 'Chỉ chủ mới thấy mục này.']) + '</div>';
+  }
+  function gvSuaKy(cty) {
+    var g = BL.gv[cty]; if (!g || !g.sua || !g.off) return;
+    var nd = document.getElementById('blNd'); if (!nd) return;
+    var ch = [];
+    nd.querySelectorAll('input[data-gvc]').forEach(function (c) { if (c.checked && !c.disabled) ch.push((g.vd || [])[Number(c.getAttribute('data-gvc'))]); });
+    ch = ch.filter(Boolean);
+    if (!ch.length) { toastLoi('Tick ít nhất một vendor chưa trả để sửa giá.'); return; }
+    var P = g.P, hai = !!(g.ten2 && g.P2 > 0), P2 = g.P2, m0 = ((g.muc || [])[0] || 'ngày thường').toLowerCase(), l1 = '', l2 = hai ? blHoa(g.ten2) : '';
+    ((BL.d[cty] || {}).bang || []).forEach(function (b) { if (!l1 && b.loai) l1 = blHoa(b.loai); });
+    l1 = l1 || 'Loại chính';
+    var gia0 = ch.map(function (v) { return v.thieu ? '' : v.dg[0]; }), cu = gia0.every(function (x) { return x === gia0[0]; }) ? gia0[0] : '';
+    var gia1 = ch.map(function (v) { return v.thieu || !v.dg2 ? '' : v.dg2[0]; }), cu2 = gia1.every(function (x) { return x === gia1[0]; }) ? gia1[0] : '';
+    var chua = ch.some(function (v) { return gvTrang(g, cty, v).t === '?'; });
+    var sh = moSheet('<h3>Sửa giá vendor kỳ cũ</h3><div class="meta cau">' + yDong([esc(cty) + ', kỳ ' + esc(g.ky || '') + '.', 'Vendor: ' + ch.map(function (v) { return esc(v.ten); }).join(', ') + '.'].concat(hai ? ['Giá công ty ' + esc(l1) + ' ' + vnd(P) + ', ' + esc(l2) + ' ' + vnd(P2) + ' / giờ ' + esc(m0) + '.'] : ['Giá công ty ' + vnd(P) + ' / giờ ' + esc(m0) + '.'])) + '</div>' +
+      '<label class="lb">Vendor nhận' + (hai ? ' – ' + esc(l1) : '') + ' (đ / giờ ' + esc(m0) + ')</label><input class="inp" id="gvGia" inputmode="numeric" placeholder="Ví dụ 32.000" value="' + (cu === '' ? '' : vnd0(cu)) + '">' +
+      (hai ? '<label class="lb">Vendor nhận – ' + esc(l2) + ' (đ / giờ ' + esc(m0) + ')</label><input class="inp" id="gvGia2" inputmode="numeric" placeholder="Ví dụ 30.000" value="' + (cu2 === '' ? '' : vnd0(cu2)) + '">' : '') +
+      '<div id="gvXem"></div>' +
+      '<div class="gvNote bad cau">' + yDong(['Kỳ này đã qua: sửa giá làm đổi tiền phải trả vendor và lãi lỗ của kỳ.'].concat(chua ? ['App chưa biết các vendor này đã trả chưa, kiểm Tổng quan trước khi lưu.'] : [])) + '</div>' +
+      '<div class="msg" id="gvM"></div><button class="btn" id="gvOk">Lưu</button><button class="btn ghost" id="gvHuy">Thôi</button>');
+    var o = sh.querySelector('#gvGia'), o2 = sh.querySelector('#gvGia2'), xem = sh.querySelector('#gvXem'), msg = sh.querySelector('#gvM');
+    function so(oo, mac) { if (!oo) return mac; var x = String(oo.value).replace(/\D/g, ''); return x ? Number(x) : NaN; }
+    function chuan(x) { return x > 0 && x < 1000 ? x * 1000 : x; }   // gõ 32 = 32.000
+    function ve() {
+      var x = chuan(so(o, cu)), h = '', tong = 0, coUoc = false;
+      if (so(o, cu) > 0 && so(o, cu) < 1000) h += '<div class="note cau">Số dưới 1.000 được hiểu là nghìn: gõ 32 là 32.000 đ / giờ.</div>';
+      if (x > 0 && x <= P) {
+        h += ch.map(function (v) {
+          var moi = x, cuV = v.thieu ? null : v.dg[0], uoc = !hai && v.gq !== undefined && cuV !== null ? Math.round(v.gq * (moi - cuV)) : null;
+          if (uoc !== null) { tong += uoc; coUoc = true; }
+          return '<div class="gvXem"><span>' + esc(v.ten) + '</span><b>' + (cuV === null ? 'chưa có giá' : vnd0(cuV)) + ' → ' + vnd0(moi) + (uoc !== null ? ' · ' + (uoc >= 0 ? '+' : '') + vnd0(uoc) : '') + '</b></div>';
+        }).join('');
+        if (coUoc) h += '<div class="gvXem"><span>Ước tính tiền vendor đổi</span><b>' + (tong >= 0 ? '+' : '') + vnd(tong) + '</b></div><div class="meta cau">Ước tính theo giờ trên bảng công, chưa gồm người chuyển nguồn giữa kỳ.</div>';
+      } else if (x > P) h += '<div class="note bad cau">Giá vendor không được cao hơn giá công ty ' + vnd(P) + '.</div>';
+      xem.innerHTML = h;
+    }
+    [o, o2].forEach(function (oo) { if (oo) oo.oninput = function () { var x = so(oo, ''); oo.value = x > 0 ? vnd0(x) : ''; ve(); }; });
+    ve();
+    sh.querySelector('#gvHuy').onclick = function () { sh.remove(); };
+    sh.querySelector('#gvOk').onclick = function () {
+      var btn = this, x = chuan(so(o, cu)), x2 = chuan(so(o2, cu2));
+      if (!(x > 0) || x > P) { msg.textContent = 'Nhập giá vendor nhận' + (hai ? ' ' + l1 : '') + ', không cao hơn giá công ty.'; return; }
+      if (hai && (!(x2 > 0) || x2 > P2)) { msg.textContent = 'Nhập giá vendor nhận ' + l2 + ', không cao hơn giá công ty ' + vnd(P2) + '.'; return; }
+      btn.disabled = true; msg.textContent = 'Đang lưu…';
+      var gui = { v: 'gvSua', cty: cty, off: g.off, cac: ch.map(function (v) { return v.ten; }), giu: P - x };
+      if (hai) gui.giu2 = P2 - x2;
+      apiT(gui).then(function (k) {
+        btn.disabled = false;
+        if (!k || k.loi) { msg.textContent = (k && k.loi) || 'Chưa lưu được.'; return; }
+        BL.gv[cty] = k; sh.remove();
+        toast('Đã lưu giá vendor ' + cty + ' kỳ ' + (k.ky || '') + ': ' + vnd(x) + ' / giờ ' + m0 + '.');
+        if (BL.cty === cty) blVe();
+      }, function (e) { btn.disabled = false; msg.textContent = 'Chưa lưu được. ' + e.message; });
+    };
+  }
   function gvHtml(cty) {   // 26/11 13:20 anh chốt: 1 giá vendor chung cho cả công ty
     var g = BL.gv[cty], d = BL.d[cty] || {};
     var h = '<div class="bl-sec">Giá vendor' + (g && g.ky ? ' kỳ <span class="lien">' + esc(g.ky) + '</span>' : '') + '</div>';
+    h += gvChipHtml(cty);   // 12/12: chủ chọn kỳ (đang chạy / 2 kỳ trước)
     if (!g) return h + '<div class="meta">Đang tải giá vendor…</div>';
     if (g.loi) return h + '<div class="note bad cau">Chưa tải được giá vendor. ' + esc(g.loi) + '</div>';
     if (g.khong) return h + '<div class="note warn cau">' + esc(g.khong) + '</div>';
+    if (g.off) return h + gvCuHtml(cty, g);
     var muc = g.muc || [], c = g.chung, ds = g.vd || [], mApd = g.moi && gvHomNay(g.moi.tu), loai1 = '';
     (d.bang || []).forEach(function (b) { if (!loai1 && b.loai) loai1 = blHoa(b.loai); });
     h += '<div class="gvK">';
@@ -11584,7 +11675,9 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     return h;
   }
   function gvGan(nd) {
+    nd.querySelectorAll('#gvKy button').forEach(function (b) { b.onclick = function () { gvDoiKy(BL.cty, Number(b.getAttribute('data-gvk'))); }; });
     var g = BL.gv[BL.cty]; if (!g || !g.sua) return;
+    var sk = nd.querySelector('#gvSuaK'); if (sk) sk.onclick = function () { gvSuaKy(BL.cty); };
     var s1 = nd.querySelector('#gvSuaC'); if (s1) s1.onclick = function () { gvSuaMo(BL.cty, 0); };
     var t = nd.querySelector('#gvThem'); if (t) t.onclick = function () { gvSuaMo(BL.cty, 1); };
   }
@@ -11642,6 +11735,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   function blMo(cty) {
     BL.cty = cty; BL.loai = ''; BL.ngay = 'th';
+    if (BL.gvOff[cty]) { BL.gvOff[cty] = 0; delete BL.gv[cty]; }   // 12/12: mở lại luôn về kỳ đang chạy
     if (BL.sh) BL.sh.remove();
     BL.sh = moSheet('<div id="blNd" class="bl-k"></div>');
     blVe();
@@ -16926,7 +17020,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       dsN.forEach(function (g) { g.con.sort(function (a, b) { return tHan(a) - tHan(b); }); g.som = g.con[0]; });
       dsN.sort(function (a, b) { return tHan(a.som) - tHan(b.som) || b.tong - a.tong; });
       // mỗi dòng 2 tầng: (tên | số tiền) rồi (dòng phụ | nhãn hạn) – nhãn hạn không chiếm chỗ của tên trên màn hẹp
-      var chuV = laChu(); S.vdDs = ds;
+      var chuV = laChu(); S.vdDs = ds; S.vdKy = kyV ? kyV[1] + '-T' + kyV[2] : '';   // 12/12: kỳ của Tổng quan đang hiện (để biết vendor kỳ cũ đã trả chưa)
       var hop = function (x) { return '<div class="q2vr"' + (chuV && !/^ng(ư|u)ời cung (ứ|u)ng khác/i.test(x.ten) ? ' data-vdp="' + ds.indexOf(x) + '"' : '') + '>'; };   // khoản gộp "Người cung ứng khác": không có vendor để gửi phiếu   // 04/11: chủ chạm 1 khoản -> xuất phiếu đối chiếu gửi vendor
       var hang = function (t1, so, t2, tag) { return '<div class="q2l1"><div class="q2lk q2vdt"><span class="ell">' + t1 + '</span></div><div class="num q2lv">' + so + '</div></div><div class="q2l2"><span class="ell">' + t2 + '</span>' + tag + '</div>'; };
       var nhan = function (x) { return tqCo(x.han) ? '<span class="q2tag ' + mauH(x) + '">' + esc(chuH(x)) + '</span>' : ''; };
