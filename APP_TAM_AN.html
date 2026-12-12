@@ -4106,7 +4106,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   // 21/10: "Bản X có gì mới" – hiện 1 lần sau khi cập nhật; mỗi dòng ngắn, dễ hiểu; vai '' = mọi người, 'chu' = chỉ chủ
   // ===== CCCD: tìm khung thẻ, nắn thẳng, xác định mặt trước/sau + chiều, ghép 2 mặt (JS thuần, không thư viện) =====
-  var CC = (function () {
+  var CC = (function () {   // GIỮ NGUYÊN dòng này + dòng '  })();' kết thúc: job đêm (tools/cccd_tu), DT_BCC _ckMaCC và luồng nền CCW (b362) cắt mã theo 2 dòng này
     var TL = 85.6 / 54, MW = 1400, MH = Math.round(1400 / TL), GAP = 40;   // giống Tool_CCCD: mỗi mặt 1400 px, cách 40 px
 
     // ---- ảnh nhỏ để phân tích ----
@@ -4796,15 +4796,54 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       var va = saa - sa * sa / n, vb = sbb - sb * sb / n, r = (sab - sa * sb / n) / Math.sqrt(Math.max(1e-9, va * vb));
       return r * Math.min(1, fr / 0.9);
     }
-    function bcDo(F, T) {   // tìm cách phóng/dịch khớp nhất: thô rồi mịn
+    // 12/12/2026 (b362): bcLuoi = bcKhop cho cả lưới phóng/dịch, ra ĐÚNG từng số như bcKhop (cùng phép tính, cùng thứ tự cộng)
+    //   nhưng nội suy theo cột chỉ làm 1 lần cho mỗi cặp (sx, dx) rồi dùng lại cho mọi (sy, dy) -> nhanh hơn nhiều (ảnh túi nhựa trước đây đứng 8 giây)
+    function bcLuoi(F, T, SX, SY, DX, DY) {
+      var W = BC_W, H = BC_H, cx = (W - 1) / 2, cy = (H - 1) / 2, nY = SY.length, nDY = DY.length, nDX = DX.length;
+      var V = new Float64Array(SX.length * nY * nDX * nDY), R = new Float64Array(W * H);
+      for (var a = 0; a < SX.length; a++) for (var c = 0; c < nDX; c++) {
+        var sx = SX[a], dx = DX[c], i, j, iL = W, iH = -1;   // cột hợp lệ liền nhau (sx > 0): iL..iH
+        for (i = 0; i < W; i++) {
+          var xx = cx + (i - cx) * sx + dx; if (xx < 0 || xx > W - 1) continue;
+          if (i < iL) iL = i; iH = i; var x0 = Math.floor(xx), fx = xx - x0, x1 = Math.min(W - 1, x0 + 1);
+          for (j = 0; j < H; j++) R[j * W + i] = F[j * W + x0] * (1 - fx) + F[j * W + x1] * fx;
+        }
+        for (var b = 0; b < nY; b++) for (var e = 0; e < nDY; e++) {
+          var sy = SY[b], dy = DY[e], sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0, n = 0;
+          for (j = 0; j < H; j++) {
+            var yy = cy + (j - cy) * sy + dy; if (yy < 0 || yy > H - 1) continue;
+            var y0 = Math.floor(yy), fy = yy - y0, gy = 1 - fy, y1 = Math.min(H - 1, y0 + 1), r0 = y0 * W, r1 = y1 * W, rt = j * W;
+            for (i = iL; i <= iH; i++) {
+              var av = R[r0 + i] * gy + R[r1 + i] * fy, bv = T[rt + i];
+              sa += av; sb += bv; saa += av * av; sbb += bv * bv; sab += av * bv;
+            }
+            if (iH >= iL) n += iH - iL + 1;
+          }
+          var fr = n / (W * H), v = -9;
+          if (fr >= 0.6) { var va = saa - sa * sa / n, vb = sbb - sb * sb / n; v = (sab - sa * sb / n) / Math.sqrt(Math.max(1e-9, va * vb)) * Math.min(1, fr / 0.9); }
+          V[((a * nY + b) * nDX + c) * nDY + e] = v;
+        }
+      }
+      return V;
+    }
+    function bcDo(F, T) {   // tìm cách phóng/dịch khớp nhất: thô rồi mịn (duyệt đúng thứ tự cũ để chọn y hệt bản trước b362)
       var tot = { v: -9 }, sx, sy, dx, dy, v;
-      for (sx = 0.8; sx <= 1.201; sx += 0.08) for (sy = 0.8; sy <= 1.201; sy += 0.08) for (dx = -6; dx <= 6; dx += 2) for (dy = -6; dy <= 6; dy += 2) {
-        v = bcKhop(F, T, sx, sy, dx, dy); if (v > tot.v) tot = { v: v, sx: sx, sy: sy, dx: dx, dy: dy };
+      function chon(SX, SY, DX, DY) {
+        var V = bcLuoi(F, T, SX, SY, DX, DY), a, b, c, e;
+        for (a = 0; a < SX.length; a++) for (b = 0; b < SY.length; b++) for (c = 0; c < DX.length; c++) for (e = 0; e < DY.length; e++) {
+          v = V[((a * SY.length + b) * DX.length + c) * DY.length + e]; if (v > tot.v) tot = { v: v, sx: SX[a], sy: SY[b], dx: DX[c], dy: DY[e] };
+        }
       }
+      var S1 = [], D1 = [], S2x = [], S2y = [], D2x = [], D2y = [];
+      for (sx = 0.8; sx <= 1.201; sx += 0.08) S1.push(sx);
+      for (dx = -6; dx <= 6; dx += 2) D1.push(dx);
+      chon(S1, S1, D1, D1);
       var c = tot;
-      for (sx = c.sx - 0.06; sx <= c.sx + 0.061; sx += 0.02) for (sy = c.sy - 0.06; sy <= c.sy + 0.061; sy += 0.02) for (dx = c.dx - 2; dx <= c.dx + 2; dx++) for (dy = c.dy - 2; dy <= c.dy + 2; dy++) {
-        v = bcKhop(F, T, sx, sy, dx, dy); if (v > tot.v) tot = { v: v, sx: sx, sy: sy, dx: dx, dy: dy };
-      }
+      for (sx = c.sx - 0.06; sx <= c.sx + 0.061; sx += 0.02) S2x.push(sx);
+      for (sy = c.sy - 0.06; sy <= c.sy + 0.061; sy += 0.02) S2y.push(sy);
+      for (dx = c.dx - 2; dx <= c.dx + 2; dx++) D2x.push(dx);
+      for (dy = c.dy - 2; dy <= c.dy + 2; dy++) D2y.push(dy);
+      chon(S2x, S2y, D2x, D2y);
       tot.v0 = bcKhop(F, T, 1, 1, 0, 0);
       return tot;
     }
@@ -5402,6 +5441,84 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     return { CHINH_MD: CHINH_MD, dcCat: dcCat, tachVN: tachVN, xep: xep, lamDep: lamDep, lamMau: lamMau, lamIn: lamIn, inGhep: inGhep, loaiThe: loaiThe, timThe: timThe, xuLy: xuLy, xuLyAi: xuLyAi, ghep: ghep, xoay: xoay, phanLoai: phanLoai, nghiengChu: nghiengChu, chuNgang: chuNgang, boCuc: boCuc, MW: MW, MH: MH, GAP: GAP };
   })();
   try { window.__CC = CC; } catch (e) { }   // 29/11: để thử cắt ảnh trong trình duyệt
+  // ---- 12/12/2026 (b362, anh Mạnh: up CCCD là app đơ, vuốt không nhận): tìm khung / cắt / ghép ảnh CCCD chạy ở luồng nền (Web Worker + OffscreenCanvas),
+  //   màn hình vẫn vuốt, bấm được trong lúc chờ. Luồng nền chạy đúng khối CC ở trên (cắt nguyên văn từ mã trang) nên kết quả y hệt chạy trên màn hình.
+  //   Máy không có luồng nền vẽ ảnh (iOS dưới 16.4…) hoặc luồng nền lỗi -> tự chạy như cũ trên màn hình.
+  function ccwTho() {   // chạy BÊN TRONG luồng nền
+    function veCv(bm) { var c = new OffscreenCanvas(bm.width, bm.height); c.getContext('2d').drawImage(bm, 0, 0); try { bm.close(); } catch (e) { } return c; }
+    function la(v) { return typeof v === 'object' && v !== null && (v instanceof OffscreenCanvas || v instanceof ImageBitmap); }
+    function sach(v, d) {   // bỏ hàm / canvas lồng bên trong để gửi về được
+      if (typeof v === 'function' || la(v)) return undefined;
+      if (!v || typeof v !== 'object' || ArrayBuffer.isView(v) || d > 5) return v;
+      if (Array.isArray(v)) return v.map(function (x) { return sach(x, d + 1); });
+      var o = {}; Object.keys(v).forEach(function (k) { var x = sach(v[k], d + 1); if (x !== undefined) o[k] = x; }); return o;
+    }
+    function goi(r, tf) { var o = sach(r, 0) || {}; if (r && la(r.the)) { var b = r.the.transferToImageBitmap(); o.the = b; tf.push(b); } return o; }
+    self.onmessage = function (e) {
+      var m = e.data, tf = [], kq;
+      try {
+        if (m.viec === 'ghep') { var c = CC.ghep(m.t ? veCv(m.t) : null, m.s ? veCv(m.s) : null, m.o, m.rong, m.kieu), b = c.transferToImageBitmap(); tf.push(b); kq = b; }
+        else {
+          var cv = veCv(m.bm), ds, q = null;
+          if (m.viec === 'xuly') ds = [CC.xuLy(cv, m.q || undefined)];
+          else {
+            try { q = CC.tachVN(cv); } catch (er) { q = null; }
+            if (m.viec === 'tach2') ds = q && q.length === 2 ? q.map(function (g) { return CC.xuLy(cv, g); }) : [CC.xuLy(cv)];   // như dkCccdBo / ckxBoSung: chỉ tách khi thấy đủ 2 thẻ
+            else ds = q ? q.map(function (g) { var r = CC.xuLy(cv, g); r.vn = 1; return r; }) : [CC.xuLy(cv)];   // như ccTachVN
+          }
+          kq = ds.map(function (r) { return goi(r, tf); });
+        }
+        self.postMessage({ id: m.id, kq: kq }, tf);
+      } catch (er) { self.postMessage({ id: m.id, loi: String((er && er.message) || er) }); }
+    };
+  }
+  var CCW = (function () {
+    var w = null, id = 0, cho = {}, hong = !(typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap !== 'undefined' && typeof Blob !== 'undefined');
+    try { if (!hong && !new OffscreenCanvas(1, 1).getContext('2d')) hong = true; } catch (e) { hong = true; }
+    function bo(ly) {   // luồng nền hỏng -> từ giờ chạy trên màn hình như cũ
+      hong = true; try { if (w) w.terminate(); } catch (e) { } w = null;
+      Object.keys(cho).forEach(function (k) { var f = cho[k]; delete cho[k]; clearTimeout(f.t); f.hong(new Error(ly)); });
+    }
+    function tao() {
+      if (w) return w;
+      var tx = '', KT = '\n  })();';   // cắt khối CC từ mã trang (cùng cách job đêm tools/cccd_tu/chay.js)
+      [].forEach.call(document.scripts, function (sc) { if (tx || sc.src) return; var h = sc.textContent || '', a = h.indexOf('var CC = (function () {'), b = a >= 0 ? h.indexOf(KT, a) : -1; if (b > a) tx = h.slice(a, b + KT.length); });
+      if (!tx) throw new Error('không thấy mã cắt ảnh');
+      var src = 'var document = { createElement: function () { return new OffscreenCanvas(1, 1); } }, window = self;\n' + tx + '\n(' + ccwTho.toString() + ')();';
+      w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      w.onmessage = function (e) { var m = e.data, f = cho[m.id]; if (!f) return; delete cho[m.id]; clearTimeout(f.t); if (m.loi) f.hong(new Error(m.loi)); else f.ok(m.kq); };
+      w.onerror = function (e) { bo('luồng nền lỗi ' + ((e && e.message) || '')); };
+      return w;
+    }
+    function gui(m, tf) {
+      return new Promise(function (ok, kh) {
+        var k = ++id; m.id = k; cho[k] = { ok: ok, hong: kh, t: setTimeout(function () { if (cho[k]) bo('luồng nền quá 3 phút'); }, 180000) };
+        try { tao().postMessage(m, tf || []); } catch (e) { bo('không gửi được sang luồng nền'); }
+      });
+    }
+    function raCv(bm) { var c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; c.getContext('2d').drawImage(bm, 0, 0); try { bm.close(); } catch (e) { } return c; }
+    function cu(fn) { return new Promise(function (ok, kh) { setTimeout(function () { try { ok(fn()); } catch (e) { kh(e); } }, 30); }); }   // chạy như cũ trên màn hình
+    function lam(viec, cv, q, fn) {
+      if (hong) return cu(fn);
+      var daGui = false;
+      return createImageBitmap(cv).then(function (bm) { daGui = true; return gui({ viec: viec, bm: bm, q: q || null }, [bm]); })
+        .then(function (ds) { return ds.map(function (r) { if (r.the) r.the = raCv(r.the); return r; }); }, function (e) { if (!daGui || hong) return cu(fn); throw e; });   // lỗi cắt ảnh thật (không phải lỗi luồng nền) -> báo như cũ
+    }
+    return {
+      dung: function () { return !hong; },
+      tachVN: function (cv) { return lam('tach', cv, null, function () { return ccTachVN(cv); }); },   // = ccTachVN
+      tachHai: function (cv) { return lam('tach2', cv, null, function () { var vn = null; try { vn = CC.tachVN(cv); } catch (e) { vn = null; } return vn && vn.length === 2 ? vn.map(function (q) { return CC.xuLy(cv, q); }) : [CC.xuLy(cv)]; }); },
+      xuLy: function (cv, q) { return lam('xuly', cv, q, function () { return [CC.xuLy(cv, q)]; }).then(function (ds) { return ds[0]; }); },
+      ghep: function (t, s, o, rong, kieu) {
+        var fn = function () { return CC.ghep(t, s, o, rong, kieu); };
+        if (hong) return cu(fn);
+        return Promise.all([t ? createImageBitmap(t) : null, s ? createImageBitmap(s) : null])
+          .then(function (b) { return gui({ viec: 'ghep', t: b[0], s: b[1], o: o, rong: rong, kieu: kieu }, b.filter(Boolean)); })
+          .then(raCv, function () { return cu(fn); });
+      }
+    };
+  })();
+  try { window.__CCW = CCW; } catch (e) { }   // để thử luồng nền cắt ảnh trong trình duyệt
   // ---------- 21/10: tab CCCD – chọn ảnh 2 mặt trong album -> tự cắt, nắn, ghép từng cặp -> in mỗi người 1 tờ A4 -> lưu thư mục CCCD trên Drive ----------
   var CCS = { ds: [], tt: {}, jpg: {}, dang: null, doi: null, hang: [], chay: 0, docHang: [], docChay: 0, kho: null, anh: {} }, ccId = 0;
   // mức chỉnh ảnh (sáng tối / tương phản / độ nét): mức chung nhớ trên máy; người nào chỉnh riêng thì lưu trên 2 mặt của người đó
@@ -5590,22 +5707,47 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var k = Math.min(rong / w, 4000 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
     var g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(cv, x0, y0, w, h, 0, 0, c.width, c.height);
     var im = g.getImageData(0, 0, c.width, c.height);
-    if (mo) {   // làm mờ hộp ngang + dọc trên kênh xám (Safari cũ không có ctx.filter)
-      var d = im.data, n = c.width * c.height, a = new Float32Array(n), b = new Float32Array(n), r = mo, i, X, Y, s;
-      for (i = 0; i < n; i++) a[i] = 0.299 * d[4 * i] + 0.587 * d[4 * i + 1] + 0.114 * d[4 * i + 2];
-      for (Y = 0; Y < c.height; Y++) { s = 0; var o = Y * c.width; for (X = -r; X < c.width + r; X++) { s += a[o + Math.min(c.width - 1, Math.max(0, X + r))]; if (X - r - 1 >= -r) s -= a[o + Math.min(c.width - 1, Math.max(0, X - r - 1))]; if (X >= 0 && X < c.width) b[o + X] = s / (2 * r + 1); } }
-      for (X = 0; X < c.width; X++) { s = 0; for (Y = -r; Y < c.height + r; Y++) { s += b[Math.min(c.height - 1, Math.max(0, Y + r)) * c.width + X]; if (Y - r - 1 >= -r) s -= b[Math.min(c.height - 1, Math.max(0, Y - r - 1)) * c.width + X]; if (Y >= 0 && Y < c.height) a[Y * c.width + X] = s / (2 * r + 1); } }
-      for (i = 0; i < n; i++) d[4 * i] = d[4 * i + 1] = d[4 * i + 2] = a[i];
-    }
+    if (mo) ccQrMo(im, mo);
+    return im;
+  }
+  function ccQrMo(im, mo) {   // làm mờ hộp ngang + dọc trên kênh xám (Safari cũ không có ctx.filter) – b362: tách riêng để chạy được trong luồng nền đọc QR
+    var c = { width: im.width, height: im.height };
+    var d = im.data, n = c.width * c.height, a = new Float32Array(n), b = new Float32Array(n), r = mo, i, X, Y, s;
+    for (i = 0; i < n; i++) a[i] = 0.299 * d[4 * i] + 0.587 * d[4 * i + 1] + 0.114 * d[4 * i + 2];
+    for (Y = 0; Y < c.height; Y++) { s = 0; var o = Y * c.width; for (X = -r; X < c.width + r; X++) { s += a[o + Math.min(c.width - 1, Math.max(0, X + r))]; if (X - r - 1 >= -r) s -= a[o + Math.min(c.width - 1, Math.max(0, X - r - 1))]; if (X >= 0 && X < c.width) b[o + X] = s / (2 * r + 1); } }
+    for (X = 0; X < c.width; X++) { s = 0; for (Y = -r; Y < c.height + r; Y++) { s += b[Math.min(c.height - 1, Math.max(0, Y + r)) * c.width + X]; if (Y - r - 1 >= -r) s -= b[Math.min(c.height - 1, Math.max(0, Y - r - 1)) * c.width + X]; if (Y >= 0 && Y < c.height) a[Y * c.width + X] = s / (2 * r + 1); } }
+    for (i = 0; i < n; i++) d[4 * i] = d[4 * i + 1] = d[4 * i + 2] = a[i];
     return im;
   }
   var ZX_OPT = { formats: ['QRCode'], tryHarder: true, tryRotate: true, tryInvert: false, tryDownscale: true, maxNumberOfSymbols: 1 };
+  // b362: đọc QR ở luồng nền (zxing-wasm trong Web Worker) – mỗi lần thử đọc trước đây làm màn hình khựng ~0,3 giây; luồng nền lỗi thì đọc như cũ
+  var qrW = null, qrWHong = typeof Worker === 'undefined' || typeof Blob === 'undefined', qrWId = 0, qrWCho = {};
+  function qrWBo() { qrWHong = true; try { if (qrW) qrW.terminate(); } catch (e) { } qrW = null; Object.keys(qrWCho).forEach(function (k) { var f = qrWCho[k]; delete qrWCho[k]; clearTimeout(f.t); f.kh(new Error('qrw')); }); }
+  function ccZxDoc(Z, im, mo) {
+    var cu = function () { if (mo) { ccQrMo(im, mo); mo = 0; } return Z.readBarcodes(im, ZX_OPT); };
+    if (qrWHong) return cu();
+    try {
+      if (!qrW) {
+        var goc = new URL(ZX_GOC || './', location.href).href;
+        var src = 'importScripts(' + JSON.stringify(goc + 'zxing_reader.js') + ');var P = ZXingWASM.prepareZXingModule({ overrides: { locateFile: function (p) { return /\\.wasm$/.test(p) ? ' + JSON.stringify(goc + 'zxing_reader.wasm') + ' : p; } }, fireImmediately: true });' +
+          'var ccQrMo = ' + ccQrMo.toString() + ';' +
+          'onmessage = function (e) { var m = e.data; P.then(function () { if (m.mo) ccQrMo(m.im, m.mo); return ZXingWASM.readBarcodes(m.im, m.o); }).then(function (r) { postMessage({ id: m.id, r: (r || []).map(function (y) { return { text: y.text }; }) }); }, function (er) { postMessage({ id: m.id, loi: String(er) }); }); };';
+        qrW = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+        qrW.onmessage = function (e) { var m = e.data, f = qrWCho[m.id]; if (!f) return; delete qrWCho[m.id]; clearTimeout(f.t); if (m.loi) { f.kh(new Error(m.loi)); qrWBo(); } else f.ok(m.r); };   // lỗi trong luồng nền -> từ giờ đọc trên màn hình
+        qrW.onerror = function () { qrWBo(); };
+      }
+    } catch (e) { qrWBo(); return cu(); }
+    return new Promise(function (ok, kh) {   // gửi bản sao ảnh (không chuyển hẳn) để luồng nền lỗi thì còn ảnh đọc lại trên màn hình
+      var k = ++qrWId; qrWCho[k] = { ok: ok, kh: kh, t: setTimeout(function () { if (qrWCho[k]) qrWBo(); }, 30000) };
+      try { qrW.postMessage({ id: k, im: im, o: ZX_OPT, mo: mo || 0 }); } catch (e) { qrWBo(); }
+    }).then(null, function () { return cu(); });
+  }
   function ccQrThu(Z, cv, goc) {   // -> Promise chuỗi QR | '' : thử lần lượt (cả thẻ, rồi ô QR góc trên phải phóng to / làm mờ); goc: ảnh chụp nguyên tấm -> 2 lần cả ảnh
     var thu = goc ? [[[0, 0, 1, 1], 2200, 0], [[0, 0, 1, 1], 1600, 1]] : [[[0, 0, 1, 1], 1400, 0], [[0.66, 0, 1, 0.46], 700, 0], [[0.66, 0, 1, 0.46], 1000, 0], [[0.66, 0, 1, 0.46], 1400, 0], [[0.66, 0, 1, 0.46], 1900, 0], [[0.66, 0, 1, 0.46], 1000, 1], [[0.66, 0, 1, 0.46], 1400, 2], [[0.66, 0, 1, 0.46], 1900, 3], [[0.55, 0, 1, 0.6], 1200, 2], [[0, 0, 1, 1], 2000, 2]], i = 0;
     function buoc() {
       if (i >= thu.length) return Promise.resolve('');
-      var t = thu[i++], im; try { im = ccQrAnh(cv, t[0], t[1], t[2]); } catch (e) { return buoc(); }
-      return Z.readBarcodes(im, ZX_OPT).then(function (r) { var s = (r || []).map(function (y) { return y.text; }).filter(function (s) { return ccQrTach(s); })[0]; return s || new Promise(function (ok) { setTimeout(ok, 0); }).then(buoc); }, function () { return buoc(); });
+      var t = thu[i++], im; try { im = ccQrAnh(cv, t[0], t[1], 0); } catch (e) { return buoc(); }   // b362: bước làm mờ (t[2]) làm trong ccZxDoc (luồng nền)
+      return ccZxDoc(Z, im, t[2]).then(function (r) { var s = (r || []).map(function (y) { return y.text; }).filter(function (s) { return ccQrTach(s); })[0]; return s || new Promise(function (ok) { setTimeout(ok, 0); }).then(buoc); }, function () { return buoc(); });
     }
     return buoc();
   }
@@ -5733,12 +5875,13 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       if (i >= files.length) { CCS.dang = null; if (xong) moi.forEach(function (x) { x.tay = 1; }); moi.forEach(function (x) { if (x.docSan) ccNhanSo(x, x.docSan); }); ccDocLo(moi.filter(function (x) { return !x.docSan; })); ccVeTien(); if (CCS.anLuot && moi.length) toast('Đã cắt ghép xong. Mở dòng Lượt cắt ghép để xem.'); if (xong) xong(moi); if (loi) toastLoi(loi + ' ảnh không mở được.'); return; }
       CCS.dang.i = i; ccVeTien();
       setTimeout(function () {
-        ccMo(files[i]).then(function (cv) {
-          var ds0 = ccTachVN(cv), xs = ds0.map(function (r, j) { var x = { id: ++ccId, v: 0, file: files[i], doc: 'cho', tam: j ? '' : files[i].tamId || '', docSan: files[i].docSan && files[i].docSan.so ? files[i].docSan : null }; ccDat(x, r); if (r.vn) x.chinh = { sang: 50, tp: 50, net: 50, nguyen: 1 }; if (r.kem && r.kem.length && ds0.length === 1) x.gocDoc = ccGocDoc(cv); return x; }); xs.forEach(function (x, j) { var r0 = ds0[j]; if (!(r0.kem && r0.kem.length) || r0.vn) return; var v0 = x.v; x.aiDang = 1;   // 29/11 (b300): khung chưa chuẩn -> Claude tìm khung, đạt thì thay ngay
+        var qua = 0, tiep = function (loiMo) { if (qua) return; qua = 1; if (loiMo) loi++; buoc(i + 1); };   // b362: cắt ở luồng nền (màn hình không đứng)
+        ccMo(files[i]).then(function (cv) { return CCW.tachVN(cv).then(function (ds0) {
+          var xs = ds0.map(function (r, j) { var x = { id: ++ccId, v: 0, file: files[i], doc: 'cho', tam: j ? '' : files[i].tamId || '', docSan: files[i].docSan && files[i].docSan.so ? files[i].docSan : null }; ccDat(x, r); if (r.vn) x.chinh = { sang: 50, tp: 50, net: 50, nguyen: 1 }; if (r.kem && r.kem.length && ds0.length === 1) x.gocDoc = ccGocDoc(cv); return x; }); xs.forEach(function (x, j) { var r0 = ds0[j]; if (!(r0.kem && r0.kem.length) || r0.vn) return; var v0 = x.v; x.aiDang = 1;   // 29/11 (b300): khung chưa chuẩn -> Claude tìm khung, đạt thì thay ngay
             (ds0.length === 1 ? ccAiTim(cv, r0) : ccAiCuu(r0, cv).then(function (z) { return z ? { mot: z } : null; })).then(function (res) { x.aiDang = 0; if (r0.qAi) x.qAi = r0.qAi; var r2 = res && res.mot; if (res && res.hai && x.v === v0) { ccTachHai(x, res.hai, files[i]); ccVe(); return; } if (r2 && x.v === v0) { ccDat(x, r2); x.aiSua = 1; x.choDuyet = r2.choDuyet ? 1 : 0; x.sua = r2.sua; if (!x.so) ccDocThem(x); } ccVe(); }); });   // 27/11: khung cắt chưa chuẩn -> giữ bản nhẹ ảnh gốc để đọc lại số khi ảnh cắt không ra số
           if (xs.length === 2) { xs[0].cap = xs[1].id; xs[1].cap = xs[0].id; xs.forEach(function (x) { x.tay = 1; x.ro = true; }); if (xs[0].mat === xs[1].mat) { xs[0].mat = 'truoc'; xs[1].mat = 'sau'; } }   // 2 mặt cùng 1 ảnh VNeID = 1 người
-          xs.forEach(function (x) { CCS.ds.push(x); moi.push(x); }); buoc(i + 1);
-        }, function () { loi++; buoc(i + 1); });
+          xs.forEach(function (x) { CCS.ds.push(x); moi.push(x); }); tiep();
+        }); }).then(null, function () { tiep(1); });
       }, 30);
     })(0);
   }
@@ -5760,6 +5903,16 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var o = ccOpt(p), kj = ccKj(p);
     if (CCS.jpg[kj]) return CCS.jpg[kj];
     return (CCS.jpg[kj] = ccJpgTu(CC.ghep(p.t ? p.t.the : null, p.s ? p.s.the : null, o, 0, 'in')));
+  }
+  function ccJpgA(p) {   // b362: như ccJpg nhưng ghép ở luồng nền
+    var o = ccOpt(p), kj = 'm|' + p.k + (o.nguyen ? '|n' : '');
+    if (CCS.jpg[kj]) return Promise.resolve(CCS.jpg[kj]);
+    return CCW.ghep(p.t ? p.t.the : null, p.s ? p.s.the : null, o).then(function (c) { return (CCS.jpg[kj] = ccJpgTu(c)); });
+  }
+  function ccJpgInA(p) {   // b362: như ccJpgIn nhưng ghép ở luồng nền
+    var o = ccOpt(p), kj = ccKj(p);
+    if (CCS.jpg[kj]) return Promise.resolve(CCS.jpg[kj]);
+    return CCW.ghep(p.t ? p.t.the : null, p.s ? p.s.the : null, o, 0, 'in').then(function (c) { return (CCS.jpg[kj] = ccJpgTu(c)); });
   }
   function ccGan() { try { return JSON.parse(doc('vlta_cccd') || '[]'); } catch (e) { return []; } }
   // 03/11: giữ màn hình sáng khi đang xử lý CCCD (iPhone tắt màn hình / thoát app là app dừng). iPhone dùng thêm video im lặng
@@ -6159,7 +6312,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     (function buoc() {
       if (S.tab !== 'cc' || ccInKhoa(ccCap()) !== k) return;   // đã đổi giữa chừng: lần vẽ sau hẹn lại
       if (i >= cap.length) { inDung(urls, '', k); return; }
-      urls.push(ccJpgIn(cap[i++])); setTimeout(buoc, 40);
+      ccJpgInA(cap[i++]).then(function (u) { urls.push(u); setTimeout(buoc, 40); }, function () { });   // b362: ghép ở luồng nền
     })();
   }
   function ccKhoKhoa(ds) { var o = CCS.chinh || {}; return 'kho#' + ds.map(function (g) { return g.id || g.so; }).join(',') + '#' + o.sang + ',' + o.tp + ',' + o.net; }
@@ -6524,7 +6677,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var h = CCS.hang.shift(), p = ccCap().filter(function (x) { return x.k === h.k; })[0];
     if (!p || !p.t || !p.s) { delete CCS.tt[h.k]; if (CCS.khoTT && h.so && CCS.khoTT[h.so] && CCS.khoTT[h.so].dang) CCS.khoTT[h.so] = { loi: 'không còn đủ 2 mặt ảnh trên máy' }; ccChay(); return; }   // b285
     CCS.chay = 1;
-    apiT({ v: 'cccdLuu', anh: ccJpg(p), so: h.so || '', ten: p.ten || '', ngs: p.ngs || (p.t && p.t.ngs) || (p.s && p.s.ngs) || '', nguon: h.ng || '', qr: p.qr || '', duyet: (p.t && p.t.choDuyet) || (p.s && p.s.choDuyet) ? 1 : 0, sua: (p.t && p.t.choDuyet && p.t.sua) || (p.s && p.s.choDuyet && p.s.sua) || '', lang: 1 }).then(function (o) {
+    ccJpgA(p).then(function (anhKho) { return apiT({ v: 'cccdLuu', anh: anhKho, so: h.so || '', ten: p.ten || '', ngs: p.ngs || (p.t && p.t.ngs) || (p.s && p.s.ngs) || '', nguon: h.ng || '', qr: p.qr || '', duyet: (p.t && p.t.choDuyet) || (p.s && p.s.choDuyet) ? 1 : 0, sua: (p.t && p.t.choDuyet && p.t.sua) || (p.s && p.s.choDuyet && p.s.sua) || '', lang: 1 }); }).then(function (o) {
       CCS.chay = 0;
       var kt = CCS.khoTT && h.so && CCS.khoTT[h.so];   // b284
       if (kt) { if (o.loi || o.chuaSo) CCS.khoTT[h.so] = { loi: o.loi || 'máy chưa đọc được số trên ảnh' }; else { CCS.khoTT[h.so] = { ok: 1, luc: Date.now() }; setTimeout(function () { ccVe(); }, 6500); } }
@@ -9035,9 +9188,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         var ds = [];
         return cvs.reduce(function (pr, cv, ix) {   // mỗi ảnh: nhường 1 nhịp cho khung chờ kịp vẽ rồi mới cắt (việc cắt chạy liền vài giây)
           return pr.then(function () { ccXl(cvs.length > 1 ? 'Đang tìm khung thẻ ở ảnh ' + (ix + 1) + '/' + cvs.length + '…' : 'Đang tìm khung thẻ trong ảnh…'); return ccXlNghi(); }).then(function () {
-            var vn = null; if (cvs.length === 1) { try { vn = CC.tachVN(cv); } catch (e) { vn = null; } }
-            if (vn && vn.length === 2) vn.forEach(function (q) { var r = CC.xuLy(cv, q); r.cv = cv; ds.push(r); });
-            else { var r = CC.xuLy(cv); r.cv = cv; ds.push(r); }
+            return (cvs.length === 1 ? CCW.tachHai(cv) : CCW.xuLy(cv).then(function (r) { return [r]; })).then(function (rs) { rs.forEach(function (r) { r.cv = cv; ds.push(r); }); });   // b362: luồng nền
           });
         }, Promise.resolve()).then(function () { ccXl(''); return ccHaiTuAi(cvs, ds, !!moi); });
       }).then(function (ds) {
@@ -9050,15 +9201,15 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
           var f = mat[i++]; if (!f.kem || !f.kem.length) return tiep();
           ccXl('Đang nhờ Claude tìm khung thẻ…');
           return ccAiCuu(f).then(function (r2) { ccXl(''); if (r2) { mat[i - 1] = r2; return tiep(); }
-          return ccKeoGoc(f.cv, f.qAi || f.q, 'Khung cắt chưa chuẩn: ' + f.kem.join(', ')).then(function (q) { if (!q) throw new Error('bỏ'); ccXl('Đang cắt theo khung vừa chỉnh…'); return ccXlNghi().then(function () { var r = CC.xuLy(f.cv, q); r.cv = f.cv; mat[i - 1] = r; ccXl(''); return tiep(); }); }); });
+          return ccKeoGoc(f.cv, f.qAi || f.q, 'Khung cắt chưa chuẩn: ' + f.kem.join(', ')).then(function (q) { if (!q) throw new Error('bỏ'); ccXl('Đang cắt theo khung vừa chỉnh…'); return CCW.xuLy(f.cv, q).then(function (r) { r.cv = f.cv; mat[i - 1] = r; ccXl(''); return tiep(); }); }); });
         }
         return tiep();
       }).then(function () {
         if (mat[0].mat !== mat[1].mat) return;
         return ckxXem('Kiểm tra thứ tự 2 mặt', CC.ghep(mat[0].the, mat[1].the, CC.CHINH_MD, 560).toDataURL('image/jpeg', 0.8), ['Mặt trước phải nằm trên, mặt sau nằm dưới.'], ['Đúng rồi', 'Đảo 2 mặt']).then(function (n) { if (!n) throw new Error('bỏ'); if (n === 'Đảo 2 mặt') mat.reverse(); });
-      }).then(function () {
+      }).then(function () { return CCW.ghep(mat[0].the, mat[1].the, CC.CHINH_MD).then(function (c) { mat.cgh = c; }, function () { }); }).then(function () {   // b362: ghép ảnh lưu kho ở luồng nền
         tt('Đang đọc số trên thẻ…'); ccXl('Đang đọc số và lưu vào kho…');
-        var q = { v: 'dkCccdBs', lang: 1, duyet: mat.some(function (m) { return m.choDuyet; }) ? 1 : 0, sua: mat.some(function (m) { return m.choDuyet; }) ? 'Claude cắt, chưa khớp thẻ mẫu' : '', so: x.so || '', ten: x.ten || '', moi: moi ? 1 : 0, anh: ccJpg277(CC.ghep(mat[0].the, mat[1].the, CC.CHINH_MD)), mt: mat[0].the.toDataURL('image/jpeg', 0.88), ms: mat[1].the.toDataURL('image/jpeg', 0.88) };
+        var q = { v: 'dkCccdBs', lang: 1, duyet: mat.some(function (m) { return m.choDuyet; }) ? 1 : 0, sua: mat.some(function (m) { return m.choDuyet; }) ? 'Claude cắt, chưa khớp thẻ mẫu' : '', so: x.so || '', ten: x.ten || '', moi: moi ? 1 : 0, anh: ccJpg277(mat.cgh || CC.ghep(mat[0].the, mat[1].the, CC.CHINH_MD)), mt: mat[0].the.toDataURL('image/jpeg', 0.88), ms: mat[1].the.toDataURL('image/jpeg', 0.88) };
         function gui() {
           return apiT(q).then(function (o) {
             if (o.loi) throw new Error(o.loi);
@@ -9573,6 +9724,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 362, ds: [{ i: '⚡', t: 'Tải ảnh CCCD không còn đơ máy', m: 'Lúc app tìm khung, cắt ghép ảnh CCCD và đọc mã QR, màn hình vẫn vuốt, bấm bình thường. Ảnh khó (thẻ trong túi nhựa, nền lạ) cũng tìm khung nhanh gấp khoảng 2 lần. Ảnh cắt ra giữ y như trước.' }] },
     { so: 361, ds: [{ i: '💰', v: 'chu', t: 'Lương sale thiếu ít tự cộng sang tháng sau', m: 'Lương sale còn thiếu dưới 100.000đ không hiện khung Quá hạn trả lương nữa. Máy tự cộng vào lương tháng sau và báo 1 dòng ở chuông. Thiếu từ 100.000đ trở lên mới ở lại Việc cần xử lý.' }] },
     { so: 358, ds: [{ i: '🔍', t: 'Ảnh CCCD mờ được làm nét khi lưu kho', m: 'App tự đo từng mặt thẻ mờ hay nét. Ảnh mờ, rung tay được làm nét mạnh hơn và đậm chữ lên trước khi lưu kho, áp cho cả lúc đăng ký đi làm, tab CCCD và bổ sung ảnh. Ảnh đã nét giữ như cũ. Chỉ làm rõ chữ có sẵn trên ảnh, không vẽ lại chữ hay dấu.' }] },
     { so: 355, ds: [{ i: '⏰', v: 'chu', t: 'Việc của sale quá 3 ngày thì lên Việc của anh', m: 'Việc của sale (giờ bất thường của một người, thiếu họ tên hoặc nguồn tuyển, ứng/trả chưa ghi người trả, kiểm tra lao động) trước hết chỉ báo trong chuông. Quá 3 ngày chưa xử lý xong thì tự lên khung Việc cần xử lý ở Tổng quan, có ghi chú để anh nhắc sale.' },
@@ -14057,7 +14209,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     ids = ids || { ten: 'cqTen', cc: 'cqCc', tt: 'cqChupTt' };   // 10/12: ô đích (người đưa đón dùng ô ẩn riêng)
     var tt = sh.querySelector('#' + ids.tt), mat = [];
     tt.textContent = 'Đang mở ảnh…';
-    Promise.all(files.map(function (f) { return ccMo(f).then(function (cv) { return ccTachVN(cv); }, function () { return []; }); })).then(function (dsR) {
+    Promise.all(files.map(function (f) { return ccMo(f).then(function (cv) { return CCW.tachVN(cv); }).then(null, function () { return []; }); })).then(function (dsR) {
       dsR.forEach(function (rs) { rs.forEach(function (r) { if (r && r.the) mat.push(r); }); });
       if (!mat.length) { tt.innerHTML = '<span style="color:var(--bad)">Không tìm thấy thẻ CCCD trong ảnh. Chụp lại rõ hơn hoặc gõ tay.</span>'; return; }
       tt.textContent = 'Đang đọc chữ trên thẻ…';
@@ -16432,9 +16584,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         var ds = [];
         return cvs.reduce(function (pr, cv, ix) {
           return pr.then(function () { ccXl(cvs.length > 1 ? 'Đang tìm khung thẻ ở ảnh ' + (ix + 1) + '/' + cvs.length + '…' : 'Đang tìm khung thẻ trong ảnh…'); return ccXlNghi(); }).then(function () {
-            var vn = null; if (cvs.length === 1) { try { vn = CC.tachVN(cv); } catch (e) { vn = null; } }
-            if (vn && vn.length === 2) vn.forEach(function (q) { var r = CC.xuLy(cv, q); r.cv = cv; ds.push(r); });
-            else { var r = CC.xuLy(cv); r.cv = cv; ds.push(r); }
+            return (cvs.length === 1 ? CCW.tachHai(cv) : CCW.xuLy(cv).then(function (r) { return [r]; })).then(function (rs) { rs.forEach(function (r) { r.cv = cv; ds.push(r); }); });   // b362: luồng nền
           });
         }, Promise.resolve()).then(function () { ccXl(''); return ccHaiTuAi(cvs, ds, false); });
       }).then(function (ds) {
@@ -16450,7 +16600,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
             return ccKeoGoc(f.cv, f.qAi || f.q, 'Khung cắt chưa chuẩn: ' + f.kem.join(', ')).then(function (q) {
               if (!q) throw new Error('bỏ');
               ccXl('Đang cắt theo khung vừa chỉnh…');
-              return ccXlNghi().then(function () { var r = CC.xuLy(f.cv, q); r.cv = f.cv; mat[i - 1] = r; ccXl(''); return tiep(); });
+              return CCW.xuLy(f.cv, q).then(function (r) { r.cv = f.cv; mat[i - 1] = r; ccXl(''); return tiep(); });
             });
           });
         }
@@ -16461,9 +16611,9 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         return ckxXem('Kiểm tra thứ tự 2 mặt', CC.ghep(mat[0].the, mat[1].the, CC.CHINH_MD, 560).toDataURL('image/jpeg', 0.8), ['Mặt trước phải nằm trên, mặt sau nằm dưới.'], ['Đúng rồi', 'Đảo 2 mặt']).then(function (n) {
           if (!n) throw new Error('bỏ'); if (n === 'Đảo 2 mặt') mat.reverse();
         });
-      }).then(function () {
+      }).then(function () { return CCW.ghep(mat[0].the, mat[1].the, CC.CHINH_MD).then(function (c) { mat.cgh = c; }, function () { }); }).then(function () {   // b362: ghép ảnh lưu kho ở luồng nền
         ckxBsTT('Đang đọc số trên thẻ…');
-        var q = { v: 'ckxBoSung', cty: cty, lang: 1, duyet: mat.some(function (m) { return m.choDuyet; }) ? 1 : 0, sua: mat.some(function (m) { return m.choDuyet; }) ? 'Claude cắt, chưa khớp thẻ mẫu' : '', anh: ccJpg277(CC.ghep(mat[0].the, mat[1].the, CC.CHINH_MD)), mt: mat[0].the.toDataURL('image/jpeg', 0.88), ms: mat[1].the.toDataURL('image/jpeg', 0.88), ten: x.ten, so: x.so || '', ngoai: /chưa có trong DANH_SACH/.test(x.ly) ? 1 : 0 };
+        var q = { v: 'ckxBoSung', cty: cty, lang: 1, duyet: mat.some(function (m) { return m.choDuyet; }) ? 1 : 0, sua: mat.some(function (m) { return m.choDuyet; }) ? 'Claude cắt, chưa khớp thẻ mẫu' : '', anh: ccJpg277(mat.cgh || CC.ghep(mat[0].the, mat[1].the, CC.CHINH_MD)), mt: mat[0].the.toDataURL('image/jpeg', 0.88), ms: mat[1].the.toDataURL('image/jpeg', 0.88), ten: x.ten, so: x.so || '', ngoai: /chưa có trong DANH_SACH/.test(x.ly) ? 1 : 0 };
         function gui() {
           return apiT(q).then(function (o) {
             if (o.loi) throw new Error(o.loi);
