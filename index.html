@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 362, luc: "12/12 07:56" };</script>
+<script>window.PB = { so: 363, luc: "12/12 08:34" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -5423,7 +5423,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }
     function copy(cv) { var c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); return c; }
     // 03/11: ảnh chụp màn hình VNeID (nền trắng, 1–2 thẻ xếp dọc, mép thẳng) -> [4 góc từng thẻ trên ảnh gốc, trên xuống]; không phải -> null
-    function tachVN(cv) {
+    function tachVN0(cv) {
       var W0 = cv.width, H0 = cv.height; if (H0 < W0 * 1.25) return null;   // 04/12: ảnh VNeID cắt gọn chỉ cao ~1,45 lần bề ngang (trước đây đòi ≥1,6 nên chỉ cắt được 1 mặt)
       var k = 400 / W0, w = 400, h = Math.round(H0 * k), c = document.createElement('canvas'); c.width = w; c.height = h;
       var x = c.getContext('2d'); x.drawImage(cv, 0, 0, w, h); var d = x.getImageData(0, 0, w, h).data;
@@ -5449,6 +5449,33 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       }
       return out;
     }
+    // 12/12 (b363): ảnh GHÉP SẴN 2 mặt (vd ảnh chỉnh bằng Nano Banana, ảnh kho tải về): thẻ phủ kín bề ngang, giữa 2 thẻ là dải trắng -> tachVN0 bỏ qua vì đòi lề trắng 2 bên,
+    //   rồi xuLy chọn nhầm 1 nửa ảnh. Chỉ nhận khi thấy ĐÚNG 2 khối thẻ xếp dọc cách nhau bằng dải trắng, mỗi khối đúng tỉ lệ thẻ và 2 khối cùng cỡ; không thì null như cũ.
+    function tachGhep(cv) {
+      var W0 = cv.width, H0 = cv.height; if (H0 < W0 * 1.25 || H0 > W0 * 2.4) return null;
+      var k = 400 / W0, w = 400, h = Math.round(H0 * k), c = document.createElement('canvas'); c.width = w; c.height = h;
+      var x = c.getContext('2d'); x.drawImage(cv, 0, 0, w, h); var d = x.getImageData(0, 0, w, h).data, y, xx, tr = new Uint8Array(w * h);
+      for (y = 0; y < h; y++) for (xx = 0; xx < w; xx++) { var i = (y * w + xx) * 4; tr[y * w + xx] = d[i] > 232 && d[i + 1] > 232 && d[i + 2] > 232 && d[i + 3] > 200 ? 1 : 0; }
+      var bang = [], s0 = -1;
+      for (y = 0; y <= h; y++) {
+        var on = false; if (y < h) { var n = 0; for (xx = 0; xx < w; xx++) n += tr[y * w + xx]; on = n < w * 0.97; }
+        if (on && s0 < 0) s0 = y; if (!on && s0 >= 0) { if (y - s0 > w * 0.2) bang.push([s0, y - 1]); s0 = -1; }
+      }
+      if (bang.length !== 2) return null;
+      var out = [], kt = [];
+      for (var b = 0; b < 2; b++) {
+        var y0 = bang[b][0], y1 = bang[b][1], nh = y1 - y0 + 1, x0 = -1, x1 = -1;
+        for (xx = 0; xx < w; xx++) { var m = 0; for (y = y0; y <= y1; y++) m += 1 - tr[y * w + xx]; if (m > nh * 0.15) { if (x0 < 0) x0 = xx; x1 = xx; } }
+        if (x0 < 0) return null;
+        var rr = (x1 - x0 + 1) / nh;
+        if (x1 - x0 < w * 0.6 || rr < 1.4 || rr > 1.75) return null;
+        kt.push([x1 - x0 + 1, nh]);
+        out.push([[x0 / k, y0 / k], [(x1 + 1) / k, y0 / k], [(x1 + 1) / k, (y1 + 1) / k], [x0 / k, (y1 + 1) / k]]);
+      }
+      if (Math.abs(kt[0][0] - kt[1][0]) > 0.12 * Math.max(kt[0][0], kt[1][0]) || Math.abs(kt[0][1] - kt[1][1]) > 0.12 * Math.max(kt[0][1], kt[1][1])) return null;
+      return out;
+    }
+    function tachVN(cv) { var r = tachVN0(cv); return r || tachGhep(cv); }
     return { CHINH_MD: CHINH_MD, dcCat: dcCat, tachVN: tachVN, xep: xep, lamDep: lamDep, lamMau: lamMau, lamIn: lamIn, inGhep: inGhep, loaiThe: loaiThe, timThe: timThe, xuLy: xuLy, xuLyAi: xuLyAi, ghep: ghep, xoay: xoay, phanLoai: phanLoai, nghiengChu: nghiengChu, chuNgang: chuNgang, boCuc: boCuc, MW: MW, MH: MH, GAP: GAP };
   })();
   try { window.__CC = CC; } catch (e) { }   // 29/11: để thử cắt ảnh trong trình duyệt
@@ -5863,6 +5890,11 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     ccXl('Đang nhờ Claude xem ảnh có đủ 2 mặt thẻ không…');
     return ccAiHai(ds[0].cv).then(function (rs) { ccXl(''); return rs || ds; });
   }
+  function ccNghiHai(cv, r) {   // 12/12 (b363): ảnh dọc mà máy chỉ cắt ra 1 mặt, khung rộng gần hết bề ngang nhưng chỉ cao ~nửa ảnh -> có thể còn 1 thẻ nữa trong ảnh -> nhờ Claude xem (máy tưởng xong nên không tự báo)
+    if (!cv || !r || r.vn || !r.q || r.q.length < 4 || cv.height < cv.width * 1.25) return false;
+    var xs = r.q.map(function (p) { return p[0]; }), ys = r.q.map(function (p) { return p[1]; });
+    return Math.max.apply(null, xs) - Math.min.apply(null, xs) >= 0.85 * cv.width && Math.max.apply(null, ys) - Math.min.apply(null, ys) <= 0.62 * cv.height;
+  }
   function ccTachHai(x, rs, file) {   // tab CCCD: 1 dòng chờ xử lý hoá ra ảnh 2 mặt -> tách thành 2 dòng cùng 1 người
     var y = { id: ++ccId, v: 0, file: file, doc: 'cho', tam: '', docSan: null };
     ccDat(x, rs[0]); ccDat(y, rs[1]);
@@ -5888,8 +5920,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       setTimeout(function () {
         var qua = 0, tiep = function (loiMo) { if (qua) return; qua = 1; if (loiMo) loi++; buoc(i + 1); };   // b362: cắt ở luồng nền (màn hình không đứng)
         ccMo(files[i]).then(function (cv) { return CCW.tachVN(cv).then(function (ds0) {
-          var xs = ds0.map(function (r, j) { var x = { id: ++ccId, v: 0, file: files[i], doc: 'cho', tam: j ? '' : files[i].tamId || '', docSan: files[i].docSan && files[i].docSan.so ? files[i].docSan : null }; ccDat(x, r); if (r.vn) x.chinh = { sang: 50, tp: 50, net: 50, nguyen: 1 }; if (r.kem && r.kem.length && ds0.length === 1) x.gocDoc = ccGocDoc(cv); return x; }); xs.forEach(function (x, j) { var r0 = ds0[j]; if (!(r0.kem && r0.kem.length) || r0.vn) return; var v0 = x.v; x.aiDang = 1;   // 29/11 (b300): khung chưa chuẩn -> Claude tìm khung, đạt thì thay ngay
-            (ds0.length === 1 ? ccAiTim(cv, r0) : ccAiCuu(r0, cv).then(function (z) { return z ? { mot: z } : null; })).then(function (res) { x.aiDang = 0; if (r0.qAi) x.qAi = r0.qAi; var r2 = res && res.mot; if (res && res.hai && x.v === v0) { ccTachHai(x, res.hai, files[i]); ccVe(); return; } if (r2 && x.v === v0) { ccDat(x, r2); x.aiSua = 1; x.choDuyet = r2.choDuyet ? 1 : 0; x.sua = r2.sua; if (!x.so) ccDocThem(x); } ccVe(); }); });   // 27/11: khung cắt chưa chuẩn -> giữ bản nhẹ ảnh gốc để đọc lại số khi ảnh cắt không ra số
+          var xs = ds0.map(function (r, j) { var x = { id: ++ccId, v: 0, file: files[i], doc: 'cho', tam: j ? '' : files[i].tamId || '', docSan: files[i].docSan && files[i].docSan.so ? files[i].docSan : null }; ccDat(x, r); if (r.vn) x.chinh = { sang: 50, tp: 50, net: 50, nguyen: 1 }; if (r.kem && r.kem.length && ds0.length === 1) x.gocDoc = ccGocDoc(cv); return x; }); xs.forEach(function (x, j) { var r0 = ds0[j], kem0 = !!(r0.kem && r0.kem.length), nghi = !kem0 && ds0.length === 1 && ccNghiHai(cv, r0); if ((!kem0 && !nghi) || r0.vn) return; var v0 = x.v; x.aiDang = 1;   // 29/11 (b300): khung chưa chuẩn -> Claude tìm khung, đạt thì thay ngay
+            (ds0.length === 1 ? ccAiTim(cv, r0) : ccAiCuu(r0, cv).then(function (z) { return z ? { mot: z } : null; })).then(function (res) { x.aiDang = 0; if (r0.qAi) x.qAi = r0.qAi; var r2 = nghi ? null : res && res.mot; if (res && res.hai && x.v === v0) { ccTachHai(x, res.hai, files[i]); ccVe(); return; } if (r2 && x.v === v0) { ccDat(x, r2); x.aiSua = 1; x.choDuyet = r2.choDuyet ? 1 : 0; x.sua = r2.sua; if (!x.so) ccDocThem(x); } ccVe(); }); });   // 27/11: khung cắt chưa chuẩn -> giữ bản nhẹ ảnh gốc để đọc lại số khi ảnh cắt không ra số
           if (xs.length === 2) { xs[0].cap = xs[1].id; xs[1].cap = xs[0].id; xs.forEach(function (x) { x.tay = 1; x.ro = true; }); if (xs[0].mat === xs[1].mat) { xs[0].mat = 'truoc'; xs[1].mat = 'sau'; } }   // 2 mặt cùng 1 ảnh VNeID = 1 người
           xs.forEach(function (x) { CCS.ds.push(x); moi.push(x); }); tiep();
         }); }).then(null, function () { tiep(1); });
@@ -6017,7 +6049,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         else if (p.doc) ln = '<div class="cct">Đang đọc số để ghép đúng người…</div>';
         else if (st.dang) ln = '<div class="cct">Đang lưu Drive…</div>';
         else if (st.ok) ln = '<div class="cct ok">✓ Đã lưu · ' + esc(st.duong) + '</div>';
-        else if (st.co || p.co) ln = '<div class="cct ok">Đã có trong kho · ' + esc(st.duong || p.co) + '</div>';
+        else if (st.co || p.co) ln = '<div class="cct ok">Đã có trong kho · ' + esc(st.duong || p.co) + '</div>' + (laChu() && du && (p.so || st.so) ? '<div class="row"><button class="btn sm" data-thay="' + esc(p.k) + '">Thay ảnh cũ bằng ảnh này</button></div>' : '');
         else if (st.chuaSo) ln = '<div class="cct warn">Drive chưa đọc được số CCCD. Gõ số để lưu:</div><div class="row ccso"><input class="inp" inputmode="numeric" maxlength="12" placeholder="12 chữ số" data-k="' + esc(p.k) + '"><button class="btn sm" data-luu="' + esc(p.k) + '">Lưu</button></div>';
         else if (st.loi) ln = '<div class="cct bad">' + esc(st.loi) + ' <a href="#" data-thu="' + esc(p.k) + '">Thử lại</a></div>';
         else if (p.kem) ln = '<div class="cct warn">Ảnh cắt chưa chuẩn (' + esc(p.kem) + ') – chưa lưu kho. Chạm ảnh → Chỉnh khung cắt, kéo 4 góc sát thẻ. Ảnh đã thẳng, sát thẻ thì bấm Ảnh ổn.</div><div class="row"><button class="btn sm" data-kemok="' + esc(p.k) + '">Ảnh ổn</button></div>';
@@ -6067,6 +6099,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if ((b = document.getElementById('ccMC'))) b.onclick = ccChayNgay;
     if ((b = document.getElementById('ccDuyet'))) b.onclick = ccDuyetMo;
     t.querySelectorAll('[data-dung]').forEach(function (e) { e.onclick = function () { ccDung(e.getAttribute('data-dung')); }; });
+    t.querySelectorAll('[data-thay]').forEach(function (e) { e.onclick = function () { ccThay(e.getAttribute('data-thay')); }; });   // b363
     t.querySelectorAll('[data-kemok]').forEach(function (e) { e.onclick = function () { var p = ccCap().filter(function (x) { return x.k === e.getAttribute('data-kemok'); })[0]; if (p) [p.t, p.s].forEach(function (x) { if (x) x.kem = null; }); ccVe(); }; });
     ccDayDat(t); ccCheNoi(t);
     t.querySelectorAll('.ccm[data-id]').forEach(function (e) { e.onclick = function () { ccCham(Number(e.getAttribute('data-id'))); }; });
@@ -6160,6 +6193,30 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     });
     ve();
     return o;
+  }
+  function ccThay(k) {   // 12/12 (b363, anh Mạnh): CHỦ thay ảnh trong kho bằng ảnh vừa chọn (vd ảnh chỉnh bằng Nano Banana). Xem ảnh cũ và mới cạnh nhau, bấm xác nhận mới ghi đè; máy chủ cất bản cũ vào thư mục sao lưu
+    var p = ccCap().filter(function (x) { return x.k === k; })[0], st = p && CCS.tt[p.k] || {}, so = p && (p.so || st.so);
+    if (!p || !p.t || !p.s || !so || !laChu()) return;
+    var ten = hoaDau(p.ten || st.ten || so), hinh = 'width:100%;border-radius:6px;border:1px solid var(--line);background:#fff';
+    var sh = moSheet('<div class="row sp"><h3>Thay ảnh trong kho</h3><button class="link" id="thD">Đóng</button></div><b class="ell" style="display:block">' + esc(ten) + '</b><span class="meta num">' + esc(so) + '</span>' +
+      '<div class="row" style="gap:8px;align-items:flex-start;margin-top:8px"><div style="flex:1;min-width:0"><div class="meta">Ảnh cũ trong kho</div><img id="thCu" alt="" style="' + hinh + ';min-height:120px"></div>' +
+      '<div style="flex:1;min-width:0"><div class="meta">Ảnh mới</div><img id="thMoi" alt="" style="' + hinh + ';min-height:120px"></div></div>' +
+      '<div class="meta" style="margin-top:6px">Chạm vào ảnh để xem to. Kiểm kỹ khuôn mặt và vân tay còn đúng như thẻ thật trước khi thay. Bản cũ được cất vào thư mục sao lưu, thay nhầm vẫn lấy lại được.</div>' +
+      '<div class="row" style="gap:8px;margin-top:8px"><button class="btn" id="thLuu" disabled>Thay ảnh trong kho</button></div><button class="btn lk" id="thThoi">Thôi</button>');
+    function dong() { sh.remove(); }
+    sh.querySelector('#thD').onclick = dong; sh.querySelector('#thThoi').onclick = dong;
+    var moi = null, imC = sh.querySelector('#thCu'), imM = sh.querySelector('#thMoi'), bLuu = sh.querySelector('#thLuu');
+    [imC, imM].forEach(function (im) { im.onclick = function () { if (im.src) ccXemTo(im.src); }; });
+    ccLayAnh({ id: p.coId || '', so: so }).then(function (o) { imC.src = o.anh; }, function (e) { imC.alt = 'Không mở được ảnh cũ'; });
+    ccJpgA(p).then(function (u) { moi = u; imM.src = u; bLuu.disabled = false; }, function (e) { toastLoi('Không dựng được ảnh mới: ' + e.message); });
+    bLuu.onclick = function () {
+      if (!moi) return; bLuu.disabled = true; bLuu.textContent = 'Đang thay…';
+      apiT({ v: 'cccdThay', anh: moi, so: so, lang: 1 }).then(function (o) {
+        if (!o || o.loi) { bLuu.disabled = false; bLuu.textContent = 'Thay ảnh trong kho'; toastLoi((o && o.loi) || 'Lỗi, thử lại.'); return; }
+        delete CCS.anh[o.id]; delete CCS.anh[so]; if (p.coId) delete CCS.anh[p.coId];
+        dong(); toast('Đã thay ảnh trong kho. Bản cũ cất ở thư mục sao lưu.'); ccVe();
+      }, function (e) { bLuu.disabled = false; bLuu.textContent = 'Thay ảnh trong kho'; toastLoi(e.message); });
+    };
   }
   function ccXemTo(u) { var sh = moSheet('<div class="row sp"><h3>Xem trước bản in</h3><button class="link" id="ccXtD">Đóng</button></div><img src="' + u + '" alt="" style="width:100%;border-radius:8px;border:1px solid var(--line)">'); sh.querySelector('#ccXtD').onclick = function () { sh.remove(); }; }
   function ccChinhRieng(k) {
@@ -9735,6 +9792,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 363, ds: [{ i: '🪪', t: 'Nhận ảnh CCCD ghép sẵn 2 mặt', m: 'Ảnh đã ghép sẵn mặt trước ở trên, mặt sau ở dưới (kể cả ảnh chỉnh bằng công cụ khác) nay app nhận đủ 2 mặt, giữ nguyên ảnh, không chỉnh lần hai. Ảnh dọc mà máy chỉ ra 1 mặt thì tự nhờ Claude xem còn thẻ nữa không. Mở: CCCD → Chọn ảnh trong album.' }, { i: '🔁', v: 'chu', t: 'Thay ảnh CCCD trong kho', m: 'Người đã có trong kho mà anh có ảnh tốt hơn: CCCD → chọn ảnh → Thay ảnh cũ bằng ảnh này → xem ảnh cũ và mới → Thay ảnh trong kho. Bản cũ tự cất vào thư mục sao lưu.' }] },
     { so: 362, ds: [{ i: '⚡', t: 'Tải ảnh CCCD không còn đơ máy', m: 'Lúc app tìm khung, cắt ghép ảnh CCCD và đọc mã QR, màn hình vẫn vuốt, bấm bình thường. Ảnh khó (thẻ trong túi nhựa, nền lạ) cũng tìm khung nhanh gấp khoảng 2 lần. Ảnh cắt ra giữ y như trước.' }] },
     { so: 361, ds: [{ i: '💰', v: 'chu', t: 'Lương sale thiếu ít tự cộng sang tháng sau', m: 'Lương sale còn thiếu dưới 100.000đ không hiện khung Quá hạn trả lương nữa. Máy tự cộng vào lương tháng sau và báo 1 dòng ở chuông. Thiếu từ 100.000đ trở lên mới ở lại Việc cần xử lý.' }] },
     { so: 358, ds: [{ i: '🔍', t: 'Ảnh CCCD mờ được làm nét khi lưu kho', m: 'App tự đo từng mặt thẻ mờ hay nét. Ảnh mờ, rung tay được làm nét mạnh hơn và đậm chữ lên trước khi lưu kho, áp cho cả lúc đăng ký đi làm, tab CCCD và bổ sung ảnh. Ảnh đã nét giữ như cũ. Chỉ làm rõ chữ có sẵn trên ảnh, không vẽ lại chữ hay dấu.' }] },
