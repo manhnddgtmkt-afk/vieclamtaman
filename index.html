@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 366, luc: "15/12 10:05" };</script>
+<script>window.PB = { so: 367, luc: "15/12 10:55" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -2141,7 +2141,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   // 03/11: iPhone khoá màn hình / thoát ra app khác thì trang bị dừng, lệnh đang gửi máy chủ hỏng hoặc treo.
   // Các lệnh CCCD dưới đây gửi lại không sinh trùng (đọc ảnh, tải ảnh, lưu: kho đã có số thì không lưu lại, chuyển ảnh gốc)
   // -> bị ngắt thì chờ mở lại app rồi tự gửi lại; mở lại 45 giây vẫn chưa có trả lời thì gửi lại (trả lời nào về trước thì nhận)
-  var BEN_V = { bxXem: 1, bxNho: 1, bxAnh2: 1, bxAnhXn: 1, bxAnhChep: 1, bxTT: 1, cccdTamSoat: 1, cccdTamDs: 1, cccdTamAnh: 1, cccdDocNhieu: 1, cccdDoc: 1, cccdLuu: 1, cccdTamXong: 1 };
+  var BEN_V = { bxXem: 1, bxNho: 1, bxAnh2: 1, bxAnhXn: 1, bxAnhChep: 1, bxTT: 1, cccdTamSoat: 1, cccdTamDs: 1, cccdTamAnh: 1, cccdDocNhieu: 1, cccdDoc: 1, cccdLuu: 1, cccdTamXong: 1, cccdBoSung: 1 };
   var NGAT = { lan: 0, cho: [], treo: [], tiep: 0 };
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { NGAT.lan++; return; }
@@ -2848,11 +2848,12 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     return DT_MAU_KHAC[h % DT_MAU_KHAC.length];
   }
   function ktLyDo(p) { var t = String(p.cb || '').trim(); return /vượt (?:lương|số được nhận)/i.test(t) ? '' : t; }   // giống lyDo trong veListe
+  function thieuCccd(d, p) { return !!(d && d.cty === 'BEST' && p && p.r > 0 && !p.fid && !/^\d{12}$/.test(String(p.cccd || '').replace(/\s/g, ''))); }   // PB298 / b367 (15/12, anh Mạnh): người BEST đã lên bảng công mà chưa có số CCCD đủ 12 số -> nằm trong Cần kiểm tra, sale phải bổ sung
   function thieuNguon(p) { return p.r > 0 && !p.ng; }   // 11/12 (bản 354, anh chốt): người có giờ mà chưa có nguồn tuyển luôn nằm trong "Cần kiểm tra" tới khi sale chọn nguồn
   function ktDsCua(d) {   // người cần kiểm tra của 1 công ty (giống khối Cần kiểm tra trong trang công ty)
     if (!d || !d.ds) return [];
     var out = [], da = {};
-    d.ds.filter(ktLyDo).concat(d.ds.filter(function (p) { return p.con < 0; }), d.ds.filter(function (p) { return p.moi; }), d.ds.filter(thieuNguon)).forEach(function (p) { var k = d.ds.indexOf(p); if (da[k]) return; da[k] = 1; out.push(p); });
+    d.ds.filter(ktLyDo).concat(d.ds.filter(function (p) { return p.con < 0; }), d.ds.filter(function (p) { return p.moi; }), d.ds.filter(thieuNguon), d.ds.filter(function (p) { return thieuCccd(d, p); })).forEach(function (p) { var k = d.ds.indexOf(p); if (da[k]) return; da[k] = 1; out.push(p); });
     return out;
   }
   function viecCty(c) {   // số loại việc cần làm của 1 công ty
@@ -3155,16 +3156,19 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var caChung = Object.keys(demCa).sort(function (a, b) { return demCa[b] - demCa[a]; })[0];
     // 21/10: "Cần kiểm tra" luôn mở sẵn, nổi bật (anh Mạnh: quan trọng thì phải hiện ra, không ẩn)
     var ktDs = [], daCo = {};
-    cb.concat(am, moi, d.ds.filter(thieuNguon)).forEach(function (p) { var k = d.ds.indexOf(p); if (daCo[k]) return; daCo[k] = 1; ktDs.push(p); });
+    cb.concat(am, moi, d.ds.filter(thieuNguon), d.ds.filter(function (p) { return thieuCccd(d, p); })).forEach(function (p) { var k = d.ds.indexOf(p); if (daCo[k]) return; daCo[k] = 1; ktDs.push(p); });
     var ktB = document.getElementById('ktBox');
     if (ktB) (function veKt() {   // b299: thu gọn danh sách Cần kiểm tra (nhớ theo công ty; từ 6 người mặc định thu gọn, hiện 3 người đầu)
       var kGon = 'vlta_ktGon_' + S.cty, luu0 = null; try { luu0 = localStorage.getItem(kGon); } catch (eL) { }
       var coGon = ktDs.length > 3, gon = coGon && (luu0 === null ? ktDs.length >= 6 : luu0 === '1'), hien = gon ? ktDs.slice(0, 3) : ktDs;
       var nutGon = coGon ? '<button class="link ktGon" style="float:right;padding:0;font-size:13px">' + (gon ? 'Xem cả ' + ktDs.length : 'Thu gọn') + '</button>' : '';
       var kt0 = Number(d.khongTen) || 0;   // PB284 / app 355: khối có giờ công nhưng chưa có họ tên (máy chủ đếm) – chỉ sửa được trên bảng chấm công
-      ktB.innerHTML = ktDs.length || kt0 ? '<div class="ktk"><div class="ktk-h">⚠ Cần kiểm tra · ' + (ktDs.length + (kt0 ? 1 : 0)) + (kt0 ? '' : ' người') + nutGon + '</div>' + hien.map(function (p) {
+      var nCc = d.ds.filter(function (p) { return thieuCccd(d, p); }).length;
+      ktB.innerHTML = ktDs.length || kt0 ? '<div class="ktk"><div class="ktk-h">⚠ Cần kiểm tra · ' + (ktDs.length + (kt0 ? 1 : 0)) + (kt0 ? '' : ' người') + nutGon + '</div>' +
+        (nCc ? '<div class="cau" style="color:var(--bad);font-weight:600;padding:2px 14px 8px">🪪 ' + nCc + ' người chưa có CCCD. Bấm vào từng người, chọn "Bổ sung CCCD".</div>' : '') + hien.map(function (p) {
         var ly = lyDo(p) || (p.con < 0 ? 'Nhận trước' : p.moi ? 'Chưa lên bảng công' : '');
         if (thieuNguon(p) && !/nguồn/i.test(ly)) ly = 'Chưa có nguồn tuyển' + (ly ? ' · ' + ly : '');
+        if (thieuCccd(d, p) && !/CCCD/.test(ly)) ly = 'Chưa có CCCD' + (ly ? ' · ' + ly : '');
         if (!dangLam(d, p) && d.moc && ly && !/nghỉ/i.test(ly)) ly += ' · nghỉ';
         return '<button class="ktr" data-i="' + d.ds.indexOf(p) + '"><span class="ktr-a">' + esc(hoaDau(p.ten).split(' ').slice(-2).map(function (w) { return w.charAt(0); }).join('')) + '</span>' +
           '<span class="ktr-t"><b class="ell">' + esc(hoaDau(p.ten)) + '</b><span class="ell">' + esc(soVN(ly)) + '</span></span>' +
@@ -3176,7 +3180,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     })();
     function dong(p) {
       var nghi = !dangLam(d, p);
-      var ld = lyDo(p);
+      var ld = lyDo(p) || (thieuCccd(d, p) ? 'Chưa có CCCD' : '');
       return '<button class="it" data-i="' + d.ds.indexOf(p) + '"><div style="min-width:0;flex:1"><div class="nm ell">' + esc(hoaDau(p.ten)) + (p.moi ? '<span class="tag moi">mới</span>' : '') + '</div>' +
         '<div class="sub ell">' + (ld ? '<span style="color:var(--warn)">' + esc(ld) + '</span>' + ' · ' : '') + esc([p.ma, p.sale && d.het ? tenSale(p.sale) : '', p.ca && p.ca !== caChung ? 'ca ' + String(p.ca).toLowerCase() : '', nghi && p.vt ? 'làm lần cuối ' + ngayDM(p.vt) : ''].filter(String).join(' · ')) + '</div></div>' +
         (p.con ? '<div class="amt num' + (p.con < 0 ? ' c-cam' : '') + '">' + vnd(p.con) + (p.con < 0 ? '<small>nhận trước</small>' : '') + '</div>' : '') + '</button>';
@@ -3359,10 +3363,12 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       '<div class="sec" style="margin:6px 4px -6px">Thông tin</div><div class="card"><div class="kv">' +
       [['Ngày sinh', p.ns], ['Giới tính', inHoaThuong(p.gt)], ['CCCD', p.cccd], ['Ngày vào làm', p.nvao], ['Ca', p.ca], ['SĐT', p.sdt], ['Địa chỉ', inHoaThuong(p.dc)], cu ? ['Làm lần cuối', p.vt ? ngayDM(p.vt) + '/' + String(p.vt).slice(0, 4) : ''] : ['Tình trạng', /^LÀM$/i.test(p.ghi) ? 'Đang làm' : /^NGHỈ$/i.test(p.ghi) ? 'Đã nghỉ' : ''], ['Ghi chú', /^(LÀM|NGHỈ)$/i.test(p.ghi) ? '' : p.ghi]]
         .filter(function (x) { return x[1]; }).map(function (x) { return '<span>' + x[0] + '</span><b>' + esc(x[1]) + '</b>'; }).join('') + '</div>' +
+      (thieuCccd(S.data[S.cty], p) ? '<button class="btn" id="hsBsCc" style="margin-top:12px">🪪 Bổ sung CCCD</button>' : '') +
       '</div></main>';
     S.lui = function () { S.hs = null; if (S.hsVe === 'tq') { S.hsVe = null; moTab('tq'); return; } veDs(); }; S.luiNode = $app.querySelector('.top');   // b225: nút ‹ và vuốt mép trái; 11/12: mở từ Việc cần xử lý thì ‹ về Tổng quan
     document.getElementById('bk').onclick = luiMan;
     ganTimHs();
+    var bBsCc = document.getElementById('hsBsCc'); if (bBsCc) bBsCc.onclick = function () { ccBsMo(p); };
     var bNay = document.getElementById('hsNay'); if (bNay) bNay.onclick = function () { moHs(nay); };
     if (!cu) veHsCho();
     if (!p.r) return;
@@ -14395,6 +14401,74 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       }, function (e) { tt.textContent = 'Không đọc được ảnh: ' + e.message; });
     });
   }
+  // ---- PB298 / b367 (15/12/2026, anh Mạnh): "Bổ sung CCCD" cho người BEST đã lên bảng công mà chưa có số CCCD. Chọn người trong kho CCCD, hoặc đưa ảnh CCCD ngoài kho (máy đọc số rồi lưu vào kho) ----
+  function ccBsMo(p) {
+    var d = S.data[S.cty], mask = String(p.cccd || '').replace(/\s/g, ''), mk = /^(\d{6})[*xX]{2}(\d{4})$/.exec(mask);
+    var sh = moSheet('<h3>Bổ sung CCCD</h3><div class="meta">' + esc(hoaDau(p.ten)) + (p.ma ? ' · ' + esc(p.ma) : '') + (mk ? ' · số trên file vân tay: ' + esc(mask) : '') + '</div>' +
+      '<div class="sec" style="margin:12px 0 4px">Người trong kho CCCD</div><div id="bsGy" class="meta">Đang tìm theo họ tên…</div>' +
+      '<input class="search" id="bsQ" type="search" placeholder="Tìm khác: tên, năm sinh, 4 số cuối" autocomplete="off" style="margin-top:8px"><div id="bsKq" style="max-height:30vh;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>' +
+      '<div class="sec" style="margin:12px 0 4px">Hoặc ảnh CCCD ngoài kho</div><button class="btn ghost" id="bsAnh">Chụp / chọn ảnh CCCD</button><div class="meta cau" id="bsTt" style="margin-top:6px"></div>' +
+      '<input type="hidden" id="bsTen"><input type="hidden" id="bsCc">' +
+      '<div id="bsXn" hidden style="margin-top:10px"></div><div class="meta" id="bsM" style="color:var(--bad);margin-top:6px"></div>' +
+      '<button class="btn lk" id="bsHuy" style="margin-top:8px">Đóng</button>');
+    var x = { ns: '', nsSo: '', anh: null }, chon = null, dsGy = [];
+    function hopMask(y) { return !mk || (y.so.slice(0, 6) === mk[1] && y.so.slice(8) === mk[2]); }
+    function dongKho(y, i) { return '<button class="it" data-k="' + i + '" data-nso="' + esc(y.so) + '"><div style="flex:1;min-width:0;text-align:left"><div class="nm">' + esc(hoaDau(y.ten)) + '</div><div class="sub">' + esc((ckNgay(y.ngs) ? 'sinh ' + ckNgay(y.ngs) : 'sinh năm ' + y.nam) + ' · ' + y.gioi + ' · số ' + y.so.slice(0, 3) + '…' + y.so.slice(-4)) + '</div></div></button>'; }
+    function ganChon(y, nguon) {
+      chon = { so: y.so, ngs: y.ngs || '', ten: y.ten, nguon: nguon };
+      var khac = kd(y.ten) !== kd(p.ten);
+      sh.querySelector('#bsXn').hidden = false;
+      sh.querySelector('#bsXn').innerHTML = '<div class="note' + (khac ? ' warn' : '') + '">Gắn số CCCD <b>' + esc(y.so) + '</b> (' + esc(hoaDau(y.ten)) + (ckNgay(y.ngs) ? ', sinh ' + ckNgay(y.ngs) : '') + ') cho <b>' + esc(hoaDau(p.ten)) + '</b>?' + (khac ? '<br>Tên trên thẻ khác tên trong danh sách. Kiểm tra kỹ trước khi lưu.' : '') + '</div><button class="btn" id="bsLuu">Đúng người này, lưu</button>';
+      sh.querySelector('#bsLuu').onclick = luu;
+      try { sh.querySelector('#bsXn').scrollIntoView({ block: 'nearest' }); } catch (e) { }
+    }
+    function veKq(ds, el, trong) {
+      el.innerHTML = ds.length ? ds.map(dongKho).join('') : '<div class="meta">' + trong + '</div>';
+      el.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { var y = ds[Number(b.getAttribute('data-k'))]; if (y) ganChon(y, 'kho'); }; });
+      dbAnhNho(ds.slice(0, 12));
+    }
+    function goiY() {
+      var el = sh.querySelector('#bsGy'); if (!CCS.db || !CCS.db.ds.length) { el.textContent = 'Đang tải kho CCCD…'; return; }
+      var loai = 0, ds = dbLoc(p.ten, '').filter(function (y) { if (hopMask(y)) return true; loai++; return false; });
+      if (!ds.length) { var t = hoaDau(p.ten).split(/\s+/); if (t.length > 2) ds = dbLoc(t.slice(-2).join(' '), '').filter(hopMask); }
+      dsGy = ds.slice(0, 6);
+      veKq(dsGy, el, 'Kho chưa có ai trùng tên' + (mk ? ' và khớp số bị che' : '') + '. Tìm bằng ô bên dưới, hoặc đưa ảnh CCCD.');
+      if (loai) el.insertAdjacentHTML('beforeend', '<div class="meta cau" style="margin-top:4px">Đã loại ' + loai + ' người trùng tên nhưng không khớp số bị che trên file vân tay.</div>');
+      if (dsGy.length === 1 && hopMask(dsGy[0]) && mk) ganChon(dsGy[0], 'kho');
+    }
+    dbNap(goiY); goiY();
+    sh.querySelector('#bsQ').oninput = function () {
+      var q = this.value.trim(), el = sh.querySelector('#bsKq');
+      if (!q) { el.innerHTML = ''; return; }
+      veKq(dbLoc(q, '').filter(hopMask).slice(0, 8), el, 'Không thấy trong kho.');
+    };
+    sh.querySelector('#bsHuy').onclick = function () { sh.remove(); };
+    sh.querySelector('#bsAnh').onclick = function () {
+      var fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.multiple = true;
+      fi.onchange = function () {
+        if (!(fi.files && fi.files.length)) return;
+        cqDocAnh([].slice.call(fi.files, 0, 4), x, sh, function () {
+          var so = sh.querySelector('#bsCc').value.replace(/\D/g, ''), ten = sh.querySelector('#bsTen').value;
+          if (!/^\d{12}$/.test(so)) return;
+          if (mk && !(so.slice(0, 6) === mk[1] && so.slice(8) === mk[2])) { sh.querySelector('#bsM').textContent = 'Số đọc từ ảnh (' + so + ') không khớp số bị che trên file vân tay (' + mask + '). Đúng người chưa? Chụp lại hoặc chọn người khác.'; return; }
+          sh.querySelector('#bsM').textContent = '';
+          ganChon({ so: so, ten: ten || p.ten, ngs: x.ns ? x.ns.replace(/\D/g, '') : '' }, 'ảnh mới');
+        }, { ten: 'bsTen', cc: 'bsCc', tt: 'bsTt' });
+      };
+      fi.click();
+    };
+    function luu() {
+      if (!chon) return;
+      var b = sh.querySelector('#bsLuu'), m = sh.querySelector('#bsM'); b.disabled = true; b.textContent = 'Đang lưu…'; m.textContent = '';
+      apiT({ v: 'cccdBoSung', cty: S.cty, ten: p.ten, ma: p.ma, r: p.r, so: chon.so, ngs: chon.ngs, nguon: chon.nguon, lang: 1 }).then(function (o) {
+        if (!o || o.loi) { b.disabled = false; b.textContent = 'Đúng người này, lưu'; m.textContent = (o && o.loi) || 'Không lưu được.'; return; }
+        if (chon.nguon === 'ảnh mới' && x.anh && x.anh.so === chon.so) {   // ảnh 2 mặt đạt chuẩn -> kho CCCD (kho đã có số này thì máy chủ giữ ảnh cũ)
+          try { var a = ccJpgTu(CC.ghep(x.anh.truoc, x.anh.sau, CCS.chinh)); apiT({ v: 'cccdLuu', anh: a, so: x.anh.so, ten: String(p.ten || '').toUpperCase(), ngs: x.anh.ns || '', nguon: 'bổ sung CCCD BEST', lang: 1 }).then(function () { }, function () { }); } catch (e) { }
+        }
+        sh.remove(); toast('Đã bổ sung CCCD cho ' + hoaDau(p.ten) + '.'); try { luiMan(); } catch (eL) { } taiDs(true);
+      }, function (e) { b.disabled = false; b.textContent = 'Đúng người này, lưu'; m.textContent = e.message; });
+    }
+  }
   function cqLuuKho(x, ten) {   // ảnh 2 mặt đạt chuẩn -> kho CCCD (kho đã có số này thì máy chủ giữ ảnh cũ)
     try {
       var a = ccJpgTu(CC.ghep(x.anh.truoc, x.anh.sau, CCS.chinh));
@@ -16671,13 +16745,20 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       }, function (e) { delete BX.anhDang[k]; bxVeSh(); toastLoi(e.message); });
     };
   }
-  function bxXuat(viec) {
+  function bxXuat(viec, boQua) {   // boQua: chủ chọn "Vẫn xuất" khi còn người thiếu CCCD (PB298)
     if (BX.xuatDang) return;
     if (viec === 'BEST' && bxDangTai()) { BX.choXuat = 1; bxVeSh(); toast('Chờ ảnh tải xong, máy tự xuất file.'); return; }
     BX.xuatDang = viec; bxVeSh(); bxDtVe();
     var batDau = Date.now();
-    apiT({ v: 'bxXuat', cty: 'BEST', viec: viec, lang: 1 }).then(function (o) {
+    apiT({ v: 'bxXuat', cty: 'BEST', viec: viec, boQua: boQua ? 1 : 0, lang: 1 }).then(function (o) {
       BX.xuatDang = '';
+      if (o && o.thieuCccd) {   // PB298: còn người đi làm chưa có CCCD -> không xuất, chủ được bấm "Vẫn xuất"
+        bxVeSh(); bxDtVe();
+        var shT = moSheet('<h3>Chưa xuất được file</h3><div class="meta v7nt">' + yDong(String(o.loi || '').split('\n').map(esc)) + '</div><div class="grp" style="margin:8px 0">' + o.thieuCccd.map(function (t) { return '<div class="it"><div class="nm">' + esc(hoaDau(t)) + '</div></div>'; }).join('') + (o.nThieu > o.thieuCccd.length ? '<div class="meta">và ' + (o.nThieu - o.thieuCccd.length) + ' người nữa</div>' : '') + '</div>' + (o.chuQuaDuoc ? '<button class="btn ghost" id="bxQua">Vẫn xuất (chủ)</button>' : '') + '<button class="btn" id="bxLoiOk">Đã hiểu</button>');
+        shT.querySelector('#bxLoiOk').onclick = function () { shT.remove(); };
+        var bQ = shT.querySelector('#bxQua'); if (bQ) bQ.onclick = function () { shT.remove(); bxXuat(viec, 1); };
+        return;
+      }
       if (!o || o.loi) { bxVeSh(); bxDtVe(); var sh = moSheet('<h3>Chưa xuất được file</h3><div class="meta v7nt">' + yDong(String((o && o.loi) || 'Lỗi không rõ.').split('\n').map(esc)) + '</div><button class="btn" id="bxLoiOk">Đã hiểu</button>'); sh.querySelector('#bxLoiOk').onclick = function () { sh.remove(); }; return; }
       BX.tt = BX.tt || {}; if (viec === 'DT') BX.tt.kqDt = o.kq; else { BX.tt.kq = o.kq; BX.xuatPhien = o.kq.id; BX.doiLuc = 0; }
       bxFileSan(viec); bxVe(); bxVeSh(); bxDtVe();
