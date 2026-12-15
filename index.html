@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 367, luc: "15/12 10:55" };</script>
+<script>window.PB = { so: 368, luc: "15/12 12:15" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -3344,6 +3344,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       (sdt ? '<a class="icb" href="tel:' + sdt + '" aria-label="Gọi điện">' + ICON.goi + '</a><a class="icb" href="https://zalo.me/' + sdt + '" target="_blank" aria-label="Nhắn Zalo">' + ICON.zalo + '</a>' : '') + '</div></div>' +
       '<div id="hsTim" class="hidden"><input class="search" id="hsQ" type="search" placeholder="Xem người khác: tên, mã NV hoặc SĐT…" autocomplete="off"><div id="hsKq" style="margin-top:8px;max-height:45vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:20px"></div></div>' +
       '<h2 style="margin-top:4px;font-size:24px">' + esc(hoaDau(p.ten)) + '</h2><small>' + esc([p.ma, S.cty, p.sale ? tenSale(p.sale) : '', cu ? 'tháng ' + String(p.thang).replace(/^T/, '') : ''].filter(String).join(' · ')) + '</small>' +
+      (thieuCccd(S.data[S.cty], p) ? '<div style="margin:10px 0 4px"><div class="meta" style="color:var(--bad);font-weight:600;margin-bottom:6px">Người này chưa có CCCD đủ 12 số.</div><button class="btn" id="hsBsCc" style="width:100%;background:var(--bad);color:#fff">🪪 Bổ sung CCCD</button></div>' : '') +
       (p.r && !cu && S.toi && S.toi.vai === 'chu' ? '<div id="hsChRow"></div>' : '') +
       (S.cn && S.cn.cty === S.cty ? S.cn.ds.filter(function (x) { return x.ma && x.ma === p.ma; }).map(function (x) { return '<div class="meta"' + (String(x.tt).charAt(0) === '✔' ? '' : ' style="color:var(--warn)"') + '>' + (x.loai === 'Vào' ? 'Vào Tâm An' : 'Ra khỏi Tâm An') + ' từ ' + esc(ngayCN(x.ngay)) + '</div>'; }).join('') : '') + '</div>' +
       '<main>' + (cu ? heroCu(p, nay) : !p.r && !p.con && !p.ung && !p.tra ? '<div class="card hero"><div class="meta">Tình trạng</div><div style="font-size:20px;font-weight:700;margin:2px 0 4px">Chưa có bảng công</div><div class="meta cau">Lần cập nhật chấm công tới sẽ có bảng công và phiếu lương.</div></div>' : '<div class="card hero"><div class="meta">Còn phải trả' + ((p.ky || (S.data[S.cty] || {}).ky) ? ' · kỳ ' + esc(String(p.ky || S.data[S.cty].ky).replace(/\/\d{4}/g, '')) : '') + '</div><div class="row" style="align-items:baseline;flex-wrap:wrap;gap:10px"><span class="big num" style="color:' + (p.con < 0 ? 'var(--bad)' : p.con > 0 ? 'inherit' : 'var(--good)') + '">' + vnd(p.con) + '</span>' +
@@ -3363,7 +3364,6 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       '<div class="sec" style="margin:6px 4px -6px">Thông tin</div><div class="card"><div class="kv">' +
       [['Ngày sinh', p.ns], ['Giới tính', inHoaThuong(p.gt)], ['CCCD', p.cccd], ['Ngày vào làm', p.nvao], ['Ca', p.ca], ['SĐT', p.sdt], ['Địa chỉ', inHoaThuong(p.dc)], cu ? ['Làm lần cuối', p.vt ? ngayDM(p.vt) + '/' + String(p.vt).slice(0, 4) : ''] : ['Tình trạng', /^LÀM$/i.test(p.ghi) ? 'Đang làm' : /^NGHỈ$/i.test(p.ghi) ? 'Đã nghỉ' : ''], ['Ghi chú', /^(LÀM|NGHỈ)$/i.test(p.ghi) ? '' : p.ghi]]
         .filter(function (x) { return x[1]; }).map(function (x) { return '<span>' + x[0] + '</span><b>' + esc(x[1]) + '</b>'; }).join('') + '</div>' +
-      (thieuCccd(S.data[S.cty], p) ? '<button class="btn" id="hsBsCc" style="margin-top:12px">🪪 Bổ sung CCCD</button>' : '') +
       '</div></main>';
     S.lui = function () { S.hs = null; if (S.hsVe === 'tq') { S.hsVe = null; moTab('tq'); return; } veDs(); }; S.luiNode = $app.querySelector('.top');   // b225: nút ‹ và vuốt mép trái; 11/12: mở từ Việc cần xử lý thì ‹ về Tổng quan
     document.getElementById('bk').onclick = luiMan;
