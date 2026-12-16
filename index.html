@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 374, luc: "16/12 12:56" };</script>
+<script>window.PB = { so: 375, luc: "16/12 13:12" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -2314,6 +2314,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       (window.PB ? '<button id="tdPb"><span>Phiên bản ' + PB.so + '<small id="tdPbTt">Ra lúc ' + esc(PB.luc) + ' · đang kiểm tra…</small></span><span class="v" id="tdPbV"></span></button><button id="tdMoi"><span>Có gì mới</span><span class="ch" style="margin-left:auto">›</span></button>' : '') + '</div>' +
       (laChu ? '<div class="sec" style="margin:8px 4px -6px">Quản trị</div><div class="set"><button id="tdNv"><span>Quản lý nhân viên</span><span class="ch" style="margin-left:auto">›</span></button>' +
         '<button id="tdXn"><span>Xem app như nhân viên<small>Thấy đúng màn hình của từng người, chỉ xem</small></span><span class="ch" style="margin-left:auto">›</span></button>' +
+        '<button id="tdBB"><span>Xem thử hộp nhắc sale<small>Hộp sale thấy khi chậm cập nhật, chỉ anh thấy nút này</small></span><span class="ch" style="margin-left:auto">›</span></button>' +
         '<button id="tdDo"><span>Tốc độ app<small>Việc nào chậm, chậm bao lâu</small></span><span class="ch" style="margin-left:auto">›</span></button>' +
         '<button id="tdVi"><span>Khoá đọc ảnh CCCD<small id="tdViTt">Đang kiểm tra…</small></span><span class="ch" style="margin-left:auto">›</span></button>' +
         '<div id="eVi" class="hidden" style="padding:0 16px 12px"><div class="meta" style="margin-bottom:8px">Dán khoá Cloud Vision (bắt đầu bằng AIza…). Khoá chỉ lưu trên máy chủ, không gửi xuống điện thoại của nhân viên.</div><div class="row"><input class="inp" id="tVi" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false" style="font-size:16px;padding:11px 14px"><button class="btn sm" id="tViOk">Lưu</button></div><button class="btn lk" id="tViXoa" style="padding-left:0">Bỏ khoá, quay về đọc bằng Drive</button></div>' +
@@ -2338,6 +2339,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (laChu) {
       document.getElementById('tdNv').onclick = function () { sh.remove(); moQLNV(); };
       document.getElementById('tdXn').onclick = function () { sh.remove(); moXemNhu(); };
+      document.getElementById('tdBB').onclick = function () { sh.remove(); bbXem(); };   // b375: chuyển từ thẻ tổng trang TREND vào đây
       document.getElementById('tdDo').onclick = function () { sh.remove(); moTocDo(0); };
       var viTt = document.getElementById('tdViTt');
       function viHien(o) { viTt.textContent = o.loi ? o.loi : o.co ? (o.dem >= o.toiDa ? 'Đã dùng hết ' + o.toiDa + ' lượt đọc nhanh tháng này. Đang đọc chậm qua Drive.' : 'Đọc nhanh · đã dùng ' + o.dem + '/' + o.toiDa + ' lượt tháng này') : 'Chưa có khoá. Đang đọc chậm qua Drive.'; }
@@ -9810,6 +9812,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 375, ds: [{ i: '📞', t: 'Bớt thông báo Trend thừa', m: 'Chỉ báo Trend chưa chấm công khi người đó đã làm từ 7 ngày. Nút Xem thử hộp nhắc sale chuyển vào menu Tài khoản.' }] },
     { so: 374, ds: [{ i: '📋', t: 'Trang TREND xếp lại theo việc hằng ngày', m: 'Người chưa ghi kết quả, phỏng vấn hôm nay và người chờ nhận việc hiện ngay đầu trang. Chính sách tuyển chỉ nổi lên khi có chính sách mới.' }] },
     { so: 373, ds: [{ i: '📝', t: 'Gọn lý do ghi kết quả', m: 'Ghi kết quả phỏng vấn TREND, CHUNQIU: chọn Không nhận việc chỉ còn 2 lựa chọn, Tạm nghỉ không còn hỏi lý do.' }] },
     { so: 372, ds: [{ i: '📝', t: 'Gọn lý do không đến', m: 'Không đến phỏng vấn và Chưa đi làm chỉ còn 2 lựa chọn, người nghỉ hẳn ghi là Tự ý thôi việc.' }] },
@@ -13825,9 +13828,9 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       (dem.tamNghi ? '<div class="meta cau" style="margin-top:6px">Trong đó ' + dem.tamNghi + ' người đang tạm nghỉ.</div>' : '') +
       (d.het ? '' : '<div class="meta cau" style="margin-top:6px">Danh sách bên dưới chỉ gồm những người bạn tuyển.</div>');
     var bc = d.bc, coBc = cqQuanLy() && ma === 'TREND';
+    if (bc && bc.thieu) bc = Object.assign({}, bc, { thieu: tbcThieu7(bc.thieu) });   // b375: Trend chỉ thanh toán người đủ 7 ngày công, dưới 7 ngày không báo thiếu
     if (coBc) h += bc && bc.ky ? '<button class="cq2Bc" id="cq2Bc"><span class="cq2Ic">✓</span><span class="cq2T"><b class="cau">Bảng công ' + esc(cqKy(bc.ky)) + ' đã cập nhật</b><small class="cau">' + bc.n + ' người · ' + tbcG(bc.gio) + (bc.tien ? ' · lãi ' + vnd0(bc.tien.lai) + ' đ' : '') + '</small></span><i class="cq2Ch">›</i></button>' :
       '<button class="cq2Bc" id="cq2Bc"><span class="cq2Ic mo">＋</span><span class="cq2T"><b class="cau">Chưa có bảng công Trend</b><small class="cau">Bấm để chọn file Trend gửi cuối kỳ</small></span><i class="cq2Ch">›</i></button>';
-    if (S.toi && S.toi.vai === 'chu') h += '<button class="cq2Bc" id="cq2XemBB"><span class="cq2Ic mo">!</span><span class="cq2T"><b class="cau">Xem thử hộp nhắc sale</b><small class="cau">Chỉ anh thấy nút này. Hộp này hiện cho sale khi chậm cập nhật.</small></span><i class="cq2Ch">›</i></button>';   // b370
     h += '</div>';
     h += csMoiHtml(ma);   // b374: thẻ Chính sách tuyển mới (chỉ hiện khi sale chưa xem chính sách đang áp dụng)
     // việc cần làm (b340: lên ngay dưới thẻ tổng; b374: chỉ còn việc ngoài phỏng vấn)
@@ -13837,7 +13840,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (cgX.length <= 3) CQ.vNua = 0;
     toiNgay.forEach(function (p) { var qh = p.hen < hn; viec.push({ t: p.ten, s: (qh ? 'Hẹn nhận việc ' + cqDM(p.hen) + ', quá ngày chưa xác nhận' : 'Hẹn nhận việc hôm nay, chưa xác nhận') + ' · ' + cqTenNg(p.ng), n: 'Xác nhận', a: 'data-xn="' + p.r + '"', do: qh }); });
     if (b7.length) { var nTra = b7.filter(function (p) { return p.xn === 'Đủ 7 ngày'; }).length; viec.push({ t: 'Thưởng 7 ngày · ' + b7.length + ' người', s: [b7.length - nTra ? (b7.length - nTra) + ' người chờ ' + cqTC() + ' xác nhận' : '', nTra ? nTra + ' người chờ trả' : ''].filter(String).join(' · '), n: 'Xem', a: 'id="cq2B7"' }); }
-    if (coBc && bc && bc.thieu && bc.thieu.length) viec.push({ t: 'Trend chưa chấm công ' + bc.thieu.length + ' người', s: 'Đã làm từ 2 ngày trong ' + cqKy(bc.ky) + ', cần hỏi lại', n: 'Xem', a: 'id="cq2Thieu"' });
+    if (coBc && bc && bc.thieu && bc.thieu.length) viec.push({ t: 'Trend chưa chấm công ' + bc.thieu.length + ' người', s: 'Đã làm từ 7 ngày trong ' + cqKy(bc.ky) + ', cần hỏi lại', n: 'Xem', a: 'id="cq2Thieu"' });
     if (coBc) { var kyHet = cqKyVuaHet(hn); if (!bc || !bc.ky || bc.ky < kyHet) viec.push({ t: 'Chưa cập nhật bảng công ' + cqKy(kyHet), s: 'Trend gửi file cuối kỳ thì tải lên để tính lãi', n: 'Cập nhật', a: 'id="cq2BcMoi"' }); }
     if (viec.length) h += '<div class="cq2Viec"><div class="cq2VH">Việc cần làm · ' + viec.length + '</div>' + viec.map(function (v) {
       return '<button class="cq2VR" ' + v.a + '><i class="cq2Dot' + (v.do ? ' do' : '') + '"></i><span class="cq2T"><b class="cau">' + esc(v.t) + '</b><small class="cau">' + esc(v.s) + '</small></span><span class="cq2N">' + esc(v.n) + '</span></button>';
@@ -13908,7 +13911,6 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var mc = document.getElementById('cqMoCu'); if (mc) mc.onclick = function () { CQ.moCu = CQ.moCu ? 0 : 1; cqVe(); };
     var bb = document.getElementById('cq2Bc'); if (bb) bb.onclick = function () { if (bc && bc.ky) cq2XemBc(bc); else tbcMo(); };
     var bm = document.getElementById('cq2BcMoi'); if (bm) bm.onclick = tbcMo;
-    var xbb = document.getElementById('cq2XemBB'); if (xbb) xbb.onclick = bbXem;   // b370
     var b7n = document.getElementById('cq2B7'); if (b7n) b7n.onclick = function () { cq2Bay(d); };
     var thn = document.getElementById('cq2Thieu'); if (thn) thn.onclick = function () { cq2Thieu(bc); };
     var vnua = document.getElementById('cq2VNua'); if (vnua) vnua.onclick = function () { CQ.vNua = 1; cqVe(); };   // b371
@@ -14001,9 +14003,10 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       box.querySelector('#tbkXong').onclick = function () { TBK.sh.remove(); };
     }, function (er) { TBK.dang = 0; nut.disabled = false; nut.textContent = 'Thử lại'; toastLoi(er.message); });
   }
+  function tbcThieu7(ds) { return (ds || []).filter(function (p) { return Number(p.n) >= 7; }); }   // b375 (anh Mạnh 16/12): hợp đồng Trend – dưới 7 ngày công Trend không trả phí nên không cần hỏi lại
   function cq2Thieu(bc) {   // người đã làm từ 2 ngày mà Trend không chấm công – chép tin hỏi Trend
     var ds = bc.thieu || [], t = 'Chào chị, bên em thấy bảng công ' + cqKy(bc.ky) + ' chưa có các bạn sau, nhờ chị kiểm tra giúp em ạ:\n' + ds.map(function (p, i) { return (i + 1) + '. ' + p.ten + ' – làm ' + p.n + ' ngày trong kỳ'; }).join('\n') + '\nEm cảm ơn chị.';
-    var sh = moSheet('<h3 style="margin:0 40px 0 0">Trend chưa chấm công · ' + ds.length + ' người</h3><div class="meta cau">' + yDong(['Những người này đã làm từ 2 ngày trong ' + esc(cqKy(bc.ky)) + ' nhưng không có trong file Trend gửi.', 'Hỏi lại Trend. Trend gửi file bổ sung thì chọn Bổ sung thêm người.']) + '</div>' +
+    var sh = moSheet('<h3 style="margin:0 40px 0 0">Trend chưa chấm công · ' + ds.length + ' người</h3><div class="meta cau">' + yDong(['Những người này đã làm từ 7 ngày trong ' + esc(cqKy(bc.ky)) + ' nhưng không có trong file Trend gửi.', 'Hỏi lại Trend. Trend gửi file bổ sung thì chọn Bổ sung thêm người.']) + '</div>' +
       '<div class="cq2Ds" style="margin-top:12px">' + ds.map(function (p) { return '<div class="cq2R"><span class="cq2Av">' + esc(cqChuTat(p.ten)) + '</span><span class="cq2T"><b class="ten">' + esc(p.ten) + '</b><small class="cau">' + esc([cqTenNg(p.ng), p.tt === 'Đã nghỉ' && p.nghi ? 'nghỉ từ ' + cqDM(p.nghi) : ''].filter(String).join(' · ')) + '</small></span><span class="cq2P"><b class="num">' + p.n + '</b>ngày</span></div>'; }).join('') + '</div>' +
       '<button class="btn" id="cq2ThChep" style="margin-top:14px">Chép tin hỏi Trend</button><button class="btn ghost" id="cq2ThX">Đóng</button>');
     sh.querySelector('#cq2ThChep').onclick = function () { cqChep(t); };
@@ -14285,9 +14288,10 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
           return '<option value="' + p.r + '"' + (String(TBC.chon[x.i]) === String(p.r) ? ' selected' : '') + '>' + esc(p.ten + ' · ' + (p.ng ? cqTenNg(p.ng) : 'Chưa ghi người tuyển') + ' · nhận việc ' + tbcDm(p.nv)) + '</option>';
         }).join('') + '<option value="khong"' + (TBC.chon[x.i] === 'khong' ? ' selected' : '') + '>Không có trong danh sách, vẫn ghi giờ</option></select></div>';
     }).join('') + '</div>';
-    if (o.thieu.length) h += '<div class="ktk tbcKtk"><div class="ktk-h">📞 Trend chưa chấm công ' + o.thieu.length + ' người đã làm từ 2 ngày</div>' + o.thieu.map(function (p) {
+    o.thieu = tbcThieu7(o.thieu);   // b375
+    if (o.thieu.length) h += '<div class="ktk tbcKtk"><div class="ktk-h">📞 Trend chưa chấm công ' + o.thieu.length + ' người đã làm từ 7 ngày</div>' + o.thieu.map(function (p) {
       return '<div class="ktr tbcTh"><span class="ktr-t"><b class="ten">' + esc(p.ten) + '</b><span class="cau">' + esc('Làm ' + p.n + ' ngày trong kỳ · ' + cqTenNg(p.ng) + (p.tt === 'Đã nghỉ' && p.nghi ? ' · nghỉ\u00a0từ\u00a0' + tbcDm(p.nghi) : '')) + '</span></span></div>';
-    }).join('') + '<div class="meta cau" style="padding:8px 2px 2px">' + yDong(['Người làm từ 2 ngày vẫn được Trend thanh toán.', 'Hỏi lại Trend. Trend gửi file bổ sung thì chọn Bổ sung thêm người.']) + '</div></div>';
+    }).join('') + '<div class="meta cau" style="padding:8px 2px 2px">' + yDong(['Người làm dưới 7 ngày công Trend không thanh toán, nên không báo ở đây.', 'Hỏi lại Trend. Trend gửi file bổ sung thì chọn Bổ sung thêm người.']) + '</div></div>';
     if (o.canh.length) h += '<div class="note warn cau">' + o.canh.map(esc).join('<br>') + '</div>';
     // tiền kỳ này
     var dongT = function (a, b, phu, cls) { return '<div class="tbcR"><span class="cau">' + a + (phu ? '<small>' + phu + '</small>' : '') + '</span><span class="tien num ' + (cls || '') + '">' + b + '</span></div>'; };
