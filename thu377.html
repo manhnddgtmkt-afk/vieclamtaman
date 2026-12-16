@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 377, luc: "16/12 17:05" };</script>
+<script>window.PB = { so: 377, luc: "16/12 17:22" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -12372,7 +12372,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var o = TCT.can; if (!o) return '<div class="sk" style="height:112px"></div>';
     if (o.loi) return '<div class="meta cau">' + esc(o.loi) + '</div>';
     var dong = function (k, n, t, m, mau) { return '<button class="tcs-c" data-k="' + k + '"><span class="so ' + mau + '">' + n + '</span><span class="t"><b>' + t + '</b><small>' + m + '</small></span><i aria-hidden="true">›</i></button>'; };
-    return (o.lech.length || o.chuaKy.length ? '<div class="tcs-k">' + (o.lech.length ? dong('lech', o.lech.length, 'Đã ký nhưng chưa cộng được giờ', 'Ngày hoặc ca trên tờ lệch với bảng công.', 'bad') : '') + (o.chuaKy.length ? dong('chuaky', o.chuaKy.length, 'Có tên nhưng chưa ký', 'Trong 10 ngày gần đây, hôm đó có đi làm.', 'mo') : '') + '</div>' : '<div class="note ok cau">Không có trường hợp nào cần kiểm tra.</div>') + tctBuHtml(o.conLai);
+    return (o.lech.length || o.chuaKy.length ? '<div class="tcs-k">' + (o.lech.length ? dong('lech', o.lech.length, 'Đã ký nhưng chưa cộng được giờ', 'Bảng công chưa có giờ hoặc lệch ngày, ca.', 'bad') : '') + (o.chuaKy.length ? dong('chuaky', o.chuaKy.length, 'Có tên nhưng chưa ký', 'Trong 10 ngày gần đây, hôm đó có đi làm.', 'mo') : '') + '</div>' : '<div class="note ok cau">Không có trường hợp nào cần kiểm tra.</div>') + tctBuHtml(o.conLai);
   }
   function tctBuHtml(n) { return n ? '<div class="meta cau">' + yDong(['Máy đang đọc bù ảnh đơn cũ vào ban đêm' + (n > 1 ? ', còn ' + n + ' ảnh.' : '.'), 'Một số tờ cũ có thể chưa tìm thấy.']) + '</div>' : ''; }
   function tctCanGan(el) { el.querySelectorAll('.tcs-c').forEach(function (b) { b.onclick = function () { tctDi(b.getAttribute('data-k')); tctVe(); }; }); }
@@ -12390,7 +12390,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var dau = function (t, m) { return '<button class="tcs-lui" id="tcsLui">‹ Quay lại</button><h3>' + t + '</h3>' + (m ? '<div class="meta cau">' + m + '</div>' : ''); };
     if (TCT.man === 'lech' || TCT.man === 'chuaky') {
       var L = TCT.man === 'lech', ds = ((TCT.can || {})[L ? 'lech' : 'chuaKy']) || [], ngay = null;
-      nd.innerHTML = dau(L ? 'Đã ký nhưng chưa cộng được giờ' : 'Có tên nhưng chưa ký', yDong(L ? ['Ngày hoặc ca trên tờ lệch với bảng công nên máy không tự cộng.', 'Chọn từng người để xem tờ và điều chỉnh.'] : ['Những người này có tên trên tờ, hôm đó có đi làm nhưng ô Ký tên để trống.', 'Có thể không làm tăng ca hoặc quên ký.'])) +
+      nd.innerHTML = dau(L ? 'Đã ký nhưng chưa cộng được giờ' : 'Có tên nhưng chưa ký', yDong(L ? ['Bảng công chưa có giờ, hoặc lệch ngày, ca so với tờ.', 'Chọn từng người để xem tờ và xử lý.'] : ['Những người này có tên trên tờ, hôm đó có đi làm nhưng ô Ký tên để trống.', 'Có thể không làm tăng ca hoặc quên ký.'])) +
         (ds.length ? '<div class="bca-ds">' + ds.map(function (x, i) {
           var s = ''; if (x.s !== ngay) { ngay = x.s; s = '<div class="bca-sec">Ngày ' + tctNgay(x.s) + ' · ' + ds.filter(function (y) { return y.s === x.s; }).length + ' người</div>'; }
           return s + '<div class="bca-r tcs-n" role="button" data-ma="' + esc(x.ma) + '"><div class="bca-l1"><span class="ten">' + esc(hoaDau(x.ten)) + '</span><i class="v7ch" aria-hidden="true">›</i></div><div class="bca-l2"><span class="ten">' + esc('Mã ' + x.ma + ' · ' + (x.chu.replace(/^\d{2}\/\d{2} · /, '') || tctCa(x.dem))) + '</span></div>' + (x.ly ? '<div class="bca-l3 cau">' + esc(x.ly) + '</div>' : '') + '</div>';
@@ -12441,18 +12441,19 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     return h + tctBuHtml(o.conLai);
   }
   function tctToHtml(x, p) {
-    var i = p.to.indexOf(x), t = x.tt || {}, nut = x.khop !== 'ma' ? '' : t.loai === 'cho' ? 'Điều chỉnh ngày, ca' : t.loai === 'chua' ? (x.lech ? 'Điều chỉnh ngày, ca' : 'Duyệt cộng giờ') : t.loai === 'cong' ? 'Điều chỉnh' : t.loai === 'khongKy' ? 'Xác nhận đã ký' : '';
+    var i = p.to.indexOf(x), t = x.tt || {}, nut = x.khop !== 'ma' ? '' : t.loai === 'cho' ? 'Điều chỉnh ngày, ca' : t.loai === 'chua' ? (x.lech ? 'Điều chỉnh ngày, ca' : 'Duyệt cộng giờ') : t.loai === 'cong' ? 'Điều chỉnh' : t.loai === 'khongKy' ? 'Xác nhận đã ký' : t.loai === 'khongNgay' && x.ky ? 'Duyệt cộng giờ' : '';
     if (t.loai === 'cho' && !x.lech && !/^Vượt/.test(t.chu)) nut = '';   // vân tay chưa về: máy tự cộng khi có giờ
-    if (!(x.gio > 0) || !x.s) nut = '';
+    if (!(x.gio > 0) || (x.lech && x.lech.cho && t.loai !== 'cong')) nut = '';   // công lẻ / thiếu giờ: xử lý ở bảng công, máy tự cộng sau
     var ds = [];
     if (t.loai === 'cong') ds.push('<span class="tcs-ok">✓ ' + esc(t.chu) + '</span>'); else if (t.loai === 'cho' && !x.lech && !/^Vượt/.test(t.chu)) ds.push('Đã duyệt, chờ vân tay. Có giờ công máy tự cộng.'); else if (t.chu) ds.push(esc(t.chu));
     if (x.khop !== 'ma') ds.push('Mã trên tờ: ' + esc(x.maDon || 'trống') + '. Tên trên tờ: ' + esc(hoaDau(x.tenDon)) + '.');
     if (x.tenLa) ds.push('Tên trên tờ: ' + esc(hoaDau(x.tenDon)) + '.');
     if (!(x.gio > 0)) ds.push('Máy chưa đọc được số giờ trên tờ này.');
+    if (x.ng === 'luot') ds.push('Ngày in bị khuất, máy lấy theo các tờ tải lên cùng lượt. Xem ảnh để kiểm tra.');
     if (x.ng === 'ky') ds.push('Ngày in bị khuất, máy lấy ngày ở khung ký duyệt.');
     return '<div class="bca-r tcs-to"><div class="bca-l1"><span class="ten">' + (x.s ? 'Ngày ' + tctNgay(x.s) : 'Chưa rõ ngày') + ' · STT ' + (x.stt || '?') + '</span>' + tctKyPill(x.ky) + '</div>' +
       '<div class="bca-l2"><span class="ten">' + esc([tctTd(x.td, x.tr), x.tu && x.den ? x.tu + ' – ' + x.den : ''].filter(Boolean).join(' · ') || tctCa(x.dem)) + '</span></div>' +
-      (ds.length ? '<div class="tcs-tt cau">' + yDong(ds) + '</div>' : '') + (x.lech ? '<div class="note warn cau">' + yDong([esc(x.lech.chu)].concat(x.lech.goi.length ? ['Có thể là ' + esc(x.lech.goi.map(function (g) { return 'ngày ' + tctNgay(g.s) + ' ' + tctCa(g.dem); }).join(' hoặc ')) + '.'] : ['Các ngày gần đó cũng không có giờ công. Hỏi lại lao động hoặc HOJEONG.'])) + '</div>' : '') +
+      (ds.length ? '<div class="tcs-tt cau">' + yDong(ds) + '</div>' : '') + (x.lech ? '<div class="note warn cau">' + yDong([esc(x.lech.chu)].concat(x.lech.cho ? ['Khi bảng công có giờ ngày này, máy tự cộng.'] : x.lech.goi.length ? ['Có thể là ' + esc(x.lech.goi.map(function (g) { return 'ngày ' + tctNgay(g.s) + ' ' + tctCa(g.dem); }).join(' hoặc ')) + '.'] : ['Các ngày gần đó cũng không có giờ công. Hỏi lại lao động hoặc HOJEONG.'])) + '</div>' : '') +
       '<div class="tcs-act">' + (x.id ? '<button class="btn ghost sm" data-v="xem" data-i="' + i + '">Xem trên ảnh</button>' : '') + (nut ? '<button class="btn ' + (t.loai === 'cong' ? 'ghost ' : '') + 'sm" data-v="dc" data-i="' + i + '">' + nut + '</button>' : '') + '</div></div>';
   }
   function tctXemTo(x, ten, ma, nut) {   // mở ảnh tờ đơn, tô đỏ đúng dòng của người đang tìm
@@ -12467,12 +12468,12 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function tctDcVe(nd, dau) {   // chọn ngày / ca đúng rồi cộng giờ
     var D = TCT.dc, p = D.p, x = D.x, t = x.tt || {}, cu = t.s ? { s: t.s, dem: t.dem } : null, daCong = t.loai === 'cong';
     var khoa = function (n) { return n.s + '|' + (n.dem ? 1 : 0); }, cung = function (n) { return daCong && cu && n.s === cu.s && !!n.dem === !!cu.dem; };
-    var ds = p.ngay.filter(function (n) { return !n.da && !cung(n); }).sort(function (a, b) { return Math.abs(a.s - x.s) - Math.abs(b.s - x.s) || (a.dem === x.dem ? 0 : 1) - (b.dem === x.dem ? 0 : 1) || a.s - b.s; });
+    var ds = p.ngay.filter(function (n) { return !n.da && !cung(n); }).sort(function (a, b) { if (!x.s) return b.s - a.s || a.dem - b.dem; return Math.abs(a.s - x.s) - Math.abs(b.s - x.s) || (a.dem === x.dem ? 0 : 1) - (b.dem === x.dem ? 0 : 1) || a.s - b.s; });
     if (D.chon === null) { var g0 = x.lech ? x.lech.goi[0] : daCong ? null : { s: x.s, dem: x.dem }; D.chon = g0 && ds.some(function (n) { return khoa(n) === khoa(g0); }) ? khoa(g0) : ''; }
     var n = ds.filter(function (y) { return khoa(y) === D.chon; })[0], can = !x.ky, sau = n ? Math.round((n.tc + x.gio) * 100) / 100 : 0;
     var chip = function (y) { return '<button data-k="' + khoa(y) + '"' + (khoa(y) === D.chon ? ' class="on"' : '') + '>' + tctNgay(y.s) + ' ' + tctCa(y.dem) + '</button>'; };
     nd.innerHTML = dau(x.lech || daCong ? 'Điều chỉnh ngày, ca' : 'Duyệt cộng giờ', '') +
-      '<div class="tcs-ng"><b>' + esc(hoaDau(p.ten)) + '</b><span>' + esc('Mã ' + p.ma + ' · Tờ ngày ' + tctNgay(x.s) + ' · STT ' + (x.stt || '?')) + '</span></div>' +
+      '<div class="tcs-ng"><b>' + esc(hoaDau(p.ten)) + '</b><span>' + esc('Mã ' + p.ma + (x.s ? ' · Tờ ngày ' + tctNgay(x.s) : ' · Tờ chưa rõ ngày') + ' · STT ' + (x.stt || '?')) + '</span></div>' +
       (x.lech ? '<div class="note warn cau">' + esc(x.lech.chu) + '</div>' : '') +
       (x.id ? '<button class="btn ghost" id="tcsXem">Xem trên ảnh</button>' : '') +
       '<div class="bca-sec">Ngày, ca thực tế làm tăng ca</div>' +
