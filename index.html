@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 369, luc: "16/12 11:19" };</script>
+<script>window.PB = { so: 370, luc: "16/12 11:50" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -509,7 +509,7 @@ details.mc>summary b{font-size:16px}
 .bmoi h3{margin:0;font-size:19px}.bmoi .bmi{font-size:36px;line-height:1;color:var(--blue)}
 .bbHop>div{max-width:380px!important;text-align:left;gap:14px}.bbHop h3{text-align:center}.bbHop .bbI{text-align:center;color:var(--bad)}
 .bbNh{display:flex;flex-direction:column;gap:8px}.bbNh>b{font-size:15px;line-height:1.35;color:var(--bad)}
-.bbD{display:flex;align-items:center;gap:10px;background:var(--bad-bg);border-radius:12px;padding:10px 12px}.bbD>span{flex:1;min-width:0;font-weight:600}.bbD .btn{flex:none;width:auto;margin:0}
+.bbD{display:flex;align-items:center;gap:10px;background:var(--bad-bg);border-radius:12px;padding:10px 12px}.bbD>span{flex:1;min-width:0;font-weight:600}.bbXt{color:var(--muted);font-size:13px;text-align:center}.bbD .btn{flex:none;width:auto;margin:0}
 .ckt.nghi{background:var(--card);margin-top:16px}.ckt.nghi i{color:var(--faint)}
 .it .nm{display:block}
 .ul>.ur:first-child{border-top:0}
@@ -13504,7 +13504,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   function bbTu() { var d = new Date(); d.setDate(d.getDate() - 14); return dkYmd(d); }   // chỉ xét 14 ngày gần nhất
   function bbMoi(x) { return x && x.luc && Date.now() - x.luc < 360000; }   // số liệu vừa tải trong 6 phút (cũ hơn thì không tính, tránh báo sai khi đã sửa ở máy khác)
-  function bbToi(d, p, ma) {   // việc này thuộc phần của tôi?
+  function bbToi(d, p, ma, xt) {   // việc này thuộc phần của tôi? (xt: chủ xem thử – tính việc của mọi sale)
+    if (xt) return true;
     var u = S.toi || {}; if (u.vai === 'chu') return false;
     if (!p.ng || cqLoaiNg(d, p.ng) === 'Ven') return (u.phuTrach || []).indexOf(ma) >= 0;
     return kd(p.ng) === kd(u.saleTen || '');
@@ -13513,14 +13514,14 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (ngay < hn) return true; if (ngay > hn) return false;
     return ph >= (dkPV(ma) ? (ca === 'Đêm' ? 16 : 9) : (ca === 'Đêm' ? 21 : 9)) * 60;
   }
-  function bbTinh() {
+  function bbTinh(xt) {
     var u = S.toi || {}, hn = cqHn(), ph = bbPhut(), tu = bbTu(), pv = [], dl = {}, ds = [];
     function them(ma, n, ca) { if (!dl[ma]) { dl[ma] = { ma: ma, n: 0 }; ds.push(dl[ma]); } dl[ma].n += n; if (ca && !dl[ma].ngay) { dl[ma].ngay = ca.ngay; dl[ma].ca = ca.ca; } }
-    (u.ctt || []).forEach(function (c) {   // TREND, CHUNQIU chính thức
+    (xt ? bbMaCt() : (u.ctt || [])).forEach(function (c) {   // TREND, CHUNQIU chính thức
       var d = CQ.d[c.ma]; if (!d || !d.pv || !bbMoi(d)) return;
       var a = 0, b = 0;
       d.pv.forEach(function (p) {
-        if (p.r < 0 || p.dd || !bbToi(d, p, c.ma)) return;
+        if (p.r < 0 || p.dd || !bbToi(d, p, c.ma, xt)) return;
         if (!p.kq) { if (p.ngay && p.ngay >= tu && (p.ngay < hn || (p.ngay === hn && ph >= bbMocPV(p.gio)))) a++; }
         else if (p.kq === 'Hẹn nhận việc' && p.hen && p.hen >= tu && (p.hen < hn || (p.hen === hn && ph >= 13 * 60))) b++;
       });
@@ -13535,19 +13536,42 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var xep = function (a, b) { return b.n - a.n; };
     return { pv: pv.sort(xep), dl: ds.sort(xep) };
   }
-  function bbVe(el) {
-    var t = BB.t;
+  function bbMaCt() {   // công ty chính thức đã có số liệu (cho chủ xem thử)
+    var ma = {}, r = []; Object.keys(CQ.d).forEach(function (k) { ma[k] = 1; }); ((S.toi && S.toi.ctt) || []).forEach(function (c) { ma[c.ma] = 1; });
+    Object.keys(ma).forEach(function (k) { r.push({ ma: k }); }); return r;
+  }
+  function bbVe(el, xt) {
+    var t = BB.t, trong = !t.pv.length && !t.dl.length;
     function nhom(tieu, k) {
       return !t[k].length ? '' : '<div class="bbNh"><b>' + tieu + '</b>' + t[k].map(function (x, i) {
         return '<div class="bbD"><span>' + esc(x.ma) + ' · ' + x.n + ' người</span><button class="btn sm" data-bb="' + k + ':' + i + '">Cập nhật</button></div>';
       }).join('') + '</div>';
     }
     el.innerHTML = '<div><div class="bmi bbI">!</div><h3>Cần cập nhật ngay</h3>' +
-      nhom('Cảnh báo chưa ghi kết quả phỏng vấn', 'pv') + nhom('Cảnh báo chưa cập nhật trạng thái đi làm', 'dl') + '</div>';
+      (xt ? '<div class="bbXt">Bản xem thử cho chủ, gồm việc chậm của mọi sale.</div>' : '') +
+      (xt && trong ? '<div class="bbXt">' + (Date.now() - BB.xl < 3000 ? 'Đang tải số liệu…' : 'Hiện không có việc nào chậm cập nhật.') + '</div>' : '') +
+      nhom('Cảnh báo chưa ghi kết quả phỏng vấn', 'pv') + nhom('Cảnh báo chưa cập nhật trạng thái đi làm', 'dl') +
+      (xt ? '<button class="btn ghost" data-bbx="1">Đóng</button>' : '') + '</div>';
     el.querySelectorAll('[data-bb]').forEach(function (b) { b.onclick = function () { var a = b.getAttribute('data-bb').split(':'); bbDi(a[0], Number(a[1])); }; });
+    var dg = el.querySelector('[data-bbx]'); if (dg) dg.onclick = bbDong;
+  }
+  function bbDong() { BB.xt = 0; clearTimeout(BB.xtT); var cu = document.getElementById('bbHop'); if (cu) cu.remove(); }
+  function bbXemVe() {   // hộp xem thử của chủ: có nút Đóng, tự vẽ lại khi tải xong số liệu
+    BB.t = bbTinh(1);
+    var cu = document.getElementById('bbHop');
+    if (!cu) { cu = document.createElement('div'); cu.id = 'bbHop'; cu.className = 'bmoi bbHop'; document.body.appendChild(cu); }
+    bbVe(cu, 1);
+  }
+  function bbXem() {   // b370: chủ bấm "Xem thử hộp nhắc sale" ở trang công ty chính thức
+    var u = S.toi || {}; if (u.vai !== 'chu') return;
+    BB.xt = 1; BB.xl = Date.now();
+    bbMaCt().forEach(function (c) { cqTai(c.ma, 1); });
+    (u.cty || []).forEach(function (c) { if (c.ma !== 'TREND') dknTai(c.ma, 1); });
+    bbXemVe(); clearTimeout(BB.xtT); BB.xtT = setTimeout(function () { if (BB.xt) bbXemVe(); }, 3200);
   }
   function bbHop() {
     var cu = document.getElementById('bbHop');
+    if (BB.xt && S.toi && S.toi.vai === 'chu' && !XNHU) { bbXemVe(); return; }
     if (!S.t || !S.toi || XNHU || S.toi.vai === 'chu') { if (cu) cu.remove(); return; }
     BB.t = bbTinh();
     if (!BB.t.pv.length && !BB.t.dl.length) { if (cu) cu.remove(); return; }
@@ -13558,7 +13582,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   function bbDi(k, i) {   // bấm Cập nhật: vào trang công ty (thời vụ: mở thẳng hộp nhập ca), hộp nghỉ 10 phút
     var x = (BB.t[k] || [])[i]; if (!x) return;
-    BB.tam = Date.now() + 600000;
+    if (BB.xt) { BB.xt = 0; clearTimeout(BB.xtT); } else BB.tam = Date.now() + 600000;
     var cu = document.getElementById('bbHop'); if (cu) cu.remove();
     S.cty = x.ma; luu('vlta_cty', S.cty); S.dtMo = true; moTab('ld');
     if (x.ngay) setTimeout(function () { if (S.cty === x.ma) dknHop(x.ma, x.ngay, x.ca); }, 300);
@@ -13775,6 +13799,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var bc = d.bc, coBc = cqQuanLy() && ma === 'TREND';
     if (coBc) h += bc && bc.ky ? '<button class="cq2Bc" id="cq2Bc"><span class="cq2Ic">✓</span><span class="cq2T"><b class="cau">Bảng công ' + esc(cqKy(bc.ky)) + ' đã cập nhật</b><small class="cau">' + bc.n + ' người · ' + tbcG(bc.gio) + (bc.tien ? ' · lãi ' + vnd0(bc.tien.lai) + ' đ' : '') + '</small></span><i class="cq2Ch">›</i></button>' :
       '<button class="cq2Bc" id="cq2Bc"><span class="cq2Ic mo">＋</span><span class="cq2T"><b class="cau">Chưa có bảng công Trend</b><small class="cau">Bấm để chọn file Trend gửi cuối kỳ</small></span><i class="cq2Ch">›</i></button>';
+    if (S.toi && S.toi.vai === 'chu') h += '<button class="cq2Bc" id="cq2XemBB"><span class="cq2Ic mo">!</span><span class="cq2T"><b class="cau">Xem thử hộp nhắc sale</b><small class="cau">Chỉ anh thấy nút này. Hộp này hiện cho sale khi chậm cập nhật.</small></span><i class="cq2Ch">›</i></button>';   // b370
     h += '</div>';
     // việc cần làm (b340: lên ngay dưới thẻ tổng, trước thẻ Chính sách tuyển)
     var viec = [], cg = cqCanGhi(d), cho = cqCho(d), toiNgay = cho.filter(function (p) { return p.hen && p.hen <= hn; }), sapToi = cho.filter(function (p) { return !p.hen || p.hen > hn; }), b7 = cqBay(d);
@@ -13846,6 +13871,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var mc = document.getElementById('cqMoCu'); if (mc) mc.onclick = function () { CQ.moCu = CQ.moCu ? 0 : 1; cqVe(); };
     var bb = document.getElementById('cq2Bc'); if (bb) bb.onclick = function () { if (bc && bc.ky) cq2XemBc(bc); else tbcMo(); };
     var bm = document.getElementById('cq2BcMoi'); if (bm) bm.onclick = tbcMo;
+    var xbb = document.getElementById('cq2XemBB'); if (xbb) xbb.onclick = bbXem;   // b370
     var b7n = document.getElementById('cq2B7'); if (b7n) b7n.onclick = function () { cq2Bay(d); };
     var thn = document.getElementById('cq2Thieu'); if (thn) thn.onclick = function () { cq2Thieu(bc); };
   }
