@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 370, luc: "16/12 11:50" };</script>
+<script>window.PB = { so: 371, luc: "16/12 12:40" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -2862,7 +2862,10 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   function viecCty(c) {   // số loại việc cần làm của 1 công ty
     var n = 0, ma = c.ma;
-    if (laCQ(ma)) { try { if (cqNhacDs().some(function (x) { return x.ma === ma; })) n++; } catch (e) { } }
+    if (laCQ(ma)) {
+      try { if (cqNhacDs().some(function (x) { return x.ma === ma; })) n++; } catch (e) { }
+      try { var dq = CQ.d[ma]; if (dq && dq.pv) { if (cqCanGhi(dq).length) n++; if (cqBay(dq).length) n++; } } catch (e) { }   // b371: chưa ghi kết quả phỏng vấn, thưởng 7 ngày
+    }
     else {
       var d = S.data[ma];
       if (d && d.ds) { if (ktDsCua(d).length || Number(d.khongTen) > 0) n++; if (new Date().getDay() === 3 && d.ds.some(function (p) { return p.con > 0; })) n++; }
@@ -13804,13 +13807,16 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     // việc cần làm (b340: lên ngay dưới thẻ tổng, trước thẻ Chính sách tuyển)
     var viec = [], cg = cqCanGhi(d), cho = cqCho(d), toiNgay = cho.filter(function (p) { return p.hen && p.hen <= hn; }), sapToi = cho.filter(function (p) { return !p.hen || p.hen > hn; }), b7 = cqBay(d);
     var pvHn = d.pv.filter(function (p) { return p.ngay === hn; }), hnChua = pvHn.filter(function (p) { return !p.dd && !p.kq; });
-    cg.forEach(function (p) { viec.push({ t: 'Chưa ghi kết quả phỏng vấn', s: p.ten + ' · ' + cqDM(p.ngay), n: 'Ghi kết quả', a: 'data-pv="' + p.r + '"', do: 1 }); });
-    if (hnChua.length) viec.push({ t: 'Phỏng vấn hôm nay · ' + hnChua.length + ' người', s: hnChua.slice(0, 2).map(function (p) { return p.gio + ' · ' + p.ten; }).join(', ') + (hnChua.length > 2 ? ' và ' + (hnChua.length - 2) + ' người' : ''), n: 'Ghi kết quả', a: hnChua.length === 1 ? 'data-pv="' + hnChua[0].r + '"' : 'data-tab="pv"' });
+    var cgX = cg.slice().sort(function (a, b) { return a.ngay < b.ngay ? -1 : a.ngay > b.ngay ? 1 : (a.gio < b.gio ? -1 : a.gio > b.gio ? 1 : 0); }), an = cgX.length > 3 && !CQ.vNua;   // b371: người cũ nhất lên đầu, hiện 3 người rồi gập
+    if (cgX.length <= 3) CQ.vNua = 0;
+    cgX.slice(0, an ? 3 : cgX.length).forEach(function (p) { viec.push({ t: p.ten, s: 'Chưa ghi kết quả phỏng vấn · ' + cqDM(p.ngay), n: 'Ghi kết quả', a: 'data-pv="' + p.r + '"', do: 1 }); });
+    if (an) viec.push({ t: 'Và ' + (cgX.length - 3) + ' người chưa ghi kết quả nữa', s: 'Bấm để xem hết', n: 'Xem hết', a: 'id="cq2VNua"', do: 1 });
+    if (hnChua.length) viec.push({ t: 'Phỏng vấn hôm nay · ' + hnChua.length + ' người', s: hnChua.slice(0, 2).map(function (p) { return p.gio + ' · ' + p.ten; }).join(', ') + (hnChua.length > 2 ? ' và ' + (hnChua.length - 2) + ' người' : ''), n: hnChua.some(function (p) { return bbPhut() >= bbMocPV(p.gio) - 60; }) ? 'Ghi kết quả' : 'Xem', a: hnChua.length === 1 ? 'data-pv="' + hnChua[0].r + '"' : 'data-tab="pv"' });   // b371: chưa tới giờ hẹn thì nút là Xem, không phải Ghi kết quả
     toiNgay.forEach(function (p) { var qh = p.hen < hn; viec.push({ t: p.ten, s: (qh ? 'Hẹn nhận việc ' + cqDM(p.hen) + ', quá ngày chưa xác nhận' : 'Hẹn nhận việc hôm nay, chưa xác nhận') + ' · ' + cqTenNg(p.ng), n: 'Xác nhận', a: 'data-xn="' + p.r + '"', do: qh }); });
     if (b7.length) { var nTra = b7.filter(function (p) { return p.xn === 'Đủ 7 ngày'; }).length; viec.push({ t: 'Thưởng 7 ngày · ' + b7.length + ' người', s: [b7.length - nTra ? (b7.length - nTra) + ' người chờ ' + cqTC() + ' xác nhận' : '', nTra ? nTra + ' người chờ trả' : ''].filter(String).join(' · '), n: 'Xem', a: 'id="cq2B7"' }); }
     if (coBc && bc && bc.thieu && bc.thieu.length) viec.push({ t: 'Trend chưa chấm công ' + bc.thieu.length + ' người', s: 'Đã làm từ 2 ngày trong ' + cqKy(bc.ky) + ', cần hỏi lại', n: 'Xem', a: 'id="cq2Thieu"' });
     if (coBc) { var kyHet = cqKyVuaHet(hn); if (!bc || !bc.ky || bc.ky < kyHet) viec.push({ t: 'Chưa cập nhật bảng công ' + cqKy(kyHet), s: 'Trend gửi file cuối kỳ thì tải lên để tính lãi', n: 'Cập nhật', a: 'id="cq2BcMoi"' }); }
-    if (viec.length) h += '<div class="cq2Viec"><div class="cq2VH">Việc cần làm · ' + viec.length + '</div>' + viec.map(function (v) {
+    if (viec.length) h += '<div class="cq2Viec"><div class="cq2VH">Việc cần làm · ' + (viec.length + (an ? cgX.length - 4 : 0)) + '</div>' + viec.map(function (v) {
       return '<button class="cq2VR" ' + v.a + '><i class="cq2Dot' + (v.do ? ' do' : '') + '"></i><span class="cq2T"><b class="cau">' + esc(v.t) + '</b><small class="cau">' + esc(v.s) + '</small></span><span class="cq2N">' + esc(v.n) + '</span></button>';
     }).join('') + '</div>';
     h += csTheHtml(ma);   // b308 (b340: sau Việc cần làm)
@@ -13824,7 +13830,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       if (!lam.length) h += '<div class="empty" style="padding:18px 10px">Chưa có ai đang làm.</div>';
       var nh = {}, thu = [];
       lam.forEach(function (p) { var v = cqLaVen(d, p), k = v ? '~ven' : kd(p.ng || '~chua'); if (!nh[k]) { nh[k] = { ten: v ? 'Người của ven' : p.ng ? cqTenNg(p.ng) + ' tuyển' : 'Chưa ghi người tuyển', ven: v, ds: [] }; thu.push(k); } nh[k].ds.push(p); });
-      thu.sort(function (a, b) { var x = nh[a], y = nh[b]; return (x.ven - y.ven) || (a === '~chua') - (b === '~chua') || y.ds.length - x.ds.length; });
+      var tenToi = S.toi && S.toi.vai !== 'chu' ? kd(S.toi.saleTen || '') : '~';   // b371: sale thấy người mình tuyển trước
+      thu.sort(function (a, b) { var x = nh[a], y = nh[b]; return (x.ven - y.ven) || (a === '~chua') - (b === '~chua') || (b === tenToi) - (a === tenToi) || y.ds.length - x.ds.length; });
       thu.forEach(function (k) {
         var g = nh[k], dots = {}, tenD = [];
         g.ds.sort(function (a, b) { var ta = a.tt === 'Tạm nghỉ' ? 0 : 1, tb = b.tt === 'Tạm nghỉ' ? 0 : 1; return ta - tb || (a.nv < b.nv ? -1 : a.nv > b.nv ? 1 : 0); });
@@ -13874,6 +13881,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var xbb = document.getElementById('cq2XemBB'); if (xbb) xbb.onclick = bbXem;   // b370
     var b7n = document.getElementById('cq2B7'); if (b7n) b7n.onclick = function () { cq2Bay(d); };
     var thn = document.getElementById('cq2Thieu'); if (thn) thn.onclick = function () { cq2Thieu(bc); };
+    var vnua = document.getElementById('cq2VNua'); if (vnua) vnua.onclick = function () { CQ.vNua = 1; cqVe(); };   // b371
   }
   function cqKy(ky) { var m = /^(\d{4})-T(\d{2})$/.exec(String(ky || '')); return m ? 'kỳ ' + Number(m[2]) : String(ky || ''); }
   function cqKyVuaHet(hn) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(hn), y = +m[1], t = +m[2]; if (+m[3] <= 25) { t--; if (!t) { t = 12; y--; } } return y + '-T' + ('0' + t).slice(-2); }   // kỳ 26 – 25 vừa kết thúc
@@ -14637,13 +14645,15 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var nvCo = d.nv.filter(function (y) { return y.cccd && y.cccd === p.cccd; })[0];
     if (nvCo && nvCo.nv) st.ngayNV = nvCo.nv;
     var ns = cqNamSinh(p.cccd);
-    var sh = moSheet('<h3 class="ell">' + esc(p.ten) + '</h3><div class="meta cau">Phỏng vấn ' + esc(cqThu(p.ngay)) + ' ' + esc(cqDM(p.ngay, 1)) + ' lúc ' + esc(p.gio) + ' · <span id="cqNgTen">' + esc(cqTenNg(p.ng)) + '</span>' + (p.r < 0 ? '' : ' · <button class="link" id="cqDoiNg" style="padding:0;font-size:inherit">Đổi ngày / giờ</button>') + '</div>' +
-      (p.ng && p.r >= 0 && p.kq !== 'Nhận việc' && cqNgChon(d).some(function (y) { return kd(y.ten) === kd(p.ng); }) ? '<div style="margin-top:10px"><label class="lb">Nguồn tuyển (chọn nhầm thì chọn lại)</label>' + cqNgSelHtml(d, 'cqNgDoi', p.ng, false) + '</div>' : '') +
+    var coDoiNg = !!(p.ng && p.r >= 0 && p.kq !== 'Nhận việc' && cqNgChon(d).some(function (y) { return kd(y.ten) === kd(p.ng); }));   // b371: ô Nguồn tuyển ẩn, bấm Đổi mới hiện
+    var sh = moSheet('<h3 class="ell">' + esc(p.ten) + '</h3><div class="meta cau">Phỏng vấn ' + esc(cqThu(p.ngay)) + ' ' + esc(cqDM(p.ngay, 1)) + ' lúc ' + esc(p.gio) + ' · <span id="cqNgTen">' + esc(cqTenNg(p.ng)) + '</span>' + (coDoiNg ? ' (<button class="link" id="cqNgMo" style="padding:0;font-size:inherit">đổi</button>)' : '') + (p.r < 0 ? '' : ' · <button class="link" id="cqDoiNg" style="padding:0;font-size:inherit">Đổi ngày / giờ</button>') + '</div>' +
+      (coDoiNg ? '<div id="cqNgBox" style="margin-top:10px;display:none"><label class="lb">Nguồn tuyển (chọn nhầm thì chọn lại)</label>' + cqNgSelHtml(d, 'cqNgDoi', p.ng, false) + '</div>' : '') +
       '<div class="meta">CCCD ' + esc(p.cccd) + (ns ? ' · ' + esc(ns.gioi) + ', sinh năm ' + ns.nam : '') + (p.sdt ? ' · <a href="tel:' + esc(p.sdt) + '">' + esc(p.sdt) + '</a>' : '') + '</div>' +
       (p.r < 0 ? (p.loi ? '<div class="note bad" style="margin-top:10px">Chưa lưu được: ' + esc(p.loi) + '</div>' + (p.mau ? '<button class="btn" id="cqNhapLai">Nhập lại</button>' : '') + '<button class="btn ghost xoa" id="cqBoCho">Bỏ lịch này</button>' :
         '<div class="note warn" style="margin-top:10px">Lịch này vừa thêm, đang lưu lên Google Sheet. Chờ vài giây rồi mở lại để ghi kết quả.</div>') : '<div id="cqPvF"></div>') +
-      '<div class="msg" id="cqM"></div>' + (p.r < 0 ? '' : '<button class="btn" id="cqOk">Lưu kết quả</button>') + '<button class="btn ghost" id="cqHuy">' + (p.r < 0 ? 'Đóng' : 'Thôi') + '</button>' + (p.r < 0 || p.kq === 'Nhận việc' ? '' : '<button class="btn ghost xoa" id="cqPvXoa">Hủy lịch này (nhập nhầm)</button>'));
+      '<div class="msg" id="cqM"></div>' + (p.r < 0 ? '' : '<button class="btn" id="cqOk">Lưu kết quả</button>') + '<button class="btn ghost" id="cqHuy">' + (p.r < 0 ? 'Đóng' : 'Thôi') + '</button>' + (p.r < 0 || p.kq === 'Nhận việc' ? '' : '<div class="meta cau" style="text-align:center;margin-top:22px">Nhập nhầm lịch? <button class="link" id="cqPvXoa" style="padding:0;font-size:inherit">Hủy lịch này</button></div>'));
     sh.querySelector('#cqHuy').onclick = function () { sh.remove(); };
+    var nmo = sh.querySelector('#cqNgMo'); if (nmo) nmo.onclick = function () { var bx0 = sh.querySelector('#cqNgBox'); if (bx0) bx0.style.display = ''; nmo.remove(); };   // b371
     var nl = sh.querySelector('#cqNhapLai'); if (nl) nl.onclick = function () { sh.remove(); cqChoXoa(S.cty, p.ma); cqLuu(); cqVe(); cqThemPV(p.mau); };   // b341
     var bc = sh.querySelector('#cqBoCho'); if (bc) bc.onclick = function () { sh.remove(); cqChoXoa(S.cty, p.ma); cqLuu(); cqVe(); toast('Đã bỏ lịch chưa lưu được.'); };
     var sn = sh.querySelector('#cqNgDoi'); if (sn) sn.onchange = function () {   // 10/12: chọn lại nguồn tuyển (máy chủ ctPvNguon: sale chỉ đổi sang chính mình hoặc ven)
@@ -14668,20 +14678,20 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var f = sh.querySelector('#cqPvF');
     function ve() {
       var ly = d.cc.lydo || [], lyKD = ly.filter(function (s) { return /hẹn|liên lạc/i.test(s); }), lyKN = ly.filter(function (s) { return !/hẹn|liên lạc/i.test(s); });
-      f.innerHTML = '<label class="lb" style="margin-top:12px">Có đến phỏng vấn không?</label><div class="seg" id="cqDen"><button data-d="1"' + (st.den === 1 ? ' class="on"' : '') + '>Có đến</button><button data-d="0"' + (st.den === 0 ? ' class="on"' : '') + '>Không đến</button></div>' +
-        (st.den === 1 ? '<label class="lb" style="margin-top:12px">Kết quả</label><div class="cqChips cqKq2" id="cqKq">' + [['Nhận việc', 'Nhận việc (đi làm luôn)'], ['Hẹn nhận việc', 'Hẹn nhận việc'], ['Không nhận việc', 'Không nhận việc'], ['', 'Chưa rõ']].map(function (x) { return '<button data-k="' + x[0] + '"' + (st.kq === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' : '') +
+      var chon = function (k) { return k === '~kd' ? st.den === 0 : k === '~da' ? st.den === 1 && !st.kq : st.den === 1 && st.kq === k; };   // b371: 1 hàng kết quả, bỏ bước Có đến / Không đến riêng
+      f.innerHTML = '<label class="lb" style="margin-top:12px">Kết quả phỏng vấn</label><div class="cqChips cqKq2" id="cqKq">' + [['Nhận việc', 'Nhận việc (đi làm luôn)'], ['Hẹn nhận việc', 'Hẹn nhận việc'], ['Không nhận việc', 'Không nhận việc'], ['~kd', 'Không đến'], ['~da', 'Đã đến, chưa có kết quả']].map(function (x) { return '<button data-k="' + x[0] + '"' + (chon(x[0]) ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
         (st.den === 1 && st.kq === 'Hẹn nhận việc' ? '<div><label class="lb" style="margin-top:12px">Ngày hẹn nhận việc</label><input class="inp" id="cqNgHen" type="date" min="' + esc(p.ngay) + '" value="' + esc(st.ngayHen) + '"></div><div class="meta cau" style="margin-top:6px">Đến ngày này lúc 8 giờ app nhắc ' + (p.ng ? 'người tuyển' : 'quản lý') + ' xác nhận đã đi làm chưa. Đi làm rồi mới vào danh sách nhận việc.</div>' + (p.ng ? '' : cqNgChonHtml(d, st)) : '') +
         (st.den === 1 && st.kq === 'Nhận việc' ? '<div><label class="lb" style="margin-top:12px">Ngày nhận việc</label><input class="inp" id="cqNgNV" type="date" value="' + esc(st.ngayNV) + '"></div>' + (p.ng ? '' : cqNgChonHtml(d, st)) +
           (nvCo ? '' : '<div class="meta" style="margin-top:6px">App sẽ thêm người này vào danh sách nhận việc.</div>') : '') +
         ((st.den === 1 && st.kq === 'Không nhận việc') || st.den === 0 ? '<label class="lb" style="margin-top:12px">Lý do</label><div class="cqChips" id="cqLy">' + (st.den === 0 ? lyKD : lyKN).map(function (s) { return '<button data-l="' + esc(s) + '"' + (st.ly === s ? ' class="on"' : '') + '>' + esc(s) + '</button>'; }).join('') + '</div><input class="inp" id="cqLyKhac" placeholder="Lý do khác" value="' + esc((st.den === 0 ? lyKD : lyKN).indexOf(st.ly) >= 0 ? '' : st.ly || '') + '" style="margin-top:8px">' : '') +
         (st.den === 0 ? '<button class="btn ghost sm" id="cqHenLai" style="margin-top:10px">Hẹn phỏng vấn lại ngày khác</button>' : '');
-      f.querySelectorAll('#cqDen button').forEach(function (b) { b.onclick = function () { st.den = Number(b.getAttribute('data-d')); if (st.den === 0) st.kq = ''; st.ly = ''; ve(); }; });
-      f.querySelectorAll('#cqKq button').forEach(function (b) { b.onclick = function () { st.kq = b.getAttribute('data-k'); st.ly = ''; ve(); }; });
+      f.querySelectorAll('#cqKq button').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-k'); if (k === '~kd') { st.den = 0; st.kq = ''; } else if (k === '~da') { st.den = 1; st.kq = ''; } else { st.den = 1; st.kq = k; } st.ly = ''; ve(); }; });
       f.querySelectorAll('#cqLy button').forEach(function (b) { b.onclick = function () { st.ly = st.ly === b.getAttribute('data-l') ? '' : b.getAttribute('data-l'); var k2 = f.querySelector('#cqLyKhac'); if (k2) k2.value = ''; f.querySelectorAll('#cqLy button').forEach(function (z) { z.classList.toggle('on', z.getAttribute('data-l') === st.ly); }); }; });
       var lk = f.querySelector('#cqLyKhac'); if (lk) lk.oninput = function () { if (lk.value.trim()) { st.ly = lk.value.trim(); f.querySelectorAll('#cqLy button').forEach(function (z) { z.classList.remove('on'); }); } };
       var nn = f.querySelector('#cqNgNV'); if (nn) nn.onchange = function () { st.ngayNV = nn.value; };
       var nh = f.querySelector('#cqNgHen'); if (nh) nh.onchange = function () { st.ngayHen = nh.value; };
       cqNgChonGan(f, st);
+      var okb = sh.querySelector('#cqOk'); if (okb) { okb.disabled = st.den === null; okb.textContent = st.den === null ? 'Chọn kết quả để lưu' : 'Lưu kết quả'; }   // b371: nút Lưu chỉ sáng sau khi chọn
       var hl = f.querySelector('#cqHenLai'); if (hl) hl.onclick = function () { sh.remove(); cqThemPV({ ten: p.ten, cccd: p.cccd, sdt: p.sdt, ng: p.ng, gio: p.gio, ngay: cqCong(cqHn() < p.ngay ? p.ngay : cqHn(), 1) }); };
     }
     ve();
