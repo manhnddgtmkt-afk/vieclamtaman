@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 377, luc: "16/12 17:41" };</script>
+<script>window.PB = { so: 378, luc: "17/12 08:57" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -9830,6 +9830,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 378, ds: [{ i: '🧾', v: 'chu', t: 'Phiếu vendor khớp số mới', m: 'Phiếu đối chiếu vendor (ảnh và PDF): trang tổng hợp, dải đầu mỗi khoản và Dự kiến thanh toán tính theo bảng công mới trừ phần đã trả, không còn lệch với chi tiết.' }] },
     { so: 377, ds: [{ i: '🔍', t: 'Tìm lao động tăng ca 30 phút', m: 'Trang HOJEONG → Tăng ca 30 phút trưa: nhập tên để xem mọi tờ có tên người đó, đã ký hay chưa, và điều chỉnh khi tờ ghi nhầm ngày.' }] },
     { so: 375, ds: [{ i: '📞', t: 'Bớt thông báo Trend thừa', m: 'Chỉ báo Trend chưa chấm công khi người đó đã làm từ 7 ngày. Nút Xem thử hộp nhắc sale chuyển vào menu Tài khoản.' }] },
     { so: 374, ds: [{ i: '📋', t: 'Trang TREND xếp lại theo việc hằng ngày', m: 'Người chưa ghi kết quả, phỏng vấn hôm nay và người chờ nhận việc hiện ngay đầu trang. Chính sách tuyển chỉ nổi lên khi có chính sách mới.' }] },
@@ -17464,6 +17465,17 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (en && S.vdDs) vdChon(en.getAttribute('data-vdn'));
   });
   function vdKy(c) { return 'T' + (c.th || String(c.thang).replace(/\D/g, '')); }
+  // PB304: số "Còn phải trả" của Tổng quan chỉ đổi khi bảng Tổng hợp công nợ tính lại (sau khi đổi giá vendor vẫn là số cũ), còn bảng công thì đọc ngay.
+  // Phiếu / PDF tính lại: còn phải trả = vendor nhận theo bảng công mới − đã trả (máy chủ trả snap = số bảng đó đang ghi cho đúng khoản). Chưa có snap thì giữ số Tổng quan.
+  function vdXMoi(x, k) {
+    if (!x || !k || k.khong || k.loi || !k.snap || !k.tong) return x;
+    var da = Math.round(k.snap.da), moi = Math.max(0, Math.round(k.tong.vd) - da);
+    return Object.assign({}, x, { so: String(moi).replace(/\B(?=(\d{3})+(?!\d))/g, ','), soCu: x.so, daTra: da, chenhTQ: Math.round(k.tong.vd - k.snap.tong) });
+  }
+  function vdTQCu(x) {   // Tổng quan chưa cập nhật số mới của bảng công -> câu báo trên màn hình (không in vào phiếu); '' nếu khớp
+    if (!x || x.daTra === undefined || Math.abs(x.chenhTQ) < 1) return '';
+    return 'Tổng quan chưa cập nhật số mới (đang ghi còn phải trả ' + soVN(x.soCu) + ', theo bảng công hiện tại là ' + soVN(x.so) + '). Phiếu đã tính theo bảng công.';
+  }
   function vdMo(x) {
     if (!x || !laChu()) return;
     var sh = moSheet('<h3>Phiếu đối chiếu vendor</h3><div class="meta ell">' + esc(x.ten) + ' · ' + esc(x.kh) + ' · kỳ ' + esc(vdKy(x)) + '</div>' +
@@ -17474,17 +17486,18 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     apiT({ v: 'vdPhieu', cty: x.kh, thang: x.th, nam: x.nam, vd: x.ten }).then(function (k) {
       if (!document.body.contains(sh)) return;
       if (k.loi) { sh.remove(); toastLoi(k.loi); return; }
-      var o = { css: VD_CSS, html: vdHtml(k, x, [x]), tenFile: 'Phieu vendor - ' + kd(x.ten).toUpperCase() + ' - ' + x.kh + ' ' + vdKy(x) + '.png' };
+      var x2 = vdXMoi(x, k);   // PB304: còn phải trả theo bảng công mới
+      var o = { css: VD_CSS, html: vdHtml(k, x2, [x2]), tenFile: 'Phieu vendor - ' + kd(x.ten).toUpperCase() + ' - ' + x.kh + ' ' + vdKy(x) + '.png' };
       vePhieu(document.getElementById('vdSlip'), o.css, o.html);
-      var lc = vdLech(k, x);
-      if (lc) document.getElementById('vdCanh').innerHTML = '<div class="note warn">' + esc(lc) + ' Kiểm tra trước khi gửi.</div>';
+      var lc = vdLech(k, x2), tq = vdTQCu(x2);
+      document.getElementById('vdCanh').innerHTML = (lc ? '<div class="note warn">' + esc(lc) + ' Kiểm tra trước khi gửi.</div>' : '') + (tq ? '<div class="note">' + esc(tq) + '</div>' : '');
       vdGan(o);
-      pdfNut(document.getElementById('vdPdf'), function (tt) { return vdPdfTao([{ x: x, k: k }], tt); }, 'Phieu vendor - ' + kd(x.ten).toUpperCase() + ' - ' + x.kh + ' ' + vdKy(x) + '.pdf');
+      pdfNut(document.getElementById('vdPdf'), function (tt) { return vdPdfTao([{ x: x2, k: k }], tt); }, 'Phieu vendor - ' + kd(x.ten).toUpperCase() + ' - ' + x.kh + ' ' + vdKy(x) + '.pdf');
       document.getElementById('vdPdf').disabled = false;
     }, function (e) { sh.remove(); toastLoi(e.message); });
   }
   // PB288: số máy chủ tính (theo bảng công) so với số còn phải trả ở Tổng quan -> '' nếu khớp, ngược lại câu giải thích
-  function vdDaTra(k, x) { return k && !k.khong && k.tong ? Math.round(k.tong.vd - q2So(x.so)) : 0; }
+  function vdDaTra(k, x) { return k && !k.khong && k.tong ? (x && x.daTra !== undefined ? x.daTra : Math.round(k.tong.vd - q2So(x.so))) : 0; }
   function vdLech(k, x) {
     if (!k || k.khong || !k.tong) return '';
     var da = vdDaTra(k, x);
@@ -17494,6 +17507,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       if (Math.abs(u - da) >= 1) return 'Bảng công Trend tính vendor nhận ' + vnd(k.tong.vd) + '; Tổng quan còn phải trả ' + soVN(x.so) + ' (đã trừ ' + vnd(da) + '), nhưng khoản thưởng đã ứng cho người của ven trong file Trend cộng được ' + vnd(u) + '.';
       return '';
     }
+    if (x.daTra !== undefined) return da > Math.round(k.tong.vd) + 1 ? 'Đã trả trước ' + vnd(da) + ', nhiều hơn vendor nhận theo bảng công (' + vnd(k.tong.vd) + ').' : '';   // PB304: đã biết đã trả theo sổ -> chỉ báo khi trả vượt
     if (Math.abs(da) >= 1) return 'Bảng công đang tính vendor nhận ' + vnd(k.tong.vd) + ', khác số còn phải trả ở Tổng quan (' + soVN(x.so) + '). Có thể Tổng quan chưa cập nhật hoặc đã trả một phần.';
     return '';
   }
@@ -17540,17 +17554,27 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       var n0 = 0, tong = c.length;
       return Promise.all(c.map(function (y) {
         var kq = kho[khoa(y)] ? Promise.resolve(kho[khoa(y)]) : apiT({ v: 'vdPhieu', cty: y.kh, thang: y.th, nam: y.nam, vd: y.ten }).then(function (k) { kho[khoa(y)] = k; return k; });
-        return kq.then(function (k) { bao('Đang lấy ' + (++n0) + '/' + tong + '…'); return { x: y, k: k }; });
+        return kq.then(function (k) { bao('Đang lấy ' + (++n0) + '/' + tong + '…'); return { x: vdXMoi(y, k), k: k, y: y }; });   // PB304: x = khoản với còn phải trả theo bảng công mới
       })).then(function (items) {
+        items.forEach(function (it) {   // số trong hộp chọn cũng đổi theo bảng công mới
+          var ct = sh.querySelector('input[data-vc="' + ds.indexOf(it.y) + '"]'), lv = ct && ct.parentNode ? ct.parentNode.querySelector('.q2lv') : null;
+          if (lv && it.x !== it.y) lv.textContent = soVN(it.x.so);
+        });
+        capT();
         var lech = items.map(function (it) { var m = it.k.loi || (it.k.khong ? it.k.ly : vdLech(it.k, it.x)); return m ? esc(it.x.kh) + ' ' + esc(vdKy(it.x)) + ': ' + esc(m) : ''; }).filter(String);
-        document.getElementById('vcC').innerHTML = lech.length ? '<div class="note warn">Có ' + lech.length + ' khoản chưa khớp / chưa có bảng công (phiếu đã ghi dấu đỏ):<br>' + lech.join('<br>') + '</div>' : '';
+        var cu = items.map(function (it) { var m = vdTQCu(it.x); return m ? esc(it.x.kh) + ' ' + esc(vdKy(it.x)) + ': ' + esc(m) : ''; }).filter(String);
+        document.getElementById('vcC').innerHTML = (lech.length ? '<div class="note warn">Có ' + lech.length + ' khoản chưa khớp / chưa có bảng công (phiếu đã ghi dấu đỏ):<br>' + lech.join('<br>') + '</div>' : '') + (cu.length ? '<div class="note">' + cu.join('<br>') + '</div>' : '');
         return items;
       });
     };
     var bp = document.getElementById('vcPdf'), nutPdf = null;
-    var cap = function () {
-      var c = chon(), t = c.reduce(function (a, y) { return a + q2So(y.so); }, 0);
+    var capT = function () {   // dòng tổng: khoản đã lấy bảng công thì dùng số theo bảng công mới (PB304)
+      var c = chon(), t = c.reduce(function (a, y) { return a + q2So(vdXMoi(y, kho[khoa(y)]).so); }, 0);
       document.getElementById('vcT').textContent = c.length ? 'Đã chọn ' + c.length + '/' + ds.length + ' khoản · tổng ' + vnd0(t) : 'Chưa chọn khoản nào';
+    };
+    var cap = function () {
+      var c = chon();
+      capT();
       document.getElementById('vcAll').textContent = c.length === ds.length ? 'Bỏ chọn hết' : 'Chọn tất cả';
       document.getElementById('vcXem').disabled = bp.disabled = !c.length;
       if (nutPdf) nutPdf.reset();
@@ -17686,7 +17710,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         var x = it.x, k = it.k, so = q2So(x.so), lc = k.loi || k.khong ? (k.loi || k.ly) : vdLech(k, x);
         var cotT = pg ? '<td class="r pgc"><span data-pgsec="' + i + '"></span></td>' : '';
         if (k.khong || k.loi) { T.so += so; return '<tr class="canh"><td><span class="dot" style="background:' + vdMau(x.kh) + '"></span><b>' + esc(x.kh) + ' · Kỳ ' + esc(vdKy(x)) + '</b></td><td colspan="5"><b>⚠ Chưa có phiếu:</b> ' + esc(lc) + '</td><td class="r"><b>' + esc(soVN(x.so)) + '</b></td><td class="r">' + (x.han ? esc(x.han) : '') + '</td>' + cotT + '</tr>'; }
-        var da = k.tr ? Math.max(0, vdDaTra(k, x)) : 0;
+        var da = k.tr || x.daTra !== undefined ? Math.max(0, vdDaTra(k, x)) : 0;
         T.n += k.ds.length; T.ng += k.tong.ngay; T.g += k.tong.gio; T.vd += k.tong.vd; T.da += da; T.so += so; if (lc) lechN++;
         return '<tr' + (lc ? ' class="canh"' : '') + '><td><span class="dot" style="background:' + vdMau(x.kh) + '"></span><b>' + esc(x.kh) + ' · Kỳ ' + esc(vdKy(x)) + '</b>' + (x.tam ? ' <small>tạm tính</small>' : '') + (lc ? ' <b class="cd">⚠ lệch Tổng quan</b>' : '') + '</td><td class="r">' + k.ds.length + '</td><td class="r">' + k.tong.ngay + '</td><td class="r">' + String(Math.round(k.tong.gio * 100) / 100) + '</td><td class="r">' + vnd0(k.tong.vd) + '</td><td class="r">' + (da ? '− ' + vnd0(da) : '–') + '</td><td class="r"><b>' + vnd0(so) + '</b></td><td class="r">' + (x.han ? '<span class="tag">' + esc(x.han) + '</span>' : '') + '</td>' + cotT + '</tr>';
       }).join('');
