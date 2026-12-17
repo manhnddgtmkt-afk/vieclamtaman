@@ -2873,7 +2873,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function ktDsCua(d) {   // người cần kiểm tra của 1 công ty (giống khối Cần kiểm tra trong trang công ty)
     if (!d || !d.ds) return [];
     var out = [], da = {};
-    d.ds.filter(ktLyDo).concat(d.ds.filter(function (p) { return p.con < 0; }), d.ds.filter(function (p) { return p.moi; }), d.ds.filter(thieuNguon), d.ds.filter(function (p) { return thieuCccd(d, p); })).forEach(function (p) { var k = d.ds.indexOf(p); if (da[k]) return; da[k] = 1; out.push(p); });
+    d.ds.filter(ktLyDo).concat(d.ds.filter(function (p) { return p.con < 0; }), d.ds.filter(thieuNguon), d.ds.filter(function (p) { return thieuCccd(d, p); })).forEach(function (p) { var k = d.ds.indexOf(p); if (da[k]) return; da[k] = 1; out.push(p); });
     return out;
   }
   function viecCty(c) {   // số loại việc cần làm của 1 công ty
@@ -3141,7 +3141,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var canTra = d.ds.filter(function (p) { return p.con > 0; }).sort(function (a, b) { return b.con - a.con; }), tong = canTra.reduce(function (a, p) { return a + p.con; }, 0);
     // 21/10: lý do cần xem của từng người (số âm = nhận trước, đã có nhóm riêng nên bỏ câu "vượt lương")
     var lyDo = function (p) { var t = String(p.cb || '').trim(); return /vượt (?:lương|số được nhận)/i.test(t) ? '' : t; };   // b218: câu 'đã ứng và đã trả vượt số được nhận …' lặp số tiền nhận trước bên phải -> chỉ ghi Nhận trước
-    var cb = d.ds.filter(lyDo), am = d.ds.filter(function (p) { return p.con < 0; }), moi = d.ds.filter(function (p) { return p.moi; });
+    var cb = d.ds.filter(lyDo), am = d.ds.filter(function (p) { return p.con < 0; });   // 17/12 (anh Mạnh): có trong DANH_SACH mà không có công/vân tay = nghỉ, không đưa vào Cần kiểm tra (bỏ nhóm 'Chưa lên bảng công')
     var loaiCb = {}; cb.forEach(function (p) { var t = lyDo(p); loaiCb[t] = (loaiCb[t] || 0) + 1; });
     var tenLoc = function (f) { return f === 'nt' ? 'Chưa có nguồn tuyển' : f === 'am' ? 'Nhận trước' : f === 'moi' ? 'Người mới' : /^cb:/.test(f) ? f.slice(3) : 'Cần kiểm tra'; };
     var luc = '<button class="link" id="capNhat" style="padding:0;font-size:13px">Cập nhật ' + (S.cty === 'BEST' ? 'chấm công' : 'vân tay') + '</button>';
@@ -3179,7 +3179,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var caChung = Object.keys(demCa).sort(function (a, b) { return demCa[b] - demCa[a]; })[0];
     // 21/10: "Cần kiểm tra" luôn mở sẵn, nổi bật (anh Mạnh: quan trọng thì phải hiện ra, không ẩn)
     var ktDs = [], daCo = {};
-    cb.concat(am, moi, d.ds.filter(thieuNguon), d.ds.filter(function (p) { return thieuCccd(d, p); })).forEach(function (p) { var k = d.ds.indexOf(p); if (daCo[k]) return; daCo[k] = 1; ktDs.push(p); });
+    cb.concat(am, d.ds.filter(thieuNguon), d.ds.filter(function (p) { return thieuCccd(d, p); })).forEach(function (p) { var k = d.ds.indexOf(p); if (daCo[k]) return; daCo[k] = 1; ktDs.push(p); });
     var ktB = document.getElementById('ktBox');
     if (ktB) (function veKt() {   // b299: thu gọn danh sách Cần kiểm tra (nhớ theo công ty; từ 6 người mặc định thu gọn, hiện 3 người đầu)
       var kGon = 'vlta_ktGon_' + S.cty, luu0 = null; try { luu0 = localStorage.getItem(kGon); } catch (eL) { }
@@ -3189,7 +3189,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       var nCc = d.ds.filter(function (p) { return thieuCccd(d, p); }).length;
       ktB.innerHTML = ktDs.length || kt0 ? '<div class="ktk"><div class="ktk-h">⚠ Cần kiểm tra · ' + (ktDs.length + (kt0 ? 1 : 0)) + (kt0 ? '' : ' người') + nutGon + '</div>' +
         (nCc ? '<div class="cau" style="color:var(--bad);font-weight:600;padding:2px 14px 8px">🪪 ' + nCc + ' người chưa có CCCD. Bấm vào từng người, chọn "Bổ sung CCCD".</div>' : '') + hien.map(function (p) {
-        var ly = lyDo(p) || (p.con < 0 ? 'Nhận trước' : p.moi ? 'Chưa lên bảng công' : '');
+        var ly = lyDo(p) || (p.con < 0 ? 'Nhận trước' : '');
         if (thieuNguon(p) && !/nguồn/i.test(ly)) ly = 'Chưa có nguồn tuyển' + (ly ? ' · ' + ly : '');
         if (thieuCccd(d, p) && !/CCCD/.test(ly)) ly = 'Chưa có CCCD' + (ly ? ' · ' + ly : '');
         if (!dangLam(d, p) && d.moc && ly && !/nghỉ/i.test(ly)) ly += ' · nghỉ';
@@ -9836,6 +9836,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 387, ds: [{ i: '🧹', t: 'Cần kiểm tra gọn hơn', m: 'Người có tên trong danh sách mà không có công, không có vân tay là người nghỉ, không còn hiện ở Cần kiểm tra và không phải ghi NGHỈ. Khung chỉ còn việc thật: nhận trước, thiếu nguồn tuyển, thiếu CCCD, cảnh báo của bảng công. Áp dụng cho mọi công ty.' }] },
     { so: 386, ds: [{ i: '✅', t: 'Tăng ca hợp lệ máy tự cộng', m: 'Dò xong, người có tờ tăng ca hợp lệ được máy cộng luôn, không phải bấm duyệt. Chỉ người máy nghi ngờ (sai mã, sai tên, lệch ngày, số phút lẻ, chưa có vân tay) mới nằm ở mục Cần xem lại. Tờ ghi giờ vào bằng giờ ra (17:00–17:00) là không tăng ca.' }] },
     { so: 385, ds: [{ i: '🚐', t: 'Chọn người đón lao động', m: 'Khi đăng ký danh sách đi làm hoặc thêm lịch phỏng vấn, chọn ai đón công nhân ca đó. Hộp Cần cập nhật ngay chỉ hiện ở máy người đón. Nhờ nhau đón thì đổi người đón, đổi cả nhóm một lần, người mới nhận sẽ thấy trong chuông.' }] },
     { so: 384, ds: [{ i: '🧹', t: 'Lượt dò cũ cũng gọn', m: 'Lượt dò làm trước khi đổi cách tính tăng ca thêm cũng gom người chỉ có tăng ca bình thường vào 1 dòng nhỏ cuối trang, không bắt chọn Duyệt hay Không duyệt nữa.' }] },
