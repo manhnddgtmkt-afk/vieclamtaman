@@ -498,6 +498,7 @@ details.mc>summary b{font-size:16px}
 .bmoi h3{margin:0;font-size:19px}.bmoi .bmi{font-size:36px;line-height:1;color:var(--blue)}
 .bbHop>div{max-width:380px!important;text-align:left;gap:14px}.bbHop h3{text-align:center}.bbHop .bbI{text-align:center;color:var(--bad)}
 .bbNh{display:flex;flex-direction:column;gap:8px}.bbNh>b{font-size:15px;line-height:1.35;color:var(--bad)}
+.bbCv{display:block;font-weight:400;font-size:12px;color:var(--muted)}.bbDoi{display:block;margin:2px 0 8px 12px;font-size:12px}.donH{margin-top:10px}.donSeg button{min-width:72px}
 .bbD{display:flex;align-items:center;gap:10px;background:var(--bad-bg);border-radius:12px;padding:10px 12px}.bbD>span{flex:1;min-width:0;font-weight:600}.bbXt{color:var(--muted);font-size:13px;text-align:center}.bbD .btn{flex:none;width:auto;margin:0}
 .ckt.nghi{background:var(--card);margin-top:16px}.ckt.nghi i{color:var(--faint)}
 .it .nm{display:block}
@@ -8261,8 +8262,14 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       if (!String(e.ten || '').trim() && dangDoc && Date.now() - (e.choTen || (e.choTen = Date.now())) < 60000) return;   // b285: chờ tối đa 60 giây (ảnh khác kẹt đang đọc thì vẫn gửi để sale gõ tên); b282: mặt sau đọc ra số trước, mặt trước (họ tên) còn đang đọc -> chờ đọc xong mới gửi
       (nhom[e.dkCa] = nhom[e.dkCa] || []).push(e);
     });
-    var kc = Object.keys(nhom)[0]; if (!kc) return;
-    var ds = nhom[kc], a = kc.split('|');
+    var kc = Object.keys(nhom).filter(function (k) { var y = k.split('|'); return donChon(y[0], y[1], y[2]); })[0]; if (!kc) return;   // b385: nhóm nào chưa chọn người đón thì chờ, không chặn nhóm khác
+    var ds = nhom[kc], a = kc.split('|'), dc = donChon(a[0], a[1], a[2]);
+    if (DON.loiAt && Date.now() - DON.loiAt < 20000) return;   // b385: chưa chọn người đón thì chưa gửi (màn đăng ký đang hiện nhắc chọn)
+    if (!donLay(a[0], a[1], a[2]) || kd(donLay(a[0], a[1], a[2]).ng) !== kd(dc)) {   // b385: ghi người đón của cả nhóm trước, rồi mới đăng ký người
+      DK.gui = 1;
+      donGui(a[0], a[1], a[2], dc).then(function () { DK.gui = 0; DON.loiAt = 0; dkDongBo(); }, function (er) { DK.gui = 0; DON.loiAt = Date.now(); toastLoi('Chưa lưu được người đón lao động: ' + er.message + ' App thử lại sau ít giây.'); setTimeout(dkDongBo, 21000); });
+      return;
+    }
     DK.gui = 1; ds.forEach(function (e) { e.dkGui = 1; });
     function het(loi) { DK.gui = 0; ds.forEach(function (e) { e.dkGui = 0; if (loi) e.dkLoi = loi; }); }
     apiT({ v: 'dkThem', cty: a[0], ngay: a[1], ca: a[2], ds: ds.map(function (e) { return { so: e.so, ten: e.ten || '', ngs: e.ngs || '', ma: e.ma || '', lv: e.lv || '', qr: e.qr || '' }; }) }).then(function (o) {
@@ -8411,7 +8418,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   var DKN = { m: {}, luc: {}, dang: {} };
   function dkNhapQ(cty) { var u = S.toi || {}; return u.vai === 'chu' || u.vai === 'ketoan' || (u.phuTrach || []).indexOf(cty) >= 0; }   // (vẫn dùng cho khối Ngày cuối kỳ b298)
   // b301 (anh Mạnh 30/11 07:58–08:01): nút Nhập hiện từ 7:00 (ca ngày) / 19:00 (ca đêm) – sớm hơn giờ khoá ca 1 tiếng; chỉ chủ + người phụ trách công ty
-  function dknQ(cty) { var u = S.toi || {}; return u.vai === 'chu' || (u.phuTrach || []).indexOf(cty) >= 0; }
+  function dknQ(cty) { var u = S.toi || {}; return u.vai === 'chu' || (u.phuTrach || []).indexOf(cty) >= 0 || donToi(cty); }   // b385: + người đón ca của công ty này
   function dkNhapGio(ngay, ca) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ngay || '')); if (!m) return false; return Date.now() >= Date.UTC(+m[1], +m[2] - 1, +m[3], (ca === 'Đêm' ? 19 : 7) - 7); }
   function dknTheHtml(cty, ngay, ca, tt) {   // dòng trong thẻ ca (màn Đăng ký đi làm)
     var kx = !!dkG(cty).kx;
@@ -8840,6 +8847,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       (tt.xuat ? '<div class="meta cau">' + yDong(['Đã xuất danh sách lúc ' + esc(tt.xuat) + '.', /* b264: người thêm sau lần xuất */ (function () { if (!tt.xs.length) return ''; var k = tt.ds.filter(function (x) { return tt.xs.indexOf(x.so) < 0; }).length; return k ? k + ' người thêm sau lần xuất, chưa có trong danh sách đã in.' : ''; })()]) + '</div>' : '') + dknTheHtml(L.cty, L.ngay, L.ca, tt) /* b297 */ + dkGtHtml(L.cty, L.ngay, L.ca) +   /* b268: In thẻ ra vào luôn hiện (HOJEONG) */
       (CQ && nCT ? '<div class="meta cau">' + yDong([nCT + ' người phỏng vấn chính thức.', 'Không tính vào số người cần.']) + '</div>' : '') +   // b314
       (CQ ? '<div class="v8han">Phỏng vấn lúc ' + dkGioPV(L.ca) + '. Gửi danh sách cho nhân sự ' + esc(L.cty) + ' trước giờ phỏng vấn.</div>' : '');
+    h += donChipHtml(L.cty, L.ngay, L.ca);   // b385: người đón lao động (bắt buộc)
+    if (!DON.luc) donTai(function () { if (CCS.dsl && CCS.dsl.cty === L.cty && S.tab === 'ld') ccVe(); });
     if (!ds.length) h += '<div class="dkxRong meta cau">' + yDong(tt.chot ? ['Chưa có ai đăng ký ca này.'] : ['Chưa có ai đăng ký ca này.', 'Bấm Thêm người ở dưới để đăng ký.']) + '</div>';
     else {
       var chuaLh = CQ ? ds.filter(function (e) { return !dkLh(e); }) : [];   // b314
@@ -8926,6 +8935,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }; });
     t.querySelectorAll('[data-ktd]').forEach(function (b) { ['pointerdown', 'pointerup'].forEach(function (z) { b.addEventListener(z, function (ev) { ev.stopPropagation(); }); }); b.onclick = function (ev) { ev.stopPropagation(); var e = e_(b.getAttribute('data-ktd')); if (e) { e.tenXn = 1; e.kiemTen = false; ccVe(); } }; });   // b287: sale xác nhận tên đúng như thẻ
     t.querySelectorAll('[data-kts]').forEach(function (b) { ['pointerdown', 'pointerup'].forEach(function (z) { b.addEventListener(z, function (ev) { ev.stopPropagation(); }); }); b.onclick = function (ev) { ev.stopPropagation(); var e = e_(b.getAttribute('data-kts')); if (e) { e.suaTen = 1; e.tenNhap = ''; ccVe(); var ip = t.querySelector('[data-go="' + e.k + '"]'); if (ip) ip.focus(); } }; });
+    donBoChip(t, L.cty, L.ngay, L.ca, ccVe);   // b385
     var bq = document.getElementById('dkxQl'); if (bq) bq.onclick = function () { dkxQl(tt); };
     var bnk = document.getElementById('dknMo'); if (bnk) bnk.onclick = function () { dknHop(L.cty, L.ngay, L.ca); };   // b297
     t.querySelectorAll('[data-bk]').forEach(function (b) { ['pointerdown', 'pointerup'].forEach(function (k) { b.addEventListener(k, function (ev) { ev.stopPropagation(); }); }); b.onclick = function (ev) {   // b268: bổ sung CCCD thủ công
@@ -8940,7 +8950,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }
     var bTb = document.getElementById('dkkTb'); if (bTb) bTb.onclick = wpChan;
     var fi = document.getElementById('dlFile'); fi.onchange = function () { var f = fi.files; L.tuId = ccId; CCS.anLuot = false; ccNap(f); fi.value = ''; };
-    document.getElementById('dlThem').onclick = function () { dkxThem(fi); };
+    document.getElementById('dlThem').onclick = function () { if (!donChon(L.cty, L.ngay, L.ca)) { toastLoi('Chọn người đón lao động trước khi thêm người.'); return; } dkxThem(fi); };   // b385
     document.getElementById('dlXuat').onclick = function () { dkxXuat(ds); };
     if (L.kq) dslKqNoi(t, L.kq);
     t.querySelectorAll('.tt9c2 [data-tti]').forEach(function (b) { b.onclick = function () { var k = TTH.d && TTH.d.khe[Number(b.getAttribute('data-tti'))]; if (k) tthChep(tthNhac(k)); }; });   // b318
@@ -9826,6 +9836,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 385, ds: [{ i: '🚐', t: 'Chọn người đón lao động', m: 'Khi đăng ký danh sách đi làm hoặc thêm lịch phỏng vấn, chọn ai đón công nhân ca đó. Hộp Cần cập nhật ngay chỉ hiện ở máy người đón. Nhờ nhau đón thì đổi người đón, đổi cả nhóm một lần, người mới nhận sẽ thấy trong chuông.' }] },
     { so: 384, ds: [{ i: '🧹', t: 'Lượt dò cũ cũng gọn', m: 'Lượt dò làm trước khi đổi cách tính tăng ca thêm cũng gom người chỉ có tăng ca bình thường vào 1 dòng nhỏ cuối trang, không bắt chọn Duyệt hay Không duyệt nữa.' }] },
     { so: 383, ds: [{ i: '🧹', t: 'Gọn danh sách tăng ca 30 phút', m: 'Người chỉ có tăng ca bình thường (đã có trong vân tay) không còn hiện từng thẻ. Cuối trang chỉ còn 1 dòng nhỏ, bấm vào mới xem danh sách.' }] },
     { so: 382, ds: [{ i: '🛠️', t: 'Điều chỉnh tăng ca theo phút', m: 'Màn Điều chỉnh và Tìm lao động ghi số phút tăng ca thêm đúng quy tắc mới. Tờ chỉ có tăng ca bình thường hiện câu Đã có trong vân tay và không cho cộng nhầm.' }] },
@@ -11389,6 +11400,12 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     (UTCHO || []).filter(function (x) { return x.sdt === String((S.toi || {}).sdt || ''); }).forEach(function (x) {   // b341 (UTCHO khai báo ở mục ghi ứng / trả, có thể chưa chạy tới): lệnh ứng / trả chờ gửi lại
       out.push({ k: 'uc:' + x.t0 + (x.hong ? ':h' : ''), loai: 'tien', t: utChoNg(x) + ' – ' + (x.hong ? 'chưa ' : 'đang chờ ') + utChoTen(x), p: x.hong || 'File đang cập nhật vân tay, app tự ghi lại', luc: x.t0, gap: !!x.hong, mo: function () { utChoMo(x); } });
     });
+    try {   // b385: người khác chuyển cho tôi đón
+      donChuong().forEach(function (x) {
+        var lt = new Date(String(x.luc || '').replace(' ', 'T') + ':00+07:00').getTime() || 0;
+        out.push({ k: 'dn:' + x.cty + x.ngay + x.ca + ':' + x.luc, loai: 'sua', t: donTen(x.boi) + ' nhờ bạn đón lao động ' + ctyTen(x.cty), p: ngayDM(x.ngay) + ' · ' + dkCaN(x.cty, x.ca) + '. Bạn là người cập nhật trạng thái đi làm.', luc: lt, mo: function () { S.cty = x.cty; luu('vlta_cty', S.cty); S.dtMo = true; moTab('ld'); } });
+      });
+    } catch (eDn) { }
     var nh = {}, thu = [];
     tbDs().forEach(function (x) { if (!nh[x.cty]) { nh[x.cty] = []; thu.push(x.cty); } nh[x.cty].push(x); });
     thu.forEach(function (ma) {
@@ -13857,6 +13874,68 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     cu.querySelector('#cqDaiX').onclick = function () { CQ.daiTat = 1; cu.remove(); };
     cu.querySelector('#cqDaiXn').onclick = function () { cu.remove(); S.cty = ds[0].ma; luu('vlta_cty', S.cty); S.dtMo = true; moTab('ld'); };
   }
+  // ---- b385 (anh Mạnh 17/12/2026): NGƯỜI ĐÓN LAO ĐỘNG – ai đón công nhân hôm đó thì người đó ghi kết quả; hộp "Cần cập nhật ngay" chỉ hiện ở máy người đón ----
+  //      Chọn bắt buộc lúc đăng ký danh sách / thêm lịch phỏng vấn (HOJEONG sẵn Long, BEST + MINGJIE sẵn Hòa, CHUNQIU + TREND tự chọn). Đổi được về sau, đổi CẢ NHÓM (công ty + ngày + ca).
+  //      Chưa có người đón (đăng ký trước b385) thì giữ cách cũ: người tuyển; người của ven → người phụ trách công ty. Máy chủ: donDs / donDat (trang NGUOI_DON).
+  var DON = { ds: [], sale: [], mac: {}, luc: 0, dang: 0, chon: {}, loiAt: 0 };
+  function donK(cty, ngay, ca) { return cty + '|' + ngay + '|' + ca; }
+  function donCaPV(gio) { var m = /^(\d{1,2})/.exec(String(gio || '')); return m && Number(m[1]) >= 12 ? 'Đêm' : 'Ngày'; }   // phỏng vấn trước 12h = Ngày
+  function donLay(cty, ngay, ca) { var kq = null; DON.ds.forEach(function (x) { if (x.cty === cty && x.ngay === ngay && x.ca === ca) kq = x; }); return kq; }
+  function donTen(ng) {
+    var s = DON.sale.filter(function (y) { return kd(y.ng) === kd(ng); })[0], t = s ? String(s.ten || '').trim().split(/\s+/).pop() : String(ng || '');
+    return tenSale(t);
+  }
+  function donChon(cty, ngay, ca) { var e = donLay(cty, ngay, ca); return DON.chon[donK(cty, ngay, ca)] || (e && e.ng) || DON.mac[cty] || ''; }   // chọn trên máy → đã lưu máy chủ → mặc định công ty
+  function donToi(cty) { var me = kd((S.toi || {}).saleTen || ''); return !!me && DON.ds.some(function (x) { return x.cty === cty && kd(x.ng) === me; }); }   // tôi là người đón ca nào đó của công ty này
+  function donNhan(o) { DON.ds = o.ds || []; DON.sale = o.sale || DON.sale; DON.mac = o.mac || DON.mac; DON.luc = Date.now(); }
+  function donTai(fn, ep) {
+    if (!S.t || DON.dang || (!ep && DON.luc && Date.now() - DON.luc < 60000)) { if (fn) fn(); return; }
+    DON.dang = 1;
+    apiT({ v: 'donDs' }).then(function (o) { DON.dang = 0; if (o && !o.loi) donNhan(o); if (fn) fn(); }, function () { DON.dang = 0; if (fn) fn(); });
+  }
+  function donGui(cty, ngay, ca, ng) {   // lưu người đón của cả nhóm lên máy chủ
+    return apiT({ v: 'donDat', cty: cty, ngay: ngay, ca: ca, ng: ng }).then(function (o) {
+      if (!o || o.loi) throw new Error((o && o.loi) || 'Chưa lưu được người đón.');
+      donNhan(o.don || {}); delete DON.chon[donK(cty, ngay, ca)]; return o;
+    });
+  }
+  function donDam(cty, ngay, ca, ng) {   // máy chủ đã ghi đúng người đón này chưa; chưa thì ghi
+    var e = donLay(cty, ngay, ca); if (e && kd(e.ng) === kd(ng)) return Promise.resolve();
+    return donGui(cty, ngay, ca, ng);
+  }
+  function donDoi(cty, ngay, ca, ng, sau) {   // bấm chọn / đổi người đón. Đã có trên máy chủ thì đổi ngay cả nhóm; chưa có thì giữ trên máy, lưu cùng lần đăng ký đầu tiên
+    var k = donK(cty, ngay, ca), e = donLay(cty, ngay, ca); DON.chon[k] = ng;
+    if (e && kd(e.ng) !== kd(ng)) {
+      donGui(cty, ngay, ca, ng).then(function () { toast('Đã chuyển cả nhóm cho ' + donTen(ng) + ' đón.'); if (sau) sau(); }, function (er) { delete DON.chon[k]; toastLoi('Chưa đổi được người đón: ' + er.message); if (sau) sau(); });
+    }
+    if (sau) sau();
+  }
+  function donSegHtml(cty, ngay, ca) {
+    var ch = donChon(cty, ngay, ca);
+    return '<div class="seg donSeg">' + DON.sale.map(function (y) { return '<button data-don="' + esc(y.ng) + '"' + (kd(ch) === kd(y.ng) ? ' class="on"' : '') + '>' + esc(donTen(y.ng)) + '</button>'; }).join('') + '</div>';
+  }
+  function donChipHtml(cty, ngay, ca) {   // hàng chọn "Người đón lao động" (bắt buộc)
+    if (!DON.sale.length) return '<div class="meta cau donH">Đang tải người đón lao động…</div>';
+    var ch = donChon(cty, ngay, ca), e = donLay(cty, ngay, ca);
+    var ghi = e && e.boi && kd(e.boi) !== kd(e.ng) ? donTen(e.boi) + ' đặt lúc ' + String(e.luc || '').slice(11) : '';
+    return '<div class="donH"><label class="lb">Người đón lao động *</label>' + donSegHtml(cty, ngay, ca) +
+      (ch ? '<div class="meta cau">' + yDong(['Đổi là đổi cả nhóm công nhân của ca này.', ghi]) + '</div>' : '<div class="meta cau" style="color:var(--bad)">Chọn người đón để thêm người. Người đón là người ghi kết quả công nhân đi làm.</div>') + '</div>';
+  }
+  function donBoChip(el, cty, ngay, ca, sau) { el.querySelectorAll('[data-don]').forEach(function (b) { b.onclick = function () { donDoi(cty, ngay, ca, b.getAttribute('data-don'), sau); }; }); }
+  function donSheet(ma, nh) {   // từ hộp "Cần cập nhật ngay": đổi người đón từng nhóm của công ty
+    var cu = document.getElementById('bbHop'); if (cu) cu.remove(); BB.tam = 0;
+    var sh = moSheet('<h3>Người đón lao động · ' + esc(ma) + '</h3><div id="donDs"></div><div class="meta cau">Đổi là đổi cả nhóm công nhân của ca đó. Người mới nhận sẽ thấy việc cập nhật ở máy mình.</div><button class="btn ghost" id="donXong">Xong</button>');
+    function ve() {
+      var b = sh.querySelector('#donDs'); if (!b) return;
+      b.innerHTML = nh.map(function (g, i) { return '<div class="donG" data-i="' + i + '" style="margin-bottom:10px"><label class="lb">' + esc(ngayDM(g.ngay) + ' · ' + dkCaN(ma, g.ca)) + '</label>' + donSegHtml(ma, g.ngay, g.ca) + '</div>'; }).join('');
+      b.querySelectorAll('.donG').forEach(function (d) { var g = nh[Number(d.getAttribute('data-i'))]; donBoChip(d, ma, g.ngay, g.ca, ve); });
+    }
+    ve(); sh.querySelector('#donXong').onclick = function () { sh.remove(); setTimeout(bbHop, 300); };
+  }
+  function donChuong() {   // việc người khác vừa chuyển cho tôi đón (từ hôm nay trở đi)
+    var me = kd((S.toi || {}).saleTen || ''), hn = cqHn(); if (!me) return [];
+    return DON.ds.filter(function (x) { return kd(x.ng) === me && x.boi && kd(x.boi) !== me && x.ngay >= hn; });
+  }
   // ---- b369 (anh Mạnh 16/12/2026): HỘP BẮT BUỘC CẬP NHẬT – sale chậm ghi kết quả phỏng vấn / xác nhận người đi làm thì mở app là hiện giữa màn hình, không có nút tắt ----
   //      Mốc chậm 1 tiếng (anh: phỏng vấn xong, người đến hay không là biết ngay): phỏng vấn quá giờ hẹn 1 tiếng mà chưa ghi kết quả; hẹn nhận việc quá 13h mà chưa xác nhận;
   //      ca thời vụ quá giờ vào ca 1 tiếng (9h ca ngày, 21h ca đêm) mà chưa "Nhập danh sách vào bảng công". Ghi theo loại việc → công ty → số người; không liệt kê từng người, không ghi trễ mấy ngày.
@@ -13876,28 +13955,34 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (!p.ng || cqLoaiNg(d, p.ng) === 'Ven') return (u.phuTrach || []).indexOf(ma) >= 0;
     return kd(p.ng) === kd(u.saleTen || '');
   }
+  function bbCua(ma, ngay, ca, cu, xt) {   // b385: ca đã có người đón thì chỉ người đó; chưa có thì cách cũ (cu)
+    if (xt) return true;
+    var e = donLay(ma, ngay, ca); if (!e) return cu();
+    return kd(e.ng) === kd((S.toi || {}).saleTen || '');
+  }
   function bbQuaCa(ma, ngay, ca, hn, ph) {   // ca thời vụ đã quá giờ vào ca 1 tiếng (ở CHUNQIU "ca" là buổi phỏng vấn 8h / 15h)
     if (ngay < hn) return true; if (ngay > hn) return false;
     return ph >= (dkPV(ma) ? (ca === 'Đêm' ? 16 : 9) : (ca === 'Đêm' ? 21 : 9)) * 60;
   }
   function bbTinh(xt) {
     var u = S.toi || {}, hn = cqHn(), ph = bbPhut(), tu = bbTu(), pv = [], dl = {}, ds = [];
-    function them(ma, n, ca) { if (!dl[ma]) { dl[ma] = { ma: ma, n: 0 }; ds.push(dl[ma]); } dl[ma].n += n; if (ca && !dl[ma].ngay) { dl[ma].ngay = ca.ngay; dl[ma].ca = ca.ca; } }
+    function them(ma, n, ca, nh) { if (!dl[ma]) { dl[ma] = { ma: ma, n: 0, nh: [] }; ds.push(dl[ma]); } dl[ma].n += n; if (ca && !dl[ma].ngay) { dl[ma].ngay = ca.ngay; dl[ma].ca = ca.ca; } (nh || []).forEach(function (g) { if (!dl[ma].nh.some(function (y) { return y.ngay === g.ngay && y.ca === g.ca; })) dl[ma].nh.push(g); }); }
     (xt ? bbMaCt() : (u.ctt || [])).forEach(function (c) {   // TREND, CHUNQIU chính thức
       var d = CQ.d[c.ma]; if (!d || !d.pv || !bbMoi(d)) return;
-      var a = 0, b = 0;
+      var a = 0, b = 0, ga = [], gb = [], add = function (L, g) { if (!L.some(function (y) { return y.ngay === g.ngay && y.ca === g.ca; })) L.push(g); };
       d.pv.forEach(function (p) {
-        if (p.r < 0 || p.dd || !bbToi(d, p, c.ma, xt)) return;
-        if (!p.kq) { if (p.ngay && p.ngay >= tu && (p.ngay < hn || (p.ngay === hn && ph >= bbMocPV(p.gio)))) a++; }
-        else if (p.kq === 'Hẹn nhận việc' && p.hen && p.hen >= tu && (p.hen < hn || (p.hen === hn && ph >= 13 * 60))) b++;
+        if (p.r < 0 || p.dd) return;
+        var cu = function () { return bbToi(d, p, c.ma, xt); };
+        if (!p.kq) { if (p.ngay && p.ngay >= tu && (p.ngay < hn || (p.ngay === hn && ph >= bbMocPV(p.gio))) && bbCua(c.ma, p.ngay, donCaPV(p.gio), cu, xt)) { a++; add(ga, { ngay: p.ngay, ca: donCaPV(p.gio) }); } }
+        else if (p.kq === 'Hẹn nhận việc' && p.hen && p.hen >= tu && (p.hen < hn || (p.hen === hn && ph >= 13 * 60)) && bbCua(c.ma, p.hen, 'Ngày', cu, xt)) { b++; add(gb, { ngay: p.hen, ca: 'Ngày' }); }
       });
-      if (a) pv.push({ ma: c.ma, n: a }); if (b) them(c.ma, b);
+      if (a) pv.push({ ma: c.ma, n: a, nh: ga }); if (b) them(c.ma, b, null, gb);
     });
     (u.cty || []).forEach(function (c) {   // thời vụ: ca đã quá giờ vào ca mà chưa nhập danh sách vào bảng công
       if (c.ma === 'TREND' || !dknQ(c.ma) || !DKN.luc[c.ma] || Date.now() - DKN.luc[c.ma] > 360000) return;
-      var ca = (DKN.m[c.ma] || []).filter(function (x) { return !x.loi && x.n > 0 && bbQuaCa(c.ma, x.ngay, x.ca, hn, ph); })
+      var ca = (DKN.m[c.ma] || []).filter(function (x) { return !x.loi && x.n > 0 && bbQuaCa(c.ma, x.ngay, x.ca, hn, ph) && bbCua(c.ma, x.ngay, x.ca, function () { return true; }, xt); })
         .sort(function (a, b) { var k = function (x) { return x.ngay + (x.ca === 'Đêm' ? '1' : '0'); }; return k(a) < k(b) ? -1 : 1; });
-      if (ca.length) them(c.ma, ca.reduce(function (s, x) { return s + x.n; }, 0), ca[0]);
+      if (ca.length) them(c.ma, ca.reduce(function (s, x) { return s + x.n; }, 0), ca[0], ca.map(function (x) { return { ngay: x.ngay, ca: x.ca }; }));
     });
     var xep = function (a, b) { return b.n - a.n; };
     return { pv: pv.sort(xep), dl: ds.sort(xep) };
@@ -13906,11 +13991,18 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var ma = {}, r = []; Object.keys(CQ.d).forEach(function (k) { ma[k] = 1; }); ((S.toi && S.toi.ctt) || []).forEach(function (c) { ma[c.ma] = 1; });
     Object.keys(ma).forEach(function (k) { r.push({ ma: k }); }); return r;
   }
+  function bbChuyen(x) {   // "Long đã chuyển cho bạn lúc 8:12": người đón là tôi, do người khác đặt
+    var me = kd((S.toi || {}).saleTen || ''), kq = '';
+    (x.nh || []).forEach(function (g) { var e = donLay(x.ma, g.ngay, g.ca); if (!kq && e && kd(e.ng) === me && e.boi && kd(e.boi) !== me) kq = donTen(e.boi) + ' đã chuyển cho bạn lúc ' + String(e.luc || '').slice(11); });
+    return kq;
+  }
   function bbVe(el, xt) {
     var t = BB.t, trong = !t.pv.length && !t.dl.length;
     function nhom(tieu, k) {
       return !t[k].length ? '' : '<div class="bbNh"><b>' + tieu + '</b>' + t[k].map(function (x, i) {
-        return '<div class="bbD"><span>' + esc(x.ma) + ' · ' + x.n + ' người</span><button class="btn sm" data-bb="' + k + ':' + i + '">Cập nhật</button></div>';
+        var cv = bbChuyen(x), dn = !xt && DON.sale.length > 1 && (x.nh || []).length;
+        return '<div class="bbD"><span>' + esc(x.ma) + ' · ' + x.n + ' người' + (cv ? '<small class="bbCv">' + esc(cv) + '</small>' : '') + '</span><button class="btn sm" data-bb="' + k + ':' + i + '">Cập nhật</button></div>' +
+          (dn ? '<button class="link bbDoi" data-bbd="' + k + ':' + i + '">Không phải em đón? Đổi người đón</button>' : '');
       }).join('') + '</div>';
     }
     el.innerHTML = '<div><div class="bmi bbI">!</div><h3>Cần cập nhật ngay</h3>' +
@@ -13919,6 +14011,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       nhom('Cảnh báo chưa ghi kết quả phỏng vấn', 'pv') + nhom('Cảnh báo chưa cập nhật trạng thái đi làm', 'dl') +
       (xt ? '<button class="btn ghost" data-bbx="1">Đóng</button>' : '') + '</div>';
     el.querySelectorAll('[data-bb]').forEach(function (b) { b.onclick = function () { var a = b.getAttribute('data-bb').split(':'); bbDi(a[0], Number(a[1])); }; });
+    el.querySelectorAll('[data-bbd]').forEach(function (b) { b.onclick = function () { var a = b.getAttribute('data-bbd').split(':'), x = (BB.t[a[0]] || [])[Number(a[1])]; if (x) donSheet(x.ma, x.nh); }; });
     var dg = el.querySelector('[data-bbx]'); if (dg) dg.onclick = bbDong;
   }
   function bbDong() { BB.xt = 0; clearTimeout(BB.xtT); var cu = document.getElementById('bbHop'); if (cu) cu.remove(); }
@@ -13958,7 +14051,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (document.hidden || !S.t || !S.toi || XNHU || S.toi.vai === 'chu') return;
     var u = S.toi;
     (u.ctt || []).forEach(function (c) { var d = CQ.d[c.ma]; if (!bbMoi(d) || Date.now() - d.luc > 120000) cqTai(c.ma, 1); });
-    (u.cty || []).forEach(function (c) { if (c.ma !== 'TREND' && dknQ(c.ma)) dknTai(c.ma, 1); });
+    donTai(function () { (u.cty || []).forEach(function (c) { if (c.ma !== 'TREND' && dknQ(c.ma)) dknTai(c.ma, 1); }); }, 1);   // b385: biết mình đón ca nào rồi mới tải ca chưa nhập
     setTimeout(bbHop, 3000);
     if (!BB.on) { BB.on = 1; setInterval(bbKiem, 300000); }
   }
@@ -14767,6 +14860,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       '<div class="cqKhoi" style="margin-top:10px;padding:10px 14px"><div class="cau" id="cqNgTt"></div><button class="btn ghost sm" id="cqNgB" style="margin-top:8px">Đổi ngày / giờ</button></div>' +
       '<div id="cqNgP" hidden><div class="g2"><div><label class="lb">Ngày phỏng vấn *</label><input class="inp" id="cqNgay" type="date" value="' + esc(x.ngay) + '"></div><div><label class="lb">Giờ</label><div class="seg" id="cqGio">' + ['08:00', '14:00'].map(function (g) { return '<button data-g="' + g + '"' + (x.gio === g ? ' class="on"' : '') + '>' + g + '</button>'; }).join('') + '</div></div></div></div>' +
       '<div id="cqNgW" style="margin-top:10px"><label class="lb">Nguồn tuyển *</label>' + cqNgSelHtml(d, 'cqNg', x.ng, !x.ng) + '</div>' +
+      '<div id="cqDnW" style="margin-top:10px"></div>' +
       (don.length ? '<div id="cqDvW" style="margin-top:10px"><label class="lb">Người đưa đón</label><select class="inp" id="cqDv"><option value="">Không có</option>' + don.map(function (y) { return '<option value="' + esc(y.ten) + '">' + esc(cqDvNhan(don, y)) + '</option>'; }).join('') + '</select>' +
         '<div id="cqDvP" hidden class="cqKhoi" style="margin-top:8px;padding:10px 14px"><div class="meta cau" id="cqDvTt"></div><button class="btn ghost sm" id="cqDvB" style="margin-top:8px">Tải CCCD người đưa đón</button><input type="hidden" id="cqDvTen"><input type="hidden" id="cqDvCc"></div></div>' : '') +
       '<input type="checkbox" id="cqDd" hidden><div class="meta cau" id="cqDdTt" hidden>' + yDong(['Người đưa đón đi cùng ứng viên.', 'Không tính vào số người phỏng vấn.']) + '</div>' +
@@ -14781,7 +14875,12 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       $('cqTomTen').innerHTML = ten || cc ? '<b>' + esc(hoaDau(ten) || 'Chưa có họ tên') + '</b>' + (cc ? ' · ' + esc(cc) : '') : '<span class="meta">Chưa có người nào. Bấm Tải CCCD hoặc gõ tay.</span>';
       if ((ten || cc) && !ok) $('cqTay').hidden = false;
     }
-    function capNhatNg() { var nga = $('cqNgay').value; $('cqNgTt').innerHTML = nga ? 'Phỏng vấn <b>' + esc(cqThu(nga) + ' ' + cqDM(nga, 1)) + '</b> lúc <b>' + esc(x.gio) + '</b>' : '<span style="color:var(--bad)">Chưa chọn ngày phỏng vấn</span>'; dvTuNgay(); }
+    function donVe() {   // b385: người đón lao động theo ngày + buổi phỏng vấn đang chọn
+      var w = $('cqDnW'); if (!w) return; var nga = $('cqNgay').value;
+      if (!nga) { w.innerHTML = ''; return; }
+      w.innerHTML = $('cqDd') && $('cqDd').checked ? '' : donChipHtml(S.cty, nga, donCaPV(x.gio)); donBoChip(w, S.cty, nga, donCaPV(x.gio), donVe);
+    }
+    function capNhatNg() { var nga = $('cqNgay').value; donVe(); $('cqNgTt').innerHTML = nga ? 'Phỏng vấn <b>' + esc(cqThu(nga) + ' ' + cqDM(nga, 1)) + '</b> lúc <b>' + esc(x.gio) + '</b>' : '<span style="color:var(--bad)">Chưa chọn ngày phỏng vấn</span>'; dvTuNgay(); }
     function kiemCC() {
       var cc = $('cqCc').value.replace(/\D/g, ''), t = $('cqCcTt'), ns = cqNamSinh(cc), trung = [], esDon = cc.length === 12 && don.some(function (y) { return y.cccd === cc; });
       setDd(esDon);
@@ -14862,6 +14961,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       if (!cqCCCDHopLe(cc)) { m.textContent = 'Số CCCD phải đủ 12 số và đúng mã tỉnh.'; $('cqTay').hidden = false; return; }
       if (!q.x.ngay) { m.textContent = 'Chọn ngày phỏng vấn.'; $('cqNgP').hidden = false; return; }
       if (!q.x.ng && !q.x.dd) { m.textContent = 'Chọn nguồn tuyển.'; return; }
+      var dnCa = donCaPV(q.x.gio), dnNg = q.x.dd ? '' : donChon(S.cty, q.x.ngay, dnCa);   // b385
+      if (!q.x.dd && !dnNg) { m.textContent = 'Chọn người đón lao động.'; return; }
       if (dvY) {
         var ccD = dvY.cccd || $('cqDvCc').value.replace(/\D/g, '');
         if (!cqCCCDHopLe(ccD)) { m.textContent = 'Chưa có CCCD của ' + cqDvNhan(don, dvY) + '. Bấm Tải CCCD người đưa đón.'; $('cqDvP').hidden = false; return; }
@@ -14875,11 +14976,12 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       if (dvY && !d.pv.some(function (p) { return p.dd && p.ngay === q.x.ngay && p.cccd === q.x.dv.cccd; })) d.pv.push({ r: -(++CQ.soCho), ngay: q.x.ngay, gio: q.x.gio, ten: dvY.ten, cccd: q.x.dv.cccd, sdt: '', ng: '', den: false, kq: '', ly: '', ghi: '', ma: q.id + '-d', dd: 1 });
       CQ.cho[q.id] = 1; cqVe();
       toast((q.x.dd ? 'Đã thêm người đưa đón ' : 'Đã thêm lịch phỏng vấn ') + q.x.ten + ' ngày ' + cqDM(q.x.ngay) + '. Đang lưu lên Google Sheet.');
-      cqGuiNen(maCty, q, function () {
+      var guiPV = function () { cqGuiNen(maCty, q, function () {
         if (!q.x.dd) dkbGhi(1);
         if (dvY) { var thieuCc = !dvY.cccd; if (thieuCc) dvY.cccd = q.x.dv.cccd; if (thieuCc && xd.anh && xd.anh.so === q.x.dv.cccd) cqLuuKho(xd, dvTen); }
         if (x.anh && x.anh.so === cc) cqLuuKho(x, q.x.ten); else if (x.anh) toast('Số CCCD đã sửa khác số đọc từ ảnh nên chưa lưu ảnh vào kho.');
-      });
+      }); };
+      if (dnNg) donDam(maCty, q.x.ngay, dnCa, dnNg).then(guiPV, function (er) { toastLoi('Chưa lưu được người đón lao động (' + er.message + '). Lịch vẫn được lưu; mở lại lịch để chọn người đón.'); guiPV(); }); else guiPV();   // b385: ghi người đón của cả nhóm trước
     };
   }
   // đọc ảnh CCCD: cắt thẳng từng mặt (giống tab CCCD), máy chủ đọc chữ; điền họ tên, số, ngày sinh
