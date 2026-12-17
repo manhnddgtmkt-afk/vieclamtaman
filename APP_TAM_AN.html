@@ -9825,6 +9825,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 382, ds: [{ i: '🛠️', t: 'Điều chỉnh tăng ca theo phút', m: 'Màn Điều chỉnh và Tìm lao động ghi số phút tăng ca thêm đúng quy tắc mới. Tờ chỉ có tăng ca bình thường hiện câu Đã có trong vân tay và không cho cộng nhầm.' }] },
     { so: 381, ds: [{ i: '⏱️', t: 'Tăng ca thêm tính đúng phần ngoài vân tay', m: 'Tờ tăng ca giờ nghỉ trưa hoặc đêm cộng đủ số phút. Tờ tăng ca sau giờ tan làm chỉ cộng phần về muộn hơn giờ tan: về 19:30 là tăng ca bình thường đã có trong vân tay, về 19:50 là tăng ca thêm 20 phút. Dòng chỉ có tăng ca bình thường hiện riêng, không báo đỏ nữa.' }] },
     { so: 380, ds: [{ i: '🧭', t: 'Trang tăng ca 30 phút trưa dễ hiểu hơn', m: 'Làm theo 3 bước có thanh tiến độ: chọn ngày cho tờ → xem lại → duyệt. Người cần xem lại có ảnh cắt đúng dòng trên tờ, một câu nói rõ vấn đề và việc cần làm, hai nút Duyệt / Không duyệt. Nút Duyệt ghi luôn số phút sẽ cộng.' }, { i: '⏱️', t: 'Tăng ca trưa HOJEONG tính theo phút', m: 'Tăng ca bao nhiêu phút tính đúng bấy nhiêu (20 phút là 20 phút). Công nhân được 1.000đ mỗi phút, mọi ca, áp dụng từ đầu kỳ tháng 12. Phiếu lương ghi riêng dòng tăng ca trưa.' }] },
     { so: 379, ds: [{ i: '🛡️', t: 'Tăng ca 30 phút trưa an toàn hơn', m: 'Lượt dò dùng chung nhiều máy: máy nào đang xử lý thì máy kia chỉ xem, tích hay bỏ tờ đều lưu ngay. Danh sách chia Sẵn sàng duyệt và Cần kiểm tra, mỗi dòng có nút Kiểm tra và điều chỉnh. Duyệt có hộp hỏi lại, duyệt lại lượt cũ có cảnh báo.' }] },
@@ -12608,12 +12609,13 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   function tctToHtml(x, p) {
     var i = p.to.indexOf(x), t = x.tt || {}, nut = x.khop !== 'ma' ? '' : t.loai === 'cho' ? 'Điều chỉnh ngày, ca' : t.loai === 'chua' ? (x.lech ? 'Điều chỉnh ngày, ca' : 'Duyệt cộng giờ') : t.loai === 'cong' ? 'Điều chỉnh' : t.loai === 'khongKy' ? 'Xác nhận đã ký' : t.loai === 'khongNgay' && x.ky ? 'Duyệt cộng giờ' : '';
     if (t.loai === 'cho' && !x.lech && !/^Vượt/.test(t.chu)) nut = '';   // vân tay chưa về: máy tự cộng khi có giờ
-    if (!(x.gio > 0) || (x.lech && x.lech.cho && t.loai !== 'cong')) nut = '';   // công lẻ / thiếu giờ: xử lý ở bảng công, máy tự cộng sau
+    var vt0 = x.tu && x.den && x.gio > 0 && !tctG(x);   // b381: chỉ có tăng ca bình thường (đã có trong vân tay)
+    if (!(x.gio > 0) || vt0 || (x.lech && x.lech.cho && t.loai !== 'cong')) nut = '';   // công lẻ / thiếu giờ: xử lý ở bảng công, máy tự cộng sau
     var ds = [];
     if (t.loai === 'cong') ds.push('<span class="tcs-ok">✓ ' + esc(t.chu) + '</span>'); else if (t.loai === 'cho' && !x.lech && !/^Vượt/.test(t.chu)) ds.push('Đã duyệt, chờ vân tay. Có giờ công máy tự cộng.'); else if (t.chu) ds.push(esc(t.chu));
     if (x.khop !== 'ma') ds.push('Mã trên tờ: ' + esc(x.maDon || 'trống') + '. Tên trên tờ: ' + esc(hoaDau(x.tenDon)) + '.');
     if (x.tenLa) ds.push('Tên trên tờ: ' + esc(hoaDau(x.tenDon)) + '.');
-    if (!(x.gio > 0)) ds.push('Máy chưa đọc được số giờ trên tờ này.');
+    if (!(x.gio > 0)) ds.push('Máy chưa đọc được số giờ trên tờ này.'); else if (vt0) ds.push('Tờ ghi ' + x.tu + '–' + x.den + ' là tăng ca bình thường, đã có trong vân tay. Không có tăng ca thêm.');
     if (x.ng === 'luot') ds.push('Ngày in bị khuất, máy lấy theo các tờ tải lên cùng lượt. Xem ảnh để kiểm tra.');
     if (x.ng === 'ky') ds.push('Ngày in bị khuất, máy lấy ngày ở khung ký duyệt.');
     return '<div class="bca-r tcs-to"><div class="bca-l1"><span class="ten">' + (x.s ? 'Ngày ' + tctNgay(x.s) : 'Chưa rõ ngày') + ' · STT ' + (x.stt || '?') + '</span>' + tctKyPill(x.ky) + '</div>' +
@@ -12635,17 +12637,18 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var khoa = function (n) { return n.s + '|' + (n.dem ? 1 : 0); }, cung = function (n) { return daCong && cu && n.s === cu.s && !!n.dem === !!cu.dem; };
     var ds = p.ngay.filter(function (n) { return !n.da && !cung(n); }).sort(function (a, b) { if (!x.s) return b.s - a.s || a.dem - b.dem; return Math.abs(a.s - x.s) - Math.abs(b.s - x.s) || (a.dem === x.dem ? 0 : 1) - (b.dem === x.dem ? 0 : 1) || a.s - b.s; });
     if (D.chon === null) { var g0 = x.lech ? x.lech.goi[0] : daCong ? null : { s: x.s, dem: x.dem }; D.chon = g0 && ds.some(function (n) { return khoa(n) === khoa(g0); }) ? khoa(g0) : ''; }
-    var n = ds.filter(function (y) { return khoa(y) === D.chon; })[0], can = !x.ky, sau = n ? Math.round((n.tc + x.gio) * 100) / 100 : 0;
+    var n = ds.filter(function (y) { return khoa(y) === D.chon; })[0], can = !x.ky, gT = tctG(x), sau = n ? Math.round((n.tc + gT) * 100) / 100 : 0;   // b381: giờ tăng ca thêm tính lại theo quy tắc mới (sổ tờ cũ còn ghi cả 2,5 giờ)
     var chip = function (y) { return '<button data-k="' + khoa(y) + '"' + (khoa(y) === D.chon ? ' class="on"' : '') + '>' + tctNgay(y.s) + ' ' + tctCa(y.dem) + '</button>'; };
     nd.innerHTML = dau(x.lech || daCong ? 'Điều chỉnh ngày, ca' : 'Duyệt cộng giờ', '') +
       '<div class="tcs-ng"><b>' + esc(hoaDau(p.ten)) + '</b><span>' + esc('Mã ' + p.ma + (x.s ? ' · Tờ ngày ' + tctNgay(x.s) : ' · Tờ chưa rõ ngày') + ' · STT ' + (x.stt || '?')) + '</span></div>' +
       (x.lech ? '<div class="note warn cau">' + esc(x.lech.chu) + '</div>' : '') +
+      (!gT && x.tu && x.den ? '<div class="note cau">' + esc('Tờ ghi ' + x.tu + '–' + x.den + ' là tăng ca bình thường, đã có trong vân tay. Không có tăng ca thêm để cộng.') + '</div>' : '') +
       (x.id ? '<button class="btn ghost" id="tcsXem">Xem trên ảnh</button>' : '') +
       '<div class="bca-sec">Ngày, ca thực tế làm tăng ca</div>' +
       (ds.length ? '<div class="meta cau">Chỉ hiện các ngày có giờ công và chưa cộng tăng ca 30 phút.</div><div class="tcs-ch">' + ds.slice(0, D.het ? 99 : 6).map(chip).join('') + (ds.length > 6 && !D.het ? '<button id="tcsHet">Xem thêm</button>' : '') + '</div>' : '<div class="note cau">Không có ngày nào phù hợp trong kỳ công này.</div>') +
       (can ? '<button class="tcs-xn" id="tcsXn"><span class="bca-tick' + (D.xn ? ' on' : '') + '"></span><span class="cau">Đã xem ảnh, lao động có ký tên trên tờ này</span></button>' : '') +
-      (n ? '<div class="tcs-k tcs-tom">' + (daCong ? '<div><span>Trừ ở ngày ' + tctNgay(cu.s) + ' ' + tctCa(cu.dem) + '</span><b>−' + tctSo(x.gio) + ' giờ</b></div>' : '') + '<div><span>Cộng vào ngày ' + tctNgay(n.s) + ' ' + tctCa(n.dem) + '</span><b>+' + tctSo(x.gio) + ' giờ</b></div><div><span>Tăng ca ngày đó sau khi cộng</span><b>' + tctSo(sau) + ' giờ</b></div></div>' : '') +
-      '<div class="bca-day"><button class="btn" id="tcsGhi"' + (!n || (can && !D.xn) || D.dang ? ' disabled' : '') + '>' + (D.dang ? 'Đang ghi…' : n ? 'Cộng ' + tctSo(x.gio) + ' giờ vào ngày ' + tctNgay(n.s) : 'Chọn ngày, ca') + '</button></div>';
+      (n ? '<div class="tcs-k tcs-tom">' + (daCong ? '<div><span>Trừ ở ngày ' + tctNgay(cu.s) + ' ' + tctCa(cu.dem) + '</span><b>−' + tctPhut(x.gio) + ' phút</b></div>' : '') + '<div><span>Cộng vào ngày ' + tctNgay(n.s) + ' ' + tctCa(n.dem) + '</span><b>+' + tctPhut(gT) + ' phút</b></div><div><span>Tăng ca ngày đó sau khi cộng</span><b>' + tctSo(sau) + ' giờ</b></div></div>' : '') +
+      '<div class="bca-day"><button class="btn" id="tcsGhi"' + (!n || !gT || (can && !D.xn) || D.dang ? ' disabled' : '') + '>' + (D.dang ? 'Đang ghi…' : n ? 'Cộng ' + tctPhut(gT) + ' phút vào ngày ' + tctNgay(n.s) : 'Chọn ngày, ca') + '</button></div>';
     var id = function (z) { return nd.querySelector('#' + z); };
     nd.querySelectorAll('.tcs-ch button[data-k]').forEach(function (b) { b.onclick = function () { D.chon = b.getAttribute('data-k'); tctVe(); }; });
     if (id('tcsHet')) id('tcsHet').onclick = function () { D.het = 1; tctVe(); };
