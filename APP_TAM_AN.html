@@ -5854,7 +5854,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   function ccDocLo(ds) {
     ds = ds.filter(function (x) { return ccTim(x.id) >= 0; }); if (!ds.length) return;
-    ds.forEach(function (x) { x.doc = 'dang'; }); ccVe();
+    ds.forEach(function (x) { x.doc = 'dang'; }); try { ccVe(); } catch (e) { ccLoiGhi(ds[0], 'b392 vẽ màn lỗi: ' + ((e && e.message) || e)); }   // b392: lỗi vẽ màn không được chặn việc gửi đọc
     ds.forEach(function (x) { setTimeout(function () { ccQrDoc(x); }, 50); });   // b287: đọc QR song song lúc chờ máy chủ
     for (var i = 0; i < ds.length; i += 16) (function (lo) {
       var anhLo; try { anhLo = lo.map(ccAnhDoc); } catch (e) { lo.forEach(function (x) { x.doc = 'loi'; ccLoiGhi(x, 'b391 chuẩn bị ảnh đọc hỏng: ' + ((e && e.message) || e)); }); ccVe(); return; }   // b391: 1 ảnh hỏng không làm kẹt cả lô (trước đây quay mãi "Đang đọc CCCD…")
@@ -8987,7 +8987,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var bTb = document.getElementById('dkkTb'); if (bTb) bTb.onclick = wpChan;
     var fi = document.getElementById('dlFile'); fi.onchange = function () { var f = fi.files; L.tuId = ccId; CCS.anLuot = false; ccNap(f); fi.value = ''; };
     document.getElementById('dlThem').onclick = function () { if (!donChon(L.cty, L.ngay, L.ca)) { toastLoi('Chọn người đón lao động trước khi thêm người.'); return; } dkxThem(fi); };   // b385
-    document.getElementById('dlXuat').onclick = function () { dkxXuat(ds); };
+    var bXu = document.getElementById('dlXuat'); if (bXu) bXu.onclick = function () { dkxXuat(ds); };   // b392: BEST không có nút Xuất (KX) -> trước đây lỗi ở đây làm dừng cả màn (không gửi đọc CCCD, quay mãi)
     if (L.kq) dslKqNoi(t, L.kq);
     t.querySelectorAll('.tt9c2 [data-tti]').forEach(function (b) { b.onclick = function () { var k = TTH.d && TTH.d.khe[Number(b.getAttribute('data-tti'))]; if (k) tthChep(tthNhac(k)); }; });   // b318
     var shT = document.querySelector('.dkxSh'); if (shT && L.dkxVe && document.body.contains(shT) && !/INPUT/.test((document.activeElement || {}).tagName || '')) L.dkxVe();
