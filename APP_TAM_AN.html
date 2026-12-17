@@ -8270,7 +8270,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     if (DON.loiAt && Date.now() - DON.loiAt < 20000) return;   // b385: chưa chọn người đón thì chưa gửi (màn đăng ký đang hiện nhắc chọn)
     if (!donLay(a[0], a[1], a[2]) || kd(donLay(a[0], a[1], a[2]).ng) !== kd(dc)) {   // b385: ghi người đón của cả nhóm trước, rồi mới đăng ký người
       DK.gui = 1;
-      donGui(a[0], a[1], a[2], dc).then(function () { DK.gui = 0; DON.loiAt = 0; dkDongBo(); }, function (er) { DK.gui = 0; DON.loiAt = Date.now(); toastLoi('Chưa lưu được người đón lao động: ' + er.message + ' App thử lại sau ít giây.'); setTimeout(dkDongBo, 21000); });
+      donGui(a[0], a[1], a[2], dc).then(function () { DK.gui = 0; DON.loiAt = 0; DON.loiMsg = ''; dkDongBo(); }, function (er) { DK.gui = 0; DON.loiAt = Date.now(); DON.loiMsg = String(er.message || 'lỗi không rõ'); dkVeLai(); toastLoi('Chưa lưu được người đón lao động: ' + er.message + ' App thử lại sau ít giây.'); setTimeout(dkDongBo, 21000); });
       return;
     }
     DK.gui = 1; ds.forEach(function (e) { e.dkGui = 1; });
@@ -8880,6 +8880,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
           else if (e.dkLoi) canh = e.dkLoi;
           else if (e.qrDang && !e.kiemTen) dang = 'Đang đọc mã QR trên thẻ…';
           else if (e.kiemTen) kiem = 1;
+          else if (!donChon(L.cty, L.ngay, L.ca)) canh = 'Chọn người đón lao động ở trên để lưu lên tờ đăng ký.';   // b390: trước đây quay mãi
+          else if (DON.loiMsg && DON.loiAt) canh = 'Chưa lưu được người đón lao động: ' + DON.loiMsg + ' App đang thử lại.';
           else dang = 'Đã đọc xong · Đang lưu lên tờ đăng ký…';
           var tuoi = dkxTuoi(e.dk || e, L.ngay), go = !x && ((e.dkLoi && /họ tên/.test(e.dkLoi)) || e.suaTen);
           return '<div class="dkxDong">' + (HJ ? dkAvHtml(e) : '') + '<div class="dkxTen" data-dkm="' + esc(e.k) + '"><div class="nm">' + esc(e.ten ? hoaDau(e.ten) : 'Chưa đọc được tên') + '</div>' +
@@ -13938,7 +13940,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   // ---- b385 (anh Mạnh 17/12/2026): NGƯỜI ĐÓN LAO ĐỘNG – ai đón công nhân hôm đó thì người đó ghi kết quả; hộp "Cần cập nhật ngay" chỉ hiện ở máy người đón ----
   //      Chọn bắt buộc lúc đăng ký danh sách / thêm lịch phỏng vấn (HOJEONG sẵn Long, BEST + MINGJIE sẵn Hòa, CHUNQIU + TREND tự chọn). Đổi được về sau, đổi CẢ NHÓM (công ty + ngày + ca).
   //      Chưa có người đón (đăng ký trước b385) thì giữ cách cũ: người tuyển; người của ven → người phụ trách công ty. Máy chủ: donDs / donDat (trang NGUOI_DON).
-  var DON = { ds: [], sale: [], mac: {}, luc: 0, dang: 0, chon: {}, loiAt: 0 };
+  var DON = { ds: [], sale: [], mac: {}, luc: 0, dang: 0, chon: {}, loiAt: 0, loiMsg: '' };
   function donK(cty, ngay, ca) { return cty + '|' + ngay + '|' + ca; }
   function donCaPV(gio) { var m = /^(\d{1,2})/.exec(String(gio || '')); return m && Number(m[1]) >= 12 ? 'Đêm' : 'Ngày'; }   // phỏng vấn trước 12h = Ngày
   function donLay(cty, ngay, ca) { var kq = null; DON.ds.forEach(function (x) { if (x.cty === cty && x.ngay === ngay && x.ca === ca) kq = x; }); return kq; }
@@ -13946,7 +13948,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var s = DON.sale.filter(function (y) { return kd(y.ng) === kd(ng); })[0], t = s ? String(s.ten || '').trim().split(/\s+/).pop() : String(ng || '');
     return tenSale(t);
   }
-  function donChon(cty, ngay, ca) { var e = donLay(cty, ngay, ca); return DON.chon[donK(cty, ngay, ca)] || (e && e.ng) || DON.mac[cty] || ''; }   // chọn trên máy → đã lưu máy chủ → mặc định công ty
+  function donChon(cty, ngay, ca) { var e = donLay(cty, ngay, ca), v = DON.chon[donK(cty, ngay, ca)] || (e && e.ng) || DON.mac[cty] || ''; return v && DON.sale.length && !DON.sale.some(function (y) { return kd(y.ng) === kd(v); }) ? '' : v; }   // b390: người không có trong danh sách người đón (vd mặc định sai) = chưa chọn, không để app kẹt im lặng   // chọn trên máy → đã lưu máy chủ → mặc định công ty
   function donToi(cty) { var me = kd((S.toi || {}).saleTen || ''); return !!me && DON.ds.some(function (x) { return x.cty === cty && kd(x.ng) === me; }); }   // tôi là người đón ca nào đó của công ty này
   function donNhan(o) { DON.ds = o.ds || []; DON.sale = o.sale || DON.sale; DON.mac = o.mac || DON.mac; DON.luc = Date.now(); }
   function donTai(fn, ep) {
@@ -13965,7 +13967,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     return donGui(cty, ngay, ca, ng);
   }
   function donDoi(cty, ngay, ca, ng, sau) {   // bấm chọn / đổi người đón. Đã có trên máy chủ thì đổi ngay cả nhóm; chưa có thì giữ trên máy, lưu cùng lần đăng ký đầu tiên
-    var k = donK(cty, ngay, ca), e = donLay(cty, ngay, ca); DON.chon[k] = ng;
+    var k = donK(cty, ngay, ca), e = donLay(cty, ngay, ca); DON.chon[k] = ng; DON.loiAt = 0; DON.loiMsg = ''; try { setTimeout(dkDongBo, 80); } catch (eD) { }   // b390: chọn xong thì gửi người đang chờ ngay
     if (e && kd(e.ng) !== kd(ng)) {
       donGui(cty, ngay, ca, ng).then(function () { toast('Đã chuyển cả nhóm cho ' + donTen(ng) + ' đón.'); if (sau) sau(); }, function (er) { delete DON.chon[k]; toastLoi('Chưa đổi được người đón: ' + er.message); if (sau) sau(); });
     }
