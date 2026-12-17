@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 393, luc: "17/12 23:51" };</script>
+<script>window.PB = { so: 394, luc: "17/12 23:59" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -313,7 +313,7 @@ body:has(.fab) .ttpill{bottom:calc(var(--navH,66px) + 68px)}
 .back::after,.link::after,.btn.lk::after,.glVao::after,.shX::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 .seg button::after{content:'';position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%)}
 /* b199: mọi hộp nổi có nút × ở góc trên */
-.sheet>div{position:relative}
+.dkxDay{position:sticky;bottom:0;z-index:2;margin:0 -16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -6px 14px rgba(15,27,45,.10);display:flex;flex-direction:column;gap:8px}.dkxDay .btn.lk{align-self:center}.dcMo{align-self:flex-start;margin-top:2px}.sheet>div{position:relative}
 .shX{border:0;background:var(--soft);color:var(--muted);width:32px;height:32px;min-height:0;border-radius:16px;font-size:22px;font-weight:400;line-height:1;padding:0;flex:none;display:inline-flex;align-items:center;justify-content:center}
 .shXa{position:absolute;top:12px;right:12px;z-index:2}
 .shXa+h3,.shXa+*>h3:first-child,.shXa+*>.row:first-child{padding-right:40px}
@@ -7892,10 +7892,10 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   }
   function dslCuDong(x) {
     var nam = /(\d{4})$/.exec(String(x.ns || '')), sub = [nam ? 'Sinh ' + nam[1] : '', 'Làm ' + x.ngay + ' ca ' + String(x.ca).toLowerCase()].filter(Boolean).join(' · ');
-    return '<button class="dscui' + (x.so ? '' : ' tat') + '" data-cu="' + x.i + '" data-kd="' + esc(kd(x.ten)) + '"><span class="dscp" aria-hidden="true">+</span><div class="dsdc"><div class="nm ell">' + esc(hoaDau(x.ten)) + '</div><div class="sub ell num">' + esc(sub) + '</div>' +
+    return '<button class="dscui' + (x.so ? '' : ' tat') + '" data-cu="' + x.i + '" data-kd="' + esc(kd(x.ten) + ' ' + String(x.so || '').slice(-4)) + '"><span class="dscp" aria-hidden="true">+</span><div class="dsdc"><div class="nm ell">' + esc(hoaDau(x.ten)) + '</div><div class="sub ell num">' + esc(sub) + '</div>' +
       (x.so ? '' : '<div class="sub dsdw cau">Chưa có số CCCD trong danh sách lao động. Thêm người này qua kho CCCD.</div>') + '</div></button>';
   }
-  function dslCuHtml(ds) {   // -> { h, n (số người gợi ý còn lại), nh (nhóm) } | null
+  function dslCuHtml(ds, gon) {   // -> { h, n (số người gợi ý còn lại), nh (nhóm) } | null; gon (b394 hộp Thêm người): chỉ ô tìm + 1 dòng mở danh sách
     var L = CCS.dsl, cty = dslCuCty(); if (!cty) return null;
     dslCuTai();
     var h = '<div class="card dsd1 dscu"><b class="dsdh ell">Người đã đi làm ở ' + esc(cty) + '</b>';
@@ -7904,6 +7904,13 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var nh = dslCuNhom(ds), con = nh.dau.length + nh.khac.length;
     if (!nh.all.length) return { h: h + '<div class="meta cau">Chưa có ai có giờ làm ở ' + esc(cty) + ' trong kỳ này và kỳ trước.</div></div>', n: 0 };
     if (!con) return { h: h + '<div class="meta cau">Đã thêm hết ' + nh.all.length + ' người đã đi làm vào danh sách.</div></div>', n: 0 };
+    if (gon) {   // b394 (anh Mạnh 17/12): danh sách dài thì phải lướt mới thấy nút -> mặc định chỉ ô tìm, gõ là ra; bấm mới mở cả danh sách
+      var tat = nh.dau.concat(nh.khac), mo = L.cuMo || !!L.cuTim;
+      h += '<input class="inp" id="dcTim" type="search" placeholder="Tìm tên hoặc 4 số cuối CCCD" autocomplete="off" value="' + esc(L.cuTim || '') + '">';
+      if (!L.cuTim) h += '<button class="btn lk dcMo" id="dcMo">' + (L.cuMo ? 'Thu gọn danh sách' : 'Xem người đi làm gần đây (' + tat.length + ' người)') + '</button>';
+      if (mo) h += '<div class="dscl" id="dcKhac">' + tat.map(dslCuDong).join('') + '</div>';
+      return { h: h + '</div>', n: con, nh: nh };
+    }
     h += '<div class="meta cau">Lấy từ bảng công kỳ này và kỳ trước. Chạm tên để ' + (dkCo() ? 'đăng ký vào ca này.' : 'thêm vào danh sách.') + '</div>';
     if (con > 12) h += '<input class="inp" id="dcTim" type="search" placeholder="Tìm theo tên" autocomplete="off" value="' + esc(L.cuTim || '') + '">';
     if (nh.dau.length) {
@@ -8402,10 +8409,10 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var L = CCS.dsl, CQ = !!((dslCfg() || {}).cq), sh = moSheet('<div class="dkxSh"></div>'), box = sh.querySelector('.dkxSh');
     function ve(tim) {
       if (!document.body.contains(sh)) return;
-      var CU = !CQ ? dslCuHtml(dslDs()) : null;
+      var CU = !CQ ? dslCuHtml(dslDs(), 1) : null;
       box.innerHTML = '<h3>Thêm vào ' + esc(dkCau(L.ngay, L.ca)) + '</h3>' + (CU ? CU.h : '') +
-        '<div class="meta cau">' + (CU ? 'Người khác: tìm trong kho CCCD hoặc chọn ảnh CCCD mới. ' : '') + 'Bắt buộc có số CCCD.</div>' +
-        '<div class="dkxHai"><button class="btn ghost" id="dkxK">Kho CCCD</button><button class="btn ghost" id="dkxA">Ảnh CCCD mới</button></div><button class="btn lk" id="dkxTh2">Xong</button>';
+        '<div class="dkxDay"><div class="meta cau">' + yDong([CU ? 'Người khác: tìm trong Kho CCCD hoặc chọn ảnh mới.' : '', 'Bắt buộc có số CCCD.']) + '</div>' +   // b394: ghim đáy hộp
+        '<div class="dkxHai"><button class="btn ghost" id="dkxK">Kho CCCD</button><button class="btn ghost" id="dkxA">Ảnh CCCD mới</button></div><button class="btn lk" id="dkxTh2">Xong</button></div>';
       box.querySelector('#dkxTh2').onclick = function () { sh.remove(); };
       box.querySelector('#dkxK').onclick = function () { sh.remove(); CCS.dslTuKho = 1; ccKhoMo(); };
       box.querySelector('#dkxA').onclick = function () { sh.remove(); fi.click(); };
@@ -8420,6 +8427,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       });
       var bc = box.querySelector('#dcCa'); if (bc && CU.nh) bc.onclick = function () { var n = dslCuThem(CU.nh.dau); ccVe(); ve(); toast('Đã thêm ' + n + ' người làm ca ' + CU.nh.caG.toLowerCase() + ' ' + CU.nh.ngayG + '.'); };
       var bh = box.querySelector('#dcHet'); if (bh) bh.onclick = function () { L.cuHet = !L.cuHet; ve(); };
+      var bm = box.querySelector('#dcMo'); if (bm) bm.onclick = function () { L.cuMo = !L.cuMo; ve(); };   // b394
       var bl = box.querySelector('#dcLai'); if (bl) bl.onclick = function () { dslCuTai(1); ve(); };
       var ti = box.querySelector('#dcTim');
       if (ti) {
