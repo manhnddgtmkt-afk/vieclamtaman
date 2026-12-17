@@ -5857,9 +5857,10 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     ds.forEach(function (x) { x.doc = 'dang'; }); ccVe();
     ds.forEach(function (x) { setTimeout(function () { ccQrDoc(x); }, 50); });   // b287: đọc QR song song lúc chờ máy chủ
     for (var i = 0; i < ds.length; i += 16) (function (lo) {
-      apiT({ v: 'cccdDocNhieu', ds: lo.map(ccAnhDoc), lang: 1 }).then(function (o) {
+      var anhLo; try { anhLo = lo.map(ccAnhDoc); } catch (e) { lo.forEach(function (x) { x.doc = 'loi'; ccLoiGhi(x, 'b391 chuẩn bị ảnh đọc hỏng: ' + ((e && e.message) || e)); }); ccVe(); return; }   // b391: 1 ảnh hỏng không làm kẹt cả lô (trước đây quay mãi "Đang đọc CCCD…")
+      apiT({ v: 'cccdDocNhieu', ds: anhLo, lang: 1 }).then(function (o) {
         if (o.drive) { lo.forEach(ccDocMot); return; }
-        lo.forEach(function (x, j) { ccNhanSo(x, o.loi ? o : (o.kq || [])[j]); }); ccVe();
+        lo.forEach(function (x, j) { try { ccNhanSo(x, o.loi ? o : (o.kq || [])[j]); } catch (e) { x.doc = 'loi'; ccLoiGhi(x, 'b391 nhận kết quả đọc hỏng: ' + ((e && e.message) || e)); } }); ccVe();
       }, function (er) { lo.forEach(function (x) { ccNhanSo(x, { loi: 'lô ' + lo.length + ' ảnh: ' + ((er && er.message) || 'mạng') }); }); ccVe(); });   // b344: lô hỏng -> từng mặt nhờ Claude đọc riêng
     })(ds.slice(i, i + 16));
   }
@@ -5957,7 +5958,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         var qua = 0, tiep = function (loiMo) { if (qua) return; qua = 1; if (loiMo) loi++; buoc(i + 1); };   // b362: cắt ở luồng nền (màn hình không đứng)
         ccMo(files[i]).then(function (cv) { return CCW.tachVN(cv).then(function (ds0) {
           var xs = ds0.map(function (r, j) { var x = { id: ++ccId, v: 0, file: files[i], doc: 'cho', tam: j ? '' : files[i].tamId || '', docSan: files[i].docSan && files[i].docSan.so ? files[i].docSan : null }; ccDat(x, r); if (r.vn) x.chinh = { sang: 50, tp: 50, net: 50, nguyen: 1 }; if (r.kem && r.kem.length && ds0.length === 1) x.gocDoc = ccGocDoc(cv); return x; }); xs.forEach(function (x, j) { var r0 = ds0[j], kem0 = !!(r0.kem && r0.kem.length), nghi = !kem0 && ds0.length === 1 && ccNghiHai(cv, r0); if ((!kem0 && !nghi) || r0.vn) return; var v0 = x.v; x.aiDang = 1;   // 29/11 (b300): khung chưa chuẩn -> Claude tìm khung, đạt thì thay ngay
-            (ds0.length === 1 ? ccAiTim(cv, r0) : ccAiCuu(r0, cv).then(function (z) { return z ? { mot: z } : null; })).then(function (res) { x.aiDang = 0; if (r0.qAi) x.qAi = r0.qAi; var r2 = nghi ? null : res && res.mot; if (res && res.hai && x.v === v0) { ccTachHai(x, res.hai, files[i]); ccVe(); return; } if (r2 && x.v === v0) { ccDat(x, r2); x.aiSua = 1; x.choDuyet = r2.choDuyet ? 1 : 0; x.sua = r2.sua; if (!x.so) ccDocThem(x); } ccVe(); }); });   // 27/11: khung cắt chưa chuẩn -> giữ bản nhẹ ảnh gốc để đọc lại số khi ảnh cắt không ra số
+            (ds0.length === 1 ? ccAiTim(cv, r0) : ccAiCuu(r0, cv).then(function (z) { return z ? { mot: z } : null; })).then(function (res) { x.aiDang = 0; if (r0.qAi) x.qAi = r0.qAi; var r2 = nghi ? null : res && res.mot; if (res && res.hai && x.v === v0) { ccTachHai(x, res.hai, files[i]); ccVe(); return; } if (r2 && x.v === v0) { ccDat(x, r2); x.aiSua = 1; x.choDuyet = r2.choDuyet ? 1 : 0; x.sua = r2.sua; if (!x.so) ccDocThem(x); } ccVe(); }).then(null, function (e) { x.aiDang = 0; ccLoiGhi(x, 'b391 Claude tìm góc xong nhưng app lỗi: ' + ((e && e.message) || e)); ccVe(); }); });   // 27/11: khung cắt chưa chuẩn -> giữ bản nhẹ ảnh gốc để đọc lại số khi ảnh cắt không ra số
           if (xs.length === 2) { xs[0].cap = xs[1].id; xs[1].cap = xs[0].id; xs.forEach(function (x) { x.tay = 1; x.ro = true; }); if (xs[0].mat === xs[1].mat) { xs[0].mat = 'truoc'; xs[1].mat = 'sau'; } }   // 2 mặt cùng 1 ảnh VNeID = 1 người
           xs.forEach(function (x) { CCS.ds.push(x); moi.push(x); }); tiep();
         }); }).then(null, function () { tiep(1); });
@@ -5997,6 +5998,29 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
   // 03/11: giữ màn hình sáng khi đang xử lý CCCD (iPhone tắt màn hình / thoát app là app dừng). iPhone dùng thêm video im lặng
   // vì app cài ra màn hình chính trên iOS cũ nhận lệnh giữ sáng mà không giữ thật
   var THUC = { on: 0, wl: null, vd: null };
+  // b391 (17/12, BEST "Đang đọc CCCD…" quay mãi): mặt thẻ đứng yên ở 'cho'/'dang' quá lâu -> coi là lỗi để sale gõ tay, ghi nhật ký máy chủ
+  var CC_HAN = { cho: 150000, dang: 100000 };
+  setInterval(function () {
+    try {
+      var now = Date.now(), doi = 0;
+      CCS.ds.forEach(function (x) {
+        if (x.doc !== 'cho' && x.doc !== 'dang') { x.docS = ''; return; }
+        var k = x.doc + ':' + x.v;
+        if (x.docS !== k) { x.docS = k; x.docT = now; return; }
+        if (now - x.docT > CC_HAN[x.doc]) { var tt = x.doc; x.doc = 'loi'; doi++; ccLoiGhi(x, 'b391 quá hạn ở trạng thái ' + tt + ' (' + Math.round((now - x.docT) / 1000) + ' giây' + (x.aiDang ? ', Claude tìm góc chưa xong' : '') + (x.qrDang ? ', đang đọc QR' : '') + ')'); }
+      });
+      if (doi) ccVe();
+    } catch (e) { }
+  }, 5000);
+  var CC_JS_LOG = 0;
+  function ccJsLoi(msg) {   // lỗi JS không ai bắt trong lúc đang đọc CCCD -> báo máy chủ ghi nhật ký (tối đa 4 lần / lần mở app)
+    try {
+      if (CC_JS_LOG >= 4 || !S.t || !CCS.ds.some(function (x) { return x.doc === 'cho' || x.doc === 'dang'; })) return;
+      CC_JS_LOG++; apiT({ v: 'cccdDocLoi', ly: 'b391 lỗi JS: ' + String(msg || '').slice(0, 160) }).then(function () { }, function () { });
+    } catch (e) { }
+  }
+  window.addEventListener('unhandledrejection', function (ev) { var r = ev && ev.reason; ccJsLoi((r && (r.stack || r.message)) || r); });
+  window.addEventListener('error', function (ev) { ccJsLoi((ev && ev.message) + ' @' + String((ev && ev.filename) || '').split('/').pop() + ':' + (ev && ev.lineno)); });
   function ccBan() { return !!(CCS.soat || CCS.dang || CCS.chay || CCS.hang.length || CCS.ds.some(function (x) { return x.doc === 'dang'; })); }
   function ccThuc(bat) {
     if (!bat) {
