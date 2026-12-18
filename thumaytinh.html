@@ -3476,6 +3476,33 @@ body.mtb .utLo.u:before{background:#FF9500}
 @media (max-width:1199px){body.mtb .utHc{grid-template-columns:1fr}body.mtb .utTr{flex-direction:row;flex-wrap:wrap}body.mtb .utTr .utCd{flex:1 1 220px;width:auto}body.mtb .utTr .utCong{flex:1 1 100%}}
 .sheet.csPg .csNhom .csGk{float:right;font-size:12px;font-weight:500}
 .sheet.tnSh #tokTiep{margin-right:8px}
+/* b421: bù chênh lệch 34 màn – tab Kỳ trước / Cơ chế / Chuyển nhà */
+.ctW .ct21H{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid rgba(0,0,0,.07)}
+.ctW .ct21H .ti{font-size:13.5px;font-weight:600;color:#1D1D1F;margin-right:6px}
+.ctW .ct21H .st{display:flex;flex-direction:column;gap:1px;min-width:150px;padding:5px 12px;border-radius:8px;background:rgba(0,0,0,.04)}
+.ctW .ct21H .st small{font-size:11.5px;color:#6E6E73}
+.ctW .ct21H .st b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:#1D1D1F}
+.ctW .ct21H .st.cam b{color:#C93400}
+.ctW .ct21H .nn,.ctW .ct21T .nn,.ctW .ccBl .nn{display:inline-flex;align-items:center;height:24px;padding:0 10px;border:0;border-radius:6px;background:#fff;color:#1D1D1F;font:inherit;font-size:12.5px;box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 1px 1px rgba(0,0,0,.06);cursor:pointer}
+.ctW .ct21H .nn.xanh{margin-left:auto;background:#007AFF;color:#fff;box-shadow:none}
+.ctW .ct21T tfoot td{position:sticky;bottom:0;height:34px;background:#F5F5F7;border-top:1px solid rgba(0,0,0,.1);font-size:13px;font-variant-numeric:tabular-nums;cursor:default}
+.ctW .ct21T tfoot td.r{font-weight:600}
+.ctW .ct21T .pill{font-size:11.5px;padding:2px 9px}
+.ctW .ct21T .ct21Loi{margin-left:8px;color:#C93400;font-size:11.5px}
+.ctW .ct21T td.ct21Bt{text-align:right;cursor:default}
+.ctW .ct21T td.ct21Bt .nn+.nn{margin-left:6px}
+.ctW .ct21T .nn.xn{background:#FFF1E6;color:#C93400}
+.ctW .ct21N{padding:10px 16px 14px;color:#6E6E73;font-size:12.5px}
+.ctW .ccBl{display:grid;grid-template-columns:minmax(380px,460px) minmax(0,1fr);gap:20px;align-items:start;padding:16px 20px 20px}
+.ctW .ccBl .ccTr,.ctW .ccBl .ccPh{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ctW .ccBl #blDong{display:none}
+@media (max-width:1199px){.ctW .ccBl{grid-template-columns:minmax(0,1fr)}}
+.ctW .dday .cuon[style*="hidden"]{display:none}
+.ctW .dday .seg{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.ctW .dday .seg::-webkit-scrollbar{display:none}
+.ctW .dday .seg a{flex:none}
+/* b422: bù chênh lệch – Giả lập tài chính 2 cột, cột giữa rộng ra từ 1360 px */
+@media (min-width:1360px){body.mtb:has(#glHost) #than{max-width:1560px}body.mtb:has(#glHost) .top{--mtbTW:1496px}}
 </style>
 </head>
 <body>
@@ -5601,6 +5628,183 @@ body.mtb .utLo.u:before{background:#FF9500}
     a.onclick = function () { var s = ph.closest('.sheet'); if (s) s.remove(); blMo(ma); };
     nh.appendChild(a);
   }
+  /* b421: bù chênh lệch 34 màn – 3 tab Kỳ trước / Cơ chế / Chuyển nhà của trang công ty bản máy tính (không đụng máy chủ) */
+  var CT21 = { luc: {}, k0: '', cnDang: 0 };
+  function ct21KyTruoc(ky) {   // "26/11/2026 – 25/12/2026" -> "26/10 – 25/11"
+    var m = /(\d{1,2})\/(\d{1,2})(?:\/\d{4})?\D+(\d{1,2})\/(\d{1,2})/.exec(String(ky || ''));
+    if (!m) return '';
+    var lui = function (x) { x = +x; return x <= 1 ? 12 : x - 1; }, p2 = function (x) { return ('0' + x).slice(-2); };
+    return p2(m[1]) + '/' + p2(lui(m[2])) + ' – ' + p2(m[3]) + '/' + p2(lui(m[4]));
+  }
+  function ct21Th(nhan, so, cam) { return '<span class="st' + (cam ? ' cam' : '') + '"><small>' + esc(nhan) + '</small><b>' + so + '</b></span>'; }
+  // ---- Kỳ trước: ai còn lương tháng trước chưa nhận / đã nhận trước (cột "Nợ kỳ trước" trên bảng công, p.kt) ----
+  function ct21Kt(d) {
+    var k0 = kd(MT2.q).trim(), ky = ct21KyTruoc(d.ky);
+    var all = d.ds.filter(function (p) { return Math.abs(p.kt || 0) >= 1; });
+    var no = all.filter(function (p) { return p.kt > 0; }), truoc = all.filter(function (p) { return p.kt < 0; });
+    var tong = function (a) { return a.reduce(function (s, p) { return s + Math.abs(p.kt); }, 0); };
+    var ds = all.filter(function (p) { return !k0 || kd(p.ten).indexOf(k0) >= 0 || String(p.ma).toLowerCase().indexOf(k0) >= 0; }).sort(function (a, b) { return b.kt - a.kt; });
+    var h = '<div class="ct21H"><span class="ti">Lương kỳ trước' + (ky ? ' · kỳ ' + ky : '') + '</span>' +
+      ct21Th('Còn lương kỳ trước chưa nhận', no.length + ' người · ' + vnd0(tong(no)), no.length > 0) +
+      ct21Th('Đã nhận trước kỳ trước', truoc.length + ' người · ' + vnd0(tong(truoc)), false) + '</div>';
+    if (!all.length) return h + '<div class="ctE">Không ai còn lương kỳ trước chưa nhận, và không ai nhận trước.</div>';
+    if (!ds.length) return h + '<div class="ctE">Không có người nào khớp ô tìm.</div>';
+    var th = '<tr><th></th><th>Họ và tên</th><th>Mã NV</th><th>Ca · Nhà</th><th class="r">Lương kỳ trước chưa nhận</th><th class="r">Nhận trước kỳ trước</th><th class="r">Còn phải trả kỳ này</th></tr>';
+    var tb = ds.map(function (p, j) {
+      var i = d.ds.indexOf(p);
+      return '<tr data-i="' + i + '"><td class="so">' + (j + 1) + '</td><td><b>' + esc(hoaDau(p.ten)) + '</b></td><td class="mo">' + esc(p.ma || '') + '</td><td>' +
+        esc([hoaDau(String(p.ca || '').replace(/^Ca\s+/i, '')), p.nha || ''].filter(Boolean).join(' · ')) + '</td><td class="r">' + (p.kt > 0 ? vnd0(p.kt) : '') + '</td><td class="r">' + (p.kt < 0 ? vnd0(-p.kt) : '') + '</td><td class="r">' + (p.con ? vnd0(p.con) : '') + '</td></tr>';
+    }).join('');
+    var tf = '<tfoot><tr><td></td><td colspan="3"><b>Cộng ' + ds.length + ' người</b></td><td class="r">' + ctTienS(ds.reduce(function (s, p) { return s + (p.kt > 0 ? p.kt : 0); }, 0)) + '</td><td class="r">' + ctTienS(ds.reduce(function (s, p) { return s + (p.kt < 0 ? -p.kt : 0); }, 0)) + '</td><td class="r">' + ctTienS(ds.reduce(function (s, p) { return s + (p.con || 0); }, 0)) + '</td></tr></tfoot>';
+    return h + '<table class="u ctU ct21T"><thead>' + th + '</thead><tbody>' + tb + '</tbody>' + tf + '</table>' +
+      '<div class="ct21N">Lấy từ cột "Nợ kỳ trước" trên bảng công. Số "còn phải trả" đã gồm khoản này. Bấm một dòng để mở hồ sơ người đó.</div>';
+  }
+  // ---- Cơ chế: Bảng lương công nhân (đọc trang Cơ chế lương của file công ty) + giá vendor cho người được xem ----
+  var blVe21 = blVe;
+  blVe = function () {
+    blVe21.apply(this, arguments);
+    try { ct21CcXep(document.getElementById('blNd')); } catch (e) { window.__b421E = String(e && e.stack || e); }
+  };
+  function ct21CcXep(nd) {   // chỉ cho khối nằm trong tab Cơ chế: chia 2 cột (bảng lương | giờ làm việc, quy định, giá vendor)
+    if (!nd || !nd.classList.contains('ccBl')) return;
+    var tr = [], ph = [], coBang = !!nd.querySelector('.bl-t');
+    [].slice.call(nd.children).forEach(function (k) {
+      if (k.id === 'blDong') return;
+      var lop = k.classList;
+      if (!coBang || lop.contains('bl-hd') || lop.contains('seg') || lop.contains('bl-moi') || lop.contains('bl-t') || lop.contains('note')) tr.push(k); else ph.push(k);
+    });
+    nd.innerHTML = '';
+    var a = document.createElement('div'); a.className = 'ccTr'; tr.forEach(function (k) { a.appendChild(k); }); nd.appendChild(a);
+    if (ph.length) { var b = document.createElement('div'); b.className = 'ccPh'; ph.forEach(function (k) { b.appendChild(k); }); nd.appendChild(b); }
+  }
+  function ct21Cc(bc, cty) {
+    BL.cty = cty;
+    bc.innerHTML = '<div id="blNd" class="bl-k ccBl"></div>';
+    blVe();
+    if (!BL.d[cty] || Date.now() - (CT21.luc[cty] || 0) > 60000) {
+      CT21.luc[cty] = Date.now();
+      blTai(cty).then(function (r) { if (CT.tab === 'cc' && S.cty === cty && r.doi) mt2Ve(); },
+        function (e) {
+          var nd = document.getElementById('blNd');
+          if (BL.d[cty] || !nd || S.cty !== cty) return;
+          blVe(e.message); nd = document.getElementById('blNd');
+          nd.insertAdjacentHTML('beforeend', '<button class="nn" id="ct21Lai">Thử lại</button>');
+          document.getElementById('ct21Lai').onclick = function () { CT21.luc[cty] = 0; mt2Ve(); };
+        });
+    }
+    if ((S.toi || {}).gv && !BL.gv[cty]) gvTai(cty).then(function () { if (CT.tab === 'cc' && S.cty === cty && document.getElementById('blNd')) blVe(); });
+  }
+  // ---- Chuyển nhà (HOJEONG, sheet CHUYEN_NHA): danh sách + thêm / sửa / xoá ----
+  var moCN21 = moCN;
+  moCN = function () {   // luuCN gọi moCN() sau khi lưu: ở bản máy tính đang mở tab Chuyển nhà thì chỉ vẽ lại tab, không bật hộp của điện thoại
+    if (mtbLa() && ctOK() && CT.tab === 'cn') { mt2Ve(); return; }
+    return moCN21.apply(this, arguments);
+  };
+  function ct21CnTT(x) { var c = String(x.tt || '').charAt(0); return c === '✔' ? ['good', 'Đã áp dụng'] : c === '✖' ? ['bad', 'Lỗi'] : ['warn', 'Chờ cập nhật']; }
+  function ct21Cn(bc, cty) {
+    var C = S.cn;
+    if (!C || C.cty !== cty) {
+      bc.innerHTML = '<div class="ctE" id="ct21Cho">Đang tải danh sách chuyển nhà…</div>';
+      if (!CT21.cnDang) {
+        CT21.cnDang = 1;
+        taiCN(function () { CT21.cnDang = 0; if (CT.tab === 'cn' && S.cty === cty) mt2Ve(); });
+        setTimeout(function () {
+          CT21.cnDang = 0; var e = document.getElementById('ct21Cho');
+          if (!e || (S.cn && S.cn.cty === cty)) return;
+          e.innerHTML = 'Chưa tải được danh sách chuyển nhà. <button class="nn" id="ct21CnLai">Thử lại</button>';
+          document.getElementById('ct21CnLai').onclick = function () { mt2Ve(); };
+        }, 9000);
+      }
+      return;
+    }
+    var ds = C.ds || [], ra = ds.filter(function (x) { return x.loai === 'Ra'; }).length, vao = ds.filter(function (x) { return x.loai === 'Vào'; }).length;
+    var cho = ds.filter(function (x) { return ct21CnTT(x)[0] !== 'good'; }).length;
+    var h = '<div class="ct21H"><span class="ti">Chuyển nhà · ' + esc(cty) + '</span>' + ct21Th('Ra khỏi Tâm An', ra + ' người', false) + ct21Th('Vào Tâm An', vao + ' người', false) +
+      (cho ? ct21Th('Chờ cập nhật / lỗi', cho + ' người', true) : '') + (C.sua ? '<button class="nn xanh" data-a="cnThem">+ Thêm chuyển nhà</button>' : '') + '</div>';
+    if (!ds.length) { bc.innerHTML = h + '<div class="ctE">Chưa có ai chuyển nhà trong kỳ.</div>'; ct21CnGan(bc, C); return; }
+    var th = '<tr><th></th><th>Họ và tên</th><th>Chiều</th><th>Từ ngày</th><th>Mã HOJEONG</th><th>Trạng thái</th>' + (C.sua ? '<th></th>' : '') + '</tr>';
+    var tb = ds.map(function (x, i) {
+      var k = ct21CnTT(x), loi = k[0] === 'bad' ? String(x.tt || '').replace(/^✖\s*/, '') : '';
+      return '<tr data-i="' + i + '"><td class="so">' + (i + 1) + '</td><td><b>' + esc(hoaDau(x.ten || x.ma)) + '</b></td><td>' + (x.loai === 'Ra' ? 'Ra khỏi Tâm An' : x.loai === 'Vào' ? 'Vào Tâm An' : esc(x.loai || '')) + '</td><td>' +
+        esc(ngayCN(x.ngay)) + '</td><td class="mo">' + esc(x.ma || '') + '</td><td><span class="pill ' + k[0] + '">' + k[1] + '</span>' + (loi ? '<span class="ct21Loi">' + esc(loi) + '</span>' : '') + '</td>' +
+        (C.sua ? '<td class="ct21Bt"><button class="nn" data-a="cnSua" data-i="' + i + '">Sửa</button><button class="nn" data-a="cnXoa" data-i="' + i + '">Xoá</button></td>' : '') + '</tr>';
+    }).join('');
+    bc.innerHTML = h + '<table class="u ctU ct21T"><thead>' + th + '</thead><tbody>' + tb + '</tbody></table>';
+    ct21CnGan(bc, C);
+  }
+  function ct21CnGan(bc, C) {
+    bc.querySelectorAll('[data-a]').forEach(function (b) {
+      var a = b.getAttribute('data-a'), x = C.ds[Number(b.getAttribute('data-i'))];
+      if (a === 'cnThem') b.onclick = function () { moSuaCN(null); };
+      if (a === 'cnSua' && x) b.onclick = function (e) { e.stopPropagation(); moSuaCN(x); };
+      if (a === 'cnXoa' && x) b.onclick = function (e) { e.stopPropagation(); if (!confirmLan(b, 'Bấm lần nữa để xoá')) return; luuCN(x, { xoa: 1 }); };
+    });
+    if (C.sua) bc.querySelectorAll('.ct21T tbody tr').forEach(function (tr) { tr.ondblclick = function () { var x = C.ds[Number(tr.getAttribute('data-i'))]; if (x) moSuaCN(x); }; });
+  }
+  // ---- gắn vào hàm vẽ trang công ty ----
+  var ctVe21 = ctVe;
+  ctVe = function (box, d) {
+    var o0 = box.querySelector('.bc'), key = CT.tab + '|' + S.cty, st = o0 && CT21.k0 === key ? [o0.scrollTop, o0.scrollLeft] : null;
+    var r = ctVe21.apply(this, arguments);
+    try {
+      box.querySelectorAll('.dday a').forEach(function (a) {   // 3 tab này đã có bản máy tính: bỏ màu xám; Chuyển nhà chỉ có ở HOJEONG
+        var k = a.getAttribute('data-t');
+        if (k === 'cn' && S.cty !== 'HOJEONG') { a.remove(); return; }
+        if (/^(kt|cc|cn)$/.test(k)) a.classList.remove('an');
+      });
+      var bc = box.querySelector('.bc');
+      if (bc && /^(kt|cc|cn)$/.test(CT.tab) && bc.querySelector(':scope>.ctE')) {
+        if (CT.tab === 'kt') {
+          bc.innerHTML = ct21Kt(d);
+          bc.querySelectorAll('.ct21T tbody tr').forEach(function (tr) { tr.onclick = function () { var p = d.ds[Number(tr.getAttribute('data-i'))]; if (p) moHs(p); }; });
+        } else if (CT.tab === 'cc') ct21Cc(bc, S.cty);
+        else ct21Cn(bc, S.cty);
+        if (st) { bc.scrollTop = st[0]; bc.scrollLeft = st[1]; }
+      }
+      CT21.k0 = key;
+    } catch (e) { window.__b421E = String(e && e.stack || e); }
+    return r;
+  };
+  // ---------- b422: bù chênh lệch – màn "Giả lập tài chính" bản máy tính: 2 cột (nhập số bên trái, kết quả bên phải) từ 1360 px ----------
+  var GL22 = { xong: 0, css:
+    '@media (min-width:900px){.mini{left:var(--mtbR,0px)}}' +
+    '@media (min-width:1360px){' +
+    '.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);column-gap:28px;row-gap:12px;align-items:start}' +
+    '.wrap>.chips,.wrap>.nguon{grid-column:1/-1}' +
+    '.cL,.cR{display:flex;flex-direction:column;gap:12px;min-width:0}' +
+    '.cKq{display:flex;flex-direction:column;gap:12px}' +
+    '.cKq .zone.kq{border-top:0;margin-top:0;padding-top:4px}' +
+    '.zone.dau{margin-top:0}' +
+    '.mini{display:none;padding:8px max(32px,calc((100vw - var(--mtbR,0px) - 1496px)/2));transform:none}' +
+    '.mini.g22{display:flex}' +
+    '.kq-n{font-size:40px}' +
+    '}' +
+    '@media (max-width:1359px){.cL,.cR,.cKq{display:contents}}' };
+  var glDung22 = glDung;
+  glDung = function (R0) {
+    if (!GL22.xong && typeof GL_CSS === 'string') { GL_CSS += GL22.css; GL22.xong = 1; }
+    var r = glDung22.apply(this, arguments);
+    try { gl22Chia(R0); } catch (e) { window.__b422E = String(e && e.message || e); }
+    return r;
+  };
+  function gl22Chia(R0) {
+    var w = R0 && R0.querySelector ? R0.querySelector('.wrap') : null;
+    if (!w || w.querySelector(':scope > .cL')) return;
+    var ks = Array.prototype.slice.call(w.children), z = -1, i;
+    for (i = 0; i < ks.length; i++) if (ks[i].classList && ks[i].classList.contains('zone') && ks[i].classList.contains('kq')) { z = i; break; }
+    if (z < 3) return;
+    var L = document.createElement('div'), R = document.createElement('div'), K = document.createElement('div');
+    L.className = 'cL'; R.className = 'cR'; K.className = 'cKq';
+    for (i = 2; i < z; i++) L.appendChild(ks[i]);                    // Thiết lập: chỉ số chính, bảng lương, thiết lập khác
+    K.appendChild(ks[z]); if (ks[z + 1]) K.appendChild(ks[z + 1]);    // Kết quả (dính trên cùng khi cuộn)
+    R.appendChild(K);
+    for (i = z + 2; i < ks.length; i++) R.appendChild(ks[i]);         // Phân bổ, độ nhạy, giới hạn, so sánh, vốn, kịch bản
+    w.appendChild(L); w.appendChild(R);
+    // máy tính: thanh số tổng hiện ở đáy khi khung Kết quả cuộn khuất (cả phía trên lẫn phía dưới)
+    var kq = R0.getElementById ? R0.getElementById('kq') : null, mi = R0.getElementById ? R0.getElementById('mini') : null;
+    if (kq && mi && 'IntersectionObserver' in window) new IntersectionObserver(function (en) { mi.classList.toggle('g22', !en[0].isIntersecting); }, { threshold: 0.05 }).observe(kq);
+  }
+  // Giả lập tài chính: cột giữa rộng ra cùng bản máy tính từ 1360 px
   var DN_MAU = { HOJEONG: ['#3DD67A', '#1FA651', 'HJ'], BEST: ['#FFB340', '#FF8A00', 'BE'], MINGJIE: ['#C77DFF', '#9B4DE0', 'MJ'], CHUNQIU: ['#FF7A85', '#E8434F', 'CQ'], TREND: ['#4FD1E8', '#1AA3C4', 'TR'] };
   function dnMau(c) {
     var k = String(c.ma || '').toUpperCase(), t = kd(c.ten || '').toUpperCase(), x;
@@ -11274,7 +11478,8 @@ body.mtb .utLo.u:before{background:#FF9500}
       r.getCell(3).numFmt = '@'; if (ng) r.getCell(4).numFmt = 'dd/mm/yyyy';
       var a = A[x.so]; if (a && a.d) {
         var id = wb.addImage({ base64: a.d, extension: 'jpeg' });
-        ws.addImage(id, { tl: { col: 4 + (W - iw) / 2 / W, row: 3 + i + (H - ih) / 2 / H }, ext: { width: iw, height: ih }, editAs: 'oneCell' });
+        var E = 9525, cx = Math.round((W - iw) / 2 * E), cy = Math.round((H - ih) / 2 * E), r0 = 3 + i;   // b401: neo 2 ô (tl + br, tính bằng EMU – ExcelJS tính lệch khi dùng số lẻ) – iPhone / Zalo / WPS không hiện ảnh neo 1 ô (oneCellAnchor)
+        ws.addImage(id, { tl: { nativeCol: 4, nativeColOff: cx, nativeRow: r0, nativeRowOff: cy }, br: { nativeCol: 4, nativeColOff: cx + iw * E, nativeRow: r0, nativeRowOff: cy + ih * E }, editAs: 'oneCell' });
       }
     });
     return wb.xlsx.writeBuffer();
