@@ -3548,6 +3548,18 @@ body.mtb .utLo.u:before{background:#FF9500}
 .ctW table.ctS th.kt25{white-space:normal;line-height:1.2;text-align:right;padding-right:8px}
 .ctW table.ctS td.kt25{font-variant-numeric:tabular-nums}
 .ctW table.ctS td.kt25.am{color:#C93400}
+/* b427: bù chênh lệch – máy đăng nhập, các kỳ trước, lịch huỷ, lịch sử giá */
+.tk27R{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-top:.5px solid rgba(0,0,0,.08)}
+.tk27R:first-child{border-top:0}
+.tk27T{min-width:0}.tk27T small{display:block;color:#8E8E93;font-size:12px;margin-top:2px}
+.tk27Tag{font-style:normal;font-size:11px;background:#E8F1FF;color:#007AFF;border-radius:99px;padding:1px 8px;margin-left:6px}
+.tk27M{padding:12px 16px;color:#8E8E93;font-size:13px}
+.tn27{margin:16px 0 8px;background:#fff;border-radius:12px;box-shadow:0 0 0 .5px rgba(0,0,0,.1);overflow:hidden}
+.tn27H{padding:11px 16px;font-size:13.5px;font-weight:600;border-bottom:.5px solid rgba(0,0,0,.1)}
+.tn27T{width:100%;border-collapse:collapse;font-size:13px}
+.tn27T th,.tn27T td{padding:8px 16px;text-align:left;border-top:.5px solid rgba(0,0,0,.06)}
+.tn27T th{color:#8E8E93;font-weight:500;border-top:0}.tn27T .r{text-align:right;font-variant-numeric:tabular-nums}
+#gp27{line-height:1.6}
 </style>
 </head>
 <body>
@@ -3990,7 +4002,7 @@ body.mtb .utLo.u:before{background:#FF9500}
     LG.pin += k; veDots();
     if (LG.pin.length === 6) {
       dangVao = true; document.getElementById('msg').textContent = '';
-      api({ v: 'vao', sdt: LG.sdt, pin: LG.pin }).then(function (o) {
+      api({ v: 'vao', sdt: LG.sdt, pin: LG.pin, may: (function () { try { return b27May(); } catch (e) { return ''; } })() }).then(function (o) {
         dangVao = false;
         if (o.loi) { var d = document.getElementById('dots'); d.classList.add('sai'); setTimeout(function () { d.classList.remove('sai'); }, 400); document.getElementById('msg').textContent = o.loi; LG.pin = ''; veDots(); return; }
         S.t = o.t; S.toi = o.toi; luu('vlta_t', o.t); luu('vlta_sdt', LG.sdt); luu('vlta_ten', o.toi.ten);
@@ -6004,6 +6016,106 @@ body.mtb .utLo.u:before{background:#FF9500}
       var ob = new MutationObserver(xet); ob.observe(tt, { childList: true, subtree: true, characterData: true }); ci.addEventListener('input', xet);
       setTimeout(xet, 300);
     } catch (e) { window.__b426E = String(e && e.stack || e); }
+    return r;
+  };
+  /* b427: bù chênh lệch – 4 mục đọc thêm từ máy chủ PB318 (máy chủ cũ: lệnh lạ → mục tự ẩn, không lỗi):
+     Máy đang đăng nhập (Tài khoản) · Các kỳ trước (Thu nhập) · Lịch phỏng vấn đã huỷ (TREND / CHUNQIU) · Lịch sử sửa giá (Giá theo kỳ, chủ) */
+  function b27May() {
+    var u = navigator.userAgent || '', os = /iPhone|iPad/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac OS X/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'Máy lạ';
+    var tr = /Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) || /CriOS/.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Trình duyệt';
+    return os + ' · ' + tr;
+  }
+  function b27Gio(ms) { if (!ms) return 'chưa rõ giờ'; var d = new Date(ms), z = function (n) { return ('0' + n).slice(-2); }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
+  // --- 1. Máy đang đăng nhập (trang Tài khoản)
+  var b27Tk0 = moTaiKhoan;
+  moTaiKhoan = function () {
+    var r = b27Tk0.apply(this, arguments);
+    try {
+      if (!mtbLa()) return r;
+      var ss = document.querySelectorAll('.sheet'), sh = ss[ss.length - 1], bd = sh && sh.classList.contains('tkPg') ? sh.querySelector('.tkBd') : null;
+      if (!bd || bd.querySelector('#tk27')) return r;
+      var host = bd.querySelector('.tkR') || bd.querySelector('.tkL'), c = document.createElement('div'); c.className = 'tkC'; c.id = 'tk27'; c.style.marginTop = '12px'; c.hidden = true;
+      c.innerHTML = '<div class="tkH">Máy đang đăng nhập</div><div class="tk27B"><div class="tk27M">Đang tải…</div></div>'; host.appendChild(c);
+      var ve = function () {
+        apiT({ v: 'phienDs' }).then(function (o) {
+          if (!document.body.contains(c)) return;
+          if (!o || o.loi || !o.ds) { c.remove(); return; }
+          c.hidden = false;
+          c.querySelector('.tk27B').innerHTML = o.ds.length ? o.ds.map(function (x) {
+            return '<div class="tk27R"><div class="tk27T"><b>' + esc(x.may || 'Máy chưa ghi tên') + '</b>' + (x.toi ? ' <i class="tk27Tag">Máy này</i>' : '') + '<small>' + (o.chu ? esc(x.ai) + ' · ' : '') + 'Đăng nhập ' + esc(b27Gio(x.tao)) + '</small></div>' +
+              (x.toi ? '' : '<button class="btn ghost sm" data-m="' + esc(x.ma) + '">Đăng xuất máy này</button>') + '</div>';
+          }).join('') : '<div class="tk27M">Không có máy nào.</div>';
+          [].forEach.call(c.querySelectorAll('button[data-m]'), function (b) {
+            b.onclick = function () {
+              if (!confirm('Đăng xuất máy này? Máy đó phải nhập lại PIN để dùng tiếp.')) return;
+              b.disabled = true; apiT({ v: 'phienRa', ma: b.getAttribute('data-m') }).then(function (z) { if (z && z.loi) { toast(z.loi); b.disabled = false; return; } ve(); }, function (e) { toast(e.message); b.disabled = false; });
+            };
+          });
+        }, function () { c.remove(); });
+      };
+      ve();
+    } catch (e) { window.__b427E = String(e && e.stack || e); }
+    return r;
+  };
+  // --- 2. Các kỳ trước (Thu nhập)
+  var b27Tn0 = hienTN2;
+  hienTN2 = function (o) {
+    var r = b27Tn0.apply(this, arguments);
+    try {
+      var pg = document.getElementById('tnPg'), bd = pg && pg.querySelector('.tnBd'); if (!bd || !mtbLa() || S.tab !== 'tn' || bd.querySelector('#tn27')) return r;
+      var cu = !!(o && o._cu); if (cu) return r;
+      var c = document.createElement('div'); c.id = 'tn27'; c.className = 'tn27'; c.hidden = true; bd.appendChild(c);
+      apiT({ v: 'thuNhapKy', n: 3, sale: laChu() ? (S.tnSale || '') : '' }).then(function (z) {
+        if (!document.body.contains(c) || !z || z.loi || !z.ds || !z.ds.length) { c.remove(); return; }
+        var coGio = z.ds.some(function (x) { return x.gio !== null && x.gio !== undefined; }), coNg = z.ds.some(function (x) { return x.nguoi !== null && x.nguoi !== undefined; });
+        c.hidden = false;
+        c.innerHTML = '<div class="tn27H">Các kỳ trước</div><table class="tn27T"><thead><tr><th>Kỳ</th>' + (coGio ? '<th class="r">Giờ</th>' : '') + (coNg ? '<th class="r">Số lao động</th>' : '') + '<th class="r">Tiền</th></tr></thead><tbody>' + z.ds.map(function (x) {
+          return '<tr><td>' + tnNgay(x.tu) + ' – ' + tnNgay(x.den) + '</td>' + (coGio ? '<td class="r">' + (x.gio === null || x.gio === undefined ? '' : String(x.gio).replace('.', ',')) + '</td>' : '') + (coNg ? '<td class="r">' + (x.nguoi === null || x.nguoi === undefined ? '' : x.nguoi) + '</td>' : '') + '<td class="r">' + (x.tong ? vnd0(x.tong) : '') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+      }, function () { c.remove(); });
+    } catch (e) { window.__b427E = String(e && e.stack || e); }
+    return r;
+  };
+  // --- 3. Lịch phỏng vấn đã huỷ (TREND / CHUNQIU)
+  var b27Qp0 = qpGan;
+  qpGan = function (box, d, ma, hn) {
+    var r = b27Qp0.apply(this, arguments);
+    try {
+      var them = box.querySelector('[data-qp="them"]'); if (!them || box.querySelector('#pv27')) return r;
+      var b = document.createElement('button'); b.id = 'pv27'; b.className = them.className; b.type = 'button'; b.textContent = 'Lịch đã huỷ'; b.style.marginLeft = '8px'; them.parentNode.insertBefore(b, them.nextSibling);
+      b.onclick = function () {
+        var sh = moSheet('<div class="row sp"><h3>Lịch phỏng vấn đã huỷ · ' + esc(ma) + '</h3><button class="link" id="pv27X">Xong</button></div><div class="meta" id="pv27M">Đang tải…</div><div id="pv27D"></div>');
+        sh.querySelector('#pv27X').onclick = function () { sh.remove(); };
+        apiT({ v: 'ctPvHuyDs', cty: ma }).then(function (o) {
+          var m = sh.querySelector('#pv27M'), dv = sh.querySelector('#pv27D'); if (!m || !dv) return;
+          if (!o || o.loi) { m.textContent = (o && o.loi) || 'Chưa tải được.'; return; }
+          m.textContent = o.ds.length ? 'Mới nhất ở trên · ' + o.ds.length + ' lịch. Muốn khôi phục thì nhập lại bằng nút Thêm lịch phỏng vấn.' : 'Chưa có lịch nào bị huỷ.';
+          dv.innerHTML = o.ds.length ? '<table class="mt4T"><thead><tr><th>Huỷ lúc</th><th>Người huỷ</th><th>Ứng viên</th><th>Ngày PV</th><th>Lý do</th></tr></thead><tbody>' + o.ds.map(function (x) {
+            return '<tr><td class="l">' + esc(x.luc) + '</td><td class="l">' + esc(x.nguoi) + '</td><td class="l">' + esc(hoaDau(x.ten)) + '</td><td class="l">' + esc(x.ngay) + '</td><td class="l">' + esc(x.ly) + '</td></tr>';
+          }).join('') + '</tbody></table>' : '';
+        }, function (e) { var m = sh.querySelector('#pv27M'); if (m) m.textContent = e.message; });
+      };
+    } catch (e) { window.__b427E = String(e && e.stack || e); }
+    return r;
+  };
+  // --- 4. Lịch sử sửa giá (Giá theo kỳ, chỉ chủ): 3 lần gần nhất, lấy từ nhật ký thao tác (nkApp)
+  var b27Gp0 = gpVe;
+  gpVe = function () {
+    var r = b27Gp0.apply(this, arguments);
+    try {
+      var pg = document.getElementById('gpPg'), g = BL.gv[GP.cty], inn = pg && pg.querySelector('.gpIn'); if (!inn || !laChu() || !g || g.loi || g.khong || inn.querySelector('#gp27')) return r;
+      var cty = GP.cty, c = document.createElement('div'); c.id = 'gp27'; c.className = 'gpNote'; c.hidden = true; inn.appendChild(c);
+      apiT({ v: 'nkApp', n: 500, tim: 'sửa giá vendor' }).then(function (o) {
+        if (!document.body.contains(c) || !o || o.loi || !o.ds) { c.remove(); return; }
+        var ds = o.ds.filter(function (x) { return String(x.ct || '').indexOf(cty + ' ·') === 0; }).slice(0, 3);
+        if (!ds.length) { c.remove(); return; }
+        c.hidden = false;
+        c.innerHTML = '<b>Lịch sử sửa giá</b> (3 lần gần nhất)<br>' + ds.map(function (x) {
+          var t = String(x.ct || ''), i = t.indexOf('trước:'), kq = i >= 0 ? t.slice(i + 6).trim() : t.slice(cty.length + 3);
+          return esc(x.luc) + ' · ' + esc(x.ai) + ' · ' + esc(String(x.viec || '').replace(/^sửa giá vendor\s*/, '') || 'kỳ này') + ' · ' + esc(kq.slice(0, 80));
+        }).join('<br>');
+      }, function () { c.remove(); });
+    } catch (e) { window.__b427E = String(e && e.stack || e); }
     return r;
   };
   var DN_MAU = { HOJEONG: ['#3DD67A', '#1FA651', 'HJ'], BEST: ['#FFB340', '#FF8A00', 'BE'], MINGJIE: ['#C77DFF', '#9B4DE0', 'MJ'], CHUNQIU: ['#FF7A85', '#E8434F', 'CQ'], TREND: ['#4FD1E8', '#1AA3C4', 'TR'] };
