@@ -3882,6 +3882,21 @@ body.mtb.ctOn .mtbCL #moUT,body.mtb.ctOn .mtbCL #moCN,body.mtb.ctOn .mtbCL #vtTh
 body.mtb .dkxNg.on{background:#007AFF;border-color:#007AFF;color:#fff}
 body.mtb .dkxNg.on small{color:#fff;opacity:.85}
 }
+/* b436: bảng công gọn hơn + ô Nguồn tuyển bấm được */
+@media (min-width:900px){
+.ctW .s td,.ctW .s th{height:20px}
+.ctW table.s{font-size:12px}
+.ctW .s td.ten{padding:3px 10px}
+.ctW .s td.ngc{cursor:pointer;position:relative;padding-right:14px}
+.ctW .s td.ngc:hover{background:rgba(0,122,255,.08);color:#007AFF}
+.ctW .s td.ngc .ngI{position:absolute;right:4px;top:50%;margin-top:-8px;font-style:normal;color:var(--faint);font-size:13px;line-height:16px}
+}
+@media (min-width:1700px){
+.ctW .dai{padding:6px 16px}
+.ctW .th{height:32px;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;padding:0 12px}
+.ctW .th small{flex:none}
+.ctW .th b{min-width:0}
+}
 </style>
 </head>
 <body>
@@ -21429,14 +21444,15 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var tc = 0, tcT = 0; cot.forEach(function (jj) { for (k = 0; k < L.n; k++) { var v = P.o[k][jj]; if (typeof v === 'number') { if (best) { } else if (k % 2 === 0) tc += v; else tcT += v; } } });
       if (best) { tc = 0; cot.forEach(function (jj) { if (ctCo(P.o[0][jj]) && ctCo(P.o[1][jj])) tc++; }); }
       var themN = !best && !CT.mo[key] && (hien[0] ^ hien[1]) ? rows[0] : -1;
-      var ghi = X.ghi(p), nm = p.ng || '';
+      var ghi = X.ghi(p), nm = p.ng || '';   // b436
+      var ngCh = !best && laChu() && !!nm && chNgVen(d, nm);
       return rows.map(function (kk, ri) {
         var cell = cot.map(function (jj) {
           var w = serialDate(L.ngay[jj]).getUTCDay(), cl = mt3Lop(L, P, kk, jj), ex = [best || kk % 2 === 0 ? 'd' : 'tcs', w === 0 ? 'cn' : '', L.ngay[jj] === nay ? 'nay' : '', thieu[kk + '_' + jj] ? 'thieu' : ''].filter(Boolean).join(' ');
           return '<td class="' + cl + ' ' + ex + '" data-x="' + ex + '" data-k="' + kk + '" data-j="' + jj + '">' + esc(mt3Hien(L, P, kk, jj)) + '</td>';
         }).join('');
         var dau = ri === 0 ? '<td rowspan="' + rows.length + '" class="gop s0">' + (x.i + 1) + '</td><td rowspan="' + rows.length + '" class="ten s1" data-ho="1"><div class="tw"><div style="min-width:0"><b>' + esc(hoaDau(P.ten)) + '</b>' + (ghi ? '<span>' + esc(soVN(ghi)) + '</span>' : '') + '</div></div></td><td rowspan="' + rows.length + '" class="gop s2">' + esc(P.ma || '') + '</td><td rowspan="' + rows.length + '" class="gop s3">' + esc(mt2Ng(p.nvao || '')) + '</td>' : '';
-        var cuoi = ri === 0 ? '<td class="ngan" rowspan="' + rows.length + '"></td><td class="gop tong" rowspan="' + rows.length + '">' + (best ? (tc || '') : (tc ? ctSo(tc) : '')) + '</td><td class="gop tong" rowspan="' + rows.length + '">' + (best ? '' : ctSo(tcT)) + '</td><td class="gop ngu" rowspan="' + rows.length + '" style="text-align:left">' + esc(hoaDau(nm)) + '</td><td class="gop r tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Đã ứng">' + ctTienS(p.ung) + '</td><td class="gop r tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Đã trả lương">' + ctTienS(p.tra) + '</td><td class="gop cpt tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Còn phải trả">' + (p.con ? vnd0(p.con) : '') + '</td>' : '';
+        var cuoi = ri === 0 ? '<td class="ngan" rowspan="' + rows.length + '"></td><td class="gop tong" rowspan="' + rows.length + '">' + (best ? (tc || '') : (tc ? ctSo(tc) : '')) + '</td><td class="gop tong" rowspan="' + rows.length + '">' + (best ? '' : ctSo(tcT)) + '</td><td class="gop ngu' + (ngCh ? ' ngc' : '') + '" rowspan="' + rows.length + '" style="text-align:left"' + (ngCh ? ' data-ng="1" title="Bấm để chuyển nguồn từ một ngày (người của ven)"' : '') + '>' + esc(hoaDau(nm)) + (ngCh ? '<i class="ngI">›</i>' : '') + '</td><td class="gop r tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Đã ứng">' + ctTienS(p.ung) + '</td><td class="gop r tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Đã trả lương">' + ctTienS(p.tra) + '</td><td class="gop cpt tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Còn phải trả">' + (p.con ? vnd0(p.con) : '') + '</td>' : '';
         return '<tr data-i="' + x.i + '" class="' + (ri === 0 ? 'p1' : '') + '">' + dau + '<td class="ca gh s4' + (kk % 2 ? ' tcr' : '') + '">' + nhs[kk] + (kk === themN ? '<i class="them" data-a="mo" data-key="' + esc(key) + '" title="Mở thêm dòng ca ' + (prim ? 'ngày' : 'đêm') + '">+</i>' : '') + '</td>' + cell + cuoi + '</tr>';
       }).join('');
     }).join('');
@@ -21542,6 +21558,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var them = e.target.closest('.them'); if (them) { CT.mo[them.getAttribute('data-key')] = 1; mt2Ve(); return; }
       var kh = e.target.closest('td[data-a="khoa"]');
       if (kh) { var tr = kh.parentNode, P = L.ds[Number(tr.getAttribute('data-i'))], ot = document.getElementById('ctOcT'), ov = document.getElementById('ctOcV'); T.querySelectorAll('td.chon').forEach(function (x) { x.classList.remove('chon'); }); kh.classList.add('chon'); if (ot && P) { ot.textContent = hoaDau(P.ten) + ' · ' + kh.getAttribute('data-n') + ' (ô tự tính, không gõ trực tiếp)'; } if (ov) ov.style.display = 'none'; toast('Ô này tự cộng từ trang Ứng / trả, không gõ trực tiếp.'); return; }
+      var ngc = e.target.closest('td.ngu[data-ng]'); if (ngc) { var P3 = L.ds[Number(ngc.parentNode.getAttribute('data-i'))], p3 = P3 && d.ds.filter(function (y) { return y.r === P3.r; })[0]; if (p3) chNgMo(p3); return; }   // b436
       var tn = e.target.closest('td.ten'); if (tn) { var tr2 = tn.parentNode, P2 = L.ds[Number(tr2.getAttribute('data-i'))], p2 = d.ds.filter(function (y) { return y.r === P2.r; })[0]; if (p2) moHs(p2); }
     });
   }
