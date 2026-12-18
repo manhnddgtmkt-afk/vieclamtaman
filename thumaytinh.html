@@ -2369,6 +2369,38 @@ body.mtb.ctOn .ctPhu{display:none}
 .ctTim{width:170px}
 .ctW .th small{font-size:11px}
 }
+@media (min-width:900px){
+.ctW .oc.ut{gap:22px;color:#6E6E73}
+.ctW .oc.ut b{margin-left:5px}
+.ctW .oc.ut .cb{color:#C93400;font-weight:500}
+.ctW .oc.ut .cb::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#FF9500;margin-right:6px}
+.ctW .oc.ut .chu{margin-left:auto;font-size:12px;color:#AEAEB2}
+.ctW table.ctUT{table-layout:fixed}
+.ctW .ctUT td{height:34px}
+.ctW .ctUT td.nd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1D1D1F}
+.ctW .ctUT td .cb{color:#C93400;font-weight:500}
+.ctW .ctUT i.dt{display:inline-block;height:7px;min-height:0;font-size:0;line-height:0;padding:0;vertical-align:middle;margin-top:-2px;width:7px;height:7px;border-radius:50%;background:#34C759;margin-right:7px}
+.ctW .ctUT i.dt.ung{background:#FF9500}
+.ctW .ctUT td.so{text-align:center}
+.ctW .ctNt{border:0;background:transparent;color:#C93400;font:inherit;font-weight:500;cursor:pointer;padding:0}
+.ctW .ctNt::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #FF9500;margin-right:6px}
+.ctW .ctNt:disabled{cursor:default;color:#AEAEB2}
+.ctW .bc:has(>.ctUG){display:flex;flex-direction:column}
+.ctW .bc:has(>.ctUG)>table{flex:none}
+.ctW .ctUG{position:sticky;bottom:0;z-index:4;background:#F5F9FF;border-top:1px solid #C8DCFF;margin-top:auto;flex:none}
+.ctW .ctUG .mtbGt th{height:20px;padding:0 4px;font-size:11px}
+.ctW .ctUG .mtbGt td{padding:2px 4px;height:auto}
+.ctW .ctUG .mtbGn{height:28px;padding:0 16px;font-size:13px}
+.ctW .ctUG .mtbGsr td{padding:0 4px}
+.ctW .ctUG .mtbUg{top:auto;bottom:calc(100% + 2px);max-height:260px;overflow:auto}
+.ctW .ctUG .mtbGs{min-height:0;font-size:12px;padding:0 2px}
+.ctW .ctUG .mtbG{margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;padding:6px 16px 4px;max-width:none}
+.ctW .ctUG .mtbGh{display:flex;gap:12px;align-items:baseline;margin:0 0 2px}
+.ctW .ctUG .mtbGh b{font-size:12.5px}
+.ctW .ctUG .mtbGh span,.ctW .ctUG .mtbGf{font-size:11.5px;color:#6E6E73;white-space:nowrap}
+.ctW .ctUG .mtbGf{display:none}
+.ctW .ctUG input,.ctW .ctUG select{height:28px;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -18054,7 +18086,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (v) { v.textContent = mt3Hien(L, P, k, j) || '—'; v.style.display = ''; }
   }
   function ctVe(box, d) {
-    if (box.querySelector('.mt3I') || box.querySelector('.mt3Ly:not(.hidden)')) return;   // đang gõ ô hoặc ghi lý do thì không vẽ lại
+    if (box.querySelector('.mt3I') || box.querySelector('.mt3Ly:not(.hidden)')) return;
+    var gU = box.querySelector('#mtbU'); if (CT.tab === 'ung' && gU && gU.contains(document.activeElement)) return;   // đang gõ dòng ứng / trả   // đang gõ ô hoặc ghi lý do thì không vẽ lại
     if (CT.cty !== S.cty) { CT.cty = S.cty; CT.tab = 'bc'; CT.loc = ''; CT.dr = 0; MT3.xem = 'bc'; MT2.q = ''; }
     if (!document.body.classList.contains('ctOn')) window.scrollTo(0, 0);
     document.body.classList.add('ctOn');
@@ -18074,13 +18107,15 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       oc = '<div class="oc loc"><b>Đang xem: ' + (CT.loc === 'kt' ? 'Cần kiểm tra' : 'Chưa nhập bảng công ca ngày') + ' · ' + nl + ' người</b><span>Bấm ô để sửa giờ.</span>' + leg + '<button class="nn" data-a="bo" style="margin-left:auto">Bỏ lọc, xem cả ' + d.ds.length + ' người</button></div>';
     } else if (CT.tab === 'bc') {
       oc = '<div class="oc"><span>Ô đang chọn:</span><b id="ctOcT">Chưa chọn ô nào</b><span class="o" id="ctOcV" style="display:none"></span>' + leg + '<span class="luu"></span></div>';
-    } else oc = '';
+    } else if (CT.tab === 'ung') { oc = ctUtOc(d); }
+    else oc = '';
     var giua = '', day = '';
     if (CT.tab === 'bc') {
       if (!L) giua = '<div class="ctE">Đang tải bảng công…</div>';
       else if (L.loi) giua = '<div class="ctE">' + esc(L.loi) + ' <button class="link mt3Lai">Thử lại</button></div>';
       else giua = ctBang(L, d, X, the, pm, loc, k0, nay, thu);
     } else if (CT.tab === 'ds') giua = ctDs(d, X, loc, k0);
+    else if (CT.tab === 'ung') giua = ctUtBang(d, k0);
     else {
       var coDr = CT.tab === 'ung' || CT.tab === 'in' || CT.tab === 'tc';
       giua = '<div class="ctE"><b>' + esc((CT_TAB.filter(function (x) { return x[0] === CT.tab; })[0] || [])[1] || '') + '</b><br>' + (coDr ? 'Phần này đang dùng giao diện điện thoại, mở ở khung bên phải.' : 'Tab này chưa có bản máy tính. Anh dùng file Google Sheet hoặc app điện thoại.') + (coDr ? '<br><button class="nn" data-a="dr">Mở khung bên phải</button>' : '') + '</div>';
@@ -18091,6 +18126,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     box.innerHTML = '<div class="dai">' + the.html + '</div>' + oc + '<div class="mt3Ly hidden"></div><div class="bc">' + giua + '</div>' + day;
     box.classList.add('ctW');
     ctGan(box, L, d, X, the);
+    if (CT.tab === 'ung') ctUtGan(box, d);
     var w = box.querySelector('.bc'), T = box.querySelector('.ctS');
     if (T && w) {
       if (cuon) { w.scrollTop = cuon[0]; w.scrollLeft = cuon[1]; }
@@ -18141,6 +18177,56 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     }).join('');
     return '<table class="s ctS mt3Tx' + (L.sua ? ' sua' : '') + (best ? ' best' : '') + '" style="width:' + wd + 'px;min-width:100%">' + cg + '<thead>' + h1 + h2 + '</thead><tbody>' + tb + '</tbody></table>';
   }
+
+  // ---------- Ứng / trả (bảng mẫu 6): sổ ghi từng lượt + dòng ghi ở đáy ----------
+  function ctUtTai(cty) {
+    if (UTG[cty] || CT.utTai === cty) return;
+    CT.utTai = cty;
+    apiT({ v: 'utGan', cty: cty }).then(function (o) { CT.utTai = ''; if (o && !o.loi) UTG[cty] = o; if (S.cty === cty) mt2Ve(); }, function (e) { CT.utTai = ''; toast(e.message); });
+  }
+  function ctUtKy(d) {
+    var m = /(\d{1,2})\/(\d{1,2})\/(\d{4})\D+(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(d.ky || ''));
+    return m ? [new Date(+m[3], +m[2] - 1, +m[1]), new Date(+m[6], +m[5] - 1, +m[4])] : null;
+  }
+  function ctUtDs(d) {   // các dòng trong kỳ, cũ trước mới sau
+    var o = UTG[S.cty]; if (!o) return null;
+    var ky = ctUtKy(d), nay = new Date(); nay.setHours(23, 59, 59, 0);
+    return o.ds.filter(function (x) { var t = ngayDate(x.ngay); if (!ky || !t) return true; return t >= ky[0] && t <= ky[1] && t <= nay; })
+      .sort(function (a, b) { return a.dong - b.dong; });
+  }
+  function ctUtOc(d) {
+    var ds = ctUtDs(d), ky = String(d.ky || '').replace(/\/\d{4}/g, '').replace(/\s*-\s*/, '–');
+    if (!ds) return '<div class="oc ut"><span>Đang tải ứng / trả…</span></div>';
+    var u = 0, t = 0, nt = 0; ds.forEach(function (x) { if (x.loai === 'Ứng') u += x.so; else t += x.so; if (x.nt) nt++; });
+    return '<div class="oc ut"><span>Kỳ ' + esc(ky) + ':</span><span>Đã ứng <b>' + vnd0(u) + '</b></span><span>Đã trả lương <b>' + vnd0(t) + '</b></span>' +
+      (nt ? '<span class="cb">' + nt + ' dòng chưa ghi người trả</span>' : '') + '<span class="chu">Gõ vài chữ rồi chọn người, Enter ghi dòng tiếp · Hoàn tác trong 10 giây</span></div>';
+  }
+  function ctUtBang(d, k0) {
+    var ds = ctUtDs(d), pm = {}; d.ds.forEach(function (p) { pm[kd(p.ten)] = p; });
+    var ghi = '<div class="ctUG" id="ctUG"></div>';
+    if (!ds) return '<div class="ctE">Đang tải ứng / trả…</div>' + ghi;
+    if (k0) ds = ds.filter(function (x) { var p = pm[kd(x.ten)]; return kd(x.ten).indexOf(k0) >= 0 || (p && String(p.ma).toLowerCase().indexOf(k0) >= 0); });
+    var tb = ds.map(function (x, i) {
+      var p = pm[kd(x.ten)], ung = x.loai === 'Ứng';
+      return '<tr data-d="' + x.dong + '"><td class="so">' + (i + 1) + '</td><td>' + esc(String(x.ngay).replace(/\/\d{4}$/, '')) + '</td><td>' + esc(hoaDau(x.ten)) + '</td><td class="mo">' + esc(p ? p.ma || '' : '') + '</td>' +
+        '<td><i class="dt' + (ung ? ' ung' : '') + '"></i>' + esc(x.loai) + '</td><td class="r"><b>' + vnd0(x.so) + '</b></td><td class="nd">' + (x.loi && !x.nt ? '<span class="cb">' + esc(x.loi) + '</span> ' : '') + (x.ghi ? utGhiH(x.ghi) : '') + '</td>' +
+        '<td>' + (x.nt ? '<button class="ctNt" data-nt="' + x.dong + '"' + (x.dien ? '' : ' disabled') + '>Chưa ghi</button>' : esc(hoaDau(x.nguoi || ''))) + '</td></tr>';
+    }).join('');
+    return '<table class="u ctUT"><colgroup><col style="width:44px"><col style="width:76px"><col style="width:230px"><col style="width:90px"><col style="width:120px"><col style="width:130px"><col><col style="width:150px"></colgroup>' +
+      '<thead><tr><th></th><th>Ngày</th><th>Họ tên</th><th>Mã NV</th><th>Loại</th><th class="r">Số tiền</th><th>Nội dung</th><th>Người trả</th></tr></thead><tbody>' + (tb || '<tr><td colspan="8" class="ctE">Chưa có khoản ứng / trả nào trong kỳ.</td></tr>') + '</tbody></table>' + ghi;
+  }
+  function ctUtGan(box, d) {
+    var o = UTG[S.cty], g = box.querySelector('#ctUG'); if (!o || !g) return;
+    if (!MTBU.el || MTBU.cty !== S.cty) { var t = document.createElement('div'); t.innerHTML = mtbUHtml(); MTBU.el = t.firstChild; MTBU.cty = S.cty; MTBU.da = 0; }
+    g.appendChild(MTBU.el);
+    if (!MTBU.el.querySelector('tr.mtbGr')) mtbUHang(null);
+    box.querySelectorAll('.ctUT tbody tr[data-d]').forEach(function (tr) {
+      var x = o.ds.filter(function (y) { return String(y.dong) === tr.getAttribute('data-d'); })[0]; if (!x) return;
+      tr.addEventListener('contextmenu', function (e) { e.preventDefault(); menuUT(x); });
+      tr.ondblclick = function () { xemUT(x); };
+    });
+    ganUtNt(box, o.ds.filter(function (x) { return x.nt; }), S.cty);
+  }
   function ctDs(d, X, loc, k0) {
     var laSale = S.toi && S.toi.vai === 'sale', coSale = !laSale && d.ds.some(function (p) { return p.sale; });
     var ds = d.ds.filter(function (p) { return (!k0 || kd(p.ten).indexOf(k0) >= 0 || String(p.ma).toLowerCase().indexOf(k0) >= 0) && loc(p); });
@@ -18158,8 +18244,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     box.querySelectorAll('.dday a').forEach(function (a) {
       a.onclick = function (e) {
         e.preventDefault(); var t = a.getAttribute('data-t'); CT.tab = t; CT.loc = ''; MT3.xem = t === 'ds' ? 'ds' : 'bc';
-        CT.dr = (t === 'ung' || t === 'in' || t === 'tc') ? 1 : 0; ctDr();
-        if (t === 'ung') setTimeout(function () { var e1 = document.getElementById('ldDuoi'), Lq = document.querySelector('.mtbCL'); if (e1 && Lq) Lq.scrollTop = e1.getBoundingClientRect().top - Lq.getBoundingClientRect().top + Lq.scrollTop - 50; ctReset(); }, 50);
+        CT.dr = (t === 'in' || t === 'tc') ? 1 : 0; ctDr();
+        if (t === 'ung') ctUtTai(S.cty);
         if (t === 'in') setTimeout(function () { try { dlvDen(1); } catch (e0) { } }, 50);
         mt2Ve();
       };
