@@ -3337,6 +3337,35 @@ body.mtb #tnPg .tnB h2{font-size:15px;font-weight:600;margin:0;white-space:nowra
 @media (min-width:1700px){body.mtb #tnPg{--dkZ:1.15}}
 @media (min-width:2200px){body.mtb #tnPg{--dkZ:1.4}}
 @media (min-width:900px) and (max-width:1180px){#tnPg .tnB .dkSb{display:none}}
+/* b416: Thông báo bản máy tính (bảng mẫu 32) */
+@media (min-width:900px){
+body.mtb .sheet.cgPo{padding:0!important;background:transparent;align-items:flex-start;justify-content:flex-end;--dkZ:1;z-index:80}
+body.mtb .sheet.cgPo>div{zoom:var(--dkZ);width:470px;max-width:calc(100vw - 24px);margin:calc(50px / var(--dkZ)) calc(14px / var(--dkZ)) 0 0;padding:0;border-radius:12px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 12px 36px rgba(0,0,0,.2);max-height:calc((100vh - 70px) / var(--dkZ));gap:0;overflow:auto}
+body.mtb .sheet.cgPo .row.sp{padding:12px 16px;border-bottom:.5px solid rgba(0,0,0,.1);display:flex;align-items:baseline;gap:8px;position:sticky;top:0;background:#fff;z-index:2}
+body.mtb .sheet.cgPo .row.sp h3{font-size:14px;font-weight:600;padding:0}
+.cgSu{font-size:12.5px;color:var(--muted);flex:1}
+body.mtb .sheet.cgPo .shX{position:static;margin-left:auto;width:24px;height:24px;font-size:16px}
+body.mtb .sheet.cgPo .cg-ds{gap:0}
+.cgS{display:flex;flex-direction:column}
+.cgH{padding:6px 16px;font-size:11.5px;font-weight:600;color:var(--muted);background:#F5F5F7;border-bottom:.5px solid rgba(0,0,0,.08)}
+body.mtb .sheet.cgPo .cg-it{border-radius:0;background:#fff;padding:9px 16px;gap:10px;border-bottom:.5px solid rgba(0,0,0,.08);--dt:#E0352B}
+body.mtb .sheet.cgPo .cg-it:hover{background:#F2F2F5}
+body.mtb .sheet.cgPo .cg-it.moi{background:#fff}
+body.mtb .sheet.cgPo .cgSs .cg-it{--dt:#2F6FE0}
+body.mtb .sheet.cgPo .cgSb2 .cg-it{--dt:#C7C7CC}
+body.mtb .sheet.cgPo .cg-it.gap{--dt:#E0352B}
+body.mtb .sheet.cgPo .cg-ic:not(.cg-av){display:none}
+body.mtb .sheet.cgPo .cg-it:not(.cg-con):not(:has(.cg-av))::before{content:'';flex:0 0 8px;height:8px;border-radius:50%;background:var(--dt);margin-top:6px}
+body.mtb .sheet.cgPo .cg-cham{display:none}
+body.mtb .sheet.cgPo .cg-nd b{font-size:13.5px}
+body.mtb .sheet.cgPo .cg-nd small{font-size:12px}
+body.mtb .sheet.cgPo .cg-gc{background:#FAFAFB}
+body.mtb .sheet.cgPo .cg-gc .cg-it{padding-left:34px}
+.cgFt{padding:10px 16px;font-size:12px;text-align:center;border-top:.5px solid rgba(0,0,0,.08)}
+body.mtb .sheet.cgPo .cg-rong{padding:30px 16px}
+}
+@media (min-width:1700px){body.mtb .sheet.cgPo{--dkZ:1.15}}
+@media (min-width:2200px){body.mtb .sheet.cgPo{--dkZ:1.4}}
 </style>
 </head>
 <body>
@@ -5283,6 +5312,35 @@ body.mtb #tnPg .tnB h2{font-size:15px;font-weight:600;margin:0;white-space:nowra
     [].slice.call(t.children).forEach(function (e) { if (e !== pg) bd.appendChild(e); });
     pg.appendChild(bar); pg.appendChild(bd); t.appendChild(pg);
     var lq = document.querySelector('.top #tnLui'); if (lq) { var bk = document.createElement('button'); bk.className = 'dkBk'; bk.textContent = '‹'; bk.setAttribute('aria-label', 'Quay lại Tổng quan'); bk.onclick = function () { lq.click(); }; bar.insertBefore(bk, bar.firstChild); }
+  }
+  /* b416: Thông báo bản máy tính (bảng mẫu 32) – hộp chuông thành khung nổi dưới chuông, chia nhóm; chỉ dời DOM nên bấm dòng vẫn chạy như cũ */
+  var cgM0 = chuongMo;
+  chuongMo = function () {
+    var truoc = document.querySelectorAll('.sheet').length, r = cgM0.apply(this, arguments);
+    try { cgPx(truoc); } catch (e) { window.__cgE = String(e && e.stack || e); }
+    return r;
+  };
+  function cgPx(truoc) {
+    if (!mtbLa()) return;
+    var ss = document.querySelectorAll('.sheet'); if (ss.length <= truoc) return;
+    var sh = ss[ss.length - 1], ds = sh.querySelector('.cg-ds'), hop = sh.firstElementChild; if (!hop || sh.classList.contains('cgPo')) return;
+    sh.classList.add('cgPo');
+    var hd = hop.querySelector('.row.sp'), moi = ds ? ds.querySelectorAll('.cg-it.moi:not(.cg-con)').length : 0;
+    if (hd) { var h3 = hd.querySelector('h3'); if (h3) h3.insertAdjacentHTML('afterend', '<span class="cgSu">' + (moi ? moi + ' mục chưa đọc' : 'Không có mục mới') + '</span>'); }
+    var gh = hop.querySelector(':scope>.meta'); if (gh) { gh.classList.add('cgFt'); hop.appendChild(gh); }
+    if (!ds) return;
+    var NH = [['x', 'Cần xử lý'], ['s', 'Thay đổi cần xem'], ['b', 'Để biết']], nhom = { x: [], s: [], b: [] };
+    [].slice.call(ds.children).forEach(function (e) {
+      var ic = e.querySelector('.cg-ic'), lo = ic ? (/\bbiet\b/.test(ic.className) ? 'b' : /\bsua\b/.test(ic.className) ? 's' : 'x') : 'x';
+      nhom[lo].push(e);
+    });
+    NH.forEach(function (n) {
+      if (!nhom[n[0]].length) return;
+      var s = document.createElement('div'); s.className = 'cgS cgS' + n[0] + (n[0] === 'b' ? ' cgSb2' : '');
+      s.innerHTML = '<div class="cgH">' + n[1] + '</div>'; nhom[n[0]].forEach(function (e) { s.appendChild(e); }); ds.appendChild(s);
+    });
+    var esc0 = function (ev) { if (ev.key === 'Escape') { sh.remove(); document.removeEventListener('keydown', esc0); } };
+    document.addEventListener('keydown', esc0);
   }
   var DN_MAU = { HOJEONG: ['#3DD67A', '#1FA651', 'HJ'], BEST: ['#FFB340', '#FF8A00', 'BE'], MINGJIE: ['#C77DFF', '#9B4DE0', 'MJ'], CHUNQIU: ['#FF7A85', '#E8434F', 'CQ'], TREND: ['#4FD1E8', '#1AA3C4', 'TR'] };
   function dnMau(c) {
