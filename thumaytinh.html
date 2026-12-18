@@ -3392,6 +3392,49 @@ body.mtb .sheet.tkPg .tkB h2{font-size:15px;font-weight:600;margin:0;white-space
 @media (min-width:1700px){body.mtb .sheet.tkPg{--dkZ:1.15}}
 @media (min-width:2200px){body.mtb .sheet.tkPg{--dkZ:1.4}}
 @media (min-width:900px) and (max-width:1180px){.tkBd{grid-template-columns:minmax(0,1fr)}}
+/* b418: Quản lý nhân viên bản máy tính (bảng mẫu 34) */
+@media (min-width:900px){
+body.mtb #nvPg{--dkZ:1;position:fixed;inset:0 0 0 var(--mtbR);z-index:45;background:#F5F5F7;display:flex;flex-direction:column;color:var(--fg)}
+body.mtb #nvPg .nvB h2{font-size:15px;font-weight:600;margin:0;white-space:nowrap}
+.nvThem{flex:none;border:0;border-radius:8px;background:linear-gradient(#2F8CFF,#0A74F0);color:#fff;font-size:13px;font-weight:500;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.nvBd{flex:1;min-height:0;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:12px;max-width:1240px;width:100%;margin:0 auto}
+.nvBd>*{zoom:var(--dkZ)}
+.nvC{background:#fff;border-radius:12px;box-shadow:0 0 0 .5px rgba(0,0,0,.1);overflow:hidden}
+.nvH{padding:11px 16px;font-size:13.5px;font-weight:600;border-bottom:.5px solid rgba(0,0,0,.1)}
+.nvH small{font-weight:400;color:var(--muted);margin-left:6px;font-size:12.5px}
+.nvTb table{width:100%;border-collapse:collapse;font-size:13px}
+.nvTb th{text-align:left;font-weight:500;font-size:12px;color:var(--muted);background:#FAFAFB;padding:7px 16px;border-bottom:.5px solid rgba(0,0,0,.08)}
+.nvTb td{padding:9px 16px;border-bottom:.5px solid rgba(0,0,0,.07);vertical-align:top}
+.nvTb tbody tr{cursor:pointer}.nvTb tbody tr:hover{background:#F2F6FF}
+.nvTb td small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.nvTb td em{font-style:normal;color:var(--muted);font-size:12px}
+.nvTt{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;background:#E3F6EA;color:#1B7F43}
+.nvTt.k{background:#ECECEF;color:#6B6B73}
+.nvGc{padding:0 4px;font-size:12.5px;line-height:1.6}
+/* hộp thêm / sửa tài khoản */
+body.mtb .sheet.nvSh{align-items:center}
+body.mtb .sheet.nvSh>div{width:480px;max-width:calc(100vw - 32px);border-radius:12px;padding:18px 20px;gap:10px;max-height:90vh;box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 16px 44px rgba(0,0,0,.25)}
+body.mtb .sheet.nvSh h3{font-size:15px}
+body.mtb .sheet.nvSh .inp{font-size:13.5px;padding:8px 12px}
+}
+@media (min-width:1700px){body.mtb #nvPg{--dkZ:1.15}}
+@media (min-width:2200px){body.mtb #nvPg{--dkZ:1.4}}
+@media (min-width:900px) and (max-width:1180px){.nvTb th:nth-child(2),.nvTb td:nth-child(2){display:none}}
+@media (min-width:900px){
+body.mtb #nvPg #mt4Nk{flex:none;width:auto;margin:0;border:0;border-radius:8px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.16);color:var(--fg);font-size:13px;font-weight:500;padding:6px 12px;cursor:pointer;white-space:nowrap;display:inline-block}
+body.mtb #nvPg #mt4Nk:hover{background:#F2F2F5}
+body.mtb #nvPg .nvB .dkSb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (max-width:1500px){body.mtb #nvPg .nvB .dkSb{display:none}}
+@media (min-width:900px){
+.nvBd{max-width:none}
+.nvTb th,.nvTb td{white-space:nowrap}
+.nvTb td:nth-child(4){white-space:normal}
+body.mtb .sheet.nvSh .fl{flex-wrap:wrap;overflow:visible}
+body.mtb .sheet.nvSh .btn{padding:9px 14px;font-size:14px;border-radius:9px}
+body.mtb .sheet.nvSh .msg{min-height:0;margin:0}
+}
+@media (min-width:1700px){body.mtb #nvPg .nvBd{max-width:1650px}}
 </style>
 </head>
 <body>
@@ -5398,6 +5441,48 @@ body.mtb .sheet.tkPg .tkB h2{font-size:15px;font-weight:600;margin:0;white-space
     hop.innerHTML = ''; hop.appendChild(bar); hop.appendChild(bd);
     var esc0 = function (ev) { if (ev.key === 'Escape' && document.body.contains(sh)) { sh.remove(); } if (!document.body.contains(sh)) document.removeEventListener('keydown', esc0); };
     document.addEventListener('keydown', esc0);
+  }
+  /* b418: Quản lý nhân viên bản máy tính (bảng mẫu 34) – trang riêng có thanh bên, bảng tài khoản; thêm/sửa vẫn dùng hộp suaNV cũ (chỉ đổi dáng hộp) */
+  var nvM0 = moQLNV, nvT0 = taiNV, nvS0 = suaNV;
+  moQLNV = function () {
+    if (!mtbLa()) return nvM0.apply(this, arguments);
+    try { nvPx(); } catch (e) { window.__nvE = String(e && e.stack || e); return nvM0.apply(this, arguments); }
+  };
+  taiNV = function () { if (document.getElementById('nvPg')) return nvTai(); return nvT0.apply(this, arguments); };
+  suaNV = function () {
+    var truoc = document.querySelectorAll('.sheet').length, r = nvS0.apply(this, arguments);
+    try { var ss = document.querySelectorAll('.sheet'); if (mtbLa() && ss.length > truoc && document.getElementById('nvPg')) ss[ss.length - 1].classList.add('nvSh'); } catch (e) { }
+    return r;
+  };
+  function nvPx() {
+    S.tab = 'nv'; S.hs = null;
+    khung('Quản lý nhân viên', '', '', '<div id="nvPg"></div>');
+    var pg = document.getElementById('nvPg');
+    pg.innerHTML = '<div class="dkB nvB"><button class="dkBk" id="nvLui" aria-label="Quay lại">‹</button><h2>Quản lý nhân viên</h2><span class="dkSb">Tài khoản dùng app · không chia sẻ thư mục Drive cho nhân viên</span><span class="dkSp"></span>' +
+      '<button class="nvThem" id="nvThem">+ Thêm nhân viên</button><button class="dkCh" id="nvCh" aria-label="Thông báo">' + ICON_CHUONG + '<span class="dkChS"></span></button></div>' +
+      '<div class="nvBd"><div class="nvC"><div class="nvH">Nhân viên <small id="nvSo"></small></div><div class="nvTb" id="nvDs"><div class="sk"></div><div class="sk"></div></div></div>' +
+      '<div class="meta nvGc">Quên PIN: bấm vào người đó → nhập mã PIN tạm mới.<br>Thôi việc / mất máy: bật "Khoá" – người đó bị đăng xuất ngay trên mọi máy, dữ liệu đã nhập vẫn giữ.</div></div>';
+    document.getElementById('nvLui').onclick = function () { moTab('ld'); };
+    document.getElementById('nvCh').onclick = function () { var c = document.getElementById('chuong'); if (c) c.click(); };
+    var esc0 = function (ev) { if (ev.key === 'Escape' && document.getElementById('nvPg') && !document.querySelector('.sheet')) moTab('ld'); if (!document.getElementById('nvPg')) document.removeEventListener('keydown', esc0); };
+    document.addEventListener('keydown', esc0);
+    nvTai();
+  }
+  function nvTai() {
+    apiT({ v: 'nv' }).then(function (o) {
+      var l = document.getElementById('nvDs'); if (!l) return;
+      if (o.loi) { l.innerHTML = '<div class="empty">' + esc(o.loi) + '</div>'; return; }
+      NV = o;
+      var so = document.getElementById('nvSo'); if (so) so.textContent = o.ds.length + ' tài khoản';
+      var VAI = function (v) { var k = kd(String(v || '')).toUpperCase(); return k === 'CHU' ? 'Chủ' : k === 'KE TOAN' ? 'Kế toán' : k === 'SALE' ? 'Sale' : String(v || ''); };
+      l.innerHTML = '<table><thead><tr><th>Tên</th><th>Số điện thoại</th><th>Vai trò</th><th>Phụ trách công ty</th><th>Giá vendor</th><th>Đăng nhập</th><th>Tình trạng</th></tr></thead><tbody>' + o.ds.map(function (x, i) {
+        var khoa = /KHO/i.test(kd(x.trangThai).toUpperCase());
+        return '<tr data-i="' + i + '"><td><b>' + esc(x.ten || '(chưa có tên)') + '</b>' + (x.toi ? ' <em>(bạn)</em>' : '') + (x.saleTen && x.saleTen !== x.ten ? '<small>cột SALE: ' + esc(x.saleTen) + '</small>' : '') + '</td><td class="num">' + esc(x.sdt || '') + '</td><td>' + esc(VAI(x.vai)) + '</td><td>' + esc(x.phuTrach || '–') + '</td><td>' + (kd(String(x.vai)).toUpperCase() === 'CHU' || x.xemGv ? 'Có' : 'Không') + '</td>' +
+          '<td>' + esc(x.coPinTam ? 'Chờ đăng nhập lần đầu (PIN tạm)' : x.coPin ? 'Đã đặt PIN riêng' : 'Chưa có PIN') + (x.vaoCuoi ? '<small>vào lần cuối ' + esc(x.vaoCuoi) + '</small>' : '') + '</td>' +
+          '<td><span class="nvTt' + (khoa ? ' k' : '') + '">' + (khoa ? 'Đã khoá' : 'Đang dùng') + '</span></td></tr>';
+      }).join('') + '</tbody></table>' + (o.ds.length ? '' : '<div class="empty">Chưa có tài khoản.</div>');
+      l.querySelectorAll('tr[data-i]').forEach(function (r) { r.onclick = function () { suaNV(o.ds[Number(r.getAttribute('data-i'))]); }; });
+    }, function (e) { var l = document.getElementById('nvDs'); if (l) l.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
   }
   var DN_MAU = { HOJEONG: ['#3DD67A', '#1FA651', 'HJ'], BEST: ['#FFB340', '#FF8A00', 'BE'], MINGJIE: ['#C77DFF', '#9B4DE0', 'MJ'], CHUNQIU: ['#FF7A85', '#E8434F', 'CQ'], TREND: ['#4FD1E8', '#1AA3C4', 'TR'] };
   function dnMau(c) {
