@@ -3578,6 +3578,19 @@ body.mtb:has(.top.mtbWH) #than:has(>#ccThan>.card.ccp){padding-top:20px}
 .vdoTab{display:inline-flex;width:auto;max-width:100%}
 .vdoTab button{flex:none;padding:8px 22px}
 }
+/* b430: nút Làm mới ở thanh bên (máy tính không kéo xuống để làm mới được) */
+@media (min-width:900px){
+body.mtb .nav .lm{margin-top:auto;display:flex;align-items:center;gap:9px;height:30px;padding:0 10px;border-radius:7px;font-size:13px;color:var(--muted);cursor:pointer;flex:none;user-select:none}
+body.mtb .nav .lm svg{width:16px;height:16px;flex:none}
+body.mtb .nav .lm:hover{background:rgba(0,0,0,.05);color:var(--fg)}
+body.mtb .nav .lm+.duoi{margin-top:6px}
+body.mtb .nav .lm.quay svg{animation:b30q .8s linear infinite}
+@keyframes b30q{to{transform:rotate(360deg)}}
+}
+@media (min-width:900px) and (max-width:1365px){
+body.mtb .nav .lm{flex-direction:column;height:auto;padding:8px 0 10px;gap:3px;font-size:11px;justify-content:center}
+body.mtb .nav .lm svg{width:20px;height:20px}
+}
 </style>
 </head>
 <body>
@@ -6148,6 +6161,51 @@ body.mtb:has(.top.mtbWH) #than:has(>#ccThan>.card.ccp){padding-top:20px}
     } catch (e) { }
     return r;
   };
+  /* b430: máy tính – (1) nút Làm mới ở thanh bên thay cho kéo xuống; (2) chữ hướng dẫn của điện thoại (chạm, vuốt, album…) đổi sang cách nói của máy tính, chỉ khi màn rộng */
+  var b30R0 = mtbRail;
+  mtbRail = function () {
+    var r = b30R0.apply(this, arguments);
+    try {
+      var nv = document.querySelector('.nav');
+      if (mtbLa() && nv && nv.querySelector('.den') && !nv.querySelector('.lm')) {
+        var d = document.createElement('div'); d.className = 'lm'; d.id = 'mtbLm'; d.setAttribute('role', 'button'); d.setAttribute('tabindex', '0'); d.title = 'Lấy số liệu mới nhất ngay';
+        d.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span>Làm mới</span>';
+        var chay = function () { if (PTR.dang) return; d.classList.add('quay'); S.lucDs = 0; ptrLamMoi(); setTimeout(function () { d.classList.remove('quay'); }, 1200); };
+        d.onclick = chay; d.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chay(); } };
+        var du = nv.querySelector('.duoi'); if (du) nv.insertBefore(d, du); else nv.appendChild(d);
+      }
+    } catch (e) { }
+    return r;
+  };
+  var B30VI = [
+    [/chạm\s(vào|ảnh|tên|nhãn|thẻ|dòng|từng|ô|nút|đúp)/gi, 'bấm $1'],
+    [/chạm\svào/gi, 'bấm vào'],
+    [/(Chọn|chọn|Tải|tải)\sảnh\strong\salbum/g, '$1 ảnh từ máy tính'],
+    [/chọn\sảnh\scheck\sin-out\strong\salbum/g, 'chọn ảnh check in-out từ máy tính'],
+    [/giữ\sngón\stay\sở\sô\snhắn\stin,\schọn\sDán/g, 'bấm Ctrl+V vào ô nhắn tin'],
+    [/giữ\sngón\stay\slên\smột\sdòng/g, 'bấm chuột phải vào một dòng'],
+    [/giữ\sngón\stay\slên\sdòng\sđó/g, 'bấm chuột phải vào dòng đó'],
+    [/giữ\sngón(\stay)?(\slên)?/gi, 'bấm chuột phải'],
+    [/Chụm\shai\sngón\shoặc\sbấm\sđúp\sđể\sphóng\sto\./g, 'Bấm đúp vào ảnh để phóng to.'],
+    [/Vuốt\sxuống\sđể\slấy\ssố\smới/g, 'Bấm Làm mới ở thanh bên để lấy số mới'],
+    [/Thông\sbáo\shiện\sở\sphía\strên,\svuốt\slên\sđể\stắt/g, 'Thông báo hiện ở phía trên, bấm vào để tắt'],
+    [/Lượt\sxử\slý\strên\sđiện\sthoại/g, 'Lượt xử lý trên máy này'],
+    [/Cắt\sghép\strên\sđiện\sthoại/g, 'Cắt ghép trên máy']
+  ];
+  var B30RE = /ch[ạa]m|album|ngón|Vuốt xuống để lấy|vuốt lên để tắt|trên điện thoại/i;
+  function b30Chu(n) {
+    if (n.nodeType === 3) {
+      var v = n.nodeValue; if (!v || v.length < 6 || !B30RE.test(v)) return;
+      var w = v; B30VI.forEach(function (p) { w = w.replace(p[0], function (m) { var o = m.replace(p[0], p[1]); return /^[A-ZÀ-Ỵ]/.test(m) ? o.charAt(0).toUpperCase() + o.slice(1) : o; }); });
+      if (w !== v) n.nodeValue = w;
+    } else if (n.nodeType === 1 && !/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.tagName)) {
+      for (var c = n.firstChild; c; c = c.nextSibling) b30Chu(c);
+    }
+  }
+  new MutationObserver(function (ms) {
+    if (!mtbLa()) return;
+    ms.forEach(function (m) { if (m.type === 'characterData') b30Chu(m.target); else [].forEach.call(m.addedNodes, b30Chu); });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
   var DN_MAU = { HOJEONG: ['#3DD67A', '#1FA651', 'HJ'], BEST: ['#FFB340', '#FF8A00', 'BE'], MINGJIE: ['#C77DFF', '#9B4DE0', 'MJ'], CHUNQIU: ['#FF7A85', '#E8434F', 'CQ'], TREND: ['#4FD1E8', '#1AA3C4', 'TR'] };
   function dnMau(c) {
     var k = String(c.ma || '').toUpperCase(), t = kd(c.ten || '').toUpperCase(), x;
