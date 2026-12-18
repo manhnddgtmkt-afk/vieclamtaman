@@ -5981,6 +5981,31 @@ body.mtb .utLo.u:before{background:#FF9500}
     try { if (CT.tab === 'bc') ct25Tien(box); } catch (e) { window.__b425E = String(e && e.stack || e); }
     return r;
   };
+  /* b426: bù chênh lệch – Thêm lịch phỏng vấn kiểm trùng CCCD với công ty khác (lệnh cccdTrung đã có từ PB313). Chỉ báo, không chặn; máy chủ chưa có lệnh thì im lặng */
+  var ct26PV0 = cqThemPV;
+  cqThemPV = function () {
+    var r = ct26PV0.apply(this, arguments);
+    try {
+      if (!mtbLa()) return r;
+      var ss = document.querySelectorAll('.sheet'), sh = ss[ss.length - 1], tt = sh && sh.querySelector('#cqCcTt'), ci = sh && sh.querySelector('#cqCc');
+      if (!tt || !ci || sh.querySelector('#ct26Cc')) return r;
+      var bao = document.createElement('div'); bao.id = 'ct26Cc'; bao.className = 'meta cau'; bao.style.color = 'var(--warn)'; bao.hidden = true; tt.parentNode.insertBefore(bao, tt.nextSibling);
+      var cuoi = '', cty0 = S.cty;
+      var xet = function () {
+        var so = ci.value.replace(/\D/g, ''); if (so === cuoi) return; cuoi = so; bao.hidden = true; bao.textContent = '';
+        if (so.length !== 12) return;
+        apiT({ v: 'cccdTrung', cccd: so }).then(function (o) {
+          if (ci.value.replace(/\D/g, '') !== so || !o || o.loi || !document.body.contains(bao)) return;
+          var kh = []; ((o.ds || [])[0] ? o.ds[0].o : []).forEach(function (y) { if (y.cty !== cty0) kh.push((y.ctyTen || y.cty) + (y.ten ? ' (' + hoaDau(y.ten) + ')' : '')); });
+          if (!kh.length) return;
+          bao.textContent = 'Số CCCD này đang đi làm ở ' + kh.join(', ') + '. Xem lại trước khi lưu lịch.'; bao.hidden = false;
+        }, function () { });
+      };
+      var ob = new MutationObserver(xet); ob.observe(tt, { childList: true, subtree: true, characterData: true }); ci.addEventListener('input', xet);
+      setTimeout(xet, 300);
+    } catch (e) { window.__b426E = String(e && e.stack || e); }
+    return r;
+  };
   var DN_MAU = { HOJEONG: ['#3DD67A', '#1FA651', 'HJ'], BEST: ['#FFB340', '#FF8A00', 'BE'], MINGJIE: ['#C77DFF', '#9B4DE0', 'MJ'], CHUNQIU: ['#FF7A85', '#E8434F', 'CQ'], TREND: ['#4FD1E8', '#1AA3C4', 'TR'] };
   function dnMau(c) {
     var k = String(c.ma || '').toUpperCase(), t = kd(c.ten || '').toUpperCase(), x;
