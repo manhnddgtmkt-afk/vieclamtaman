@@ -3544,6 +3544,10 @@ body.mtb .utLo.u:before{background:#FF9500}
 .ctW .th24.th24K .ccday .btn{height:34px;min-height:0;font-size:14px;padding:0 16px}
 .ctW .th24.th24K .ccday .btn.ghost{flex:none;width:auto}
 .ctW .tc24In{max-width:1280px}
+/* b425: bù chênh lệch – khối tiền bảng công */
+.ctW table.ctS th.kt25{white-space:normal;line-height:1.2;text-align:right;padding-right:8px}
+.ctW table.ctS td.kt25{font-variant-numeric:tabular-nums}
+.ctW table.ctS td.kt25.am{color:#C93400}
 </style>
 </head>
 <body>
@@ -5944,6 +5948,37 @@ body.mtb .utLo.u:before{background:#FF9500}
       }
       TH24.k = key;
     } catch (e) { window.__b424E = String(e && e.stack || e); }
+    return r;
+  };
+  /* b425: bù chênh lệch – khối tiền ở bảng công (Giờ tính cho sale, Lương theo cơ chế, Phạt / ĐC). Chỉ hiện khi máy chủ (PB317) trả kt cho chủ / kế toán; máy chủ cũ thì giữ nguyên bảng */
+  function ct25Tien(box) {
+    var L = MT3.luoi[S.cty]; if (!L || !L.kt || L.best) return;
+    var T = box.querySelector('table.ctS'); if (!T || T.querySelector('th.kt25')) return;
+    var h1 = T.querySelector('thead tr.h'), h2 = T.querySelector('thead tr.w'); if (!h1) return;
+    var ix = -1; [].slice.call(h1.children).forEach(function (th, i) { if (th.textContent.trim() === 'Đã ứng') ix = i; });
+    if (ix < 0) return;
+    var ten = ['Giờ tính cho sale', 'Lương theo cơ chế', 'Phạt / ĐC'], rong = [78, 104, 84], k;
+    for (k = 0; k < 3; k++) {
+      var th = document.createElement('th'); th.className = 'kt25'; th.textContent = ten[k]; h1.insertBefore(th, h1.children[ix + k]);
+      if (h2) { var t2 = document.createElement('th'); t2.className = 'kt25'; h2.insertBefore(t2, h2.children[ix + k]); }
+    }
+    var cg = T.querySelector('colgroup');
+    if (cg) for (k = 0; k < 3; k++) { var c = document.createElement('col'); c.style.width = rong[k] + 'px'; cg.insertBefore(c, cg.children[ix + k]); }
+    T.style.width = ((parseFloat(T.style.width) || 0) + 266) + 'px';
+    T.querySelectorAll('tbody tr.p1').forEach(function (tr) {
+      var P = L.ds[Number(tr.getAttribute('data-i'))], z = (P && P.kt) || {}, u = tr.querySelector('td[data-n="Đã ứng"]'); if (!u) return;
+      var rs = u.getAttribute('rowspan') || '1', dc = Number(z.dc) || 0;
+      var v = [ctSo(z.gio), z.luong ? vnd0(z.luong) : '', dc ? (dc > 0 ? '+' : '−') + vnd0(Math.abs(dc)) : ''];
+      for (k = 0; k < 3; k++) {
+        var td = document.createElement('td'); td.className = 'gop r tien kt25' + (k === 2 && dc < 0 ? ' am' : ''); td.setAttribute('rowspan', rs); td.setAttribute('data-a', 'khoa'); td.setAttribute('data-n', ten[k]); td.textContent = v[k];
+        tr.insertBefore(td, u);
+      }
+    });
+  }
+  var ctVe25 = ctVe;
+  ctVe = function (box, d) {
+    var r = ctVe25.apply(this, arguments);
+    try { if (CT.tab === 'bc') ct25Tien(box); } catch (e) { window.__b425E = String(e && e.stack || e); }
     return r;
   };
   var DN_MAU = { HOJEONG: ['#3DD67A', '#1FA651', 'HJ'], BEST: ['#FFB340', '#FF8A00', 'BE'], MINGJIE: ['#C77DFF', '#9B4DE0', 'MJ'], CHUNQIU: ['#FF7A85', '#E8434F', 'CQ'], TREND: ['#4FD1E8', '#1AA3C4', 'TR'] };
