@@ -9967,6 +9967,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 397, ds: [{ i: '🧾', t: 'Lượt dò đã duyệt gọn hơn', m: 'Người đã chọn Không duyệt ở lượt dò đã duyệt không còn hiện lại ở Cần xem lại; bấm dòng nhỏ cuối trang mới xem.' }] },
     { so: 396, ds: [{ i: '✅', t: 'Tăng ca bớt việc duyệt', m: 'Tờ tăng ca HOJEONG hợp lệ máy tự cộng, giờ sale đã nhập tay máy tự ghi nhận; chỉ tờ cần xem lại mới hiện nút xử lý.' }] },
     { so: 389, ds: [{ i: '📅', t: 'Sửa nút Ngày khác', m: 'Bấm Ngày khác mở lịch và lịch không còn tự biến mất. Chọn ngày xong mới đổi sang ngày đó.' }] },
     { so: 388, ds: [{ i: '🧹', t: 'Trang công ty gọn hơn', m: 'Còn phải trả chỉ hiện 3 người nợ nhiều nhất, bấm Xem tất cả để mở hết (nhớ theo công ty). Danh sách đi làm mở sẵn hôm nay, hàng ngày chỉ còn Hôm qua – Hôm nay – Ngày mai – Ngày khác, không còn bị cắt. Chủ và kế toán ở HOJEONG không còn thấy thẻ Người đi làm trùng với thẻ Tâm An ở đầu trang.' }] },
@@ -12349,8 +12350,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       return;
     }
     var d = TCT.d, cn = d.choNgay || [], xem = !!TCT.giu, daDuyet = !!d.duyetLuc;
-    var gTu = [], gXem = [], gKhoa = [], gVt = [];   // b386 (PB309): hợp lệ máy tự cộng, chỉ dòng nghi ngờ mới bắt duyệt
-    d.ds.forEach(function (x, i) { x.nh = tctCham(x, d); x.cK = x.nh === 'xem' ? 1 : 0; ({ tu: gTu, vt: gVt, khoa: gKhoa, xem: gXem })[x.nh].push(i); });
+    var gTu = [], gXem = [], gKhoa = [], gVt = [], gBo = [];   // b386 (PB309): hợp lệ máy tự cộng, chỉ dòng nghi ngờ mới bắt duyệt
+    d.ds.forEach(function (x, i) { x.nh = tctCham(x, d); x.cK = x.nh === 'xem' ? 1 : 0; ({ tu: gTu, vt: gVt, khoa: gKhoa, xem: gXem, bo: gBo })[x.nh].push(i); });
     var ds = d.ds.filter(function (x) { return x.nh === 'xem'; }), chon = ds.filter(function (x) { return x.chon; }).length, bo = ds.length - chon;
     var chuaQd = daDuyet ? 0 : gXem.filter(function (i) { return d.ds[i].qd == null; }).length;
     var gioMoi = ds.reduce(function (t, x) { return t + (x.chon && x.truoc !== 'co' ? tctG(x) : 0); }, 0);
@@ -12381,6 +12382,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       h += '<button class="tct-gap' + (TCT.moTu ? ' mo' : '') + '" id="tctGap"><span><b>' + (tuCho ? 'Máy đang tự cộng' : cuTu ? 'Đã duyệt' : 'Đã tự cộng') + ' · ' + gTu.length + ' người</b><small>' + esc((gioTu > 0 ? tctPhut(gioTu) + ' phút, công nhân được ' + (tctPhut(gioTu) * 1000).toLocaleString('vi-VN') + 'đ. ' : '') + (cuTu ? 'Đã duyệt ở lần trước.' : 'Tờ hợp lệ nên không cần duyệt.')) + '</small></span><i>›</i></button>' +
         (TCT.moTu ? '<div class="bca-ds">' + gTu.map(function (i) { return tctDong(d.ds[i], i, xem, 'tu'); }).join('') + '</div>' : '');
     }
+    if (gBo.length) h += '<button class="tct-vtg' + (TCT.moBo ? ' mo' : '') + '" id="tctBoG"><span class="cau">' + gBo.length + ' người đã chọn Không duyệt</span><i>›</i></button>' +
+      (TCT.moBo ? '<div class="bca-ds">' + gBo.map(function (i) { return tctDong(d.ds[i], i, xem, 'xem'); }).join('') + '</div>' : '');   // b397: đã quyết rồi, bấm mới xổ ra; muốn đổi ý thì chọn Duyệt
     if (gVt.length) h += '<button class="tct-vtg' + (TCT.moVt ? ' mo' : '') + '" id="tctVtG"><span class="cau">' + gVt.length + ' người không có tăng ca thêm</span><i>›</i></button>' +
       (TCT.moVt ? '<div class="bca-ds">' + gVt.map(function (i) { return tctDong(d.ds[i], i, xem, 'vt'); }).join('') + '</div>' : '');   // b383: không cần làm gì nên chỉ 1 dòng nhỏ, bấm mới xổ ra
     h += tctTimNutHtml();
@@ -12400,6 +12403,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     });
     var gp = document.getElementById('tctGap'); if (gp) gp.onclick = function () { TCT.moTu = !TCT.moTu; tctVe(); };
     var gv = document.getElementById('tctVtG'); if (gv) gv.onclick = function () { TCT.moVt = !TCT.moVt; tctVe(); };
+    var gb = document.getElementById('tctBoG'); if (gb) gb.onclick = function () { TCT.moBo = !TCT.moBo; tctVe(); };
     var ch = document.getElementById('tctChiem'); if (ch) ch.onclick = tctChiemHoi;
     tctTimGan(nd);
     document.getElementById('tctLai').onclick = function () {   // b380: trước nằm sát nút Duyệt, bấm nhầm là mất lượt dò trên máy
@@ -12427,7 +12431,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }
     if (!(g > 0)) return 'khoa';
     if (x.truoc === 'co' && Math.abs((Number(x.da) || 0) - g) < 0.001) return 'tu';
-    if (d.duyetLuc && chon0) { x.daDuyetCu = 1; return 'tu'; }   // lượt đã duyệt: người đã được duyệt không hiện lại ở Cần xem lại (lời "chưa có vân tay" lúc dò đã cũ)
+    if (d.duyetLuc && chon0) { x.daDuyetCu = 1; return 'tu'; }
+    if (d.duyetLuc && !chon0 && x.qd == null) return 'bo';   // b397: lượt đã duyệt, sale đã chọn Không duyệt -> không hiện lại ở Cần xem lại   // lượt đã duyệt: người đã được duyệt không hiện lại ở Cần xem lại (lời "chưa có vân tay" lúc dò đã cũ)
     var ca = tctDem(x.tu) ? 'ca đêm' : 'ca ngày', tn = /Tên trên đơn: ([^.]+)\./.exec(L);
     if (x.tcLoi) x.xemLy = 'Máy chưa tự cộng được: ' + x.tcLoi;
     else if (x.khacMa || x.lc || !x.tu || !x.den || /khung ký duyệt|do bạn chọn|từ tờ cùng bộ phận|Máy đọc chưa chắc|Cột Số giờ|không khớp cột Số giờ|Không đọc được giờ|Bảng công có giờ vào/.test(L)) return 'xem';
