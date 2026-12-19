@@ -7342,7 +7342,7 @@ body.mtb .nav button{font-size:0!important;gap:0!important;padding:0 9px!importa
     var g = cl.gio > 0 ? String(Math.round(cl.gio * 100) / 100) + ' giờ' : '', h = [];
     if (cl.tt === 'tra') {
       h.push('<div class="ctHMs">✓ Đã trả công lẻ' + (g ? ' ' + g : '') + '.</div>');
-      if (cl.best && L.sua) h.push('<button type="button" data-a="clBo">Bỏ trả công lẻ</button>');
+      if (L.sua) h.push('<button type="button" data-a="clBo">Bỏ trả công lẻ</button>');   /* b436b: cả HOJEONG (PB345) */
     } else if (cl.tt === 'cuoi') {
       h.push('<div class="ctHMs">Ngày đi làm cuối kỳ: chọn người vẫn đi làm kỳ sau hay nghỉ luôn ở hộp Ngày cuối kỳ.</div>');
       if (L.sua) h.push('<button type="button" data-a="clCuoi"><b>Mở hộp Ngày cuối kỳ…</b></button>');
@@ -7375,6 +7375,11 @@ body.mtb .nav button{font-size:0!important;gap:0!important;padding:0 9px!importa
       q = { v: 'suaNgay', cty: cty, r: P.r, s: s, cu: cu, moi: cu, kieu: a === 'clBo' ? 'boLe' : 'le' };
       P.cl = P.cl || {}; if (a === 'clBo') delete P.cl[j]; else P.cl[j] = 1;
       bao = a === 'clBo' ? 'Đã bỏ trả công lẻ ngày ' + nhan + '.' : 'Đã trả công lẻ ngày ' + nhan + '.';
+    } else if (a === 'clBo') {   // b436b: HOJEONG bỏ trả công lẻ – ô về giờ xám, chờ chọn lại
+      q = { v: 'suaNgay', cty: cty, r: P.r, s: s, cu: cu, moi: cu, kieu: 'boLe' };
+      cl.ks.forEach(function (k) { P.o[k][j] = 0; });
+      P.gn = P.gn || {}; P.gn[cl.ks[0] + '_' + j] = 'CÔNG LẺ – CHƯA TÍNH TIỀN\nSale vừa bỏ trả công lẻ.';
+      bao = 'Đã bỏ trả công lẻ ngày ' + nhan + '.';
     } else if (a === 'clKt') {
       q = { v: 'suaNgay', cty: cty, r: P.r, s: s, cu: cu, moi: cu, kieu: 'khongLe' };
       var k0 = cl.ks[0]; P.gn = P.gn || {}; P.gn[k0 + '_' + j] = 'KHÔNG TRẢ CÔNG LẺ – SALE ĐÃ CHỌN' + (P.gn[k0 + '_' + j] ? '\n' + P.gn[k0 + '_' + j] : '');
@@ -7389,6 +7394,7 @@ body.mtb .nav button{font-size:0!important;gap:0!important;padding:0 9px!importa
     veO(); toast(bao);
     apiT(q).then(function (o) {
       if (!o || o.loi) { traLai((o && o.loi) || 'máy chủ không trả lời.'); return; }
+      if (!L.best && a === 'clBo' && !o.bo) { traLai('máy chủ chưa có bản mới để bỏ trả công lẻ, thử lại sau khoảng 10 phút.'); return; }   // b436b
       CT.luu = Date.now(); clearTimeout(MT3.hen); MT3.hen = setTimeout(function () { if (!MT3.cho && MT3.luoi[cty] === L) mt3Tai(cty, 1); }, 3000);   // tải lại ngầm để cập nhật màu ô, cột tiền
     }, function (e) { traLai(e.message); });
   }
@@ -15483,6 +15489,7 @@ body.mtb .nav button{font-size:0!important;gap:0!important;padding:0 9px!importa
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 439, ds: [{ i: '↩️', t: 'Bỏ trả công lẻ HOJEONG ngay trên bảng công', m: 'Bản máy tính: ngày công lẻ HOJEONG đã trả, bấm chuột phải vào ô chọn Bỏ trả công lẻ để đưa về chưa tính tiền.', v: 'chu,sale,ketoan' }] },
     { so: 438, ds: [{ i: '🛠️', t: 'Chủ sửa cơ chế trên app', m: 'Bản máy tính, tab Cơ chế (chỉ chủ): nút Sửa bảng lương, Giá mới giữa kỳ, File tháng mới. Máy ghi cả file nhập liệu và file chủ, đọc lại so sánh, lệch thì trả số cũ.' }] },
     { so: 437, ds: [{ i: '✅', t: 'Xác nhận công lẻ ngay trên bảng công', m: 'Bản máy tính: bấm chuột phải vào ô công lẻ (ô xám) để chọn Trả công lẻ hoặc Không trả ngay tại chỗ, không phải mở trang người đó.', v: 'chu,sale,ketoan' }] },
     { so: 436, ds: [{ i: '📤', t: 'MINGJIE: Xuất file gửi khách', m: 'Bản máy tính, tab Bảng kê của MINGJIE (chủ và kế toán): nút Xuất file gửi MINGJIE tạo file Excel sạch gồm bảng công 4 dòng/người, chỉ các ngày có công, kèm trang Bảng kê. Không có phần nội bộ của Tâm An.' }] },
