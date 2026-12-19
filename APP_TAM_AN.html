@@ -6173,6 +6173,7 @@ body.mtb table.mtbG th.mtbL,body.mtb table.mtbG td.mtbL{text-align:left!importan
   /* b417: Tài khoản bản máy tính (bảng mẫu 33) – hộp Tài khoản thành trang đầy khung phải, 2 cột; chỉ dời DOM nên mọi nút giữ nguyên xử lý */
   var tkM0 = moTaiKhoan;
   moTaiKhoan = function () {
+    if (mtbLa() && document.querySelector('.sheet.tkPg')) return;   // b424: đã mở rồi thì không mở chồng thêm lớp
     var truoc = document.querySelectorAll('.sheet').length, r = tkM0.apply(this, arguments);
     try { tkPx(truoc); } catch (e) { window.__tkE = String(e && e.stack || e); }
     return r;
@@ -6186,7 +6187,7 @@ body.mtb table.mtbG th.mtbL,body.mtb table.mtbG td.mtbL{text-align:left!importan
     sh.classList.add('tkPg');
     var bar = document.createElement('div'); bar.className = 'dkB tkB';
     var vaiT = u.vai === 'chu' ? 'Chủ' : (u.chuc || '');
-    bar.innerHTML = '<h2>Tài khoản</h2><span class="dkSb">' + esc(u.ten || '') + (vaiT ? ' · ' + esc(vaiT) : '') + '</span><span class="dkSp"></span>';
+    bar.innerHTML = '<button class="dkBk" id="tkLui" aria-label="Quay lại">‹</button><h2>Tài khoản</h2><span class="dkSb">' + esc(u.ten || '') + (vaiT ? ' · ' + esc(vaiT) : '') + '</span><span class="dkSp"></span>';
     var xong = hd && hd.querySelector('button'); if (xong) { xong.classList.add('tkXong'); xong.textContent = 'Xong'; bar.appendChild(xong); }
     var L = document.createElement('div'), R = document.createElement('div'), bd = document.createElement('div');
     L.className = 'tkL'; R.className = 'tkR'; bd.className = 'tkBd';
@@ -6198,9 +6199,15 @@ body.mtb table.mtbG th.mtbL,body.mtb table.mtbG td.mtbL{text-align:left!importan
     if (sets[1]) R.appendChild(the(secs[1] ? secs[1].textContent : 'Quản trị', sets[1]));
     bd.appendChild(L); if (R.firstChild) bd.appendChild(R); else bd.classList.add('tk1');
     hop.innerHTML = ''; hop.appendChild(bar); hop.appendChild(bd);
-    var esc0 = function (ev) { if (ev.key === 'Escape' && document.body.contains(sh)) { sh.remove(); } if (!document.body.contains(sh)) document.removeEventListener('keydown', esc0); };
+    var dongHet = function (ev) { if (ev) { ev.preventDefault(); ev.stopPropagation(); } [].forEach.call(document.querySelectorAll('.sheet.tkPg'), function (x) { x.remove(); }); };   // b424: đóng hết mọi lớp Tài khoản
+    var lui = bar.querySelector('#tkLui'); if (lui) lui.addEventListener('click', dongHet, true);
+    if (xong) xong.addEventListener('click', dongHet, true);
+    var esc0 = function (ev) { if (ev.key === 'Escape' && document.body.contains(sh)) { dongHet(); } if (!document.body.contains(sh)) document.removeEventListener('keydown', esc0); };
     document.addEventListener('keydown', esc0);
   }
+  document.addEventListener('click', function (ev) {   // b424: bấm mục ở thanh bên trái thì đóng Tài khoản rồi sang trang đó
+    try { if (ev.target.closest && ev.target.closest('.nav button[data-t]') && document.querySelector('.sheet.tkPg')) [].forEach.call(document.querySelectorAll('.sheet.tkPg'), function (x) { x.remove(); }); } catch (e) { }
+  }, true);
   /* b418: Quản lý nhân viên bản máy tính (bảng mẫu 34) – trang riêng có thanh bên, bảng tài khoản; thêm/sửa vẫn dùng hộp suaNV cũ (chỉ đổi dáng hộp) */
   var nvM0 = moQLNV, nvT0 = taiNV, nvS0 = suaNV;
   moQLNV = function () {
@@ -7677,7 +7684,8 @@ body.mtb table.mtbG th.mtbL,body.mtb table.mtbG td.mtbL{text-align:left!importan
   function mtbBangCong(box) {
     var T = box && box.querySelector ? box.querySelector('table.ctS') : null; if (!T) return;
     var wv = box.querySelector('.bc'), thN = T.querySelector('th.nay'), thay = !!(thN && wv && thN.offsetLeft + thN.offsetWidth <= wv.scrollLeft + wv.clientWidth + 2);
-    if (!mtbBang(T, { dinh: true, toiThieuCodinh: 30, codinh: function (th) { return th.classList.contains('so') || th.classList.contains('ngan'); }, tran: function (th) { return th.classList.contains('s1') ? 240 : 320; } })) return;
+    if (!mtbBang(T, { dinh: true, toiThieuCodinh: 30, codinh: function (th) { return th.classList.contains('so') || th.classList.contains('ngan'); }, tran: function (th) { return th.classList.contains('s1') ? 170 : 320; } })) return;
+    [].forEach.call(T.querySelectorAll('td.ten b'), function (b) { if (b.scrollWidth > b.clientWidth + 1) b.parentNode.title = b.parentNode.title || (b.textContent || '').trim(); else if (b.parentNode.title === (b.textContent || '').trim()) b.parentNode.removeAttribute('title'); });   // b424: tên dài bị cắt "…" thì rê chuột thấy đủ
     if (wv && thay && thN.offsetLeft + thN.offsetWidth > wv.scrollLeft + wv.clientWidth + 2) wv.scrollLeft = Math.max(0, thN.offsetLeft + thN.offsetWidth + 24 - wv.clientWidth);   // cột "Nay" đang thấy thì vẫn thấy sau khi đổi độ rộng
     if (wv && wv.onscroll) wv.onscroll();
   }
@@ -14966,6 +14974,7 @@ body.mtb table.mtbG th.mtbL,body.mtb table.mtbG td.mtbL{text-align:left!importan
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 424, ds: [{ i: '↩️', t: 'Bản máy tính: Tài khoản có nút Quay lại', m: 'Màn Tài khoản có nút ‹ Quay lại ở góc trên bên trái; Xong, Quay lại và phím Esc đóng hết mọi lớp; bấm mục ở thanh bên trái cũng thoát Tài khoản. Cột Họ và tên ở bảng công gọn lại, tên dài hiện … và rê chuột thấy đủ.' }] },
     { so: 423, ds: [{ i: '📐', t: 'Bản máy tính: mọi bảng một dòng, căn giữa', m: 'Các bảng số liệu còn lại (Danh sách lao động, phỏng vấn, giá vendor, thống kê, nhật ký…) cũng không nhảy chữ xuống dòng, căn giữa, cột tên căn trái. Chữ dài bị cắt hiện đủ khi rê chuột.' }] },
     { so: 422, ds: [{ i: '📐', t: 'Bản máy tính: bảng công gọn, thẳng hàng', m: 'Mỗi ô chỉ một dòng, không nhảy chữ xuống dòng. Cột rộng vừa đúng chữ (kể cả tiêu đề), căn giữa (họ tên căn trái), cột cố định bên trái khớp đúng. Áp cho bảng công 4 công ty.' }] },
     { so: 421, ds: [{ i: '📸', t: 'Bản máy tính: nhập giờ bảng công MINGJIE', m: 'Bấm thẻ Bảng công ở trang MINGJIE sẽ mở đúng màn Nhập giờ bảng công (chọn ảnh hoặc file Excel, Claude hỗ trợ đọc), không còn nhảy sang màn Vân tay.' }] },
