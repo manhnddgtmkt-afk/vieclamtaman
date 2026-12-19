@@ -3908,6 +3908,9 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
 .ctW .s td.g-kv::after,.ctW .s td.g-xn::after,.ctW .s td.g-tim::after,.ctW .s td.g-som::after,.ctW .s td.g-dau::after,.ctW .s td.g-vt::after,.ctW .s td.g-sale::after{content:"";position:absolute;top:0;right:0;border:4px solid transparent;border-top-color:#FFB800;border-right-color:#FFB800}
 .ctW .s td.lal{background:var(--g-lal);color:var(--g-lalT)}
 .ctW .s td.ten.thieuNg{background:var(--g-ngB)}
+.ctW .s td.ten.cttT,.ctW .s td.ten.cttT b{background:var(--g-ngB);color:var(--g-ngT)}
+.ctW .s td.ten.cttT i{display:block;font-style:normal;font-weight:400;font-size:11px;opacity:.85}
+.ctW .s tr.ctt td.gop.s0,.ctW .s tr.ctt td.gop.s2{background:var(--g-ngB);color:var(--g-ngT);font-weight:600}
 .ctW .s td.ten.thieuNg b{color:var(--g-ngT)}
 .ctW .oc .chu .kv{background:var(--g-kv)}.ctW .oc .chu .xn{background:var(--g-xn)}.ctW .oc .chu .tm{background:var(--g-tim)}.ctW .oc .chu .sm{background:var(--g-som)}
 .ctW .oc .chu .cg{position:relative;background:transparent;box-shadow:none}
@@ -7327,7 +7330,7 @@ body.mtb:has(.sheet.tkPg) .tqTb{display:none!important}
   };
   document.addEventListener('click', function (e) {   // bấm ô Phạt / ĐC -> hộp ghi phạt / điều chỉnh
     var td = e.target.closest && e.target.closest('.ctW table.ctS tbody td.b47Off'); if (!td) return;
-    var L = MT3.luoi[S.cty], P = L && L.ds && L.ds[Number(td.parentNode.getAttribute('data-i'))]; if (!P || !(P.r > 0)) return;
+    var L = MT3.luoi[S.cty], P = L && L.ds && L.ds[Number(td.parentNode.getAttribute('data-i'))]; if (!P || !(P.r > 0) || P.ctt) return;   // PB330: dòng chưa có họ tên không mở Phạt / ĐC
     e.preventDefault(); e.stopPropagation(); b42Dong(); b47Mo(P);
   }, true);
   /* b448 */
@@ -22169,7 +22172,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     T.addEventListener('contextmenu', function (e) {
       var tr = e.target.closest('tr[data-i]'); if (!tr) return; e.preventDefault();
       var P = L.ds[Number(tr.getAttribute('data-i'))], p = d.ds.filter(function (y) { return y.r === P.r; })[0];
-      if (p) moHs(p); else toast('Không thấy người này trong danh sách lao động.');
+      if (p) moHs(p); else toast(P && P.ctt ? 'Mã ' + (P.ma || '?') + ' có giờ công nhưng chưa có họ tên, chưa có trong DANH_SACH.' : 'Không thấy người này trong danh sách lao động.');
     });
     T.addEventListener('click', function (e) { var td = e.target.closest('td.o'); if (td && !td.querySelector('input')) mt3Mo(L, td); });
   }
@@ -22177,6 +22180,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     try { b33Dat(td); } catch (e0) { }   // b433
     var tr = td.parentNode, P = L.ds[Number(tr.getAttribute('data-i'))], k = Number(td.getAttribute('data-k')), j = Number(td.getAttribute('data-j'));
     var T = td.closest('table'); T.querySelectorAll('td.chon').forEach(function (x) { x.classList.remove('chon'); }); td.classList.add('chon'); try { ctChon(L, td); } catch (e0) { }   // b401
+    if (P && P.ctt) { toast('Dòng này có giờ công nhưng chưa có họ tên (mã ' + (P.ma || '?') + '). Cần bổ sung họ tên vào DANH_SACH, sau đó mới sửa giờ được.'); return; }   // PB330
     if (!L.sua) return;
     if (L.cu41) { toast(L.cu41 === 2 ? 'Chưa cập nhật được số mới, kiểm tra mạng rồi bấm Làm mới.' : 'Đang cập nhật số mới, chờ vài giây rồi sửa.'); return; }   // b441
     if (P.gc[k + '_' + j] === 'le') { toast('Ô này là công lẻ chưa tính. Chuột phải để mở trang người đó và chọn trả hay không trả.'); return; }
@@ -22206,6 +22210,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (dich) { dich.scrollIntoView({ block: 'nearest', inline: 'nearest' }); mt3Mo(L, dich); }
   }
   function mt3Ghi(L, P, k, j, txt, lySan) {
+    if (P && P.ctt) { toast('Dòng này chưa có họ tên nên chưa sửa giờ được. Bổ sung họ tên vào DANH_SACH trước.'); return false; }   // PB330
     if (L.cu41) { toast('Đang cập nhật số mới, chờ vài giây rồi sửa.'); return false; }   // b441
     var t = String(txt).trim(), moiV;
     if (L.best) {
@@ -22309,7 +22314,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     else c.push(['Bảng công', 'Nhập giờ bảng công', '', 'vt']);
     var cn = ctChuaNhap(L, d);
     c.push(['Chưa nhập bảng công ca ngày', cn.length ? cn.length + ' người · quá hạn 10:00' : (L ? 'Đã đủ' : 'Đang tải…'), cn.length ? 'do' : '', 'chua']);
-    var nk = d.ds.filter(X.canKt).length;
+    var nk = d.ds.filter(X.canKt).length + (L && L.ds ? L.ds.filter(function (P) { return P.ctt; }).length : 0);   // PB330: cộng người có giờ chưa có họ tên
     c.push(['Cần kiểm tra', nk ? nk + ' người' : 'Không có', nk ? 'cam' : '', 'kt']);
     return { cn: cn, nk: nk, html: c.map(function (x) { return '<button class="th ' + x[2] + ((x[3] === 'kt' && CT.loc === 'kt') || (x[3] === 'chua' && CT.loc === 'chua') ? ' on' : '') + '" data-f="' + x[3] + '"><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b></button>'; }).join('') };
   }
@@ -22414,7 +22419,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var best = !!L.best, nhs = best ? ['Vào', 'Ra'] : ['Ngày', 'TC ngày', 'Đêm', 'TC đêm'];
     var ds = L.ds.map(function (P, i) { return { P: P, i: i }; }).filter(function (x) {
       if (k0 && kd(x.P.ten).indexOf(k0) < 0 && String(x.P.ma).toLowerCase().indexOf(k0) < 0) return false;
-      return loc(pm[x.P.r]);
+      return x.P.ctt ? CT.loc !== 'chua' : loc(pm[x.P.r]);   // PB330: dòng chưa có họ tên luôn thuộc 'Cần kiểm tra'
     });
     b37Xep(ds, L, pm, cot, best);   // b437
     var ccDem = {}; L.ds.forEach(function (P0) { var p0 = pm[P0.r] || {}, c0 = String(p0.cccd || '').replace(/\s/g, ''); if (/^\d{12}$/.test(c0)) ccDem[c0] = (ccDem[c0] || 0) + 1; });   // b439
@@ -22448,10 +22453,10 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
           var vqx = vq[jj] !== undefined && kk === prim * 2, w = serialDate(L.ngay[jj]).getUTCDay(), cl = mt3Lop(L, P, kk, jj) + (vqx ? ' g-vt vtq' : ''), ex = [best || kk % 2 === 0 ? 'd' : 'tcs', w === 0 ? 'cn' : '', L.ngay[jj] === nay ? 'nay' : '', thieu[kk + '_' + jj] ? 'thieu' : ''].filter(Boolean).join(' ');
           return '<td class="' + cl + ' ' + ex + '" data-x="' + ex + '" data-k="' + kk + '" data-j="' + jj + '"' + (vqx ? ' title="' + esc((P.gn && P.gn[vq[jj] + '_' + jj] || '') + '\nBấm chuột phải để xác nhận có đi làm.') + '"' : (P.gn && P.gn[kk + '_' + jj] ? ' title="' + esc(P.gn[kk + '_' + jj]) + '"' : '')) + '>' + esc(vqx ? '?' : mt3Hien(L, P, kk, jj)) + '</td>';
         }).join('');
-        var dau = ri === 0 ? '<td rowspan="' + rows.length + '" class="gop s0">' + (x.i + 1) + '</td><td rowspan="' + rows.length + '" class="ten s1' + (!best && !nm ? ' thieuNg' : '') + '" data-ho="1"' + (!best && !nm ? ' title="Chưa có nguồn tuyển"' : '') + '><div class="tw"><div style="min-width:0"><b>' + esc(hoaDau(P.ten)) + '</b>' + (ghi ? '<span>' + esc(soVN(ghi)) + '</span>' : '') + '</div></div></td><td rowspan="' + rows.length + '" class="gop s2">' + esc(P.ma || '') + '</td><td rowspan="' + rows.length + '" class="gop s3">' + esc(mt2Ng(p.nvao || '')) + '</td>' : '';
+        var dau = ri === 0 ? '<td rowspan="' + rows.length + '" class="gop s0">' + (x.i + 1) + '</td><td rowspan="' + rows.length + '" class="ten s1' + (P.ctt ? ' cttT' : (!best && !nm ? ' thieuNg' : '')) + '" data-ho="1"' + (P.ctt ? ' title="Có giờ công nhưng chưa có họ tên. Mã này chưa có trong DANH_SACH, cần bổ sung họ tên."' : (!best && !nm ? ' title="Chưa có nguồn tuyển"' : '')) + '><div class="tw"><div style="min-width:0"><b>' + (P.ctt ? '(chưa có họ tên)' : esc(hoaDau(P.ten))) + '</b>' + (P.ctt ? '<i>Có giờ công, chưa có trong DANH_SACH</i>' : '') + (ghi ? '<span>' + esc(soVN(ghi)) + '</span>' : '') + '</div></div></td><td rowspan="' + rows.length + '" class="gop s2">' + esc(P.ma || '') + '</td><td rowspan="' + rows.length + '" class="gop s3">' + esc(mt2Ng(p.nvao || '')) + '</td>' : '';
         var cuoi = ri === 0 ? '<td class="ngan" rowspan="' + rows.length + '"></td><td class="gop tong" rowspan="' + rows.length + '">' + (best ? (tc || '') : (tc ? ctSo(tc) : '')) + '</td><td class="gop tong" rowspan="' + rows.length + '">' + (best ? '' : ctSo(tcT)) + '</td><td class="gop ngu' + (ngCh ? ' ngc' : '') + '" rowspan="' + rows.length + '" style="text-align:left"' + (ngCh ? ' data-ng="1" title="Bấm để chuyển nguồn từ một ngày (người của ven)"' : '') + '>' + esc(hoaDau(nm)) + (ngCh ? '<i class="ngI">›</i>' : '') + '</td><td class="gop r tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Đã ứng">' + ctTienS(p.ung) + '</td><td class="gop r tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Đã trả lương">' + ctTienS(p.tra) + '</td><td class="gop cpt tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Còn phải trả">' + (p.con ? vnd0(p.con) : '') + '</td>' : '';
         var ccTd = ri === 0 ? '<td rowspan="' + rows.length + '" class="gop ccC' + (!ccOk || ccTrung ? ' ccX' : '') + '" title="' + (ccOk ? (ccTrung ? 'Trùng CCCD với người khác trong bảng này' : 'Bấm để mở hồ sơ') : (cc ? 'CCCD chưa đủ 12 chữ số – bấm để bổ sung' : 'Chưa có CCCD – bấm để bổ sung')) + '">' + (cc ? esc(cc) : 'Chưa có') + '</td>' : '';   // b439
-        return '<tr data-i="' + x.i + '" class="' + (ri === 0 ? 'p1' : '') + '">' + dau + '<td class="ca gh s4' + (kk % 2 ? ' tcr' : '') + '">' + nhs[kk] + (kk === themN ? '<i class="them" data-a="mo" data-key="' + esc(key) + '" title="Mở thêm dòng ca ' + (prim ? 'ngày' : 'đêm') + '">+</i>' : '') + '</td>' + ccTd + cell + cuoi + '</tr>';
+        return '<tr data-i="' + x.i + '" class="' + (ri === 0 ? 'p1' : '') + (P.ctt ? ' ctt' : '') + '">' + dau + '<td class="ca gh s4' + (kk % 2 ? ' tcr' : '') + '">' + nhs[kk] + (kk === themN ? '<i class="them" data-a="mo" data-key="' + esc(key) + '" title="Mở thêm dòng ca ' + (prim ? 'ngày' : 'đêm') + '">+</i>' : '') + '</td>' + ccTd + cell + cuoi + '</tr>';
       }).join('');
     }).join('');
     return '<table class="s ctS mt3Tx' + (L.sua ? ' sua' : '') + (best ? ' best' : '') + '" style="width:' + wd + 'px;min-width:100%">' + cg + '<thead>' + h1 + h2 + '</thead><tbody>' + tb + '</tbody></table>';
@@ -22551,7 +22556,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     T.addEventListener('contextmenu', function (e) {
       var tr = e.target.closest('tr[data-i]'); if (!tr) return; e.preventDefault();
       var P = L.ds[Number(tr.getAttribute('data-i'))], p = d.ds.filter(function (y) { return y.r === P.r; })[0];
-      if (p) moHs(p); else toast('Không thấy người này trong danh sách lao động.');
+      if (p) moHs(p); else toast(P && P.ctt ? 'Mã ' + (P.ma || '?') + ' có giờ công nhưng chưa có họ tên, chưa có trong DANH_SACH.' : 'Không thấy người này trong danh sách lao động.');
     });
     T.addEventListener('click', function (e) {
       var td = e.target.closest('td.o'); if (td && !td.querySelector('input')) { mt3Mo(L, td); return; }
@@ -22559,7 +22564,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var kh = e.target.closest('td[data-a="khoa"]');
       if (kh) { var tr = kh.parentNode, P = L.ds[Number(tr.getAttribute('data-i'))], ot = document.getElementById('ctOcT'), ov = document.getElementById('ctOcV'); T.querySelectorAll('td.chon').forEach(function (x) { x.classList.remove('chon'); }); kh.classList.add('chon'); if (ot && P) { ot.textContent = hoaDau(P.ten) + ' · ' + kh.getAttribute('data-n') + ' (ô tự tính, không gõ trực tiếp)'; } if (ov) ov.style.display = 'none'; toast('Ô này tự cộng từ trang Ứng / trả, không gõ trực tiếp.'); return; }
       var ngc = e.target.closest('td.ngu[data-ng]'); if (ngc) { var P3 = L.ds[Number(ngc.parentNode.getAttribute('data-i'))], p3 = P3 && d.ds.filter(function (y) { return y.r === P3.r; })[0]; if (p3) chNgMo(p3); return; }   // b436
-      var tn = e.target.closest('td.ten, td.ccC'); if (tn) { var tr2 = tn.parentNode, P2 = L.ds[Number(tr2.getAttribute('data-i'))], p2 = d.ds.filter(function (y) { return y.r === P2.r; })[0]; if (p2) moHs(p2); }
+      var tn = e.target.closest('td.ten, td.ccC'); if (tn) { var tr2 = tn.parentNode, P2 = L.ds[Number(tr2.getAttribute('data-i'))], p2 = d.ds.filter(function (y) { return y.r === P2.r; })[0]; if (p2) moHs(p2); else if (P2 && P2.ctt) toast('Mã ' + (P2.ma || '?') + ' có giờ công nhưng chưa có họ tên, chưa có trong DANH_SACH. Cần bổ sung họ tên.'); }
     });
   }
   function ctReset() { var t = document.getElementById('than'); if (t) t.scrollTop = 0; var r = document.querySelector('.mtbCR'); if (r) r.scrollTop = 0; var w = document.querySelector('.ctW'); if (w) w.scrollTop = 0; window.scrollTo(0, 0); }
