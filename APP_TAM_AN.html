@@ -3496,6 +3496,15 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     var sgHc0 = sgDuoc ? String(raw.sg ? raw.sg.hc : (n.hc || 0)) : '', sgTc0 = sgDuoc ? String(raw.sg ? raw.sg.tc : (n.tc || 0)) : '';
     function oSg(id, nhan, x) { return '<div><label class="lb">' + nhan + '</label><input class="inp" id="' + id + '" inputmode="decimal" value="' + esc(String(x).replace('.', ',')) + '"></div>'; }
     function oGio(k, nhan) { var x = raw.v[k]; return '<div><label class="lb">' + nhan + '</label><input class="inp" id="og' + k + '" type="time" value="' + esc(/^\d{1,2}:\d{2}$/.test(x) ? ('0' + x).slice(-5) : '') + '"></div>'; }
+    // b405 /* b405 */ (19/12/2026, anh Mạnh: công nhân quên chấm vào / ra thì sale chỉ cần bấm ngày → Xác nhận có đi làm, đừng bắt nhiều bước):
+    //   máy đoán ca từ giờ máy chấm còn lại, điền sẵn 8 giờ + lý do, lưu bằng đúng lệnh sửa giờ cũ (máy chủ vẫn kiểm ô cũ, ghi lý do vào ghi chú, báo chủ). Hoàn lại = bỏ ngày đó.
+    var xnCoSo = raw.v.some(function (x) { return soGio(x) > 0; }), xnVt = sua && !best && thieuVT && !xnCoSo && !le, xnCa = '', xnTxt = '';
+    var xnHoan = sua && !best && xnCoSo && /(^|\n)Lý do \(/.test(gcS) && /(^|\n)(THIẾU GIỜ|CHƯA TÍNH ĐƯỢC GIỜ|SALE ĐÃ ĐIỀN GIỜ)/.test(gcS);
+    if (xnVt) {
+      var xnM = /(^|\n)THIẾU GIỜ (?:VÀO|RA)[^\n]*\nMáy chấm chỉ có giờ (vào|ra) (\d{1,2}):(\d{2})/.exec(gcS);
+      if (xnM) { var xnH = Number(xnM[3]); xnTxt = 'máy chỉ có giờ ' + xnM[2] + ' ' + xnM[3] + ':' + xnM[4]; xnCa = xnM[2] === 'vào' ? (xnH < 12 ? 'ngay' : 'dem') : (xnH < 12 ? 'dem' : 'ngay'); }
+      else xnVt = false;
+    }
     var sh = moSheet('<div><h3 class="ell">' + esc(hoaDau(h.p.ten)) + '</h3><div class="meta">' + thu + ' ' + esc(ddmm(serialDate(sv), true)) + '</div></div>' +
       (n.co ? '<div class="kv so"><span>Ca</span><b>' + esc(n.ca || '') + '</b><span>Vào</span><b class="num">' + esc(n.vao || '–') + '</b><span>Ra</span><b class="num">' + esc(n.ra || '–') + '</b>' +
         '<span>Giờ hành chính</span><b class="num">' + esc(String(n.hc).replace('.', ',')) + '</b><span>Tăng ca</span><b class="num">' + esc(String(n.tc).replace('.', ',')) + '</b><span>Thành tiền</span><b class="num">' + (n.tienCho ? 'Đang tính lại' : vnd(n.tien)) + '</b></div>'
@@ -3515,6 +3524,8 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         (coKt ? '<button class="btn ghost' + (daKt ? ' on' : '') + '" id="ogKt"' + (cuoiT ? ' style="grid-column:1/-1"' : '') + '>' + (daKt ? '✓ Đã chọn không trả' : 'Không trả') + '</button>' : '') +   // b294
         (best && raw.xn ? '<button class="btn ghost" id="ogBoLe">Bỏ trả công lẻ</button>' : '') + '<button class="btn ghost" id="ogBo"' + (((le && !raw.xn) && !coKt) || (best && raw.xn) ? '' : ' style="grid-column:1/-1"') + '>Không tính ngày</button></div>' : '') +
       // 24/10: bỏ "Báo sai giờ" – người không phụ trách công ty chỉ xem; người phụ trách sửa thẳng (chủ được báo tự động)
+      (xnVt ? '<div class="note warn cau">Công nhân quên chấm (' + esc(xnTxt) + ').<br>Bấm Xác nhận để tính 8 giờ ca ' + (xnCa === 'dem' ? 'đêm' : 'ngày') + ' và ghi lý do.</div><button class="btn" id="xnOk">Xác nhận có đi làm · Ca ' + (xnCa === 'dem' ? 'Đêm' : 'Ngày') + '</button><button class="btn ghost" id="xnDoi" style="margin-top:8px">Xác nhận ca ' + (xnCa === 'dem' ? 'Ngày' : 'Đêm') + ' thay vì ca ' + (xnCa === 'dem' ? 'Đêm' : 'Ngày') + '</button>' : '') +
+      (xnHoan ? '<div class="note cau">Ngày này đã được xác nhận có đi làm.</div><button class="btn ghost" id="xnHoan">Hoàn lại, bỏ xác nhận</button>' : '') +
       (sua ? '<label class="lb" id="bsLb">' + esc(nhanLy0) + '</label><textarea class="inp" id="bsNd" rows="2" placeholder="' + esc(goiY0) + '"></textarea>' +
         '<div class="msg" id="bsM"></div><button class="btn" id="bsOk">Lưu</button>' : '') + '<button class="btn ghost" id="bsHuy">Đóng</button>');
     var n0 = best ? 2 : 4, kieu = '';
@@ -3606,6 +3617,15 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
         lamMoiHs(h);
       }, function (e) { delete h.dongBo[sv]; for (var k in cuN) n[k] = cuN[k]; T.raw[sv] = cuR; veLich(h, T); toastLoi('Chưa lưu được ' + ddmm(serialDate(sv)) + ': ' + e.message); });
     };
+    var xnChay = function (ca) {   // b405: điền sẵn 8 giờ đúng ca + lý do rồi bấm Lưu như sale tự gõ
+      for (var k = 0; k < 4; k++) document.getElementById('og' + k).value = '';
+      document.getElementById('og' + (ca === 'dem' ? 2 : 0)).value = '8';
+      document.getElementById('bsNd').value = 'Công nhân quên chấm (' + xnTxt + '). Sale xác nhận có đi làm ca ' + (ca === 'dem' ? 'đêm' : 'ngày') + '.';
+      document.getElementById('bsOk').click();
+    };
+    var xnB = document.getElementById('xnOk'); if (xnB) xnB.onclick = function () { xnChay(xnCa); };
+    var xnD = document.getElementById('xnDoi'); if (xnD) xnD.onclick = function () { xnChay(xnCa === 'dem' ? 'ngay' : 'dem'); };
+    var xnH2 = document.getElementById('xnHoan'); if (xnH2) xnH2.onclick = function () { document.getElementById('ogBo').click(); document.getElementById('bsNd').value = ''; document.getElementById('bsOk').click(); };
   }
   function lamMoiHs(h) {   // sau khi sheet đã ghi: tải lại lặng lẽ phiếu + danh sách (tiền do công thức trên sheet tính)
     // b228: bấm liền nhiều ngày thì chỉ tải lại 1 lần, khi đã ngừng tay 2,5 giây và không còn ngày nào đang lưu
@@ -9980,6 +10000,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 405, ds: [{ i: '✅', t: 'Xác nhận có đi làm khi quên chấm', m: 'Công nhân quên chấm giờ vào hoặc giờ ra thì sale chỉ cần bấm ngày đó rồi bấm Xác nhận. Máy tự đoán ca, tính 8 giờ và ghi lý do. Bấm nhầm thì có nút Hoàn lại.', c: [['Xác nhận', 'Trang người đó → chạm ngày bị cam → [[Xác nhận có đi làm]].'], ['Hoàn lại', 'Chạm lại ngày đó → [[Hoàn lại, bỏ xác nhận]].']], v: 'chu,sale,ketoan' }] },
     { so: 404, ds: [{ i: '⏳', t: 'Thanh chờ gọn hơn', m: 'Khi máy chủ làm việc lâu, mép trên chỉ còn 1 thanh chạy, kèm dòng chữ cho biết đang làm gì và đã chờ mấy giây. Bỏ vòng tròn phần trăm vì đó chỉ là số ước chừng.' }] },
     { so: 403, ds: [{ i: '⚠️', t: 'Báo ngay khi trả thừa lương', m: 'Khi máy đổi số giờ của một người mà người đó đã nhận nhiều hơn số mới, app hiện thông báo đỏ ngay, ghi rõ tên và số tiền.' }] },
     { so: 402, ds: [{ i: '📅', t: 'Sửa nút Ngày khác trên iPhone', m: 'Bấm Ngày khác hiện bảng lịch tháng ngay trong app, chọn ngày xong tự chuyển sang ngày đó. Chọn được 62 ngày gần nhất.' }] },
