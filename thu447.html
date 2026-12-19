@@ -7172,7 +7172,7 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
   function b47Mo(P) {
     B47.sh = moSheet('<h3>Phạt / điều chỉnh</h3><div class="meta ell">' + esc(hoaDau(P.ten)) + (P.ma ? ' · mã ' + esc(P.ma) : '') + '</div><div class="meta">Đang tải…</div>');
     var sh = B47.sh;
-    apiT({ v: 'dcXem', cty: S.cty, r: P.r }).then(function (o) {
+    apiT({ v: 'dcXem', cty: S.cty, r: P.r, ten: P.ten }).then(function (o) {
       if (!document.body.contains(sh)) return;
       if (!o || o.loi) { sh.firstChild.lastChild.textContent = (o && o.loi) || 'Máy chủ chưa trả lời.'; return; }
       b47Ve(P, o);
@@ -7214,16 +7214,16 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
       if (ly.length < 3) { toastLoi('Ghi lý do (ít nhất 3 chữ).'); return; }
       if (!sv) { toastLoi('Chọn ngày.'); return; }
       ghi.disabled = true; ghi.textContent = 'Đang ghi…';
-      kq(apiT({ v: 'dcGhi', cty: S.cty, r: P.r, s: sv, so: so, ly: ly, cu: o.tong, bs: bs ? 1 : 0 })).then(function (r) {
+      kq(apiT({ v: 'dcGhi', cty: S.cty, r: P.r, ten: P.ten, s: sv, so: so, ly: ly, cu: o.tong, bs: bs ? 1 : 0 })).then(function (r) {
         if (!r) { if (document.body.contains(ghi)) { ghi.disabled = false; ghi.textContent = bs ? 'Ghi lý do cho khoản này' : 'Ghi khoản này'; } return; }
         toast('Đã ghi: ' + b47Dau(so)); b47Ve(P, r); b47Lam(P, r);
       });
     };
     sh.querySelectorAll('.b47X').forEach(function (b) {
       b.onclick = function () {
-        if (!b.classList.contains('hoi')) { b.classList.add('hoi'); b.textContent = 'Chắc chắn xóa?'; setTimeout(function () { if (document.body.contains(b)) { b.classList.remove('hoi'); b.textContent = 'Xóa'; } }, 4000); return; }
+        if (!b.classList.contains('hoi')) { b.classList.add('hoi'); b.textContent = 'Chắc chắn xóa?'; setTimeout(function () { if (document.body.contains(b)) { b.classList.remove('hoi'); b.textContent = 'Xóa'; } }, 7000); return; }
         var i = Number(b.getAttribute('data-i')), d = o.dong[i]; b.disabled = true;
-        kq(apiT({ v: 'dcXoa', cty: S.cty, r: P.r, i: i, s: d.s, so: d.so, cu: o.tong })).then(function (r) { if (!r) { b.disabled = false; return; } toast('Đã xóa khoản ' + b47Dau(d.so)); b47Ve(P, r); b47Lam(P, r); });
+        kq(apiT({ v: 'dcXoa', cty: S.cty, r: P.r, ten: P.ten, i: i, s: d.s, so: d.so, cu: o.tong })).then(function (r) { if (!r) { b.disabled = false; return; } toast('Đã xóa khoản ' + b47Dau(d.so)); b47Ve(P, r); b47Lam(P, r); });
       };
     });
   }
