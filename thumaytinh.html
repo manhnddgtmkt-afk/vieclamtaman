@@ -4015,6 +4015,8 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
 .ctW .s td.kt50.l{text-align:left}
 .ctW .s td.kt50.cb50{text-align:left;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px}
 .ctW .s th.kt50{white-space:normal;line-height:1.15}
+/* b451 */
+.ctW .tg50{padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--tx);background:rgba(0,122,255,.07);border-bottom:1px solid var(--g-bd,rgba(128,128,128,.25))}
 </style>
 </head>
 <body>
@@ -6420,7 +6422,7 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
   };
   /* b425: bù chênh lệch – khối tiền ở bảng công (Giờ tính cho sale, Lương theo cơ chế, Phạt / ĐC). Chỉ hiện khi máy chủ (PB317) trả kt cho chủ / kế toán; máy chủ cũ thì giữ nguyên bảng */
   function ct25Tien(box) {
-    var L = MT3.luoi[S.cty]; if (!L || !L.kt || L.best) return;
+    var L = MT3.luoi[S.cty]; if (!L || !L.kt) return;   // b451: BEST cũng có khối tiền
     var T = box.querySelector('table.ctS'); if (!T || T.querySelector('th.kt25')) return;
     var h1 = T.querySelector('thead tr.h'), h2 = T.querySelector('thead tr.w'); if (!h1) return;
     var ix = -1; [].slice.call(h1.children).forEach(function (th, i) { if (th.textContent.trim() === 'Đã ứng') ix = i; });
@@ -7431,7 +7433,13 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
   };
   /* b450: cột Excel còn thiếu – chèn vào bảng công (tiêu đề + cột + ô gộp dòng). Gọi từ b41An, chạy 1 lần mỗi bảng. */
   function ct50Phu(box, T, h1, h2, cg) {
-    var L = MT3.luoi[S.cty]; if (!L || L.best || T.querySelector('th.kt50')) return;
+    var L = MT3.luoi[S.cty]; if (!L) return;
+    [].forEach.call(box.querySelectorAll('.tg50'), function (x) { x.remove(); });   // b451: dòng tổng giờ từng sale (ô F1)
+    if (L.tg) {
+      var tg = String(L.tg).split(/\n+/).map(function (z) { return z.replace(/(\d),(\d{3})/g, '$1$2').trim(); }).filter(Boolean).join('   ·   '), bc0 = T.parentNode;
+      if (tg && bc0 && bc0.parentNode) { var dv = document.createElement('div'); dv.className = 'tg50'; dv.textContent = tg; bc0.parentNode.insertBefore(dv, bc0); }
+    }
+    if (L.best && !L.kt) return; if (T.querySelector('th.kt50')) return;
     var T7 = ['Công CC', 'Ngày', 'TCN', 'Đêm', 'TC đêm', 'CN', 'Đêm CN'];
     function chiSo(t) { var r = -1; [].slice.call(h1.children).forEach(function (th, i) { if (th.textContent.replace(/[▲▼]/g, '').replace(/\s+/g, ' ').trim() === t) r = i; }); return r; }
     function chen(neo, sau, ten, rong, canh, vf) {
@@ -7455,8 +7463,8 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
       });
     }
     var kt = function (P) { return P.kt || {}; };
-    chen('TC', true, T7, [44, 40, 40, 40, 44, 40, 44], ['r', 'r', 'r', 'r', 'r', 'r', 'r'], function (P) { var a = P.t7 || []; return T7.map(function (_, i) { return ctSo(a[i]); }); });
-    chen('Nguồn tuyển', true, ['Loại nguồn', 'Bộ phận', 'Ngày sinh'], [84, 70, 82], ['l', 'l', 'l'], function (P) { return [P.ln || '', P.bp || '', P.ns || '']; });
+    if (!L.best) chen('TC', true, T7, [44, 40, 40, 40, 44, 40, 44], ['r', 'r', 'r', 'r', 'r', 'r', 'r'], function (P) { var a = P.t7 || []; return T7.map(function (_, i) { return ctSo(a[i]); }); });
+    if (!L.best) chen('Nguồn tuyển', true, ['Loại nguồn', 'Bộ phận', 'Ngày sinh'], [84, 70, 82], ['l', 'l', 'l'], function (P) { return [P.ln || '', P.bp || '', P.ns || '']; });
     if (L.kt) {
       chen('Phạt / ĐC', false, ['Ngày giờ lẻ', 'Chuyên cần'], [64, 80], ['r', 'r tien'], function (P) { var z = kt(P); return [ctSo(z.gl), z.cc ? vnd0(z.cc) : '']; });
       chen('Còn phải trả', true, ['Nợ kỳ trước', 'Cảnh báo'], [88, 240], ['r tien', 'cb50'], function (P) { var z = kt(P); return [z.no ? vnd0(z.no) : '', z.cb || '']; });
