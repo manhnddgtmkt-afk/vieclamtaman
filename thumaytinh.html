@@ -4017,6 +4017,10 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
 .ctW .s th.kt50{white-space:normal;line-height:1.15}
 /* b451 */
 .ctW .tg50{padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--tx);background:rgba(0,122,255,.07);border-bottom:1px solid var(--g-bd,rgba(128,128,128,.25))}
+/* b452 */
+.ctW .s td.vtL{box-shadow:inset 0 -3px 0 #9B4DE0}
+.ctW .s td.vtT{box-shadow:inset 0 -3px 0 #FF3B30}
+.ctW .tg50 i.tgV{font-style:normal;font-weight:500;opacity:.75;margin-left:12px}
 </style>
 </head>
 <body>
@@ -6848,10 +6852,10 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
   }
   var B41T = setInterval(function () { if (S.toi && S.toi.cty) { clearInterval(B41T); setTimeout(b41Tai, 1500); } }, 1000);
   // --- ẩn / hiện cột
-  var B41C = [['ma', 'Mã NV'], ['nv', 'Ngày vào'], ['cc', 'CCCD'], ['tong', 'Tổng công'], ['tc', 'TC'], ['t7', 'Giờ chi tiết (7 cột)'], ['ng', 'Nguồn tuyển'], ['ln', 'Loại nguồn'], ['bp', 'Bộ phận'], ['ns', 'Ngày sinh'], ['gio', 'Giờ tính cho sale'], ['luong', 'Lương theo cơ chế'], ['gle', 'Ngày giờ lẻ'], ['cch', 'Chuyên cần'], ['dc', 'Phạt / ĐC'], ['ung', 'Đã ứng'], ['tra', 'Đã trả lương'], ['con', 'Còn phải trả'], ['no', 'Nợ kỳ trước'], ['cb', 'Cảnh báo']];   // b450
+  var B41C = [['ma', 'Mã NV'], ['nv', 'Ngày vào'], ['cc', 'CCCD'], ['tong', 'Tổng công'], ['tc', 'TC'], ['t7', 'Giờ chi tiết (7 cột)'], ['ng', 'Nguồn tuyển'], ['ln', 'Loại nguồn'], ['bp', 'Bộ phận'], ['ns', 'Ngày sinh'], ['giu', 'Giữ lương'], ['gio', 'Giờ tính cho sale'], ['luong', 'Lương theo cơ chế'], ['gle', 'Ngày giờ lẻ'], ['cch', 'Chuyên cần'], ['dc', 'Phạt / ĐC'], ['ung', 'Đã ứng'], ['tra', 'Đã trả lương'], ['con', 'Còn phải trả'], ['no', 'Nợ kỳ trước'], ['cb', 'Cảnh báo']];   // b450
   function b41Khoa(t) {
     t = String(t || '').replace(/[▲▼]/g, '').replace(/\s+/g, ' ').trim();
-    var m = { 'Mã NV': 'ma', 'Ngày vào': 'nv', 'CCCD': 'cc', 'Tổng công': 'tong', 'Số ngày': 'tong', 'TC': 'tc', 'Nguồn tuyển': 'ng', 'Giờ tính cho sale': 'gio', 'Lương theo cơ chế': 'luong', 'Phạt / ĐC': 'dc', 'Đã ứng': 'ung', 'Đã trả lương': 'tra', 'Còn phải trả': 'con', 'Công CC': 't7', 'Ngày': 't7', 'TCN': 't7', 'Đêm': 't7', 'TC đêm': 't7', 'CN': 't7', 'Đêm CN': 't7', 'Loại nguồn': 'ln', 'Bộ phận': 'bp', 'Ngày sinh': 'ns', 'Ngày giờ lẻ': 'gle', 'Chuyên cần': 'cch', 'Nợ kỳ trước': 'no', 'Cảnh báo': 'cb' };   // b450
+    var m = { 'Mã NV': 'ma', 'Ngày vào': 'nv', 'CCCD': 'cc', 'Tổng công': 'tong', 'Số ngày': 'tong', 'TC': 'tc', 'Nguồn tuyển': 'ng', 'Giờ tính cho sale': 'gio', 'Lương theo cơ chế': 'luong', 'Phạt / ĐC': 'dc', 'Đã ứng': 'ung', 'Đã trả lương': 'tra', 'Còn phải trả': 'con', 'Công CC': 't7', 'Ngày': 't7', 'TCN': 't7', 'Đêm': 't7', 'TC đêm': 't7', 'CN': 't7', 'Đêm CN': 't7', 'Loại nguồn': 'ln', 'Bộ phận': 'bp', 'Ngày sinh': 'ns', 'Giữ lương': 'giu', 'Ngày giờ lẻ': 'gle', 'Chuyên cần': 'cch', 'Nợ kỳ trước': 'no', 'Cảnh báo': 'cb' };   // b450
     return m[t] || '';
   }
   function b41An0() {
@@ -7462,8 +7466,25 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
         }
       });
     }
+    if (L.vt2) {   // b452: MINGJIE – gạch chân tím = vị trí loại việc 2 (Lắp ráp), gạch đỏ = có công mà chưa chọn vị trí
+      var Pc = null;
+      [].forEach.call(T.querySelectorAll('tbody tr'), function (tr) {
+        if (tr.classList.contains('p1')) Pc = L.ds[Number(tr.getAttribute('data-i'))] || null;
+        if (!Pc || !Pc.vt) return;
+        [].forEach.call(tr.querySelectorAll('td[data-j]'), function (td) {
+          var j = Number(td.getAttribute('data-j')), v = Pc.vt[j] || '', co = td.textContent.trim() !== '';
+          if (!co) return;
+          var ten = v ? 'Vị trí: ' + v : 'Chưa chọn vị trí ngày này';
+          td.title = td.title ? td.title + '\n' + ten : ten;
+          if (!v) td.classList.add('vtT'); else if (v.toLowerCase().indexOf(L.vt2.toLowerCase()) >= 0) td.classList.add('vtL');
+        });
+      });
+      var tg0 = box.querySelector('.tg50');
+      if (tg0 && !tg0.querySelector('i')) tg0.insertAdjacentHTML('beforeend', '<i class="tgV">  Gạch tím = ' + esc(L.vt2) + ' · gạch đỏ = chưa chọn vị trí</i>');
+    }
     var kt = function (P) { return P.kt || {}; };
     if (!L.best) chen('TC', true, T7, [44, 40, 40, 40, 44, 40, 44], ['r', 'r', 'r', 'r', 'r', 'r', 'r'], function (P) { var a = P.t7 || []; return T7.map(function (_, i) { return ctSo(a[i]); }); });
+    if (!L.best && L.ds.some(function (P) { return P.giu; })) chen('Nguồn tuyển', true, ['Giữ lương'], [220], ['cb50'], function (P) { return [P.giu || '']; });   // b452: CHUNQIU
     if (!L.best) chen('Nguồn tuyển', true, ['Loại nguồn', 'Bộ phận', 'Ngày sinh'], [84, 70, 82], ['l', 'l', 'l'], function (P) { return [P.ln || '', P.bp || '', P.ns || '']; });
     if (L.kt) {
       chen('Phạt / ĐC', false, ['Ngày giờ lẻ', 'Chuyên cần'], [64, 80], ['r', 'r tien'], function (P) { var z = kt(P); return [ctSo(z.gl), z.cc ? vnd0(z.cc) : '']; });
