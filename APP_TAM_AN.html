@@ -4137,6 +4137,16 @@ body.mtb .mtbQ #lso .mtbT417 td.num.chi{color:var(--bad)}
 body.mtb .mtbQ #lso .mtbT417 tbody tr:hover td:not(.mtbNut){background:var(--soft)}
 body.mtb .mtbQ #lso .mtbT417 tr.tam td:not(.mtbNut){background:var(--soft)}
 body.mtb .mtbQ #lso .mtbT417 .mtbPhu{display:block;font-size:12.5px;color:var(--muted)}
+/* b420: mảng màu theo loại – dòng Thu nền xanh, chữ xanh đậm; dòng Chi nền hồng nhạt; liếc là biết thu hay chi */
+body.mtb .mtbQ #lso .mtbT417 tr.rThu td:not(.mtbNut){background:rgba(22,163,74,.14);color:var(--good);font-weight:600}
+body.mtb .mtbQ #lso .mtbT417 tr.rThu td:first-child{box-shadow:inset 4px 0 0 var(--good)}
+body.mtb .mtbQ #lso .mtbT417 tr.rChi td:not(.mtbNut){background:rgba(220,38,38,.07)}
+body.mtb .mtbQ #lso .mtbT417 tr.rChi td:first-child{box-shadow:inset 4px 0 0 var(--bad)}
+body.mtb .mtbQ #lso .mtbT417 tbody tr.rThu:hover td:not(.mtbNut){background:rgba(22,163,74,.26)}
+body.mtb .mtbQ #lso .mtbT417 tbody tr.rChi:hover td:not(.mtbNut){background:rgba(220,38,38,.15)}
+body.mtb .mtbQ #lso .mtbT417 tr.rThu td.num{font-weight:700}
+body.mtb .mtbQ #mtbQD .v7tt>div:nth-child(1){background:rgba(22,163,74,.12)}
+body.mtb .mtbQ #mtbQD .v7tt>div:nth-child(2){background:rgba(220,38,38,.08)}
 /* hai tab dưới đáy */
 body.mtb .mtbQ #soSeg{margin:0!important;padding:10px 16px 12px;height:auto;gap:6px;background:var(--card);border-top:1px solid var(--line)}
 body.mtb .mtbQ #soSeg button{height:36px;padding:0 20px;border-radius:10px;font-size:14px;background:transparent;color:var(--muted);box-shadow:none}
@@ -21894,7 +21904,7 @@ body.mtb .mtbQ #soSeg button.on{background:var(--fg);color:var(--card);font-weig
     ngs.forEach(function (g) {
       g.ds.forEach(function (x) {
         var thu = /^thu/i.test(x.loai), tenK = hoa1(tenKhoan(x.khoan).replace(/^Chi phí\s+/i, '').replace(/\s*\(ghi rõ[^)]*\)/i, '')), nd = String(x.nd || '').trim(), th = String(x.thang || soThangDong(x) || '').replace(/^\d\d(\d\d)-T0?(\d+)$/, 'T$2/$1');
-        h += '<tr' + (x.tam ? ' class="tam"' : '') + ' data-r="' + (x.r || '') + '"><td>' + esc(x.ngay || '') + '</td><td>' + esc(tenK) + '</td>' +
+        h += '<tr class="' + (thu ? 'rThu' : 'rChi') + (x.tam ? ' tam' : '') + '" data-r="' + (x.r || '') + '"><td>' + esc(x.ngay || '') + '</td><td>' + esc(tenK) + '</td>' +
           '<td class="num ' + (thu ? 'thu' : 'chi') + '">' + (thu ? '+' : '−') + esc(soVN(x.so)) + '</td><td>' + esc(x.dt || '') + '</td><td>' + esc(th) + '</td><td>' + esc(x.nguoi || '') + '</td>' +
           '<td>' + esc(nd ? hoa1(nd) : '') + (x.kt ? '<span class="mtbPhu" style="color:var(--bad)">' + esc(x.kt) + '</span>' : '') + (x.tam ? '<span class="mtbPhu">Đang tính lại…</span>' : '') + '</td>' +
           '<td class="mtbNut">' + (x.r ? '<button data-l="sua">Sửa</button><button data-l="them" aria-label="Thêm thao tác">⋯</button>' : '') + '</td></tr>';
