@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 446, luc: "19/12 23:00" };</script>
+<script>window.PB = { so: 447, luc: "19/12 23:08" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -7874,6 +7874,7 @@ body.mtb .nav button{font-size:0!important;gap:0!important;padding:0 9px!importa
   function b445Chuoi(P, L, nay) {   // -> { ca: 'Ngày'|'Đêm', n: số ngày } hoặc null
     if (!P || !P.o || !L || !L.ngay) return null;
     var ds = [], j, c;
+    if (P.tr && L.ngTr) { for (j = 0; j < P.tr.length && j < L.ngTr.length; j++) { c = P.tr.charAt(j); if (L.ngTr[j] > 0 && L.ngTr[j] <= nay && (c === 'N' || c === 'D')) ds.push({ d: L.ngTr[j], c: c === 'D' ? 1 : 0 }); } }   // b447: ca các ngày kỳ trước (máy chủ PB348), đứng trước kỳ này
     for (j = 0; j < L.ngay.length; j++) { if (!(L.ngay[j] > 0) || L.ngay[j] > nay) continue; c = b445Ca(P, j); if (c === 0 || c === 1) ds.push({ d: L.ngay[j], c: c }); }
     if (!ds.length) return null;
     var cuoi = ds[ds.length - 1]; if (nay - cuoi.d > B445_NGHI) return null;   // đã nghỉ: không nhắc
@@ -15660,6 +15661,7 @@ body.mtb .nav button{font-size:0!important;gap:0!important;padding:0 9px!importa
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 447, ds: [{ i: '🔗', t: 'Nhắc Chưa đổi ca nối qua kỳ mới', m: 'Số ngày làm cùng ca được tính nối từ kỳ trước, nên sang kỳ mới (26 hằng tháng) nhãn Chưa đổi ca vẫn nhắc đúng người, không bị về 0. Người nghỉ quá 3 ngày hoặc đăng ký lại mã mới thì tính như người mới.', v: 'chu,sale,ketoan' }] },
     { so: 446, ds: [{ i: '⚡', t: 'Mở app và chuyển tab hết trang trắng', m: 'App lưu sẵn khung và số lần trước (bảng công, đăng ký đi làm, Ứng/trả, danh bạ CCCD): mở lên là thấy ngay, số mới tải xong tự thay vào. Đăng xuất thì xoá sạch trên máy.', v: 'chu,sale,ketoan' }] },
     { so: 445, ds: [{ i: '🔔', t: 'Nhắc người chưa đổi ca (HOJEONG)', m: 'Ai làm cùng một ca liên tục từ 17 ngày mà chưa đổi ca và chưa đánh dấu chuyên thì bảng công hiện nhãn Chưa đổi ca kèm số ngày. Tính riêng từng người, không theo mốc chung. Chuột phải vào tên để đăng ký chuyên; nếu họ muốn đổi ca thì nghỉ rồi đăng ký lại.', v: 'chu,sale,ketoan' }] },
     { so: 444, ds: [{ i: '🏷️', t: 'Dấu chuyên ngày / đêm đặt ở góc dưới ô tên', m: 'Dấu nhỏ nằm sát đáy ô, không còn che chữ họ tên.', v: 'chu,sale,ketoan' }] },
