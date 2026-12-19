@@ -15489,6 +15489,7 @@ body.mtb .nav button{font-size:0!important;gap:0!important;padding:0 9px!importa
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 441, ds: [{ i: '❓', t: 'Dấu ? nằm đúng dòng ca', m: 'Bản máy tính: ngày công nhân thiếu giờ hiện dấu ? ở đúng dòng Ngày hoặc Đêm theo giờ máy chấm, trước đây luôn nằm ở dòng ca chính nên người đổi ca nhìn bị lệch.', v: 'chu,sale,ketoan' }] },
     { so: 440, ds: [{ i: '👁️', t: 'Bảng công hiện đủ ô công đầu của người mới', m: 'Bản máy tính: người mới vào làm, ngày công đầu đang chờ ngày thứ 2 giờ hiện đúng ở dòng Ngày hoặc Đêm của ngày đó, trước đây dòng này bị ẩn nên ô trông như trống.', v: 'chu,sale,ketoan' }] },
     { so: 439, ds: [{ i: '↩️', t: 'Bỏ trả công lẻ HOJEONG ngay trên bảng công', m: 'Bản máy tính: ngày công lẻ HOJEONG đã trả, bấm chuột phải vào ô chọn Bỏ trả công lẻ để đưa về chưa tính tiền.', v: 'chu,sale,ketoan' }] },
     { so: 438, ds: [{ i: '🛠️', t: 'Chủ sửa cơ chế trên app', m: 'Bản máy tính, tab Cơ chế (chỉ chủ): nút Sửa bảng lương, Giá mới giữa kỳ, File tháng mới. Máy ghi cả file nhập liệu và file chủ, đọc lại so sánh, lệch thì trả số cũ.' }] },
@@ -23391,6 +23392,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var themN = !best && !CT.mo[key] && (hien[0] ^ hien[1]) ? rows[0] : -1;
       var ghi = X.ghi(p), nm = p.ng || '';
       var vq = {}; if (!best) cot.forEach(function (jj) { var co = 0, kv = -1, k2; for (k2 = 0; k2 < 4; k2++) { if (ctCo(P.o[k2][jj])) { co = 1; break; } if (kv < 0 && (P.gc[k2 + '_' + jj] === 'vt' || P.gc[k2 + '_' + jj] === 'sale')) kv = k2; } if (!co && kv >= 0) vq[jj] = kv; });   // b408: ngày thiếu giờ chưa ai xác nhận -> dấu ? ở dòng ca chính của người đó   // b436
+      var vqHang = function (jj) { var kv = vq[jj]; return kv !== undefined && hien[kv >> 1] ? (kv >> 1) * 2 : prim * 2; };   // b441: dấu ? nằm ở dòng của ca có ghi chú thiếu giờ nếu nhóm dòng đó đang hiện (Phát: giờ máy chấm ca ngày), không thì ở dòng ca chính như b408
       var cc = String(p.cccd || P.cc || '').replace(/\s/g, ''), ccOk = /^\d{12}$/.test(cc), ccTrung = ccOk && ccDem[cc] > 1;   // b439
       var ngCh = !best && laChu() && !!nm && chNgVen(d, nm);
       return rows.map(function (kk, ri) {
@@ -23398,7 +23400,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
           var w2 = serialDate(L.ngay[jj]).getUTCDay(), ex2 = ['tcs', w2 === 0 ? 'cn' : '', L.ngay[jj] === nay ? 'nay' : ''].filter(Boolean).join(' ');
           return '<td class="x ' + ex2 + '" data-k="' + kk + '" data-j="' + jj + '">' + esc(((kk === 2 ? P.hc : P.tc) || [])[jj] || '') + '</td>';
         }).join('') : cot.map(function (jj) {
-          var vqx = vq[jj] !== undefined && kk === prim * 2, w = serialDate(L.ngay[jj]).getUTCDay(), cl = mt3Lop(L, P, kk, jj) + (vqx ? ' g-vt vtq' : ''), ex = [best || kk % 2 === 0 ? 'd' : 'tcs', w === 0 ? 'cn' : '', L.ngay[jj] === nay ? 'nay' : '', thieu[kk + '_' + jj] ? 'thieu' : ''].filter(Boolean).join(' ');
+          var vqx = vq[jj] !== undefined && kk === vqHang(jj), w = serialDate(L.ngay[jj]).getUTCDay(), cl = mt3Lop(L, P, kk, jj) + (vqx ? ' g-vt vtq' : ''), ex = [best || kk % 2 === 0 ? 'd' : 'tcs', w === 0 ? 'cn' : '', L.ngay[jj] === nay ? 'nay' : '', thieu[kk + '_' + jj] ? 'thieu' : ''].filter(Boolean).join(' ');
           return '<td class="' + cl + ' ' + ex + '" data-x="' + ex + '" data-k="' + kk + '" data-j="' + jj + '"' + (vqx ? ' title="' + esc((P.gn && P.gn[vq[jj] + '_' + jj] || '') + '\nBấm chuột phải để xác nhận có đi làm.') + '"' : (P.gn && P.gn[kk + '_' + jj] ? ' title="' + esc(P.gn[kk + '_' + jj]) + '"' : '')) + '>' + esc(vqx ? '?' : mt3Hien(L, P, kk, jj)) + '</td>';
         }).join('');
         var dau = ri === 0 ? '<td rowspan="' + rows.length + '" class="gop s0">' + (P.ctt && P.r > 0 && L.n ? Math.round((P.r - 5) / L.n) + 1 : x.i + 1) + '</td><td rowspan="' + rows.length + '" class="ten s1' + (P.ctt ? ' cttT' : (!best && !nm ? ' thieuNg' : '')) + '" data-ho="1"' + (P.ctt ? ' title="Chưa có họ tên. Mã này chưa có trong DANH_SACH, cần bổ sung họ tên."' : (!best && !nm ? ' title="Chưa có nguồn tuyển"' : '')) + '><div class="tw"><div style="min-width:0"><b>' + (P.ctt ? '(chưa có họ tên)' : esc(hoaDau(P.ten))) + '</b>' + (P.ctt ? '<i>Chưa có trong DANH_SACH</i>' : '') + (ghi ? '<span>' + esc(soVN(ghi)) + '</span>' : '') + '</div></div></td><td rowspan="' + rows.length + '" class="gop s2">' + esc(P.ma || '') + '</td><td rowspan="' + rows.length + '" class="gop s3">' + esc(mt2Ng(p.nvao || '')) + '</td>' : '';
