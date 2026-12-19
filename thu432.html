@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 431, luc: "19/12 21:26" };</script>
+<script>window.PB = { so: 431, luc: "19/12 21:28" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -4207,6 +4207,8 @@ body.mtb table.mtbG th.mtbL,body.mtb table.mtbG td.mtbL{text-align:left!importan
 body.mtb .nav{position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;width:auto!important;height:var(--mtbNH,52px)!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:2px!important;padding:0 6px 0 12px!important;background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:visible!important;transform:none!important;z-index:56}
 body.mtb.mtbPhu .nav{z-index:31}
 body.mtb .top #me,body.mtb .top .meBtn{display:none!important}
+html.xnMo body.mtb .nav{top:var(--xnh,34px)!important}
+html.xnMo body.mtb .nav .lm,html.xnMo body.mtb .nav .duoi{top:calc(var(--xnh,34px) + (var(--mtbNH,52px) - 32px)/2)!important}
 body.mtb .top>*,body.mtb .top>.v8lui{max-width:none!important;margin-left:0!important;margin-right:0!important}
 body.mtb .nav::before{content:none!important;display:none!important}
 body.mtb .nav::after{content:'';flex:none;width:1px;height:24px;background:rgba(0,0,0,.12);margin-left:8px}
@@ -25632,13 +25634,14 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   (function () {
     var TRANG = '.gpPg,.gxPg,.qpPg,#ccThan.dkP,#ccThan.ccP,#ctPg,#tnPg,#nvPg,.sheet.csPg,.sheet.tkPg,.app,.top';
     var hen = 0, cuoi = null;
+    function dinh() { var rt = document.documentElement; return rt.classList.contains('xnMo') ? (parseInt(rt.style.getPropertyValue('--xnh'), 10) || 34) : 0; }   // chế độ "Xem app như nhân viên" có thanh cam ở trên cùng
     function thanhTren(nv, x) {
-      var ds = document.elementsFromPoint(x, 8);
+      var y0 = dinh(), ds = document.elementsFromPoint(x, y0 + 8);
       for (var i = 0; i < ds.length; i++) {
         var a = ds[i]; if (nv.contains(a)) continue;
         while (a && a !== document.body && a !== document.documentElement) {
           var r = a.getBoundingClientRect();
-          if (r.top <= 1 && r.top > -2 && r.height >= 36 && r.height <= 120 && r.width >= innerWidth * 0.5) return a;
+          if (Math.abs(r.top - y0) <= 2 && r.height >= 36 && r.height <= 120 && r.width >= innerWidth * 0.5) return a;
           a = a.parentElement;
         }
       }
