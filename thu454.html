@@ -4306,7 +4306,7 @@ body.mtb.ctOn.ctDr .mtbCL{scroll-padding-top:44px}
 
   // ---------- gọi máy chủ ----------
   // ---------- thanh tiến trình (ước tính theo thời gian thường mất của từng việc) ----------
-  var VIEC_TG = { hoi: [3, 'Đang kiểm tra'], vao: [4, 'Đang đăng nhập'], toi: [3, 'Đang mở'], ds: [3, 'Đang tải danh sách'], phieu: [4, 'Đang tính phiếu lương'],
+  var VIEC_TG = { bccLuoi: [10, 'Đang tải bảng công'], hoi: [3, 'Đang kiểm tra'], vao: [4, 'Đang đăng nhập'], toi: [3, 'Đang mở'], ds: [3, 'Đang tải danh sách'], phieu: [4, 'Đang tính phiếu lương'],
     phieuTuan: [5, 'Đang tính phiếu các tuần'], tangCuong: [8, 'Đang ghi xác nhận tăng cường'], vtXem: [8, 'Đang đọc file vân tay'], dsTra: [2, ''], ghiUT: [7, 'Đang ghi vào sổ ứng/trả'], ntGhi: [4, 'Đang ghi nguồn tuyển'], ngDs: [4, 'Đang tải'], ngTinh: [25, 'Đang tính tiền bù'], ngGhi: [10, 'Đang ghi chuyển nguồn'], ngHuy: [8, 'Đang hủy chuyển nguồn'], suaUT: [7, 'Đang sửa sổ ứng/trả'], cho: [3, ''], choGui: [3, ''], choHoan: [2, ''], choBo: [3, ''], choBoHoan: [2, ''], utGan: [4, 'Đang tải ứng / trả'], themNguoi: [5, 'Đang thêm vào danh sách'], thuNhap: [4, 'Đang tải thu nhập'],
     quy: [7, 'Đang tải sổ thu chi'], ghiSo: [7, 'Đang ghi sổ thu chi'], tq: [4, 'Đang tải báo cáo'], capNhat: [30, 'Đang cập nhật'], doiPin: [3, 'Đang lưu mã PIN'], ra: [1, ''] };
   var TT = { viec: [], el: null, t: null };
@@ -4340,11 +4340,11 @@ body.mtb.ctOn.ctDr .mtbCL{scroll-padding-top:44px}
     var p = v.xong ? 100 : Math.min(97, 100 * (1 - Math.exp(-2.2 * (now - v.t0) / 1000 / v.giay)));
     TT.el.classList.add('on');
     TT.el.querySelector('.ttbar i').style.width = p.toFixed(1) + '%';
-    var dai = (v.giay >= 6 || now - v.t0 > 1800) && v.nhan;
+    var nhan = v.nhan || (now - v.t0 > 3000 ? 'Đang chờ máy chủ' : ''), dai = (v.giay >= 6 || now - v.t0 > 1800) && nhan;
     TT.el.querySelector('.ttpill').classList.toggle('hidden', !dai);
     TT.el.classList.toggle('cho', !v.xong && p >= 90);   // b454: chờ lâu hơn dự kiến -> thanh nhấp nháy nhẹ cho biết máy vẫn đang chạy
     if (dai) {
-      document.getElementById('ttn').textContent = v.nhan + '… ' + Math.round((now - v.t0) / 1000) + 's';
+      document.getElementById('ttn').textContent = nhan + '… ' + Math.round((now - v.t0) / 1000) + 's';
     }
   }
   var API_DANG = 0;   // 07/11: số lệnh máy chủ đang chờ trả lời (vuốt làm mới biết lúc xong)
