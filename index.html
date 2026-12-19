@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 425, luc: "19/12 17:49" };</script>
+<script>window.PB = { so: 426, luc: "19/12 18:00" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -2083,6 +2083,7 @@ table.mt2T{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;f
 .mt3T td.g-le{background:#ECECEE;color:var(--muted)}
 .mt3T td.g-gc::after{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 6px 6px 0;border-color:transparent var(--cam) transparent transparent}
 .mt3T td.dang{color:var(--faint);font-style:italic}
+.mt3T td.loi,.ctW .s td.loi{background:#FFE3E3;color:#B00020;font-weight:600;box-shadow:inset 0 0 0 1px #E5484D}
 .mt3T td.vua{box-shadow:inset 0 0 0 2px var(--good)}
 .mt3T td.chon{box-shadow:inset 0 0 0 2px var(--blue)}
 .mt3T:not(.sua) td.o{cursor:default}
@@ -7041,7 +7042,7 @@ body.mtb table.mtbG th.mtbL,body.mtb table.mtbG td.mtbL{text-align:left!importan
   }
   function b41Tuoi(cty) {   // có sẵn thì dùng; chưa có thì lấy bản lưu trên máy rồi tải ngầm; cũ quá 45 giây thì tải ngầm lại
     var L = MT3.luoi[cty];
-    if (!L) { var c = b41Doc(cty); if (c) { c.cu41 = 1; MT3.luoi[cty] = c; } if (!MT3.tai[cty]) mt3Tai(cty); return; }
+    if (!L) { var c = b41Doc(cty); if (c) { c.cu41 = 1; MT3.luoi[cty] = mt3Phu(cty, c); } if (!MT3.tai[cty]) mt3Tai(cty); return; }
     if (MT3.tai[cty]) return;
     if (!L.cu41 && !MT3.cho && Date.now() - (L.nap || 0) > 45000) mt3Tai(cty, 1);
   }
@@ -22359,13 +22360,13 @@ body.mtb table.mtbG th.mtbL,body.mtb table.mtbG td.mtbL{text-align:left!importan
   var mt2VL0 = veListe; veListe = function () { var r = mt2VL0.apply(this, arguments); try { if (mt2Cty !== S.cty) { mt2Cty = S.cty; MT2.loc = 'all'; MT2.q = ''; } mt2Ve(); } catch (e) { } return r; };
 function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if(m && +m[3]===new Date().getFullYear()) return m[1]+'/'+m[2]; return s; }
   // ---------- b399 thử (Đợt B): Bảng công dạng lưới như file nhập liệu, gõ thẳng vào ô (ghi bằng suaNgay như điện thoại) ----------
-  var MT3 = { the: 0, xem: 'ds', luoi: {}, tai: {}, hang: Promise.resolve(), cho: 0, hen: 0, cuonNay: {} };
+  var MT3 = { the: 0, xem: 'ds', luoi: {}, tai: {}, hang: Promise.resolve(), cho: 0, hen: 0, cuonNay: {}, giu: {} };   // b430: giu = ô vừa gõ (đang chờ / chưa lưu / vừa lưu), luôn phủ lên bảng tải về
   function mt3Nay() { var n = new Date(); return Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(1899, 11, 30)) / 864e5); }
   function mt3Tai(cty, lang) {
     if (MT3.tai[cty]) return MT3.tai[cty];
     return MT3.tai[cty] = apiT({ v: 'bccLuoi', cty: cty }).then(function (o) {
       delete MT3.tai[cty]; if (MT3.cho && lang) return;   // đang có ô chờ lưu thì giữ số đang hiện
-      MT3.luoi[cty] = o || { loi: 'Máy chủ chưa trả bảng công.' }; MT3.luoi[cty].nap = Date.now(); if (o && !o.loi) { b41Luu(cty, o); } if (S.cty === cty && MT3.xem === 'bc') mt2Ve();   // b441
+      MT3.luoi[cty] = (o && !o.loi) ? mt3Phu(cty, o) : (o || { loi: 'Máy chủ chưa trả bảng công.' }); MT3.luoi[cty].nap = Date.now(); if (o && !o.loi) { b41Luu(cty, o); } if (S.cty === cty && MT3.xem === 'bc') mt2Ve();   // b441
     }, function (e) { delete MT3.tai[cty]; if (lang) return; var cu = MT3.luoi[cty]; if (cu && cu.cu41) { cu.cu41 = 2; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); return; } MT3.luoi[cty] = { loi: e.message, nap: Date.now() }; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); });
   }
   function mt3Nut() { return '<div class="mt3V">' + [['ds', 'Danh sách lao động'], ['bc', 'Bảng công']].map(function (x) { return '<button data-x="' + x[0] + '"' + (MT3.xem === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>'; }
@@ -22382,7 +22383,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if ((Math.round(v * 2 * 1e6) / 1e6) % 1 === 0) return false;
     return !((Number(P.r) + k) % 2 === 1 && v >= 7 && v < 8);
   }
-  function mt3Lop(L, P, k, j) { var g = P.gc[k + '_' + j]; return 'o' + (g ? ' g-' + g : '') + (P.dang && P.dang[k + '_' + j] ? ' dang' : '') + (b38Lal(L, P, k, j) ? ' lal' : ''); }
+  function mt3Lop(L, P, k, j) { var g = P.gc[k + '_' + j]; return 'o' + (g ? ' g-' + g : '') + (P.dang && P.dang[k + '_' + j] ? ' dang' : '') + (P.loi && P.loi[k + '_' + j] ? ' loi' : '') + (b38Lal(L, P, k, j) ? ' lal' : ''); }
   function mt3Ve(box, d) {
     if (box.querySelector('.mt3I') || box.querySelector('.mt3Ly:not(.hidden)')) return;   // đang gõ ô hoặc ghi lý do thì không vẽ lại
     var cty = S.cty, L = MT3.luoi[cty];
@@ -22411,7 +22412,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
           hang += '<tr data-i="' + x.i + '" class="' + (k === 0 ? 'p0' : '') + (k === L.n - 1 ? ' pN' : '') + '">' +
             (k === 0 ? '<td class="s0" rowspan="' + L.n + '">' + (x.i + 1) + '</td><td class="s1" rowspan="' + L.n + '"><b>' + esc(hoaDau(P.ten)) + '</b>' + (P.ma ? '<span>' + esc(P.ma) + '</span>' : '') + '</td>' : '') +
             '<td class="s2">' + esc(nh[k]) + '</td>' +
-            cot.map(function (j) { return '<td class="' + mt3Lop(L, P, k, j) + (L.ngay[j] === nay ? ' nay' : '') + '" data-k="' + k + '" data-j="' + j + '">' + esc(mt3Hien(L, P, k, j)) + '</td>'; }).join('') +
+            cot.map(function (j) { return '<td class="' + mt3Lop(L, P, k, j) + (L.ngay[j] === nay ? ' nay' : '') + '" data-k="' + k + '" data-j="' + j + '"' + (P.loi && P.loi[k + '_' + j] ? ' title="' + esc(P.loi[k + '_' + j]) + '"' : '') + '>' + esc(mt3Hien(L, P, k, j)) + '</td>'; }).join('') +
             '<td class="tg">' + (L.best ? (k === 0 && tong ? tong : '') : (coT ? String(Math.round(tong * 100) / 100).replace('.', ',') : '')) + '</td></tr>';
         }
         return hang;
@@ -22442,7 +22443,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var T = td.closest('table'); T.querySelectorAll('td.chon').forEach(function (x) { x.classList.remove('chon'); }); td.classList.add('chon'); try { ctChon(L, td); } catch (e0) { }   // b401
     if (P && P.ctt) { toast('Dòng này chưa có họ tên (mã ' + (P.ma || '?') + '). Cần bổ sung họ tên vào DANH_SACH, sau đó mới sửa giờ được.'); return; }   // PB330
     if (!L.sua) return;
-    if (L.cu41) { toast(L.cu41 === 2 ? 'Chưa cập nhật được số mới, kiểm tra mạng rồi bấm Làm mới.' : 'Đang cập nhật số mới, chờ vài giây rồi sửa.'); return; }   // b441
+    if (L.cu41 === 2) { toast('Chưa cập nhật được số mới, kiểm tra mạng rồi bấm Làm mới.'); return; }   // b441
     if (P.gc[k + '_' + j] === 'le') { toast('Ô này là công lẻ chưa tính. Chuột phải để mở trang người đó và chọn trả hay không trả.'); return; }
     var cu = mt3Hien(L, P, k, j), inp = document.createElement('input'), xong = 0;
     inp.className = 'mt3I'; inp.value = cu; inp.setAttribute('inputmode', L.best ? 'text' : 'decimal'); inp.setAttribute('aria-label', 'Ô ngày');
@@ -22471,7 +22472,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   }
   function mt3Ghi(L, P, k, j, txt, lySan) {
     if (P && P.ctt) { toast('Dòng này chưa có họ tên nên chưa sửa giờ được. Bổ sung họ tên vào DANH_SACH trước.'); return false; }   // PB330
-    if (L.cu41) { toast('Đang cập nhật số mới, chờ vài giây rồi sửa.'); return false; }   // b441
+    if (L.cu41 === 2) { toast('Chưa cập nhật được số mới, kiểm tra mạng rồi bấm Làm mới.'); return false; }   // b441 / b430: đang tải số mới (cu41 = 1) vẫn gõ được, máy chủ kiểm lại từng ô
     var t = String(txt).trim(), moiV;
     if (L.best) {
       var m = /^(\d{1,2})(?:[:h.](\d{2}))?$/.exec(t);
@@ -22487,28 +22488,98 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (lyMo) { toast('Ghi xong lý do đang hỏi ở trên đã, rồi sửa tiếp.'); var lyI = lyMo.querySelector('input'); if (lyI) setTimeout(function () { lyI.focus(); }, 0); return false; }
     var cty = S.cty, s = L.ngay[j], cu = P.o.map(function (r) { return r[j]; }), moi = cu.slice(), key = k + '_' + j, b39Bo = B39.bo;
     moi[k] = moiV; P.o[k][j] = moiV; P.dang = P.dang || {}; P.dang[key] = 1; MT3.cho++;
+    var gk = P.r + '_' + k + '_' + j; if ((MT3.giu[cty] || {})[gk]) clearTimeout(MT3.giu[cty][gk].hen); (MT3.giu[cty] = MT3.giu[cty] || {})[gk] = { r: P.r, k: k, j: j, s: s, v: moiV, st: 'cho', t: Date.now(), ly: '' };   // b430: số vừa gõ luôn hiện, máy chủ ghi ngầm
     var nhan = ddmm(serialDate(s)) + ' của ' + hoaDau(P.ten);
     function xong(ok) {
-      delete P.dang[key]; MT3.cho--; if (ok) { CT.luu = Date.now(); CT.luuTxt = (cu[k] === '' || cu[k] == null ? 'trống' : cu[k]) + ' → ' + (moiV === '' ? 'trống' : moiV); if (!b39Bo) { B39.h.push({ cty: cty, r: P.r, k: k, j: j, truoc: cu[k], moi: moiV, nhan: nhan }); if (B39.h.length > 30) B39.h.shift(); } } try { ctOcLuu(); } catch (e0) { }   // b401 / b439
+      delete P.dang[key]; MT3.cho--; var eG = (MT3.giu[cty] || {})[gk], Pn = mt3PNay(cty, P.r); if (Pn && Pn.dang) delete Pn.dang[key];
+      if (ok) { if (eG) { eG.st = 'ok'; eG.t = Date.now(); } if (P.loi) delete P.loi[key]; if (Pn && Pn.loi) delete Pn.loi[key]; }
+      if (ok) { CT.luu = Date.now(); CT.luuTxt = (cu[k] === '' || cu[k] == null ? 'trống' : cu[k]) + ' → ' + (moiV === '' ? 'trống' : moiV); if (!b39Bo) { B39.h.push({ cty: cty, r: P.r, k: k, j: j, truoc: cu[k], moi: moiV, nhan: nhan }); if (B39.h.length > 30) B39.h.shift(); } } try { ctOcLuu(); } catch (e0) { }   // b401 / b439
       var td = document.querySelector('.ctS tr[data-i="' + L.ds.indexOf(P) + '"] td.o[data-k="' + k + '"][data-j="' + j + '"], .mt3T tr[data-i="' + L.ds.indexOf(P) + '"] td.o[data-k="' + k + '"][data-j="' + j + '"]');
-      if (td && !td.querySelector('input')) { td.classList.remove('dang'); if (ok) { td.classList.add('vua'); setTimeout(function () { td.classList.remove('vua'); }, 1600); } }
-      clearTimeout(MT3.hen); MT3.hen = setTimeout(function () { if (!MT3.cho && MT3.luoi[cty] === L) mt3Tai(cty, 1); }, 3000);
+      if (td && !td.querySelector('input')) { td.classList.remove('dang'); if (ok) { td.classList.remove('loi'); td.removeAttribute('title'); td.classList.add('vua'); setTimeout(function () { td.classList.remove('vua'); }, 1600); } }
+      clearTimeout(MT3.hen); MT3.hen = setTimeout(function () { if (!MT3.cho && MT3.luoi[cty] === L) mt3Tai(cty, 1); }, 8000);   // b424: 8 giây (trước 3) để gõ nối tiếp xong rồi mới tải lại, không tranh máy chủ với lần lưu kế
+    }
+    function loi(tb, dinh) {   // b430: không trả lại số cũ; giữ số vừa gõ, tô đỏ + ghi chú, máy tự thử lại ngầm
+      var e = (MT3.giu[cty] || {})[gk]; if (!e) return;
+      e.st = 'loi'; e.ly = tb; e.t = Date.now(); P.loi = P.loi || {}; P.loi[key] = tb;
+      var Pn = mt3PNay(cty, P.r); if (Pn) { Pn.loi = Pn.loi || {}; Pn.loi[key] = tb; }
+      toastLoi(tb + ' Số ' + (moiV === '' ? 'trống' : moiV) + ' vẫn giữ trên bảng' + (dinh ? ', anh gõ lại sau khi xử lý.' : ', máy tự thử lại ngầm.'));
+      var td = document.querySelector('.ctS tr[data-i="' + L.ds.indexOf(P) + '"] td.o[data-k="' + k + '"][data-j="' + j + '"], .mt3T tr[data-i="' + L.ds.indexOf(P) + '"] td.o[data-k="' + k + '"][data-j="' + j + '"]');
+      if (td && !td.querySelector('input')) { td.classList.add('loi'); td.title = tb; }
+      if (!dinh) mt3Thu(cty, gk, 0);
     }
     function gui(lyDo) {
-      return apiT({ v: 'suaNgay', cty: cty, r: P.r, s: s, cu: cu, moi: moi, lyDo: lyDo || '' }).then(function (o) {
-        if (o && o.loi && /Ghi lý do cụ thể/.test(o.loi) && !lyDo && !document.querySelector('.mt2B .mt3Ly:not(.hidden)')) return mt3HoiLy(cty, nhan).then(function (ly) { return ly ? gui(ly) : (xong(0), mt3Hong(cty, 'Chưa lưu ngày ' + nhan + ' vì chưa có lý do. Đã trả lại số cũ.')); });
-        if (o && o.loi) { xong(0); return mt3Hong(cty, 'Chưa lưu được ngày ' + nhan + ': ' + o.loi + ' Đã tải lại bảng công.'); }
-        xong(1);
-      }, function (e) { xong(0); mt3Hong(cty, 'Chưa lưu được ngày ' + nhan + ': ' + e.message + ' Đã tải lại bảng công.'); });
+      return new Promise(function (xongP) {
+        var daTra = 0, henMay = setTimeout(function () {   // b424/b430: 60 giây không trả lời: nhả hàng chờ, giữ số, kiểm tra lại ngầm (có thể đã lưu rồi)
+          if (daTra) return; daTra = 1; xong(0); loi('Máy chủ chưa trả lời ngày ' + nhan + ' sau 60 giây, chưa chắc đã lưu.', 0); xongP();
+        }, 60000);
+        apiT({ v: 'suaNgay', cty: cty, r: P.r, s: s, cu: cu, moi: moi, lyDo: lyDo || '' }).then(function (o) {
+          clearTimeout(henMay); if (daTra) return;   // đã quá hạn: trả lời muộn bỏ qua, lượt kiểm tra ngầm lo
+          daTra = 1;
+          if (o && o.loi && /Ghi lý do cụ thể/.test(o.loi) && !lyDo && !document.querySelector('.mt2B .mt3Ly:not(.hidden)')) { mt3HoiLy(cty, nhan).then(function (ly) { if (ly) { xongP(gui(ly)); return; } if (MT3.giu[cty]) delete MT3.giu[cty][gk]; xong(0); mt3Hong(cty, 'Chưa lưu ngày ' + nhan + ' vì chưa có lý do. Đã trả lại số cũ.'); xongP(); }); return; }
+          if (o && o.loi) { xong(0); loi('Chưa lưu được ngày ' + nhan + ': ' + o.loi, MT3_DINH.test(o.loi) && !/vừa bị sửa/.test(o.loi)); xongP(); return; }
+          xong(1); xongP();
+        }, function (e) { clearTimeout(henMay); if (daTra) return; daTra = 1; xong(0); loi('Chưa lưu được ngày ' + nhan + ': ' + e.message, 0); xongP(); });
+      });
     }
     var canLy = !L.best && moiV > 0 && cu.every(function (y) { return !(Number(y) > 0); }) && cu.some(function (y, kk) { return P.gc[kk + '_' + j] === 'vt'; });
     var hoi = canLy && !lySan ? mt3HoiLy(cty, nhan, 1) : null, the = MT3.the;
     MT3.hang = MT3.hang.then(function () {
-      if (the !== MT3.the) { delete P.dang[key]; return; }   // vừa có ô lỗi, bảng đã tải lại: bỏ các ô xếp hàng sau
+      if (the !== MT3.the) { delete P.dang[key]; if (MT3.giu[cty]) delete MT3.giu[cty][gk]; return; }   // vừa có ô lỗi, bảng đã tải lại: bỏ các ô xếp hàng sau
       if (!hoi) return gui(lySan || '');
-      return hoi.then(function (ly) { if (ly) return gui(ly); xong(0); mt3Hong(cty, 'Chưa lưu ngày ' + nhan + ' vì chưa có lý do. Đã trả lại số cũ.'); });
+      return hoi.then(function (ly) { if (ly) return gui(ly); if (MT3.giu[cty]) delete MT3.giu[cty][gk]; xong(0); mt3Hong(cty, 'Chưa lưu ngày ' + nhan + ' vì chưa có lý do. Đã trả lại số cũ.'); });
     });
     return canLy ? 'ly' : true;
+  }
+  var MT3_DINH = /Chỉ người phụ trách|Không tìm thấy người này|không nằm trong kỳ|Bảng công vừa đổi|không còn là công lẻ|Giờ "|Số giờ "/;   // b430: lỗi chắc chắn, thử lại cũng không được
+  function mt3Chuan(x) { return String(x === null || x === undefined ? '' : x).replace(/^0(\d:)/, '$1'); }
+  function mt3PNay(cty, r) { var L = MT3.luoi[cty]; return L && L.ds ? L.ds.filter(function (x) { return x.r === r; })[0] : null; }
+  function mt3Phu(cty, L) {   // b430: phủ lại các ô vừa gõ (chờ lưu / chưa lưu / mới lưu) lên bảng vừa tải: số vừa gõ không bao giờ biến mất
+    var g = MT3.giu[cty]; if (!g || !L || !L.ds) return L;
+    var now = Date.now(), pm = {};
+    L.ds.forEach(function (P) { pm[P.r] = P; });
+    Object.keys(g).forEach(function (key) {
+      var e = g[key], P = pm[e.r];
+      if (!P || !P.o || !P.o[e.k] || (L.ngay && L.ngay[e.j] !== e.s)) { if (e.st !== 'cho' && now - e.t > 120000) delete g[key]; return; }
+      var sv = P.o[e.k][e.j];
+      if (e.st !== 'cho' && mt3Chuan(sv) === mt3Chuan(e.v)) { delete g[key]; return; }   // máy chủ đã có đúng số này
+      if ((e.st === 'ok' && now - e.t > 120000) || (e.st === 'cho' && now - e.t > 300000)) { delete g[key]; return; }
+      P.o[e.k][e.j] = e.v; P.dang = P.dang || {}; P.loi = P.loi || {};
+      var kk = e.k + '_' + e.j;
+      if (e.st === 'cho') P.dang[kk] = 1; else if (e.st === 'loi') P.loi[kk] = e.ly;
+    });
+    return L;
+  }
+  function mt3Thu(cty, gk, lan) {   // b430: thử lại ngầm: hỏi số thật trên máy chủ (có thể đã lưu), chưa có thì ghi lại; 10s, 30s, 60s, 120s
+    var den = [10000, 30000, 60000, 120000][lan]; if (!den) return;
+    var e0 = (MT3.giu[cty] || {})[gk]; if (!e0) return;
+    clearTimeout(e0.hen);
+    e0.hen = setTimeout(function () {
+      var e = (MT3.giu[cty] || {})[gk]; if (!e || e.st !== 'loi') return;
+      var P0 = mt3PNay(cty, e.r), key = e.k + '_' + e.j;
+      e.st = 'cho'; if (P0) { P0.dang = P0.dang || {}; P0.dang[key] = 1; if (P0.loi) delete P0.loi[key]; }
+      if (S.cty === cty && MT3.xem === 'bc') mt2Ve();
+      function hong(tb, dinh) {
+        e.st = 'loi'; e.ly = tb; e.t = Date.now(); var P1 = mt3PNay(cty, e.r);
+        if (P1) { P1.dang && delete P1.dang[key]; P1.loi = P1.loi || {}; P1.loi[key] = tb; }
+        if (S.cty === cty && MT3.xem === 'bc') mt2Ve();
+        if (!dinh) mt3Thu(cty, gk, lan + 1);
+        else toastLoi(tb + ' Anh gõ lại ô này sau khi xử lý.');
+      }
+      apiT({ v: 'bccLuoi', cty: cty, khongDem: 1 }).then(function (L2) {
+        if (!L2 || L2.loi) throw new Error((L2 && L2.loi) || 'Máy chủ chưa trả bảng công.');
+        var P2 = (L2.ds || []).filter(function (x) { return x.r === e.r; })[0];
+        if (!P2 || L2.ngay[e.j] !== e.s) { hong('Không thấy ô này trên bảng công nữa.', 1); return; }
+        if (mt3Chuan(P2.o[e.k][e.j]) === mt3Chuan(e.v)) return { ok: 1 };
+        var cu2 = P2.o.map(function (r) { return r[e.j]; }), moi2 = cu2.slice(); moi2[e.k] = e.v;
+        return apiT({ v: 'suaNgay', cty: cty, r: e.r, s: e.s, cu: cu2, moi: moi2, lyDo: '' });
+      }).then(function (o) {
+        if (o === undefined) return;   // đã gọi hong
+        if (o && o.loi) { hong('Chưa lưu được: ' + o.loi, MT3_DINH.test(o.loi)); return; }
+        e.st = 'ok'; e.t = Date.now(); var P3 = mt3PNay(cty, e.r); if (P3) { P3.dang && delete P3.dang[key]; P3.loi && delete P3.loi[key]; }
+        if (S.cty === cty && MT3.xem === 'bc') mt2Ve();
+        clearTimeout(MT3.hen); MT3.hen = setTimeout(function () { if (!MT3.cho) mt3Tai(cty, 1); }, 8000);
+      }, function (er) { hong('Chưa lưu được: ' + ((er && er.message) || 'mất kết nối') + '.', 0); });
+    }, den);
   }
   function mt3Hong(cty, tb) { toastLoi(tb); MT3.cho = 0; MT3.the = (MT3.the || 0) + 1; delete MT3.luoi[cty]; MT3.hang = Promise.resolve(); if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); }
   function mt3HoiLy(cty, nhan, focus) {
