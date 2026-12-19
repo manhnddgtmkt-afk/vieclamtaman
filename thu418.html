@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 418, luc: "19/12 16:13" };</script>
+<script>window.PB = { so: 418, luc: "19/12 16:18" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -14890,7 +14890,7 @@ body.mtb .mtbQ[data-sl=tc] .mtbSide{display:block;grid-area:side;contain:size;al
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
-    { so: 418, ds: [{ i: '🖥️', t: 'Thu chi bản máy tính dễ nhìn hơn', m: 'Danh sách chỉ còn một cột Số tiền (thu màu xanh có dấu +, chi có dấu −), tổng mỗi ngày nằm thẳng cột số tiền, Công ty và Người chi gộp một cột. Khung Ghi khoản gọn một hàng, Tab chỉ dừng ở ô cần gõ. Màn rộng có thêm cột Theo khoản bên phải. Số dư quỹ, Đã thu, Đã chi không đổi cách tính.', v: 'chu,ketoan' }] },
+    { so: 418, ds: [{ i: '🖥️', t: 'Thu chi bản máy tính dễ nhìn hơn', m: 'Danh sách chỉ còn một cột Số tiền (thu màu xanh có dấu +, chi có dấu −), tổng mỗi ngày nằm thẳng cột số tiền, Công ty và Người chi gộp một cột. Khung Ghi khoản gọn một hàng, Tab chỉ dừng ở ô cần gõ. Màn rộng có thêm cột Theo khoản bên phải. Số dư quỹ, Đã thu, Đã chi không đổi cách tính.', v: 'chu,ketoan' }, { i: '🖱️', t: 'Bảng công bớt thông báo', m: 'Bấm một lần vào ô tự tính (như cột Phạt / ĐC) chỉ chọn ô, không còn hiện thông báo. Bấm đúp mới có thông báo giải thích.', v: 'chu,ketoan' }] },
     { so: 417, ds: [{ i: '🪪', t: 'Tạo thẻ ra vào bản máy tính', m: 'Bấm In thẻ ra vào ở Đăng ký đi làm giờ mở thẳng tab In thẻ của trang HOJEONG: mỗi người một thẻ nằm ngang (tên, mã, bộ phận bên trái, ảnh thẻ xem trước bên phải), nút In, Thêm người, khổ giấy gom trên một thanh, có nút Đăng ký đi làm để quay lại. Điện thoại giữ nguyên.', v: 'chu,sale,ketoan' }] },
     { so: 416, ds: [{ i: '🖥️', t: 'Đăng ký đi làm bản máy tính gọn hơn', m: 'Khung Đã tạo danh sách gồm In danh sách, Gửi qua Zalo, Xem file, Sửa danh sách nằm cùng một hàng; nút Sao chép lời nhắc và 3 nút giấy tờ (In CCCD, In thẻ ra vào, In Bảo mật) nhỏ gọn, không còn nút to hết bề ngang như trên điện thoại.', v: 'chu,sale,ketoan' }] },
     { so: 413, ds: [{ i: '📋', t: 'Xuất danh sách hiện kết quả trên máy tính', m: 'Bản máy tính: bấm Xuất danh sách xong, khung Đã tạo danh sách (In danh sách, Gửi qua Zalo, Xem file, Sửa danh sách) hiện ngay đầu cột phải, trước đây bị đẩy xuống dưới đáy màn hình nên không thấy gì.', v: 'chu,sale,ketoan' }] },
@@ -22738,11 +22738,12 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var P = L.ds[Number(tr.getAttribute('data-i'))], p = d.ds.filter(function (y) { return y.r === P.r; })[0];
       if (p) moHs(p); else toast(P && P.ctt ? 'Mã ' + (P.ma || '?') + ' có giờ công nhưng chưa có họ tên, chưa có trong DANH_SACH.' : 'Không thấy người này trong danh sách lao động.');
     });
+    T.addEventListener('dblclick', function (e) { if (e.target.closest('td[data-a="khoa"]')) toast('Ô này tự cộng từ trang Ứng / trả, không gõ trực tiếp.'); });
     T.addEventListener('click', function (e) {
       var td = e.target.closest('td.o'); if (td && !td.querySelector('input')) { mt3Mo(L, td); return; }
       var them = e.target.closest('.them'); if (them) { CT.mo[them.getAttribute('data-key')] = 1; mt2Ve(); return; }
       var kh = e.target.closest('td[data-a="khoa"]');
-      if (kh) { var tr = kh.parentNode, P = L.ds[Number(tr.getAttribute('data-i'))], ot = document.getElementById('ctOcT'), ov = document.getElementById('ctOcV'); T.querySelectorAll('td.chon').forEach(function (x) { x.classList.remove('chon'); }); kh.classList.add('chon'); if (ot && P) { ot.textContent = hoaDau(P.ten) + ' · ' + kh.getAttribute('data-n') + ' (ô tự tính, không gõ trực tiếp)'; } if (ov) ov.style.display = 'none'; toast('Ô này tự cộng từ trang Ứng / trả, không gõ trực tiếp.'); return; }
+      if (kh) { var tr = kh.parentNode, P = L.ds[Number(tr.getAttribute('data-i'))], ot = document.getElementById('ctOcT'), ov = document.getElementById('ctOcV'); T.querySelectorAll('td.chon').forEach(function (x) { x.classList.remove('chon'); }); kh.classList.add('chon'); if (ot && P) { ot.textContent = hoaDau(P.ten) + ' · ' + kh.getAttribute('data-n') + ' (ô tự tính, không gõ trực tiếp)'; } if (ov) ov.style.display = 'none'; return; }   // b418: bấm 1 lần chỉ chọn ô (thanh trên đã ghi "ô tự tính"), không hiện thông báo; thông báo chỉ hiện khi bấm đúp
       var ngc = e.target.closest('td.ngu[data-ng]'); if (ngc) { var P3 = L.ds[Number(ngc.parentNode.getAttribute('data-i'))], p3 = P3 && d.ds.filter(function (y) { return y.r === P3.r; })[0]; if (p3) chNgMo(p3); return; }   // b436
       var tn = e.target.closest('td.ten, td.ccC'); if (tn) { var tr2 = tn.parentNode, P2 = L.ds[Number(tr2.getAttribute('data-i'))], p2 = d.ds.filter(function (y) { return y.r === P2.r; })[0]; if (p2) moHs(p2); else if (P2 && P2.ctt) toast('Mã ' + (P2.ma || '?') + ' có giờ công nhưng chưa có họ tên, chưa có trong DANH_SACH. Cần bổ sung họ tên.'); }
     });
