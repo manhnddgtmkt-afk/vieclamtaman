@@ -4153,6 +4153,26 @@ body.mtb .mtbQ #soSeg button{height:36px;padding:0 20px;border-radius:10px;font-
 body.mtb .mtbQ #soSeg button:first-child,body.mtb .mtbQ #soSeg button:last-child{border-radius:10px}
 body.mtb .mtbQ #soSeg button.on{background:var(--fg);color:var(--card);font-weight:600;box-shadow:none}
 }
+/* b422 (19/12/2026, anh Mạnh): LUẬT BẢNG BẢN MÁY TÍNH – xem tools/bang_may_tinh/LUAT.md. Bảng nào cũng: mỗi ô 1 dòng, cột rộng đúng nội dung (đo thật), căn giữa (họ tên căn trái), tiêu đề không cắt. JS: mtbBang() */
+body.mtb table.mtbF{table-layout:fixed}
+body.mtb table.mtbF.mtbM{table-layout:auto!important;width:max-content!important;min-width:0!important}
+body.mtb table.mtbF.mtbM col{width:auto!important}
+body.mtb table.mtbF.mtbM td.ten span{display:none!important}
+body.mtb table.mtbF td,body.mtb table.mtbF th{white-space:nowrap!important;text-align:center!important;padding-left:8px!important;padding-right:8px!important;overflow:hidden;text-overflow:ellipsis}
+body.mtb table.mtbF thead th{height:auto!important;line-height:1.25!important;padding-top:4px!important;padding-bottom:4px!important}
+body.mtb table.mtbF tr.w th{top:var(--hh,28px)!important;padding-top:0!important;padding-bottom:0!important}
+body.mtb table.mtbF td.o,body.mtb table.mtbF th.so,body.mtb table.mtbF tr.w th:not(.s0):not(.s1):not(.s2):not(.s3):not(.s4){padding-left:1px!important;padding-right:1px!important}
+body.mtb table.mtbF th.s0,body.mtb table.mtbF td.s0{padding-left:4px!important;padding-right:4px!important}
+body.mtb table.mtbF th.ngan,body.mtb table.mtbF td.ngan{padding:0!important}
+body.mtb table.mtbF td.ten,body.mtb table.mtbF th.l{text-align:left!important;padding-left:10px!important;padding-right:10px!important}
+body.mtb table.mtbF td.ten b{display:block;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important}
+body.mtb table.mtbF td.ten .tw{min-width:0}
+body.mtb table.mtbF td.ten span{display:block!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+body.mtb table.mtbF td.ten span::before{display:inline-block!important;margin-right:5px;vertical-align:middle}
+body.mtb table.mtbF td.ca{padding-right:24px!important}
+body.mtb table.mtbF th.s4{padding-right:24px!important}
+.ctW .s th.s1,.ctW .s td.s1{left:var(--l1,26px)}
+.ctW .s th.s2,.ctW .s td.s2{left:var(--l2,158px)}
 </style>
 </head>
 <body>
@@ -7617,6 +7637,60 @@ body.mtb .mtbQ #soSeg button.on{background:var(--fg);color:var(--card);font-weig
   ctVe = function (box, d) {
     var r = ctVe48.apply(this, arguments);
     try { if (CT.tab === 'bc') { b42Doc(S.cty); b48Ve(box); b48Tai(S.cty); } } catch (e) { window.__b448E = String(e && e.stack || e); }
+    return r;
+  };
+
+  /* b422 (19/12/2026, anh Mạnh): LUẬT BẢNG BẢN MÁY TÍNH. Bảng nào ở bản máy tính cũng gọi mtbBang(bảng, tuỳ chọn):
+     1. mỗi ô và mỗi tiêu đề chỉ 1 dòng (CSS .mtbF), quá mức tối đa thì cắt "…";
+     2. độ rộng mỗi cột = nội dung dài nhất (cả tiêu đề) cộng lề, đo thật bằng bố cục tự động của trình duyệt (class .mtbM) rồi ghi lại vào <col>;
+     3. căn giữa mọi cột, họ tên căn trái; 4. cột dính trái tính theo độ rộng đo thật (biến --l1…--l4); 5. tiêu đề đủ cao, không cắt chữ.
+     Chỉ đổi cách hiển thị, không đụng dữ liệu. Thử: python3 tools/bang_may_tinh/thu.py */
+  function mtbBang(T, o) {
+    o = o || {};
+    if (!T || !document.body.classList.contains('mtb') || !T.getClientRects().length) return false;
+    var cg = T.querySelector('colgroup'), h1 = T.querySelector('thead tr.h') || (T.tHead && T.tHead.rows[0]); if (!cg || !h1) return false;
+    var ths = [].slice.call(h1.children); if (cg.children.length !== ths.length) return false;
+    var codinh = o.codinh || function () { return false; }, tran = o.tran || function () { return 320; };
+    var hien = ths.map(function (th) { return th.getClientRects().length > 0; });
+    T.classList.add('mtbF'); T.classList.add('mtbM');
+    var w = ths.map(function (th, i) { return hien[i] && !codinh(th) ? Math.ceil(th.getBoundingClientRect().width) + 1 : 0; });
+    T.classList.remove('mtbM');
+    var tong = 0, acc = 0;
+    ths.forEach(function (th, i) {
+      if (!hien[i]) return;
+      var c = cg.children[i], x;
+      if (codinh(th)) x = Math.max(o.toiThieuCodinh || 0, parseFloat(c.style.width) || 0);
+      else x = Math.max(24, Math.min(w[i], tran(th)));
+      c.style.width = x + 'px'; tong += x;
+      var m = /(?:^|\s)s(\d)(?:\s|$)/.exec(th.className); if (m && o.dinh) T.style.setProperty('--l' + m[1], acc + 'px');
+      acc += x;
+    });
+    T.style.width = tong + 'px'; T.style.minWidth = '0';
+    T.style.setProperty('--hh', Math.round(h1.getBoundingClientRect().height) + 'px');
+    return true;
+  }
+  function mtbBangCong(box) {
+    var T = box && box.querySelector ? box.querySelector('table.ctS') : null; if (!T) return;
+    var wv = box.querySelector('.bc'), thN = T.querySelector('th.nay'), thay = !!(thN && wv && thN.offsetLeft + thN.offsetWidth <= wv.scrollLeft + wv.clientWidth + 2);
+    if (!mtbBang(T, { dinh: true, toiThieuCodinh: 30, codinh: function (th) { return th.classList.contains('so') || th.classList.contains('ngan'); }, tran: function (th) { return th.classList.contains('s1') ? 240 : 320; } })) return;
+    if (wv && thay && thN.offsetLeft + thN.offsetWidth > wv.scrollLeft + wv.clientWidth + 2) wv.scrollLeft = Math.max(0, thN.offsetLeft + thN.offsetWidth + 24 - wv.clientWidth);   // cột "Nay" đang thấy thì vẫn thấy sau khi đổi độ rộng
+    if (wv && wv.onscroll) wv.onscroll();
+  }
+  var b41An422 = b41An;
+  b41An = function (box) {
+    var r = b41An422.apply(this, arguments);
+    try { mtbBangCong(box); } catch (e) { window.__b422E = String(e && e.stack || e); }
+    return r;
+  };
+  var ctVe421 = ctVe;
+  ctVe = function (box, d) {
+    var r = ctVe421.apply(this, arguments);
+    try {
+      if (CT.tab === 'bc') {
+        mtbBangCong(box);
+        if (document.fonts && document.fonts.status !== 'loaded' && !box.__b422F) { box.__b422F = 1; document.fonts.ready.then(function () { box.__b422F = 0; try { mtbBangCong(box); } catch (e1) { } }); }   // phông chữ tải xong mới đo lại cho đúng
+      }
+    } catch (e) { window.__b422E = String(e && e.stack || e); }
     return r;
   };
   /* b450: cột Excel còn thiếu – chèn vào bảng công (tiêu đề + cột + ô gộp dòng). Gọi từ b41An, chạy 1 lần mỗi bảng. */
@@ -14860,6 +14934,7 @@ body.mtb .mtbQ #soSeg button.on{background:var(--fg);color:var(--card);font-weig
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 422, ds: [{ i: '📐', t: 'Bản máy tính: bảng công gọn, thẳng hàng', m: 'Mỗi ô chỉ một dòng, không nhảy chữ xuống dòng. Cột rộng vừa đúng chữ (kể cả tiêu đề), căn giữa (họ tên căn trái), cột cố định bên trái khớp đúng. Áp cho bảng công 4 công ty.' }] },
     { so: 421, ds: [{ i: '📸', t: 'Bản máy tính: nhập giờ bảng công MINGJIE', m: 'Bấm thẻ Bảng công ở trang MINGJIE sẽ mở đúng màn Nhập giờ bảng công (chọn ảnh hoặc file Excel, Claude hỗ trợ đọc), không còn nhảy sang màn Vân tay.' }] },
     { so: 420, ds: [{ i: '📋', t: 'Thu chi bản máy tính như bảng Google Sheet', m: 'Mỗi khoản một dòng đủ cột như trên Sheet: Ngày, Khoản, Số tiền, Công ty / người nhận, Tính cho tháng, Người chi, Nội dung, có đường kẻ ô. Dòng nhập liền là dòng đầu của bảng, thẳng cột với các dòng bên dưới. Bốn số Số dư quỹ, Đã thu, Đã chi, Lương công nhân gom thành một dải ở đầu trang. Số tiền thu màu xanh, chi màu đỏ; cách tính không đổi.', v: 'chu,ketoan' }] },
     { so: 418, ds: [{ i: '🖥️', t: 'Thu chi bản máy tính dễ nhìn hơn', m: 'Danh sách chỉ còn một cột Số tiền (thu màu xanh có dấu +, chi có dấu −), tổng mỗi ngày nằm thẳng cột số tiền, Công ty và Người chi gộp một cột. Khung Ghi khoản gọn một hàng, Tab chỉ dừng ở ô cần gõ. Màn rộng có thêm cột Theo khoản bên phải. Số dư quỹ, Đã thu, Đã chi không đổi cách tính.', v: 'chu,ketoan' }, { i: '🖱️', t: 'Bảng công bớt thông báo', m: 'Bấm một lần vào ô tự tính (như cột Phạt / ĐC) chỉ chọn ô, không còn hiện thông báo. Bấm đúp mới có thông báo giải thích.', v: 'chu,ketoan' }] },
