@@ -14735,6 +14735,7 @@ body.mtb:has(.sheet.tkPg) .tqTb{display:none!important}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 410, ds: [{ i: '🔄', t: 'Tính lại bảng công bằng file vân tay đang có', m: 'Khi cách tính vân tay được sửa, máy tự tính lại bảng công một lần bằng file đang có, không cần chờ file mới. Muốn tự làm: Đối tác → HOJEONG → Vân tay → Tính lại bằng file đang có. Số giờ sale đã gõ giữ nguyên.', v: 'chu,sale,ketoan' }] },
     { so: 408, ds: [{ i: '❓', t: 'Xác nhận công nhân quên chấm ngay trên bảng công', m: 'Ngày công nhân quên chấm giờ vào hoặc ra hiện dấu ? màu cam ở dòng ca chính. Bấm chuột phải vào ô đó, chọn Xác nhận có đi làm: máy ghi 8 giờ, tự ghi lý do và người xác nhận. Không muốn tính thì xóa giờ ở ô đó.', v: 'chu,sale,ketoan' }] },
     { so: 407, ds: [{ i: '🟧', t: 'Bảng công máy tính luôn hiện ô thiếu giờ', m: 'Ô công nhân quên chấm giờ vào hoặc ra giờ luôn hiện màu cam trên bảng công bản máy tính, kể cả khi người đó làm ca khác. Nhập số giờ vào ô thì lý do đã điền sẵn, chỉ cần bấm Ghi.', v: 'chu,sale,ketoan' }] },
     { so: 406, ds: [{ i: '🖥️', t: 'Bản dùng trên máy tính', m: 'Mở app trên máy tính (màn rộng từ 900 px) có thanh bên trái, bảng công dạng lưới, bấm chuột phải ghi chú như Excel, trang công ty chia cột. Điện thoại giữ nguyên như cũ.' }] },
@@ -18559,7 +18560,7 @@ body.mtb:has(.sheet.tkPg) .tqTb{display:none!important}
     var tb = document.createElement('div'); tb.className = 'vtTb';
     tb.innerHTML = '<span class="vtCh"><i>' + esc(S.cty.slice(0, 2)) + '</i>' + esc(S.cty) + '</span>' +
       '<span class="vtTbT ell">' + esc(f ? 'File mới nhất ' + (hom ? 'hôm nay ' : '') + gioPhut(f.luc) + (best ? '' : ' · chỉ người Tâm An') : 'Chưa có file') + '</span><span class="tqSp"></span>' +
-      (sua ? '<button class="vtNb" id="vtChon">Chọn file mới</button><input type="file" id="vtFileIn" class="hidden" accept=".xls,.xlsx,.xlsm,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">' : '');
+      (sua ? '<button class="vtNb" id="vtLai" title="Tính lại bảng công bằng file vân tay đang có, không cần chọn file. Số giờ sale đã gõ giữ nguyên.">Tính lại bằng file đang có</button><button class="vtNb" id="vtChon">Chọn file mới</button><input type="file" id="vtFileIn" class="hidden" accept=".xls,.xlsx,.xlsm,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">' : '');
     q.classList.remove('hidden'); q.placeholder = 'Tìm tên hoặc mã NV';
     tb.insertBefore(q, tb.querySelector('.tqSp').nextSibling);
     top.appendChild(tb); vtDViTri();
@@ -18576,7 +18577,7 @@ body.mtb:has(.sheet.tkPg) .tqTb{display:none!important}
     h += '<div class="vtDL"><div class="vtDK"><div class="vtDKh">File vân tay<small>gửi qua Zalo</small></div>' +
       '<div class="vtDF"><span class="' + (c.theo ? 'vtOk' : 'vtDoc') + '" aria-hidden="true">' + (c.theo ? '✓' : '▤') + '</span><span class="vtTx"><b class="ell">' + esc(f ? (f.so > 1 ? f.so + ' file · mới nhất ' + f.ten : f.ten) : 'Chưa có file') + '</b>' +
       '<small>' + esc(!f ? '' : c.theo ? 'Bảng công đang theo file này · cập nhật ' + gioPhut(c.cnL) + (c.tuZl ? ' · máy tự lấy từ Zalo' : '') : 'Bảng công chưa theo file này' + (c.cnL ? ' · lần cập nhật cuối ' + gioPhut(c.cnL) : '')) + '</small></span></div>';
-    if (up && up.dang) h += '<div class="vtBan dang" id="vtBan">Đang đưa file vào bảng công… <span id="vtGiay">' + Math.round((Date.now() - up.dang) / 1000) + '</span> giây</div>';
+    if (up && up.dang) h += '<div class="vtBan dang" id="vtBan">' + (up.lai ? 'Đang tính lại bảng công' : 'Đang đưa file vào bảng công') + '… <span id="vtGiay">' + Math.round((Date.now() - up.dang) / 1000) + '</span> giây</div>';
     else if (up && up.ok) h += '<div class="vtBan ok">' + esc(up.ok) + '</div>';
     else if (up && up.loi) h += '<div class="vtBan loi">' + esc(up.loi) + '</div>';
     else if (tT.zl) h += '<div class="vtBan loi">' + esc(vtZlCB(tT.zl)) + '</div>';
@@ -18711,7 +18712,7 @@ body.mtb:has(.sheet.tkPg) .tqTb{display:none!important}
       '<small class="zlc">' + esc(!f ? '' : theo ? 'Bảng công đang theo file này · cập nhật ' + gioPhut(cnL) + (tuZl ? ' · máy tự lấy từ Zalo' : '') : 'Bảng công chưa theo file này' + (cnL ? ' · lần cập nhật cuối ' + gioPhut(cnL) : '')) + '</small></span>' +
       (sua ? '<button class="link" id="vtChon">Chọn file mới</button><input type="file" id="vtFileIn" class="hidden" accept=".xls,.xlsx,.xlsm,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">' : '') + '</div>';
     var up = S.vtUp;
-    if (up && up.dang) h += '<div class="vtBan dang" id="vtBan">Đang đưa file vào bảng công… <span id="vtGiay">' + Math.round((Date.now() - up.dang) / 1000) + '</span> giây</div>';
+    if (up && up.dang) h += '<div class="vtBan dang" id="vtBan">' + (up.lai ? 'Đang tính lại bảng công' : 'Đang đưa file vào bảng công') + '… <span id="vtGiay">' + Math.round((Date.now() - up.dang) / 1000) + '</span> giây</div>';
     else if (up && up.ok) h += '<div class="vtBan ok">' + esc(up.ok) + '</div>';
     else if (up && up.loi) h += '<div class="vtBan loi">' + esc(up.loi) + '</div>';
     else if (tT.zl) h += '<div class="vtBan loi">' + esc(vtZlCB(tT.zl)) + '</div>';
@@ -18764,26 +18765,30 @@ body.mtb:has(.sheet.tkPg) .tqTb{display:none!important}
   function vtGanChon() {
     var b = document.getElementById('vtChon'), fi = document.getElementById('vtFileIn'); if (!b || !fi) return;
     b.onclick = function () { if (S.vtUp && S.vtUp.dang) return; fi.value = ''; fi.click(); };
+    var lai = document.getElementById('vtLai');
+    if (lai) lai.onclick = function () { if (S.vtUp && S.vtUp.dang) return; vtGui(S.cty, '', '', 'Đã tính lại bảng công bằng file vân tay đang có lúc '); };
     fi.onchange = function () {
       var f = fi.files[0]; if (!f) return;
       if (!/\.xls[xm]?$/i.test(f.name)) { S.vtUp = { loi: 'File không phải Excel (.xls, .xlsx).' }; veVTThan(); return; }
-      var cty = S.cty, t0 = Date.now(); S.vtUp = { dang: t0 }; veVTThan();
-      var dem = setInterval(function () { var g = document.getElementById('vtGiay'); if (g) g.textContent = Math.round((Date.now() - t0) / 1000); else clearInterval(dem); }, 1000);
+      var cty = S.cty;
       var r = new FileReader();
-      r.onerror = function () { clearInterval(dem); S.vtUp = { loi: 'Không đọc được file trên máy.' }; if (S.vtMo) veVTThan(); };
-      r.onload = function () {
-        var x = String(r.result);
-        apiT({ v: 'capNhat', cty: cty, ten: f.name, b64: x.slice(x.indexOf(',') + 1), lang: 1 }).then(function (o) {
-          clearInterval(dem);
-          if (o.loi) { S.vtUp = { loi: o.loi.replace(/^Lỗi khi cập nhật: /, '') }; if (S.vtMo && S.cty === cty) veVTThan(); return; }
-          if (o.moiNhat) { S.vtUp = { ok: o.moiNhat }; if (S.vtMo && S.cty === cty) veVTThan(); return; }   // 24/10: file giống hệt bản đã cập nhật
-          S.vtUp = { ok: 'Đã đưa file vào bảng công lúc ' + gioPhut(Date.now()) + ' (' + o.giay + ' giây).' };
-          PC = {}; delete VTD[cty]; taiDs(true); taiVT(); taiVTTep(cty);
-          if (S.vtMo && S.cty === cty) veVTThan();
-        }, function (e) { clearInterval(dem); S.vtUp = { loi: e.message }; if (S.vtMo && S.cty === cty) veVTThan(); });
-      };
+      r.onerror = function () { S.vtUp = { loi: 'Không đọc được file trên máy.' }; if (S.vtMo) veVTThan(); };
+      r.onload = function () { var x = String(r.result); vtGui(cty, f.name, x.slice(x.indexOf(',') + 1), 'Đã đưa file vào bảng công lúc '); };
       r.readAsDataURL(f);
     };
+  }
+  // b410: gửi lệnh cập nhật vân tay (file chọn từ máy hoặc b64 rỗng = tính lại bằng file đang có trong thư mục VanTay)
+  function vtGui(cty, ten, b64, dauOk) {
+    var t0 = Date.now(); S.vtUp = { dang: t0, lai: !b64 }; veVTThan();
+    var dem = setInterval(function () { var g = document.getElementById('vtGiay'); if (g) g.textContent = Math.round((Date.now() - t0) / 1000); else clearInterval(dem); }, 1000);
+    apiT({ v: 'capNhat', cty: cty, ten: ten, b64: b64, lang: 1 }).then(function (o) {
+      clearInterval(dem);
+      if (o.loi) { S.vtUp = { loi: o.loi.replace(/^Lỗi khi cập nhật: /, '') }; if (S.vtMo && S.cty === cty) veVTThan(); return; }
+      if (o.moiNhat) { S.vtUp = { ok: o.moiNhat }; if (S.vtMo && S.cty === cty) veVTThan(); return; }   // 24/10: file giống hệt bản đã cập nhật
+      S.vtUp = { ok: dauOk + gioPhut(Date.now()) + ' (' + o.giay + ' giây).' };
+      PC = {}; delete VTD[cty]; taiDs(true); taiVT(); taiVTTep(cty);
+      if (S.vtMo && S.cty === cty) veVTThan();
+    }, function (e) { clearInterval(dem); S.vtUp = { loi: e.message }; if (S.vtMo && S.cty === cty) veVTThan(); });
   }
   function vtMoNguoi(ma, p, ten) {
     var d = VTD[S.cty]; if (!d || !d.tab) return;
