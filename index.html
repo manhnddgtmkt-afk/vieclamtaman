@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 412, luc: "19/12 15:35" };</script>
+<script>window.PB = { so: 413, luc: "19/12 15:41" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -3076,6 +3076,7 @@ body.mtb #ccThan.dkP>.dkxNgs,body.mtb #ccThan.dkP>.dkxCa,body.mtb #ccThan.dkP>.c
 .dkLc,.dkR{min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:12px}
 .dkR{display:block}
 .dkLc>.dkCd,.dkR>.dkxThe{zoom:var(--dkZ)}
+.dkR>.dsdk{zoom:var(--dkZ);max-width:560px;margin:0 0 12px}
 .dkCd{background:var(--card);border-radius:10px;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.05);flex:none;overflow:hidden}
 .dkCh2{display:flex;align-items:baseline;gap:8px;padding:11px 14px;border-bottom:1px solid rgba(0,0,0,.07)}
 .dkCh2 b{font-size:14px;font-weight:600}.dkCh2 small{font-size:12.5px;color:var(--muted)}
@@ -5737,7 +5738,7 @@ body.mtb:has(.sheet.tkPg) .tqTb{display:none!important}
   // ---- b410 (anh Mạnh 18/12 21:03 "làm đi"): ĐĂNG KÝ ĐI LÀM bản máy tính (bảng mẫu 25) ----
   //      Chỉ sắp lại màn đã vẽ: danh sách ca ở cột trái, Giấy tờ (In CCCD / thẻ / Bảo mật) ở cột trái, thẻ ca + người ở cột phải, nút Xuất / Thêm người lên thanh trên.
   //      Mọi nút gốc (đọc CCCD, người đón, ⋯, thời vụ / chính thức, sửa tên…) giữ nguyên trong cùng thẻ; các nút trên thanh chỉ bấm hộ nút gốc.
-  var QD = { q: '', sl: 0, sr: 0 };
+  var QD = { q: '', sl: 0, sr: 0, kq: null };
   var qdDkVe0 = dkVe;
   dkVe = function (t) {
     qdDkVe0.apply(this, arguments);
@@ -5787,6 +5788,9 @@ body.mtb:has(.sheet.tkPg) .tqTb{display:none!important}
     var rh = document.createElement('div'); rh.className = 'dkRh'; rh.innerHTML = '<b>' + esc(ttl) + '</b><small>' + cur.n + (cur.tt.can ? ' / ' + cur.tt.can : '') + ' người đã đăng ký' + (cur.nCT ? ' · ' + cur.nCT + ' chính thức' : '') + '</small>';
     the.insertBefore(rh, the.firstChild);
     var kh = document.createElement('div'); kh.className = 'dkKh meta cau'; kh.id = 'dkKhong'; kh.hidden = true; kh.textContent = 'Không có người nào khớp.'; the.appendChild(kh);
+    // b413: khung "Đã tạo danh sách" (In / Gửi Zalo / Xem file / Sửa) là con trực tiếp của #ccThan nên bị khung .dkW chiếm hết chiều cao đẩy xuống dưới đáy màn hình, xuất xong không thấy gì -> đưa vào đầu cột phải
+    var kq = t.querySelector(':scope>.dsdk');
+    if (kq) { R.appendChild(kq); if (QD.kq !== L.kq) { QD.kq = L.kq; QD.sr = 0; } } else QD.kq = null;
     R.appendChild(the); Z.appendChild(Lc); Z.appendChild(R);
     t.insertBefore(W, t.firstChild); t.insertBefore(bar, t.firstChild);
     // nối nút
@@ -14749,6 +14753,7 @@ body.mtb:has(.sheet.tkPg) .tqTb{display:none!important}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 413, ds: [{ i: '📋', t: 'Xuất danh sách hiện kết quả trên máy tính', m: 'Bản máy tính: bấm Xuất danh sách xong, khung Đã tạo danh sách (In danh sách, Gửi qua Zalo, Xem file, Sửa danh sách) hiện ngay đầu cột phải, trước đây bị đẩy xuống dưới đáy màn hình nên không thấy gì.', v: 'chu,sale,ketoan' }] },
     { so: 412, ds: [{ i: '🔄', t: 'Tính lại bảng công bằng file vân tay đang có', m: 'Khi cách tính vân tay được sửa, máy tự tính lại bảng công một lần bằng file đang có, không cần chờ file mới. Muốn tự làm: Đối tác → HOJEONG → Vân tay → Tính lại. Số giờ sale đã gõ giữ nguyên.', v: 'chu,sale,ketoan' }] },
     { so: 408, ds: [{ i: '❓', t: 'Xác nhận công nhân quên chấm ngay trên bảng công', m: 'Ngày công nhân quên chấm giờ vào hoặc ra hiện dấu ? màu cam ở dòng ca chính. Bấm chuột phải vào ô đó, chọn Xác nhận có đi làm: máy ghi 8 giờ, tự ghi lý do và người xác nhận. Không muốn tính thì xóa giờ ở ô đó.', v: 'chu,sale,ketoan' }] },
     { so: 407, ds: [{ i: '🟧', t: 'Bảng công máy tính luôn hiện ô thiếu giờ', m: 'Ô công nhân quên chấm giờ vào hoặc ra giờ luôn hiện màu cam trên bảng công bản máy tính, kể cả khi người đó làm ca khác. Nhập số giờ vào ô thì lý do đã điền sẵn, chỉ cần bấm Ghi.', v: 'chu,sale,ketoan' }] },
