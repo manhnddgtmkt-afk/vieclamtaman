@@ -15489,6 +15489,7 @@ body.mtb .nav button{font-size:0!important;gap:0!important;padding:0 9px!importa
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 440, ds: [{ i: '👁️', t: 'Bảng công hiện đủ ô công đầu của người mới', m: 'Bản máy tính: người mới vào làm, ngày công đầu đang chờ ngày thứ 2 giờ hiện đúng ở dòng Ngày hoặc Đêm của ngày đó, trước đây dòng này bị ẩn nên ô trông như trống.', v: 'chu,sale,ketoan' }] },
     { so: 439, ds: [{ i: '↩️', t: 'Bỏ trả công lẻ HOJEONG ngay trên bảng công', m: 'Bản máy tính: ngày công lẻ HOJEONG đã trả, bấm chuột phải vào ô chọn Bỏ trả công lẻ để đưa về chưa tính tiền.', v: 'chu,sale,ketoan' }] },
     { so: 438, ds: [{ i: '🛠️', t: 'Chủ sửa cơ chế trên app', m: 'Bản máy tính, tab Cơ chế (chỉ chủ): nút Sửa bảng lương, Giá mới giữa kỳ, File tháng mới. Máy ghi cả file nhập liệu và file chủ, đọc lại so sánh, lệch thì trả số cũ.' }] },
     { so: 437, ds: [{ i: '✅', t: 'Xác nhận công lẻ ngay trên bảng công', m: 'Bản máy tính: bấm chuột phải vào ô công lẻ (ô xám) để chọn Trả công lẻ hoặc Không trả ngay tại chỗ, không phải mở trang người đó.', v: 'chu,sale,ketoan' }] },
@@ -23211,6 +23212,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   var CT_TAB = [['bc', 'Bảng công'], ['ung', 'Ứng / trả'], ['bk', 'Bảng kê'], ['kt', 'Kỳ trước'], ['cc', 'Cơ chế'], ['cn', 'Chuyển nhà'], ['ds', 'Danh sách'], ['in', 'In thẻ'], ['tc', 'Tăng ca 30 phút trưa']];
   function ctOK() { return mtbLa() && !laCQ(S.cty); }
   function ctCo(v) { return v !== '' && v !== null && v !== undefined && v !== 0; }
+  // b440: nhóm dòng (0 = Ngày, 1 = Đêm) có công thì hiện. Ô công đầu của người mới (chờ ngày thứ 2) có giá trị 0 nhưng ghi chú ở máy chủ là 'le' (hiện 8.0 nhờ định dạng số) cũng tính là có công, nếu không nhóm Ngày bị ẩn (ca Phát 44086 ngày 18/12).
+  function ctCoNhom(P, cot, g) { var a = 2 * g, b = a + 1, gc = P.gc || {}; return cot.some(function (jj) { return ctCo(P.o[a][jj]) || ctCo(P.o[b][jj]) || gc[a + '_' + jj] === 'le' || gc[b + '_' + jj] === 'le'; }); }
   function ctTienS(x) { return x ? vnd0(x) : ''; }
   function ctSo(x) { return x ? String(Math.round(x * 100) / 100) : ''; }   // b449: dấu chấm
   function ctDl(d) {   // cách đánh dấu người cần kiểm tra: giống danh sách lao động
@@ -23376,7 +23379,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var tb = ds.map(function (x) {
       var P = x.P, p = pm[P.r] || {}, prim = /đêm/i.test(p.ca || '') ? 1 : 0, key = S.cty + ':' + P.r, thieu = {}, k, g, j;
       var gh = best ? [0] : [0, 1], has = [0, 0];
-      if (!best) for (g = 0; g < 2; g++) has[g] = cot.some(function (jj) { return ctCo(P.o[2 * g][jj]) || ctCo(P.o[2 * g + 1][jj]); }) ? 1 : 0;
+      if (!best) for (g = 0; g < 2; g++) has[g] = ctCoNhom(P, cot, g) ? 1 : 0;   // b440
       var hien = best ? [1] : [has[0] || prim === 0 || CT.mo[key] ? 1 : 0, has[1] || prim === 1 || CT.mo[key] ? 1 : 0];
       var rows = []; gh.forEach(function (gg) { if (hien[gg]) (best ? [0, 1] : [2 * gg, 2 * gg + 1]).forEach(function (kk) { rows.push(kk); }); });
       if (hct) rows.push(2, 3);   // b431
