@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 426, luc: "19/12 18:00" };</script>
+<script>window.PB = { so: 427, luc: "19/12 18:14" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -2064,7 +2064,10 @@ table.mt2T{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;f
 .mt3T td{padding:3px 4px;height:22px}
 .mt3T td.o{min-width:32px;max-width:32px;padding:3px 1px;text-align:center;cursor:cell;position:relative}
 .mt3T th.d{min-width:32px;padding:4px 1px}
-.mt3T.best td.o,.mt3T.best th.d{min-width:44px;max-width:44px}
+.mt3T.best td.o,.mt3T.best th.d,.mt3T.best td.x{min-width:44px;max-width:44px}
+.mt3T td.x{padding:3px 1px;text-align:center;color:var(--muted);background:var(--soft);cursor:default}
+.mt3T td.x.nay{background:var(--tint)}
+.mt3T tr.hc td.s2,.mt3T tr.tcR td.s2{color:var(--muted);background:var(--soft)}
 .mt3T td.nay{background:var(--tint)}
 .mt3T .s0{position:sticky;left:0;z-index:1;min-width:30px;max-width:30px;text-align:center;color:var(--muted)}
 .mt3T .s1{position:sticky;left:30px;z-index:1;min-width:170px;max-width:170px;white-space:normal;line-height:1.25;vertical-align:top;padding:5px 7px}
@@ -2325,7 +2328,8 @@ body.mtb:not(.ctDr) .ctDrX{display:none}
 .ctW .s td.ca.tcr,.ctW .s td.tcs{background:#F7F7F9}
 .ctW .s td.tcs{color:var(--muted)}
 .ctW .s tr.p1 td{border-top:1px solid #C7C7CC}
-.ctW .s td.o{min-width:30px;max-width:30px;padding:0 1px;cursor:cell;position:relative;border-right:1px solid #EBEBEF}
+.ctW .s td.o,.ctW .s td.x{min-width:30px;max-width:30px;padding:0 1px;cursor:cell;position:relative;border-right:1px solid #EBEBEF}
+.ctW .s td.x{cursor:default;color:var(--muted)}
 .ctW .s td.cn{background:#EFEFF3}
 .ctW .s td.nay{background:rgba(0,122,255,.07)}
 .ctW .s td.g-vt{background:#FFF1DC}
@@ -19107,7 +19111,7 @@ body.mtb table.mtbG th.mtbL,body.mtb table.mtbG td.mtbL{text-align:left!importan
       '<div><label class="lb">Địa chỉ</label><input class="inp" id="tDc"></div>' +
       (laSale ? '' : '<div><label class="lb">Sale tuyển (nguồn tuyển) *</label><select class="inp" id="tSale"><option value="">– Chọn –</option>' + ntChon(sales).map(function (s) { return '<option value="' + esc(s) + '">' + esc(hoaDau(s)) + '</option>'; }).join('') + '</select></div>') +
       '<div><label class="lb">Ghi chú</label><input class="inp" id="tGhi"></div>' +
-      '<div class="meta ell">Lên bảng công từ lần cập nhật tới</div>' +
+      '<div class="meta ell">' + (((((S.toi.cty || []).concat(S.toi.ctt || [])).filter(function (x) { return x.ma === S.cty; })[0] || {}).loai === 'BEST' || (MT3.luoi[S.cty] || {}).best) ? 'BEST: lên bảng công ngay, sale gõ giờ được liền' : 'Lên bảng công từ lần cập nhật tới') + '</div>' +
       '<div class="msg" id="tm"></div><button class="btn" id="tok">Thêm</button><button class="btn ghost" id="thuy">Thôi</button>');
     document.getElementById('thuy').onclick = function () { sh.remove(); };
     function gv(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
@@ -22404,13 +22408,21 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
         var dt = serialDate(L.ngay[j]), w = dt.getUTCDay();
         return '<th class="d' + (w === 0 ? ' cn' : '') + (L.ngay[j] === nay ? ' nay' : '') + '"><b>' + dt.getUTCDate() + (dt.getUTCDate() === 1 || j === cot[0] ? '/' + (dt.getUTCMonth() + 1) : '') + '</b><i>' + thu[w] + '</i></th>';
       }).join('') + '<th class="tg">' + (L.best ? 'Số ngày' : 'Tổng') + '</th></tr>';
+      var hct = !!(L.best && L.hct), nH = hct ? 2 : 0, nhH = ['HC', 'TC'];   // b431: BEST hiện thêm 2 dòng HC, TC (công thức của file, chỉ xem)
       var tb = ds.map(function (x) {
         var P = x.P, hang = '';
-        for (var k = 0; k < L.n; k++) {
+        for (var k = 0; k < L.n + nH; k++) {
+          if (k >= L.n) {
+            var ar = k === L.n ? (P.hc || []) : (P.tc || []), th0 = P.th || [];
+            hang += '<tr data-i="' + x.i + '" class="' + (k === L.n ? 'hc' : 'tcR pN') + '"><td class="s2">' + nhH[k - L.n] + '</td>' +
+              cot.map(function (j) { return '<td class="x' + (L.ngay[j] === nay ? ' nay' : '') + '" data-k="' + k + '" data-j="' + j + '">' + esc(ar[j] || '') + '</td>'; }).join('') +
+              '<td class="tg" data-tk="' + k + '">' + (k === L.n ? (th0[0] ? String(th0[0]).replace('.', ',') : '') : ((th0[1] ? String(th0[1]).replace('.', ',') : '') + (th0[2] ? (th0[1] ? ' · ' : '') + 'CN ' + String(th0[2]).replace('.', ',') : ''))) + '</td></tr>';
+            continue;
+          }
           var tong = 0, coT = 0;
           cot.forEach(function (j) { var v = P.o[k][j]; if (L.best) { if (k === 0 && v !== '' && String(P.o[1][j] || '') !== '') tong++; } else if (typeof v === 'number') tong += v; if (v !== '' && v !== 0) coT = 1; });
-          hang += '<tr data-i="' + x.i + '" class="' + (k === 0 ? 'p0' : '') + (k === L.n - 1 ? ' pN' : '') + '">' +
-            (k === 0 ? '<td class="s0" rowspan="' + L.n + '">' + (x.i + 1) + '</td><td class="s1" rowspan="' + L.n + '"><b>' + esc(hoaDau(P.ten)) + '</b>' + (P.ma ? '<span>' + esc(P.ma) + '</span>' : '') + '</td>' : '') +
+          hang += '<tr data-i="' + x.i + '" class="' + (k === 0 ? 'p0' : '') + (k === L.n - 1 && !nH ? ' pN' : '') + '">' +
+            (k === 0 ? '<td class="s0" rowspan="' + (L.n + nH) + '">' + (x.i + 1) + '</td><td class="s1" rowspan="' + (L.n + nH) + '"><b>' + esc(hoaDau(P.ten)) + '</b>' + (P.ma ? '<span>' + esc(P.ma) + '</span>' : '') + '</td>' : '') +
             '<td class="s2">' + esc(nh[k]) + '</td>' +
             cot.map(function (j) { return '<td class="' + mt3Lop(L, P, k, j) + (L.ngay[j] === nay ? ' nay' : '') + '" data-k="' + k + '" data-j="' + j + '"' + (P.loi && P.loi[k + '_' + j] ? ' title="' + esc(P.loi[k + '_' + j]) + '"' : '') + '>' + esc(mt3Hien(L, P, k, j)) + '</td>'; }).join('') +
             '<td class="tg">' + (L.best ? (k === 0 && tong ? tong : '') : (coT ? String(Math.round(tong * 100) / 100).replace('.', ',') : '')) + '</td></tr>';
@@ -22517,7 +22529,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
           daTra = 1;
           if (o && o.loi && /Ghi lý do cụ thể/.test(o.loi) && !lyDo && !document.querySelector('.mt2B .mt3Ly:not(.hidden)')) { mt3HoiLy(cty, nhan).then(function (ly) { if (ly) { xongP(gui(ly)); return; } if (MT3.giu[cty]) delete MT3.giu[cty][gk]; xong(0); mt3Hong(cty, 'Chưa lưu ngày ' + nhan + ' vì chưa có lý do. Đã trả lại số cũ.'); xongP(); }); return; }
           if (o && o.loi) { xong(0); loi('Chưa lưu được ngày ' + nhan + ': ' + o.loi, MT3_DINH.test(o.loi) && !/vừa bị sửa/.test(o.loi)); xongP(); return; }
-          xong(1); xongP();
+          xong(1); try { mt3Hct(cty, P.r, j, o); } catch (eH) { }
+          xongP();
         }, function (e) { clearTimeout(henMay); if (daTra) return; daTra = 1; xong(0); loi('Chưa lưu được ngày ' + nhan + ': ' + e.message, 0); xongP(); });
       });
     }
@@ -22580,6 +22593,18 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
         clearTimeout(MT3.hen); MT3.hen = setTimeout(function () { if (!MT3.cho) mt3Tai(cty, 1); }, 8000);
       }, function (er) { hong('Chưa lưu được: ' + ((er && er.message) || 'mất kết nối') + '.', 0); });
     }, den);
+  }
+  function mt3Hct(cty, r, j, o) {   // b431: máy chủ trả HC, TC, tổng của ngày vừa lưu (BEST): cập nhật số và ô trên màn hình, không vẽ lại bảng
+    if (!o || o.hc === undefined) return;
+    var L = MT3.luoi[cty], P = mt3PNay(cty, r); if (!L || !P) return;
+    P.hc = P.hc || []; P.tc = P.tc || []; P.hc[j] = o.hc || ''; P.tc[j] = o.tc || ''; if (o.th) P.th = o.th;
+    var i = L.ds.indexOf(P), T = document.querySelector('.ctS') || document.querySelector('.mt3T'); if (!T || S.cty !== cty) return;
+    function dat(k, t) { var td = T.querySelector('tr[data-i="' + i + '"] td.x[data-k="' + (L.n + k) + '"][data-j="' + j + '"]'); if (td) td.textContent = t || ''; }
+    dat(0, P.hc[j]); dat(1, P.tc[j]);
+    var th = P.th || [], a = T.querySelector('tr[data-i="' + i + '"].hc td.tg'), b = T.querySelector('tr[data-i="' + i + '"].tcR td.tg');
+    var c = T.querySelector('tr[data-i="' + i + '"] td[data-th]'); if (c) { c.textContent = th[1] ? String(th[1]).replace('.', ',') : ''; c.title = 'HC ' + (th[0] || 0) + ' · TC ' + (th[1] || 0) + ' · CN ' + (th[2] || 0); }
+    if (a) a.textContent = th[0] ? String(th[0]).replace('.', ',') : '';
+    if (b) b.textContent = (th[1] ? String(th[1]).replace('.', ',') : '') + (th[2] ? (th[1] ? ' · ' : '') + 'CN ' + String(th[2]).replace('.', ',') : '');
   }
   function mt3Hong(cty, tb) { toastLoi(tb); MT3.cho = 0; MT3.the = (MT3.the || 0) + 1; delete MT3.luoi[cty]; MT3.hang = Promise.resolve(); if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); }
   function mt3HoiLy(cty, nhan, focus) {
@@ -22747,7 +22772,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   }
   function ctBang(L, d, X, the, pm, loc, k0, nay, thu) {
     var cot = []; L.ngay.forEach(function (s, j) { if (s) cot.push(j); });
-    var best = !!L.best, nhs = best ? ['Vào', 'Ra'] : ['Ngày', 'TC ngày', 'Đêm', 'TC đêm'];
+    var best = !!L.best, hct = best && !!L.hct, nhs = best ? ['Vào', 'Ra'].concat(hct ? ['HC', 'TC'] : []) : ['Ngày', 'TC ngày', 'Đêm', 'TC đêm'];   // b431: BEST có thêm 2 dòng HC, TC chỉ xem
     var ds = L.ds.map(function (P, i) { return { P: P, i: i }; }).filter(function (x) {
       if (k0 && kd(x.P.ten).indexOf(k0) < 0 && String(x.P.ma).toLowerCase().indexOf(k0) < 0) return false;
       return x.P.ctt ? CT.loc !== 'chua' : loc(pm[x.P.r]);   // PB330: dòng chưa có họ tên luôn thuộc 'Cần kiểm tra'
@@ -22770,6 +22795,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       if (!best) for (g = 0; g < 2; g++) has[g] = cot.some(function (jj) { return ctCo(P.o[2 * g][jj]) || ctCo(P.o[2 * g + 1][jj]); }) ? 1 : 0;
       var hien = best ? [1] : [has[0] || prim === 0 || CT.mo[key] ? 1 : 0, has[1] || prim === 1 || CT.mo[key] ? 1 : 0];
       var rows = []; gh.forEach(function (gg) { if (hien[gg]) (best ? [0, 1] : [2 * gg, 2 * gg + 1]).forEach(function (kk) { rows.push(kk); }); });
+      if (hct) rows.push(2, 3);   // b431
       var cb = String(p.cb || ''), m, re = /thiếu công\s*(\d{1,2})\/(\d{1,2})/gi;
       while ((m = re.exec(cb))) { var kt = ('0' + m[1]).slice(-2) + '/' + ('0' + m[2]).slice(-2); cot.forEach(function (jj) { if (ddmm(serialDate(L.ngay[jj])) === kt && !ctCo(P.o[prim * 2][jj])) thieu[(prim * 2) + '_' + jj] = 1; }); }
       var tc = 0, tcT = 0; cot.forEach(function (jj) { for (k = 0; k < L.n; k++) { var v = P.o[k][jj]; if (typeof v === 'number') { if (best) { } else if (k % 2 === 0) tc += v; else tcT += v; } } });
@@ -22780,14 +22806,17 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var cc = String(p.cccd || P.cc || '').replace(/\s/g, ''), ccOk = /^\d{12}$/.test(cc), ccTrung = ccOk && ccDem[cc] > 1;   // b439
       var ngCh = !best && laChu() && !!nm && chNgVen(d, nm);
       return rows.map(function (kk, ri) {
-        var cell = cot.map(function (jj) {
+        var cell = hct && kk > 1 ? cot.map(function (jj) {   // b431: dòng HC, TC của BEST: số công thức trên file, không sửa được
+          var w2 = serialDate(L.ngay[jj]).getUTCDay(), ex2 = ['tcs', w2 === 0 ? 'cn' : '', L.ngay[jj] === nay ? 'nay' : ''].filter(Boolean).join(' ');
+          return '<td class="x ' + ex2 + '" data-k="' + kk + '" data-j="' + jj + '">' + esc(((kk === 2 ? P.hc : P.tc) || [])[jj] || '') + '</td>';
+        }).join('') : cot.map(function (jj) {
           var vqx = vq[jj] !== undefined && kk === prim * 2, w = serialDate(L.ngay[jj]).getUTCDay(), cl = mt3Lop(L, P, kk, jj) + (vqx ? ' g-vt vtq' : ''), ex = [best || kk % 2 === 0 ? 'd' : 'tcs', w === 0 ? 'cn' : '', L.ngay[jj] === nay ? 'nay' : '', thieu[kk + '_' + jj] ? 'thieu' : ''].filter(Boolean).join(' ');
           return '<td class="' + cl + ' ' + ex + '" data-x="' + ex + '" data-k="' + kk + '" data-j="' + jj + '"' + (vqx ? ' title="' + esc((P.gn && P.gn[vq[jj] + '_' + jj] || '') + '\nBấm chuột phải để xác nhận có đi làm.') + '"' : (P.gn && P.gn[kk + '_' + jj] ? ' title="' + esc(P.gn[kk + '_' + jj]) + '"' : '')) + '>' + esc(vqx ? '?' : mt3Hien(L, P, kk, jj)) + '</td>';
         }).join('');
         var dau = ri === 0 ? '<td rowspan="' + rows.length + '" class="gop s0">' + (P.ctt && P.r > 0 && L.n ? Math.round((P.r - 5) / L.n) + 1 : x.i + 1) + '</td><td rowspan="' + rows.length + '" class="ten s1' + (P.ctt ? ' cttT' : (!best && !nm ? ' thieuNg' : '')) + '" data-ho="1"' + (P.ctt ? ' title="Chưa có họ tên. Mã này chưa có trong DANH_SACH, cần bổ sung họ tên."' : (!best && !nm ? ' title="Chưa có nguồn tuyển"' : '')) + '><div class="tw"><div style="min-width:0"><b>' + (P.ctt ? '(chưa có họ tên)' : esc(hoaDau(P.ten))) + '</b>' + (P.ctt ? '<i>Chưa có trong DANH_SACH</i>' : '') + (ghi ? '<span>' + esc(soVN(ghi)) + '</span>' : '') + '</div></div></td><td rowspan="' + rows.length + '" class="gop s2">' + esc(P.ma || '') + '</td><td rowspan="' + rows.length + '" class="gop s3">' + esc(mt2Ng(p.nvao || '')) + '</td>' : '';
-        var cuoi = ri === 0 ? '<td class="ngan" rowspan="' + rows.length + '"></td><td class="gop tong" rowspan="' + rows.length + '">' + (best ? (tc || '') : (tc ? ctSo(tc) : '')) + '</td><td class="gop tong" rowspan="' + rows.length + '">' + (best ? '' : ctSo(tcT)) + '</td><td class="gop ngu' + (ngCh ? ' ngc' : '') + '" rowspan="' + rows.length + '" style="text-align:left"' + (ngCh ? ' data-ng="1" title="Bấm để chuyển nguồn từ một ngày (người của ven)"' : '') + '>' + esc(hoaDau(nm)) + (ngCh ? '<i class="ngI">›</i>' : '') + '</td><td class="gop r tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Đã ứng">' + ctTienS(p.ung) + '</td><td class="gop r tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Đã trả lương">' + ctTienS(p.tra) + '</td><td class="gop cpt tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Còn phải trả">' + (p.con ? vnd0(p.con) : '') + '</td>' : '';
+        var cuoi = ri === 0 ? '<td class="ngan" rowspan="' + rows.length + '"></td><td class="gop tong" rowspan="' + rows.length + '">' + (best ? (tc || '') : (tc ? ctSo(tc) : '')) + '</td><td class="gop tong" rowspan="' + rows.length + '"' + (best && hct && P.th ? ' data-th="1" title="HC ' + esc(String(P.th[0] || 0)) + ' · TC ' + esc(String(P.th[1] || 0)) + ' · CN ' + esc(String(P.th[2] || 0)) + '"' : '') + '>' + (best ? (hct && P.th && P.th[1] ? String(P.th[1]).replace('.', ',') : '') : ctSo(tcT)) + '</td><td class="gop ngu' + (ngCh ? ' ngc' : '') + '" rowspan="' + rows.length + '" style="text-align:left"' + (ngCh ? ' data-ng="1" title="Bấm để chuyển nguồn từ một ngày (người của ven)"' : '') + '>' + esc(hoaDau(nm)) + (ngCh ? '<i class="ngI">›</i>' : '') + '</td><td class="gop r tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Đã ứng">' + ctTienS(p.ung) + '</td><td class="gop r tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Đã trả lương">' + ctTienS(p.tra) + '</td><td class="gop cpt tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Còn phải trả">' + (p.con ? vnd0(p.con) : '') + '</td>' : '';
         var ccTd = ri === 0 ? '<td rowspan="' + rows.length + '" class="gop ccC' + (!ccOk || ccTrung ? ' ccX' : '') + '" title="' + (ccOk ? (ccTrung ? 'Trùng CCCD với người khác trong bảng này' : 'Bấm để mở hồ sơ') : (cc ? 'CCCD chưa đủ 12 chữ số – bấm để bổ sung' : 'Chưa có CCCD – bấm để bổ sung')) + '">' + (cc ? esc(cc) : 'Chưa có') + '</td>' : '';   // b439
-        return '<tr data-i="' + x.i + '" class="' + (ri === 0 ? 'p1' : '') + (P.ctt ? ' ctt' : '') + '">' + dau + '<td class="ca gh s4' + (kk % 2 ? ' tcr' : '') + '">' + nhs[kk] + (kk === themN ? '<i class="them" data-a="mo" data-key="' + esc(key) + '" title="Mở thêm dòng ca ' + (prim ? 'ngày' : 'đêm') + '">+</i>' : '') + '</td>' + ccTd + cell + cuoi + '</tr>';
+        return '<tr data-i="' + x.i + '" class="' + (ri === 0 ? 'p1' : '') + (P.ctt ? ' ctt' : '') + '">' + dau + '<td class="ca gh s4' + (kk % 2 || (hct && kk > 1) ? ' tcr' : '') + '">' + nhs[kk] + (kk === themN ? '<i class="them" data-a="mo" data-key="' + esc(key) + '" title="Mở thêm dòng ca ' + (prim ? 'ngày' : 'đêm') + '">+</i>' : '') + '</td>' + ccTd + cell + cuoi + '</tr>';
       }).join('');
     }).join('');
     return '<table class="s ctS mt3Tx' + (L.sua ? ' sua' : '') + (best ? ' best' : '') + '" style="width:' + wd + 'px;min-width:100%">' + cg + '<thead>' + h1 + h2 + '</thead><tbody>' + tb + '</tbody></table>';
