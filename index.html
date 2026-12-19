@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 413, luc: "19/12 15:41" };</script>
+<script>window.PB = { so: 414, luc: "19/12 15:44" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -917,7 +917,7 @@ textarea.inp{font-family:inherit}
 .cck polygon{fill:rgba(47,107,255,.12);stroke:#2F6BFF;stroke-width:2}
 .cck i{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(47,107,255,.25);border:3px solid #2F6BFF;touch-action:none}
 #inCC{display:none}
-@media print{@page{size:A4 portrait;margin:0}html,body{background:#fff!important}body.dangIn>*:not(#inCC){display:none!important}body.dangIn #inCC{display:block!important}
+@media print{@page{size:A4 portrait;margin:0}html,body{background:#fff!important}html:has(body.dangIn),body.dangIn{position:static!important;overflow:visible!important;height:auto!important;min-height:0!important}body.dangIn>*:not(#inCC){display:none!important}body.dangIn #inCC{display:block!important}
 .inTr{width:100%;box-sizing:border-box;padding-top:65.7mm;display:flex;justify-content:center;align-items:flex-start;break-after:page;page-break-after:always}html.ios .inTr{padding-top:42mm}.inTr:last-child{break-after:auto;page-break-after:auto}.inTr img{width:128.4mm;height:auto;max-height:256mm}.inTr.the,html.ios .inTr.the{padding-top:19.5mm}.inTr.the img{width:168mm;max-height:none}.inTr.the5{padding-top:6.4mm}html.ios .inTr.the5{padding-top:0}.inTr.the5 img{width:115mm;max-height:none}.inTr.dsl,html.ios .inTr.dsl,.inTr.bm,html.ios .inTr.bm{padding-top:5mm}.inTr.dsl img,.inTr.bm img{width:200mm;max-height:287mm}}
 .bmSo{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0 4px}.bmSo button{width:56px;height:56px;min-height:56px;border-radius:28px;font-size:28px;line-height:1;border:1.5px solid var(--tint);background:var(--card);color:var(--blue)}.bmSo input{width:104px;height:56px;text-align:center;font-size:26px;font-weight:700;border:1.5px solid var(--tint);border-radius:14px;background:var(--card);color:var(--fg);-webkit-appearance:none;appearance:none}.bmNhan{text-align:center;margin-bottom:6px}.bmSo input::-webkit-outer-spin-button,.bmSo input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.bmSo input{-moz-appearance:textfield}
 .vtThe{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;border:1.5px solid var(--tint);border-radius:18px;padding:12px 16px;background:var(--card);color:var(--fg);text-align:left}
@@ -11601,7 +11601,10 @@ body.mtb:has(.sheet.tkPg) .tqTb{display:none!important}
   }
   function ccDayDat(t) {   // đặt thanh nút ngay trên thanh tab dưới cùng
     var d = t.querySelector('.ccday'), nv = document.querySelector('.nav');
-    if (d && nv && nv.offsetHeight) d.style.bottom = nv.offsetHeight + 'px';
+    if (!d) return;
+    // b414: bản máy tính thanh tab là cột dọc bên trái (cao bằng cả màn hình) -> không đặt bottom theo chiều cao đó, thanh nút bị đẩy ra khỏi màn hình (mất nút In). Để CSS bản máy tính tự đặt (bottom:0)
+    if (nv && nv.offsetWidth >= nv.offsetHeight) { d.style.bottom = ''; return; }
+    if (nv && nv.offsetHeight) d.style.bottom = nv.offsetHeight + 'px';
   }
   function ccTd(m) {   // 1 dòng báo tiến độ (không chồng nhiều thông báo)
     var d = document.getElementById('ccTd');
