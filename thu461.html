@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 427, luc: "19/12 18:27" };</script>
+<script>window.PB = { so: 429, luc: "19/12 18:57" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -7330,7 +7330,7 @@ body.mtb table.mtbG th.mtbL,body.mtb table.mtbG td.mtbL{text-align:left!importan
       if (!x) return; I.so[j].classList.add('dX');
       if (I.h2 && I.h2.children[I.off + j]) I.h2.children[I.off + j].classList.add('dX');
       if (cg && cg.children[I.off + j]) { cg.children[I.off + j].classList.add('dX'); w += parseFloat(cg.children[I.off + j].style.width) || 0; }
-      T.querySelectorAll('td.o[data-j="' + j + '"]').forEach(function (td) { td.classList.add('dX'); });
+      T.querySelectorAll('td.o[data-j="' + j + '"], td.x[data-j="' + j + '"]').forEach(function (td) { td.classList.add('dX'); });   // b434: ô HC, TC của BEST (td.x) cũng ẩn theo ngày, nếu không chúng chen vào trước cột Số ngày, TC, Nguồn tuyển…
     });
     T._b43N = tong;
     if (B33.a) {   // ô đang chọn nằm trong cột vừa ẩn thì bỏ chọn
@@ -11421,13 +11421,20 @@ body.mtb table.mtbG th.mtbL,body.mtb table.mtbG td.mtbL{text-align:left!importan
     ccGui(Promise.resolve(urls), the ? 'The_HOJEONG_' + urls.length + '_to_' + theNgay() + (a5 ? '_A5' : '') + '.pdf' : 'CCCD_' + new Date().toISOString().slice(0, 10) + '.pdf',
       the ? (a5 ? { rong: THE_TR5.rong, tren: THE_TR5.tren, kho: 'A5' } : { rong: THE_TR.rong, tren: THE_TR.tren }) : undefined, the ? kieu : 'cc');
   }
+  function inGiu(bat) {   // b429: hộp in mở thì khổ giấy hẹp hơn 900px, app tưởng đổi sang điện thoại và vẽ lại màn (mất tab In thẻ) → giữ nguyên màn tới khi hộp in đóng
+    var G = window.VLTA_IN = window.VLTA_IN || { on: 0, t: 0 };
+    clearTimeout(G.t);
+    if (bat) { G.on = 1; G.t = setTimeout(function () { G.on = 0; }, 300000); }   // chốt an toàn: tự tắt sau 5 phút nếu trình duyệt không báo afterprint
+    else G.t = setTimeout(function () { G.on = 0; }, 2000);   // giữ thêm 2 giây để lần đổi khổ cuối (về lại rộng) không vẽ lại
+  }
   function inGoi() {   // gọi trong cú chạm
     var mo = false, urls = INS.urls, kieu = INS.kieu;
     if (KHONG_IN) { inPdf(urls, kieu); return; }
     function truoc() { mo = true; }
-    function sau() { window.removeEventListener('beforeprint', truoc); window.removeEventListener('afterprint', sau); }
+    function sau() { window.removeEventListener('beforeprint', truoc); window.removeEventListener('afterprint', sau); inGiu(0); }
     window.addEventListener('beforeprint', truoc); window.addEventListener('afterprint', sau);
     document.body.classList.add('dangIn');
+    inGiu(1);
     try { window.print(); } catch (e) { }
     setTimeout(function () {
       if (mo) return;
@@ -14996,6 +15003,7 @@ body.mtb table.mtbG th.mtbL,body.mtb table.mtbG td.mtbL{text-align:left!importan
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 429, ds: [{ i: '🖨️', t: 'Bấm In rồi tắt hộp in vẫn ở đúng chỗ cũ', m: 'Bản máy tính: mở hộp chọn máy in rồi đóng lại, app không còn tự thoát ra ngoài nữa. Màn In thẻ, các thẻ đang chỉnh và ô đã tích vẫn nguyên như lúc bấm In (áp dụng cho In thẻ, In CCCD, In danh sách, In Bảo mật).' }] },
     { so: 424, ds: [{ i: '↩️', t: 'Bản máy tính: Tài khoản có nút Quay lại', m: 'Màn Tài khoản có nút ‹ Quay lại ở góc trên bên trái; Xong, Quay lại và phím Esc đóng hết mọi lớp; bấm mục ở thanh bên trái cũng thoát Tài khoản. Cột Họ và tên ở bảng công gọn lại, tên dài hiện … và rê chuột thấy đủ.' }] },
     { so: 423, ds: [{ i: '📐', t: 'Bản máy tính: mọi bảng một dòng, căn giữa', m: 'Các bảng số liệu còn lại (Danh sách lao động, phỏng vấn, giá vendor, thống kê, nhật ký…) cũng không nhảy chữ xuống dòng, căn giữa, cột tên căn trái. Chữ dài bị cắt hiện đủ khi rê chuột.' }] },
     { so: 422, ds: [{ i: '📐', t: 'Bản máy tính: bảng công gọn, thẳng hàng', m: 'Mỗi ô chỉ một dòng, không nhảy chữ xuống dòng. Cột rộng vừa đúng chữ (kể cả tiêu đề), căn giữa (họ tên căn trái), cột cố định bên trái khớp đúng. Áp cho bảng công 4 công ty.' }] },
@@ -21916,6 +21924,7 @@ body.mtb table.mtbG th.mtbL,body.mtb table.mtbG td.mtbL{text-align:left!importan
     if (!MTB_MQ) return;
     var doi = function () {   // kéo cửa sổ qua mốc 900px: đổi bố cục ngay
       mtbCap(); var nv = document.querySelector('.nav'); if (!mtbLa() && nv && nv.offsetHeight) document.documentElement.style.setProperty('--navH', nv.offsetHeight + 'px');
+      if (window.VLTA_IN && window.VLTA_IN.on) return;   // b429: đang mở hộp in (khổ giấy hẹp) → không vẽ lại màn, tắt hộp in vẫn đúng chỗ cũ
       if (document.querySelector('.sheet')) return;   // đang mở hộp: giữ nguyên
       if (S.hs && S.hs.p && S.hs.p.r && $app.querySelector(':scope>main:not(#than)')) { moHs(S.hs.p, { kieu: S.hs.kieu, mon: S.hs.monChon }); return; }   // trang một người
       if (S.utMo && document.getElementById('utM')) { veUT(); return; }   // Ứng / trả
