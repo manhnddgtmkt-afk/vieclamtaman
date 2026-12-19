@@ -9983,6 +9983,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 403, ds: [{ i: '⚠️', t: 'Báo ngay khi trả thừa lương', m: 'Khi máy đổi số giờ của một người mà người đó đã nhận nhiều hơn số mới, app hiện thông báo đỏ ngay, ghi rõ tên và số tiền.' }] },
     { so: 402, ds: [{ i: '📅', t: 'Sửa nút Ngày khác trên iPhone', m: 'Bấm Ngày khác hiện bảng lịch tháng ngay trong app, chọn ngày xong tự chuyển sang ngày đó. Chọn được 62 ngày gần nhất.' }] },
     { so: 398, ds: [{ i: '🛠️', t: 'Sửa lỗi lưu Chính sách tuyển', m: 'Khi chính sách có khoản thưởng Tâm An, bấm Lưu không còn báo lỗi.', v: 'chu,ketoan' }] },
     { so: 397, ds: [{ i: '🧾', t: 'Lượt dò đã duyệt gọn hơn', m: 'Người đã chọn Không duyệt ở lượt dò đã duyệt không còn hiện lại ở Cần xem lại; bấm dòng nhỏ cuối trang mới xem.' }] },
@@ -12463,6 +12464,10 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
     return 'xem';
   }
   function tctDem(tu) { var h = tctPh(tu); return h >= 0 && (h >= 1080 || h < 300); }
+  function tctBaoTraThua(o) {   // b403 (PB321): máy vừa đổi giờ mà có người đã nhận nhiều hơn số mới -> báo đỏ ngay, nói rõ tên và số tiền
+    var ds = o && o.traThua || []; if (!ds.length) return;
+    toastLoi(ds.map(function (x) { return hoaDau(x.ten) + ' đã nhận nhiều hơn số mới ' + vnd(x.thua) + '.'; }).join(' ') + ' Khoản này sẽ trừ vào lần trả sau.');
+  }
   function tctTuCongCu() {   // b386: lượt dò làm trước PB308 – gửi các dòng hợp lệ để máy chủ soát lại trên bảng công mới nhất rồi tự cộng
     var d = TCT.d; if (!d || TCT.tcDang) return;
     var ds = d.ds.filter(function (x) { return x.nh === 'tu' && x.tuCho && !x.tuCong && !x.tcLoi; }); if (!ds.length) return;
@@ -12472,6 +12477,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       ds.forEach(function (x) { var v = o && o.kq ? o.kq[x.ma + '|' + x.s + '|' + x.tu] : ''; if (v === 'da') { x.tuCong = 1; x.chon = 1; } else x.tcLoi = v || loi || 'Chưa tự cộng được.'; });
       tctVe(); tctLuuSau();
       if (o && o.n) toast('Máy đã tự cộng ' + o.n + ' người hợp lệ.');
+      tctBaoTraThua(o);
     };
     apiT({ v: 'tctTuCong', cty: 'HOJEONG', ds: ds.map(function (x) { return { s: x.s, ma: x.ma, ten: x.ten, tu: x.tu, den: x.den, anh: x.anh, viTri: (x.noi || []).map(function (n) { return n.chu; }).join('; ') }; }), lang: 1 })
       .then(function (o) { xong(o && !o.loi ? o : null, o && o.loi); }, function () { xong(null, 'Mạng chập chờn, sale duyệt tay.'); });
@@ -12962,6 +12968,7 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
       if (o && (o.biGiu || o.xungDot)) { tctVe(); toastLoi(o.loi || 'Lượt dò đang được xử lý trên máy khác.'); tctXungDot(d, o); return; }
       if (!o || o.loi && !o.ok) { tctVe(); toastLoi((o && o.loi) || 'Chưa ghi được.'); return; }
       tctLuuMayChu(d, 1); TCT.kq = o; TCT.d = null; TCT.giu = null; tctLuu(); tctVe();
+      tctBaoTraThua(o);
     }, function (e) { TCT.dang = ''; tctVe(); toastLoi(e.message + ' Mở trang Tăng ca 30P trưa trong file nhập liệu để xem đã ghi chưa rồi mới ghi lại.'); });
   }
   function moUTTuDs() { S.utQ = ''; moUT(); }
