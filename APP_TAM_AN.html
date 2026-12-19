@@ -3915,6 +3915,10 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
 .ctW .oc .ctHc.on{background:rgba(0,122,255,.1);color:#007AFF;border-color:rgba(0,122,255,.35)}
 .ctW table.s{font-size:12px}
 .ctW .s td.ten{padding:3px 10px}
+.ctW .s td.ten .chTag{position:absolute;right:3px;top:2px;font-size:9px;line-height:1.5;font-weight:600;padding:0 5px;border-radius:8px;opacity:.8;pointer-events:none;white-space:nowrap}
+.ctW .s td.ten .chTag.n{background:#FFF1D6;color:#9A5B00}
+.ctW .s td.ten .chTag.d{background:#E6E8FF;color:#3B42A8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ctW .s td.ten .chTag.n{background:#4A3A12;color:#FBBF24}:root:not([data-theme=light]) .ctW .s td.ten .chTag.d{background:#2A2F63;color:#B9BEFF}}
 .ctW .s td.ngc{cursor:pointer;position:relative;padding-right:14px}
 .ctW .s td.ngc:hover{background:rgba(0,122,255,.08);color:#007AFF}
 .ctW .s td.ngc .ngI{position:absolute;right:4px;top:50%;margin-top:-8px;font-style:normal;color:var(--faint);font-size:13px;line-height:16px}
@@ -7758,12 +7762,20 @@ body.mtb .nav button{font-size:0!important;gap:0!important;padding:0 9px!importa
     if (t) td.setAttribute('title', t); else td.removeAttribute('title');
     if ((m && m.n) || coSheet) td.classList.add('gcS'); else td.classList.remove('gcS');
   }
+  function b48Chuyen(td, m) {   // b442: dấu nhẹ "Chuyên ngày" / "Chuyên đêm" ở góc ô Họ tên; trỏ chuột thấy ai đăng ký, lúc nào
+    if (!td) return; var cu = td.querySelector('.chTag'); if (cu) cu.remove();
+    var ca = m && m.n === 'Đêm' ? 'd' : m && m.n === 'Ngày' ? 'n' : ''; if (!ca) return;
+    var sp = document.createElement('span'); sp.className = 'chTag ' + ca; sp.textContent = 'Chuyên ' + (ca === 'd' ? 'đêm' : 'ngày');
+    sp.title = 'Đăng ký chuyên ' + (ca === 'd' ? 'đêm' : 'ngày') + (m.ng ? ' bởi ' + m.ng + (m.g ? ' lúc ' + m.g : '') : '');
+    td.appendChild(sp);
+  }
   var B48C = [['ten', 'td.ten'], ['nguon', 'td.ngu'], ['dc', 'td[data-n="Phạt / ĐC"]']];
   function b48Ve(box) {
     var L = MT3.luoi[S.cty]; if (!L || !L.ds) return; var o = b42Doc(S.cty); if (!B42.n) return;
     box.querySelectorAll('table.ctS tbody tr.p1').forEach(function (tr) {
       var P = L.ds[Number(tr.getAttribute('data-i'))]; if (!P) return;
       B48C.forEach(function (x) { var td = tr.querySelector(x[1]), m = td && o[b48Khoa(P, x[0], L)]; if (m && m.n && !td._g48) { td._g48 = 1; b48Dat(td, m, !!P[B48L[x[0]][1]]); } });
+      if (!L.best) b48Chuyen(tr.querySelector('td.ten'), o[b48Khoa(P, 'chuyen', L)]);   // b442
     });
   }
   function b48Phan(v) {   // "-50k đi muộn" / "+30.000 làm đêm" -> {so, ly}; chữ thường -> {}; sai cú pháp tiền -> {loi}
@@ -7795,8 +7807,22 @@ body.mtb .nav button{font-size:0!important;gap:0!important;padding:0 9px!importa
     if (mk.n) it.push('<div class="ctHMs"><b>Ghi chú</b><br>' + esc(mk.n).replace(/\n/g, '<br>') + '<br><i>' + esc(mk.ng || '') + ' · ' + esc(mk.g || '') + '</i></div>');
     it.push('<button type="button" data-a="gc">✎ ' + (mk.n ? 'Sửa ghi chú…' : (loai === 'dc' ? 'Ghi chú / ghi phạt, thưởng…' : 'Ghi chú…')) + '</button>');
     if (loai === 'dc') it.push('<button type="button" data-a="ds">Xem / xóa từng khoản phạt, thưởng…</button>');
+    var kC = b48Khoa(P, 'chuyen', L), mc = b42Doc(cty)[kC] || {}, caC = mc.n === 'Ngày' || mc.n === 'Đêm' ? mc.n : '';   // b442
+    if (loai === 'ten' && !L.best && !P.ctt) {
+      it.push('<div class="ctHMl"></div>');
+      if (caC !== 'Ngày') it.push('<button type="button" data-a="cn">Đăng ký chuyên ngày</button>');
+      if (caC !== 'Đêm') it.push('<button type="button" data-a="cd">Đăng ký chuyên đêm</button>');
+      if (caC) it.push('<button type="button" data-a="cx">Bỏ chuyên ' + caC.toLowerCase() + '</button><div class="ctHMx">Đang chuyên ' + caC.toLowerCase() + (mc.ng ? ' · ' + esc(mc.ng) + ' · ' + esc(mc.g || '') : '') + '</div>');
+    }
     it.push('<div class="ctHMl"></div><button type="button" data-a="hs">Mở trang người này</button>');
     var m = document.createElement('div'); m.id = 'ctHM'; m.innerHTML = it.join(''); document.body.appendChild(m); b42Vi(m, e);
+    var chuyen = function (v) {   // b442: v = 'Ngày' | 'Đêm' | '' (bỏ chuyên); lưu theo mã nhân viên ở máy chủ, mọi sale cùng thấy
+      var o = b42Doc(cty), c0 = o[kC], cu = c0 ? { n: c0.n, c: c0.c, ng: c0.ng, g: c0.g } : null;
+      if (v) o[kC] = { n: v, c: 0, ng: cu && cu.ng, g: cu && cu.g }; else delete o[kC];
+      B42.n = Object.keys(o).length; b48Chuyen(td, o[kC]);
+      b48Gui(cty, kC, { n: v, c: 0 }, cu, function (y) { if (document.body.contains(td)) b48Chuyen(td, y); });
+      toast(v ? 'Đã đánh dấu ' + hoaDau(P.ten) + ' chuyên ' + v.toLowerCase() + '.' : 'Đã bỏ chuyên của ' + hoaDau(P.ten) + '.');
+    };
     var ghi = function (n) {
       var o = b42Doc(cty), c0 = o[key], cu = c0 ? { n: c0.n, c: c0.c, ng: c0.ng, g: c0.g } : null, x = n ? { n: n, c: 0, ng: cu && cu.ng, g: cu && cu.g } : null;
       if (x) o[key] = x; else delete o[key];
@@ -7833,6 +7859,7 @@ body.mtb .nav button{font-size:0!important;gap:0!important;padding:0 9px!importa
       var b = ev.target.closest('button'); if (!b) return; var a = b.getAttribute('data-a');
       if (a === 'gc') { soan(); b42Vi(m, e); return; }
       if (a === 'ds') { b42Dong(); b47Mo(P); return; }
+      if (a === 'cn' || a === 'cd' || a === 'cx') { b42Dong(); chuyen(a === 'cn' ? 'Ngày' : a === 'cd' ? 'Đêm' : ''); return; }   // b442
       if (a === 'hs') { var d = B42.d, p = d && d.ds.filter(function (y) { return y.r === P.r; })[0]; b42Dong(); if (p) moHs(p); else toast('Không thấy người này trong danh sách lao động.'); }
     };
   }
@@ -15489,6 +15516,7 @@ body.mtb .nav button{font-size:0!important;gap:0!important;padding:0 9px!importa
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 442, ds: [{ i: '🏷️', t: 'Đăng ký chuyên ngày / chuyên đêm', m: 'Bản máy tính, bảng công HOJEONG: bấm chuột phải vào họ tên chọn Đăng ký chuyên ngày hoặc chuyên đêm cho người xin được không đổi ca. Cạnh tên hiện dấu nhỏ, mọi sale cùng thấy; chọn Bỏ chuyên để gỡ. Máy chủ ghi ai đánh dấu và lúc nào.', v: 'chu,sale,ketoan' }] },
     { so: 441, ds: [{ i: '❓', t: 'Dấu ? nằm đúng dòng ca', m: 'Bản máy tính: ngày công nhân thiếu giờ hiện dấu ? ở đúng dòng Ngày hoặc Đêm theo giờ máy chấm, trước đây luôn nằm ở dòng ca chính nên người đổi ca nhìn bị lệch.', v: 'chu,sale,ketoan' }] },
     { so: 440, ds: [{ i: '👁️', t: 'Bảng công hiện đủ ô công đầu của người mới', m: 'Bản máy tính: người mới vào làm, ngày công đầu đang chờ ngày thứ 2 giờ hiện đúng ở dòng Ngày hoặc Đêm của ngày đó, trước đây dòng này bị ẩn nên ô trông như trống.', v: 'chu,sale,ketoan' }] },
     { so: 439, ds: [{ i: '↩️', t: 'Bỏ trả công lẻ HOJEONG ngay trên bảng công', m: 'Bản máy tính: ngày công lẻ HOJEONG đã trả, bấm chuột phải vào ô chọn Bỏ trả công lẻ để đưa về chưa tính tiền.', v: 'chu,sale,ketoan' }] },
