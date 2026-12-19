@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 422, luc: "19/12 17:23" };</script>
+<script>window.PB = { so: 423, luc: "19/12 17:26" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -4184,6 +4184,11 @@ body.mtb table.mtbF td.ca{padding-right:24px!important}
 body.mtb table.mtbF th.s4{padding-right:24px!important}
 .ctW .s th.s1,.ctW .s td.s1{left:var(--l1,26px)}
 .ctW .s th.s2,.ctW .s td.s2{left:var(--l2,158px)}
+/* b423: luật bảng cho các bảng số liệu còn lại ở bản máy tính (mỗi ô 1 dòng, căn giữa, cột vừa chữ; cột tên/khoản/ghi chú căn trái). JS: mtbBangChung() */
+body.mtb table.mtbG{table-layout:auto!important}
+body.mtb table.mtbG col{width:auto!important}
+body.mtb table.mtbG th,body.mtb table.mtbG td{white-space:nowrap!important;text-align:center!important;padding-left:10px;padding-right:10px;max-width:340px;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important;word-break:normal!important}
+body.mtb table.mtbG th.mtbL,body.mtb table.mtbG td.mtbL{text-align:left!important}
 </style>
 </head>
 <body>
@@ -7693,6 +7698,33 @@ body.mtb table.mtbF th.s4{padding-right:24px!important}
     try { mtbBangCong(box); } catch (e) { window.__b422E = String(e && e.stack || e); }
     return r;
   };
+
+  /* b423: luật bảng cho các bảng số liệu còn lại (xem tools/bang_may_tinh/LUAT.md). Tự gắn class mtbG cho bảng thuộc danh sách, đánh dấu cột tên/khoản/ghi chú căn trái, ô bị cắt "…" thì hiện đủ chữ khi rê chuột. */
+  var MTB_G = 'table.u,table.qpT,table.tn27T,table.mt4T,table.tcTb,table.tqT,table.gpV,table.utBg';
+  var MTB_TRAI = /(họ.*tên|^tên|khoản|công ty|ghi chú|lý do|chi tiết|nội dung|diễn giải|^việc|người|ứng viên|nhóm|loại)/i;
+  function mtbBangChung() {
+    if (!document.body.classList.contains('mtb')) return;
+    [].forEach.call(document.querySelectorAll(MTB_G), function (T) {
+      if (T.classList.contains('mtbG') || T.classList.contains('ctS')) return;
+      T.classList.add('mtbG');
+      var h = T.tHead && T.tHead.rows.length ? T.tHead.rows[T.tHead.rows.length - 1] : T.rows[0]; if (!h) return;
+      var cot = [];
+      [].forEach.call(h.cells, function (th, i) { if (MTB_TRAI.test((th.textContent || '').trim()) && !/^(loại|nhóm)$/i.test((th.textContent || '').trim()) && th.colSpan === 1) cot.push(i); });
+      [].forEach.call(T.rows, function (tr) { cot.forEach(function (i) { var c = tr.cells[i]; if (c && c.colSpan === 1 && tr.cells.length === h.cells.length) c.classList.add('mtbL'); }); });
+    });
+    [].forEach.call(document.querySelectorAll('table.mtbG'), function (T) {   // bảng rộng hơn khung chứa thì khung phải cuộn ngang được, không bị cắt cụt
+      var pa = T.parentElement; if (!pa || pa.__mtbCuon) return;
+      if (T.offsetWidth > pa.clientWidth + 1) { var ov = getComputedStyle(pa).overflowX; if (ov !== 'auto' && ov !== 'scroll') { pa.style.overflowX = 'auto'; } pa.__mtbCuon = 1; }
+    });
+    [].forEach.call(document.querySelectorAll('table.mtbG td,table.mtbG th'), function (c) { if (!c.title && c.scrollWidth > c.clientWidth + 1) c.title = (c.textContent || '').trim(); });
+  }
+  (function () {
+    var cho = 0;
+    function lich() { if (cho) return; cho = setTimeout(function () { cho = 0; try { mtbBangChung(); } catch (e) { window.__b423E = String(e && e.stack || e); } }, 120); }
+    try { new MutationObserver(lich).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(lich);
+    window.addEventListener('resize', lich);
+  })();
   var ctVe421 = ctVe;
   ctVe = function (box, d) {
     var r = ctVe421.apply(this, arguments);
@@ -14945,6 +14977,7 @@ body.mtb table.mtbF th.s4{padding-right:24px!important}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 423, ds: [{ i: '📐', t: 'Bản máy tính: mọi bảng một dòng, căn giữa', m: 'Các bảng số liệu còn lại (Danh sách lao động, phỏng vấn, giá vendor, thống kê, nhật ký…) cũng không nhảy chữ xuống dòng, căn giữa, cột tên căn trái. Chữ dài bị cắt hiện đủ khi rê chuột.' }] },
     { so: 422, ds: [{ i: '📐', t: 'Bản máy tính: bảng công gọn, thẳng hàng', m: 'Mỗi ô chỉ một dòng, không nhảy chữ xuống dòng. Cột rộng vừa đúng chữ (kể cả tiêu đề), căn giữa (họ tên căn trái), cột cố định bên trái khớp đúng. Áp cho bảng công 4 công ty.' }] },
     { so: 421, ds: [{ i: '📸', t: 'Bản máy tính: nhập giờ bảng công MINGJIE', m: 'Bấm thẻ Bảng công ở trang MINGJIE sẽ mở đúng màn Nhập giờ bảng công (chọn ảnh hoặc file Excel, Claude hỗ trợ đọc), không còn nhảy sang màn Vân tay.' }] },
     { so: 420, ds: [{ i: '📋', t: 'Thu chi bản máy tính như bảng Google Sheet', m: 'Mỗi khoản một dòng đủ cột như trên Sheet: Ngày, Khoản, Số tiền, Công ty / người nhận, Tính cho tháng, Người chi, Nội dung, có đường kẻ ô. Dòng nhập liền là dòng đầu của bảng, thẳng cột với các dòng bên dưới. Bốn số Số dư quỹ, Đã thu, Đã chi, Lương công nhân gom thành một dải ở đầu trang. Số tiền thu màu xanh, chi màu đỏ; cách tính không đổi.', v: 'chu,ketoan' }] },
