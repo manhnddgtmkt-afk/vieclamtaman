@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 427, luc: "19/12 18:14" };</script>
+<script>window.PB = { so: 428, luc: "19/12 18:37" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -3918,6 +3918,12 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
 /* b436: bảng công gọn hơn + ô Nguồn tuyển bấm được */
 @media (min-width:900px){
 .ctW .s td,.ctW .s th{height:20px}
+.ctW .s tr.hcr td{height:17px;line-height:15px;padding-top:0;padding-bottom:0;border-bottom-color:transparent}
+.ctW .s tr.hcr td.x,.ctW .s tr.hcr td.ca{font-size:11px;font-weight:400}
+.ctW .s tr.hcr td.x.tcs{color:var(--g-mut,var(--muted));font-weight:400}
+.ctW .s tr.agio td.x{font-size:13px;font-weight:500;color:var(--g-txt,var(--fg))}
+.ctW .oc .ctAg{color:#007AFF;font-weight:500;margin-left:8px}
+.ctW .oc .ctHc.on{background:rgba(0,122,255,.1);color:#007AFF;border-color:rgba(0,122,255,.35)}
 .ctW table.s{font-size:12px}
 .ctW .s td.ten{padding:3px 10px}
 .ctW .s td.ngc{cursor:pointer;position:relative;padding-right:14px}
@@ -22713,7 +22719,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var nl = CT.loc === 'kt' ? the.nk : the.cn.length;
       oc = '<div class="oc loc"><b>Đang xem: ' + (CT.loc === 'kt' ? 'Cần kiểm tra' : 'Chưa nhập bảng công ca ngày') + ' · ' + nl + ' người</b><span>Bấm ô để sửa giờ.</span>' + leg + '<button class="nn" data-a="bo" style="margin-left:auto">Bỏ lọc, xem cả ' + d.ds.length + ' người</button></div>';
     } else if (CT.tab === 'bc') {
-      oc = '<div class="oc"><span>Ô đang chọn:</span><b id="ctOcT">Chưa chọn ô nào</b><span class="o" id="ctOcV" style="display:none"></span><span class="ocN" id="ctOcN"></span>' + leg + '<span class="luu" title="Ctrl+Z hoàn tác ô vừa sửa">' + (L && L.cu41 ? (L.cu41 === 2 ? 'Chưa cập nhật được số mới' : 'Đang cập nhật số mới…') : '') + '</span><button class="ctCo" id="ctCo" title="Ẩn / hiện cột">Cột</button><button class="ctZm" id="ctZm" title="Thu nhỏ bảng để thấy nhiều dòng hơn (100% / 90% / 80%)">' + ctZmV() + '%</button></div>';   // b440
+      oc = '<div class="oc"><span>Ô đang chọn:</span><b id="ctOcT">Chưa chọn ô nào</b><span class="o" id="ctOcV" style="display:none"></span><span class="ocN" id="ctOcN"></span>' + leg + '<span class="luu" title="Ctrl+Z hoàn tác ô vừa sửa">' + (L && L.cu41 ? (L.cu41 === 2 ? 'Chưa cập nhật được số mới' : 'Đang cập nhật số mới…') : '') + '</span>' + (L && L.best && L.hct ? (ctAnGio() ? '<span class="ctAg">Đang ẩn giờ vào/ra · bấm Hiện giờ để hiện lại</span>' : '') + '<button class="ctCo ctHc' + (ctAnGio() ? ' on' : '') + '" id="ctHc" data-a="agio" title="Ẩn / hiện giờ vào, ra (khi ẩn chỉ còn HC, TC để xem)">' + (ctAnGio() ? 'Hiện giờ' : 'Ẩn giờ') + '</button>' : '') + '<button class="ctCo" id="ctCo" title="Ẩn / hiện cột">Cột</button><button class="ctZm" id="ctZm" title="Thu nhỏ bảng để thấy nhiều dòng hơn (100% / 90% / 80%)">' + ctZmV() + '%</button></div>';   // b440
     } else if (CT.tab === 'ung') { oc = ctUtOc(d); }
     else oc = '';
     var giua = '', day = '';
@@ -22770,9 +22776,10 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     ds.forEach(function (x) { x.sk = khoa(x); });
     ds.sort(function (a, b) { var A = a.sk, B = b.sk, r = typeof A === 'number' ? A - B : String(A).localeCompare(String(B), 'vi', { numeric: true }); return r * sx.d || a.i - b.i; });
   }
+  function ctAnGio() { try { return localStorage.getItem('ctAnGio') === '1'; } catch (e) { return false; } }   // b433: nút Ẩn giờ / Hiện giờ (BEST): ẩn Vào, Ra, chỉ còn HC, TC; mặc định hiện đủ 4 dòng
   function ctBang(L, d, X, the, pm, loc, k0, nay, thu) {
     var cot = []; L.ngay.forEach(function (s, j) { if (s) cot.push(j); });
-    var best = !!L.best, hct = best && !!L.hct, nhs = best ? ['Vào', 'Ra'].concat(hct ? ['HC', 'TC'] : []) : ['Ngày', 'TC ngày', 'Đêm', 'TC đêm'];   // b431: BEST có thêm 2 dòng HC, TC chỉ xem
+    var best = !!L.best, hctD = best && !!L.hct, agio = hctD && ctAnGio(), hct = hctD && !agio, nhs = best ? ['Vào', 'Ra'].concat(hctD ? ['HC', 'TC'] : []) : ['Ngày', 'TC ngày', 'Đêm', 'TC đêm'];   // b431: BEST có thêm 2 dòng HC, TC chỉ xem
     var ds = L.ds.map(function (P, i) { return { P: P, i: i }; }).filter(function (x) {
       if (k0 && kd(x.P.ten).indexOf(k0) < 0 && String(x.P.ma).toLowerCase().indexOf(k0) < 0) return false;
       return x.P.ctt ? CT.loc !== 'chua' : loc(pm[x.P.r]);   // PB330: dòng chưa có họ tên luôn thuộc 'Cần kiểm tra'
@@ -22796,6 +22803,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var hien = best ? [1] : [has[0] || prim === 0 || CT.mo[key] ? 1 : 0, has[1] || prim === 1 || CT.mo[key] ? 1 : 0];
       var rows = []; gh.forEach(function (gg) { if (hien[gg]) (best ? [0, 1] : [2 * gg, 2 * gg + 1]).forEach(function (kk) { rows.push(kk); }); });
       if (hct) rows.push(2, 3);   // b431
+      if (agio) rows = [2, 3];   // b433: Ẩn giờ – chỉ còn HC, TC
       var cb = String(p.cb || ''), m, re = /thiếu công\s*(\d{1,2})\/(\d{1,2})/gi;
       while ((m = re.exec(cb))) { var kt = ('0' + m[1]).slice(-2) + '/' + ('0' + m[2]).slice(-2); cot.forEach(function (jj) { if (ddmm(serialDate(L.ngay[jj])) === kt && !ctCo(P.o[prim * 2][jj])) thieu[(prim * 2) + '_' + jj] = 1; }); }
       var tc = 0, tcT = 0; cot.forEach(function (jj) { for (k = 0; k < L.n; k++) { var v = P.o[k][jj]; if (typeof v === 'number') { if (best) { } else if (k % 2 === 0) tc += v; else tcT += v; } } });
@@ -22806,7 +22814,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var cc = String(p.cccd || P.cc || '').replace(/\s/g, ''), ccOk = /^\d{12}$/.test(cc), ccTrung = ccOk && ccDem[cc] > 1;   // b439
       var ngCh = !best && laChu() && !!nm && chNgVen(d, nm);
       return rows.map(function (kk, ri) {
-        var cell = hct && kk > 1 ? cot.map(function (jj) {   // b431: dòng HC, TC của BEST: số công thức trên file, không sửa được
+        var cell = hctD && kk > 1 ? cot.map(function (jj) {   // b431: dòng HC, TC của BEST: số công thức trên file, không sửa được
           var w2 = serialDate(L.ngay[jj]).getUTCDay(), ex2 = ['tcs', w2 === 0 ? 'cn' : '', L.ngay[jj] === nay ? 'nay' : ''].filter(Boolean).join(' ');
           return '<td class="x ' + ex2 + '" data-k="' + kk + '" data-j="' + jj + '">' + esc(((kk === 2 ? P.hc : P.tc) || [])[jj] || '') + '</td>';
         }).join('') : cot.map(function (jj) {
@@ -22814,9 +22822,9 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
           return '<td class="' + cl + ' ' + ex + '" data-x="' + ex + '" data-k="' + kk + '" data-j="' + jj + '"' + (vqx ? ' title="' + esc((P.gn && P.gn[vq[jj] + '_' + jj] || '') + '\nBấm chuột phải để xác nhận có đi làm.') + '"' : (P.gn && P.gn[kk + '_' + jj] ? ' title="' + esc(P.gn[kk + '_' + jj]) + '"' : '')) + '>' + esc(vqx ? '?' : mt3Hien(L, P, kk, jj)) + '</td>';
         }).join('');
         var dau = ri === 0 ? '<td rowspan="' + rows.length + '" class="gop s0">' + (P.ctt && P.r > 0 && L.n ? Math.round((P.r - 5) / L.n) + 1 : x.i + 1) + '</td><td rowspan="' + rows.length + '" class="ten s1' + (P.ctt ? ' cttT' : (!best && !nm ? ' thieuNg' : '')) + '" data-ho="1"' + (P.ctt ? ' title="Chưa có họ tên. Mã này chưa có trong DANH_SACH, cần bổ sung họ tên."' : (!best && !nm ? ' title="Chưa có nguồn tuyển"' : '')) + '><div class="tw"><div style="min-width:0"><b>' + (P.ctt ? '(chưa có họ tên)' : esc(hoaDau(P.ten))) + '</b>' + (P.ctt ? '<i>Chưa có trong DANH_SACH</i>' : '') + (ghi ? '<span>' + esc(soVN(ghi)) + '</span>' : '') + '</div></div></td><td rowspan="' + rows.length + '" class="gop s2">' + esc(P.ma || '') + '</td><td rowspan="' + rows.length + '" class="gop s3">' + esc(mt2Ng(p.nvao || '')) + '</td>' : '';
-        var cuoi = ri === 0 ? '<td class="ngan" rowspan="' + rows.length + '"></td><td class="gop tong" rowspan="' + rows.length + '">' + (best ? (tc || '') : (tc ? ctSo(tc) : '')) + '</td><td class="gop tong" rowspan="' + rows.length + '"' + (best && hct && P.th ? ' data-th="1" title="HC ' + esc(String(P.th[0] || 0)) + ' · TC ' + esc(String(P.th[1] || 0)) + ' · CN ' + esc(String(P.th[2] || 0)) + '"' : '') + '>' + (best ? (hct && P.th && P.th[1] ? String(P.th[1]).replace('.', ',') : '') : ctSo(tcT)) + '</td><td class="gop ngu' + (ngCh ? ' ngc' : '') + '" rowspan="' + rows.length + '" style="text-align:left"' + (ngCh ? ' data-ng="1" title="Bấm để chuyển nguồn từ một ngày (người của ven)"' : '') + '>' + esc(hoaDau(nm)) + (ngCh ? '<i class="ngI">›</i>' : '') + '</td><td class="gop r tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Đã ứng">' + ctTienS(p.ung) + '</td><td class="gop r tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Đã trả lương">' + ctTienS(p.tra) + '</td><td class="gop cpt tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Còn phải trả">' + (p.con ? vnd0(p.con) : '') + '</td>' : '';
+        var cuoi = ri === 0 ? '<td class="ngan" rowspan="' + rows.length + '"></td><td class="gop tong" rowspan="' + rows.length + '">' + (best ? (tc || '') : (tc ? ctSo(tc) : '')) + '</td><td class="gop tong" rowspan="' + rows.length + '"' + (hctD && P.th ? ' data-th="1" title="HC ' + esc(String(P.th[0] || 0)) + ' · TC ' + esc(String(P.th[1] || 0)) + ' · CN ' + esc(String(P.th[2] || 0)) + '"' : '') + '>' + (best ? (hctD && P.th && P.th[1] ? String(P.th[1]).replace('.', ',') : '') : ctSo(tcT)) + '</td><td class="gop ngu' + (ngCh ? ' ngc' : '') + '" rowspan="' + rows.length + '" style="text-align:left"' + (ngCh ? ' data-ng="1" title="Bấm để chuyển nguồn từ một ngày (người của ven)"' : '') + '>' + esc(hoaDau(nm)) + (ngCh ? '<i class="ngI">›</i>' : '') + '</td><td class="gop r tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Đã ứng">' + ctTienS(p.ung) + '</td><td class="gop r tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Đã trả lương">' + ctTienS(p.tra) + '</td><td class="gop cpt tien" rowspan="' + rows.length + '" data-a="khoa" data-n="Còn phải trả">' + (p.con ? vnd0(p.con) : '') + '</td>' : '';
         var ccTd = ri === 0 ? '<td rowspan="' + rows.length + '" class="gop ccC' + (!ccOk || ccTrung ? ' ccX' : '') + '" title="' + (ccOk ? (ccTrung ? 'Trùng CCCD với người khác trong bảng này' : 'Bấm để mở hồ sơ') : (cc ? 'CCCD chưa đủ 12 chữ số – bấm để bổ sung' : 'Chưa có CCCD – bấm để bổ sung')) + '">' + (cc ? esc(cc) : 'Chưa có') + '</td>' : '';   // b439
-        return '<tr data-i="' + x.i + '" class="' + (ri === 0 ? 'p1' : '') + (P.ctt ? ' ctt' : '') + '">' + dau + '<td class="ca gh s4' + (kk % 2 || (hct && kk > 1) ? ' tcr' : '') + '">' + nhs[kk] + (kk === themN ? '<i class="them" data-a="mo" data-key="' + esc(key) + '" title="Mở thêm dòng ca ' + (prim ? 'ngày' : 'đêm') + '">+</i>' : '') + '</td>' + ccTd + cell + cuoi + '</tr>';
+        return '<tr data-i="' + x.i + '" class="' + (ri === 0 ? 'p1' : '') + (P.ctt ? ' ctt' : '') + (hct && kk > 1 ? ' hcr' : '') + (agio ? ' agio' : '') + '">' + dau + '<td class="ca gh s4' + (kk % 2 || (hctD && kk > 1) ? ' tcr' : '') + '">' + nhs[kk] + (kk === themN ? '<i class="them" data-a="mo" data-key="' + esc(key) + '" title="Mở thêm dòng ca ' + (prim ? 'ngày' : 'đêm') + '">+</i>' : '') + '</td>' + ccTd + cell + cuoi + '</tr>';
       }).join('');
     }).join('');
     return '<table class="s ctS mt3Tx' + (L.sua ? ' sua' : '') + (best ? ' best' : '') + '" style="width:' + wd + 'px;min-width:100%">' + cg + '<thead>' + h1 + h2 + '</thead><tbody>' + tb + '</tbody></table>';
@@ -22908,6 +22916,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     box.querySelectorAll('[data-a]').forEach(function (el) {
       var a = el.getAttribute('data-a');
       if (a === 'bo') el.onclick = function () { CT.loc = ''; mt2Ve(); };
+      if (a === 'agio') el.onclick = function () { try { localStorage.setItem('ctAnGio', ctAnGio() ? '0' : '1'); } catch (e) { } mt2Ve(); };
       if (a === 'dr') el.onclick = function () { CT.dr = 1; ctDr(); };
     });
     var lai = box.querySelector('.mt3Lai'); if (lai) lai.onclick = function () { delete MT3.luoi[cty]; mt2Ve(); };
