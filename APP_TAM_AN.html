@@ -14860,6 +14860,7 @@ body.mtb .mtbQ #soSeg button.on{background:var(--fg);color:var(--card);font-weig
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 421, ds: [{ i: '📸', t: 'Bản máy tính: nhập giờ bảng công MINGJIE', m: 'Bấm thẻ Bảng công ở trang MINGJIE sẽ mở đúng màn Nhập giờ bảng công (chọn ảnh hoặc file Excel, Claude hỗ trợ đọc), không còn nhảy sang màn Vân tay.' }] },
     { so: 420, ds: [{ i: '📋', t: 'Thu chi bản máy tính như bảng Google Sheet', m: 'Mỗi khoản một dòng đủ cột như trên Sheet: Ngày, Khoản, Số tiền, Công ty / người nhận, Tính cho tháng, Người chi, Nội dung, có đường kẻ ô. Dòng nhập liền là dòng đầu của bảng, thẳng cột với các dòng bên dưới. Bốn số Số dư quỹ, Đã thu, Đã chi, Lương công nhân gom thành một dải ở đầu trang. Số tiền thu màu xanh, chi màu đỏ; cách tính không đổi.', v: 'chu,ketoan' }] },
     { so: 418, ds: [{ i: '🖥️', t: 'Thu chi bản máy tính dễ nhìn hơn', m: 'Danh sách chỉ còn một cột Số tiền (thu màu xanh có dấu +, chi có dấu −), tổng mỗi ngày nằm thẳng cột số tiền, Công ty và Người chi gộp một cột. Khung Ghi khoản gọn một hàng, Tab chỉ dừng ở ô cần gõ. Màn rộng có thêm cột Theo khoản bên phải. Số dư quỹ, Đã thu, Đã chi không đổi cách tính.', v: 'chu,ketoan' }, { i: '🖱️', t: 'Bảng công bớt thông báo', m: 'Bấm một lần vào ô tự tính (như cột Phạt / ĐC) chỉ chọn ô, không còn hiện thông báo. Bấm đúp mới có thông báo giải thích.', v: 'chu,ketoan' }] },
     { so: 417, ds: [{ i: '🪪', t: 'Tạo thẻ ra vào bản máy tính', m: 'Bấm In thẻ ra vào ở Đăng ký đi làm giờ mở thẳng tab In thẻ của trang HOJEONG: mỗi người một thẻ nằm ngang (tên, mã, bộ phận bên trái, ảnh thẻ xem trước bên phải), nút In, Thêm người, khổ giấy gom trên một thanh, có nút Đăng ký đi làm để quay lại. Điện thoại giữ nguyên.', v: 'chu,sale,ketoan' }] },
@@ -22671,7 +22672,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
         var f = b.getAttribute('data-f');
         if (f === 'kt' || f === 'chua') { CT.loc = CT.loc === f ? '' : f; CT.tab = 'bc'; MT3.xem = 'bc'; mt2Ve(); return; }
         if (f === 'dk') { var fb = document.getElementById('them'); if (fb) fb.click(); return; }
-        if (f === 'vt') { try { var v1 = document.getElementById('vtThe') || document.getElementById('cqVtThe') || document.getElementById('bcaThe'); if (v1) v1.click(); else moVT(); } catch (e0) { } return; }
+        if (f === 'vt' && bcaCo()) { try { bcaMo(S.cty); } catch (e1) { toast('Không mở được màn nhập giờ bảng công. Bấm Làm mới rồi thử lại.'); } return; }   // b421: công ty gửi bảng công bằng ảnh/Excel (MINGJIE, BEST…) -> mở màn Nhập giờ bảng công như điện thoại (trước đây tìm nút "bcaThe" không có thật nên rơi sang màn Vân tay)
+        if (f === 'vt') { try { var v1 = document.getElementById('vtThe')|| document.getElementById('cqVtThe') || document.getElementById('bcaThe'); if (v1) v1.click(); else moVT(); } catch (e0) { } return; }
         CT.dr = 1; ctDr(); if (f === 'ds') setTimeout(function () { try { dlvDen(1); } catch (e0) { } ctReset(); }, 50);
       };
     });
