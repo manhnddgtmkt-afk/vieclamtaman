@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 406, luc: "19/12 14:39" };</script>
+<script>window.PB = { so: 407, luc: "19/12 14:42" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -14718,6 +14718,7 @@ body.mtb:has(.sheet.tkPg) .tqTb{display:none!important}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 407, ds: [{ i: '🟧', t: 'Bảng công máy tính luôn hiện ô thiếu giờ', m: 'Ô công nhân quên chấm giờ vào hoặc ra giờ luôn hiện màu cam trên bảng công bản máy tính, kể cả khi người đó làm ca khác. Nhập số giờ vào ô thì lý do đã điền sẵn, chỉ cần bấm Ghi.', v: 'chu,sale,ketoan' }] },
     { so: 406, ds: [{ i: '🖥️', t: 'Bản dùng trên máy tính', m: 'Mở app trên máy tính (màn rộng từ 900 px) có thanh bên trái, bảng công dạng lưới, bấm chuột phải ghi chú như Excel, trang công ty chia cột. Điện thoại giữ nguyên như cũ.' }] },
     { so: 405, ds: [{ i: '✅', t: 'Xác nhận có đi làm khi quên chấm', m: 'Công nhân quên chấm giờ vào hoặc giờ ra thì sale chỉ cần bấm ngày đó rồi bấm Xác nhận. Máy tự đoán ca, tính 8 giờ và ghi lý do. Bấm nhầm thì có nút Hoàn lại.', c: [['Xác nhận', 'Trang người đó → chạm ngày bị cam → [[Xác nhận có đi làm]].'], ['Hoàn lại', 'Chạm lại ngày đó → [[Hoàn lại, bỏ xác nhận]].']], v: 'chu,sale,ketoan' }] },
     { so: 404, ds: [{ i: '⏳', t: 'Thanh chờ gọn hơn', m: 'Khi máy chủ làm việc lâu, mép trên chỉ còn 1 thanh chạy, kèm dòng chữ cho biết đang làm gì và đã chờ mấy giây. Bỏ vòng tròn phần trăm vì đó chỉ là số ước chừng.' }] },
@@ -22229,7 +22230,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       b.innerHTML = '<span class="cau">Ngày <b>' + esc(nhan) + '</b> thiếu vân tay. Ghi lý do: ai bên ' + esc(tenCty) + ' đồng ý, vì sao.</span><input class="mt3LyI" maxlength="300" placeholder="Ví dụ: Tổ trưởng xác nhận quên chấm ra"><button class="mt3LyG">Ghi</button><button class="mt3LyB">Thôi</button>';
       b.classList.remove('hidden');
       var i = b.querySelector('.mt3LyI'), m = function (v) { b.classList.add('hidden'); b.innerHTML = ''; xong(v); };
-      if (focus) i.focus();
+      i.value = 'Công nhân quên chấm, sale xác nhận có đi làm.';   // b407: điền sẵn lý do thường gặp, sale chỉ bấm Ghi
+      if (focus) { i.focus(); i.select(); }
       b.querySelector('.mt3LyG').onclick = function () { var v = i.value.trim(); if (v.length < 5) { i.focus(); toast('Ghi rõ lý do, ít nhất vài chữ.'); return; } m(v); };
       b.querySelector('.mt3LyB').onclick = function () { m(''); };
       i.onkeydown = function (e) { if (e.key === 'Enter') b.querySelector('.mt3LyG').click(); else if (e.key === 'Escape') m(''); };
@@ -22406,7 +22408,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var tb = ds.map(function (x) {
       var P = x.P, p = pm[P.r] || {}, prim = /đêm/i.test(p.ca || '') ? 1 : 0, key = S.cty + ':' + P.r, thieu = {}, k, g, j;
       var gh = best ? [0] : [0, 1], has = [0, 0];
-      if (!best) for (g = 0; g < 2; g++) has[g] = cot.some(function (jj) { return ctCo(P.o[2 * g][jj]) || ctCo(P.o[2 * g + 1][jj]); }) ? 1 : 0;
+      if (!best) for (g = 0; g < 2; g++) has[g] = cot.some(function (jj) { return ctCo(P.o[2 * g][jj]) || ctCo(P.o[2 * g + 1][jj]) || !!(P.gc && (P.gc[(2 * g) + '_' + jj] || P.gc[(2 * g + 1) + '_' + jj])); }) ? 1 : 0;   // b407 (19/12, anh Mạnh: Thơm ngày 14 thiếu giờ mà bảng không cảnh báo): nhóm dòng Ngày/Đêm nào có ô bị ghi chú (thiếu giờ, sale điền...) thì luôn hiện, không để cảnh báo nằm ở dòng ẩn
       var hien = best ? [1] : [has[0] || prim === 0 || CT.mo[key] ? 1 : 0, has[1] || prim === 1 || CT.mo[key] ? 1 : 0];
       var rows = []; gh.forEach(function (gg) { if (hien[gg]) (best ? [0, 1] : [2 * gg, 2 * gg + 1]).forEach(function (kk) { rows.push(kk); }); });
       var cb = String(p.cb || ''), m, re = /thiếu công\s*(\d{1,2})\/(\d{1,2})/gi;
