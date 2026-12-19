@@ -4021,6 +4021,7 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
 .ctW .s td.vtL{box-shadow:inset 0 -3px 0 #9B4DE0}
 .ctW .s td.vtT{box-shadow:inset 0 -3px 0 #FF3B30}
 .ctW .tg50 i.tgV{font-style:normal;font-weight:500;opacity:.75;margin-left:12px}
+/* b453 */
 </style>
 </head>
 <body>
@@ -4032,7 +4033,7 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
   // b219: chủ xem app như sale (chỉ xem). Yêu cầu nằm ở sessionStorage (đóng app là hết); dữ liệu lúc xem chỉ để trong bộ nhớ tạm,
   //   không đọc / ghi localStorage của chủ. Phiên gửi máy chủ = "<phiên chủ>.xn.<SĐT sale>", máy chủ chỉ cho lệnh đọc (PB120).
   var XNHU = null, XNHU_MEM = null;
-  var XNHU_DOC = { tctTimNguoi: 1, tctCan: 1, tctAnh: 1, tctLs: 1, tctKq: 1, dlvNgay: 1, bxh: 1, dkAnhLay: 1, gvDs: 1, toi: 1, quy: 1, ccChayTT: 1, ds: 1, phieu: 1, phieuTuan: 1, cho: 1, tb: 1, thuNhap: 1, kbDs: 1, vdoDs: 1, vdoKhuc: 1, bangLuong: 1,
+  var XNHU_DOC = { bccLuoi: 1, gcDoc: 1, thuNhapKy: 1, cccdTrung: 1, aiGoc: 1, bmLay: 1, bxTT: 1, csDs: 1, dkChoNhap: 1, dkNhapXem: 1, dkSo: 1, donDs: 1, tctTimNguoi: 1, tctCan: 1, tctAnh: 1, tctLs: 1, tctKq: 1, dlvNgay: 1, bxh: 1, dkAnhLay: 1, gvDs: 1, toi: 1, quy: 1, ccChayTT: 1, ds: 1, phieu: 1, phieuTuan: 1, cho: 1, tb: 1, thuNhap: 1, kbDs: 1, vdoDs: 1, vdoKhuc: 1, bangLuong: 1,
     dslCty: 1, dslCu: 1, dslGan: 1, dslDoc: 1, cccdTamDs: 1, cccdDanhBa: 1, cccdTim: 1, cccdAnh: 1, theDs: 1, theMa: 1, theAnh: 1,
     ctDs: 1, nhaTk: 1, ntDs: 1, cnDs: 1, utGan: 1, utThieu: 1, lkTT: 1, vtTep: 1, vtXem: 1, timCu: 1, visionTT: 1, ghTT: 1, aiTT: 1, wpKhoa: 1, dkDs: 1, utSo: 1, saleHang: 1, anhLon: 1, thoiTiet: 1 };
   try {
@@ -21963,8 +21964,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (MT3.tai[cty]) return MT3.tai[cty];
     return MT3.tai[cty] = apiT({ v: 'bccLuoi', cty: cty }).then(function (o) {
       delete MT3.tai[cty]; if (MT3.cho && lang) return;   // đang có ô chờ lưu thì giữ số đang hiện
-      MT3.luoi[cty] = o || { loi: 'Máy chủ chưa trả bảng công.' }; if (o && !o.loi) { o.nap = Date.now(); b41Luu(cty, o); } if (S.cty === cty && MT3.xem === 'bc') mt2Ve();   // b441
-    }, function (e) { delete MT3.tai[cty]; if (lang) return; var cu = MT3.luoi[cty]; if (cu && cu.cu41) { cu.cu41 = 2; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); return; } MT3.luoi[cty] = { loi: e.message }; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); });
+      MT3.luoi[cty] = o || { loi: 'Máy chủ chưa trả bảng công.' }; MT3.luoi[cty].nap = Date.now(); if (o && !o.loi) { b41Luu(cty, o); } if (S.cty === cty && MT3.xem === 'bc') mt2Ve();   // b441
+    }, function (e) { delete MT3.tai[cty]; if (lang) return; var cu = MT3.luoi[cty]; if (cu && cu.cu41) { cu.cu41 = 2; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); return; } MT3.luoi[cty] = { loi: e.message, nap: Date.now() }; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); });
   }
   function mt3Nut() { return '<div class="mt3V">' + [['ds', 'Danh sách lao động'], ['bc', 'Bảng công']].map(function (x) { return '<button data-x="' + x[0] + '"' + (MT3.xem === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>'; }
   function mt3GanNut(box) { box.querySelectorAll('.mt3V button').forEach(function (b) { b.onclick = function () { if (MT3.xem === b.getAttribute('data-x')) return; MT3.xem = b.getAttribute('data-x'); mt2Ve(); }; }); }
