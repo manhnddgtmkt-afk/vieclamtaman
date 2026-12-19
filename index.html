@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 437, luc: "19/12 23:00" };</script>
+<script>window.PB = { so: 438, luc: "19/12 21:57" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -4071,6 +4071,42 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
 .ctW .bkH{display:flex;align-items:center;gap:12px;margin:0 0 10px;font-size:12.5px;color:var(--muted)}
 .ctW .bkH b{font-size:14px;color:var(--fg)}
 .ctW .bkH .bkX{margin-left:auto;width:auto;min-height:0;padding:6px 14px;font-size:12.5px}
+/* b438: chủ sửa cơ chế ngay trên bản máy tính */
+.ctW .cc38B{display:flex;align-items:center;gap:8px;padding:12px 20px 0;flex-wrap:wrap}
+.ctW .cc38B .cc38T{font-size:12.5px;color:var(--muted);margin-right:auto}
+.cc38K button.cc38b,.ctW .cc38B button{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.cc38K button.cc38b.cta{background:var(--cta);border-color:var(--cta);color:#fff}
+.cc38K button.cc38b:disabled{opacity:.5;cursor:default}
+body.mtb .sheet.cc38Sh>div{width:min(1040px,94vw)!important;max-width:none!important}
+.cc38K{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cc38K h3{margin:0}
+.cc38G{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cc38Bg{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cc38Bg>b{font-size:13.5px}
+.cc38Tb{width:100%;border-collapse:collapse;font-size:13.5px}
+.cc38Tb th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:4px 6px;white-space:nowrap}
+.cc38Tb th.r,.cc38Tb td.r{text-align:right}
+.cc38Tb td{padding:3px 6px;border-top:1px solid var(--line);white-space:nowrap}
+.cc38I{width:112px;height:30px;box-sizing:border-box;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit;text-align:right}
+.cc38I.doi{border-color:var(--cta);background:var(--tint)}
+.cc38I.rong::placeholder{color:var(--muted)}
+.cc38Tr{color:var(--muted);padding-right:8px}
+.cc38Cc{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font-size:13.5px}
+.cc38Cc label{display:flex;align-items:center;gap:8px}
+.cc38Ms{min-height:18px;font-size:13px}
+.cc38Ms.bad{color:var(--bad);font-weight:600}
+.cc38Ms.ok{color:var(--good);font-weight:600}
+.cc38F{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.cc38R{width:100%;border-collapse:collapse;font-size:13.5px}
+.cc38R th{font-size:12px;color:var(--muted);text-align:left;padding:4px 8px}
+.cc38R td{padding:5px 8px;border-top:1px solid var(--line)}
+.cc38R td.r,.cc38R th.r{text-align:right;white-space:nowrap}
+.cc38Ln{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+.cc38Fd{display:grid;grid-template-columns:230px 230px;justify-content:start;gap:8px 14px;align-items:center;font-size:13.5px}
+.cc38Fd input{height:32px;box-sizing:border-box;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit}
+.cc38Tm{display:grid;grid-template-columns:140px 1fr;gap:6px 14px;font-size:13.5px;align-items:center}
+.cc38Tm a{color:var(--blue)}
+
 .ctW .bkT{border-collapse:collapse;font-size:13px;background:var(--card)}
 .ctW .bkT td,.ctW .bkT th{border:1px solid var(--line);padding:5px 10px;white-space:nowrap;text-align:left}
 .ctW .bkT th{background:var(--tint);font-weight:700;text-align:center}
@@ -8008,6 +8044,180 @@ body.mtb .nav button{font-size:0!important;gap:0!important;padding:0 9px!importa
         };
       });
     }, function () { toastLoi('Chưa lấy được số liệu. Thử lại sau.'); }).catch(function (e) { toastLoi('Chưa tạo được file: ' + (e && e.message || e)); });
+  }
+  /* b438: CHỦ sửa cơ chế ngay trên bản máy tính (tab Cơ chế): bảng lương, giá mới giữa kỳ, file tháng mới.
+     Máy chủ: coCheDoc / coCheLuu (ghi CẢ file nhập liệu và file chủ, đọc lại so sánh, lệch thì trả số cũ) / thangMoiXem / thangMoiTao. Chỉ chủ. */
+  var CC38 = { sh: null };
+  function cc38S(v) { return v === null || v === undefined ? '' : String(v); }
+  function cc38Int(t) { t = String(t || '').replace(/[^\d]/g, ''); return t === '' ? '' : Number(t); }
+  function cc38Hop(cls, html) { if (CC38.sh) CC38.sh.remove(); var sh = moSheet('<div class="cc38K">' + html + '</div>'); sh.classList.add('cc38Sh'); CC38.sh = sh; return sh; }
+  function cc38Ngay(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+  function cc38Bar(bc, cty) {
+    if (!laChu() || !mtbLa() || !bc || bc.querySelector('.cc38B')) return;
+    var b = document.createElement('div'); b.className = 'cc38B';
+    b.innerHTML = '<span class="cc38T">Chủ sửa cơ chế ' + esc(cty) + ' ngay trên app</span><button type="button" id="cc38S">Sửa bảng lương</button><button type="button" id="cc38G">Giá mới giữa kỳ</button><button type="button" id="cc38M">File tháng mới</button>';
+    bc.insertBefore(b, bc.firstChild);
+    b.querySelector('#cc38S').onclick = function () { cc38Sua(cty); };
+    b.querySelector('#cc38G').onclick = function () { cc38Gia(cty); };
+    b.querySelector('#cc38M').onclick = function () { cc38Thang(cty); };
+  }
+  var ct21Cc38 = ct21Cc;
+  ct21Cc = function (bc, cty) { var r = ct21Cc38.apply(this, arguments); try { cc38Bar(bc, cty); } catch (e) { window.__b438E = String(e && e.stack || e); } return r; };
+  function cc38Doc(cty, vao) {   // đọc cơ chế mới nhất từ máy chủ rồi vẽ
+    var sh = cc38Hop('', '<h3>' + vao.tieu + ' · ' + esc(cty) + '</h3><div class="meta">Đang đọc cơ chế từ file…</div><div class="cc38F"><button type="button" class="cc38b" id="cc38Dg">Đóng</button></div>');
+    sh.querySelector('#cc38Dg').onclick = function () { sh.remove(); };
+    apiT({ v: 'coCheDoc', cty: cty }).then(function (d) {
+      if (!d || d.loi) throw new Error((d && d.loi) || 'Máy chủ không trả cơ chế.');
+      if (CC38.sh !== sh) return;
+      vao.ve(sh, cty, d);
+    }).catch(function (e) {
+      if (CC38.sh !== sh) return;
+      var m = sh.querySelector('.meta'); if (m) { m.className = 'cc38Ms bad'; m.textContent = 'Chưa đọc được: ' + (e && e.message || e); }
+    });
+  }
+  // ---- Sửa bảng lương ----
+  function cc38Sua(cty) { cc38Doc(cty, { tieu: 'Sửa bảng lương', ve: cc38SuaVe }); }
+  function cc38SuaVe(sh, cty, d) {
+    var coMoi = d.bang.some(function (b) { return b.ds.some(function (x) { return x[5]; }); });
+    var o = function (x, ten, loaiO) {   // loaiO: 'cu' | 'moi'
+      var cot = loaiO === 'cu' ? [3, 4, 1] : [5, 6, 2];
+      if (!x[cot[0]]) return '<span class="cc38Tr">–</span>';
+      var v = cc38S(x[cot[2]]);
+      return '<input class="cc38I' + (v === '' ? ' rong' : '') + '" inputmode="numeric" data-r="' + x[cot[0]] + '" data-c="' + x[cot[1]] + '" data-v="' + esc(v) + '" data-t="' + esc(ten) + '" value="' + (v === '' ? '' : vnd0(v)) + '"' + (loaiO === 'moi' ? ' placeholder="giữ lương cũ"' : '') + '>';
+    };
+    var bang = d.bang.map(function (b) {
+      var ten = blHoa(b.ca) + (b.loai ? ' · ' + blHoa(b.loai) : '');
+      return '<div class="cc38Bg"><b>' + esc(ten) + '</b><table class="cc38Tb"><thead><tr><th>Số giờ trong ngày</th><th class="r">Lương hiện tại</th>' + (coMoi ? '<th class="r">Lương mới</th>' : '') + '</tr></thead><tbody>' +
+        b.ds.map(function (x) {
+          var tg = ten + ' · ' + blGio(x[0]) + ' giờ';
+          return '<tr><td>' + blGio(x[0]) + ' giờ</td><td class="r">' + o(x, tg + ' · lương hiện tại', 'cu') + '</td>' + (coMoi ? '<td class="r">' + o(x, tg + ' · lương mới', 'moi') + '</td>' : '') + '</tr>';
+        }).join('') + '</tbody></table></div>';
+    }).join('');
+    var cc = '';
+    if (d.ccVt && d.congVt) cc = '<div class="cc38Cc"><b>Chuyên cần</b><label>Số công / tuần <input class="cc38I" inputmode="numeric" data-r="' + d.congVt[0] + '" data-c="' + d.congVt[1] + '" data-v="' + cc38S(d.cong) + '" data-t="Số công chuyên cần / tuần" value="' + cc38S(d.cong) + '"></label>' +
+      '<label>Mức mỗi tuần (đ) <input class="cc38I" inputmode="numeric" data-r="' + d.ccVt[0] + '" data-c="' + d.ccVt[1] + '" data-v="' + cc38S(d.cc) + '" data-t="Mức chuyên cần mỗi tuần" value="' + (d.cc === null || d.cc === undefined ? '' : vnd0(d.cc)) + '"></label></div>';
+    sh.querySelector('.cc38K').innerHTML = '<h3>Sửa bảng lương · ' + esc(cty) + '</h3>' +
+      '<div class="cc38Ln">' + yDong(['Máy ghi vào CẢ file nhập liệu và file chủ (chỉ sửa file chủ thì 5 phút sau số cũ quay lại).', 'Cột "Lương hiện tại": đổi lương cả kỳ, kể cả những ngày đã làm.', coMoi ? 'Cột "Lương mới": tính từ ngày đặt ở nút Giá mới giữa kỳ; ô trống = giữ lương cũ.' : 'Đổi lương từ một ngày giữa kỳ: dùng nút Giá mới giữa kỳ.']) + '</div>' +
+      '<div id="cc38Fm"><div class="cc38G">' + bang + '</div>' + (cc ? '<div style="height:12px"></div>' + cc : '') + '</div><div id="cc38Rv" style="display:none"></div>' +
+      '<div class="cc38Ms" id="cc38Ms"></div><div class="cc38F"><button type="button" class="cc38b" id="cc38Dg">Đóng</button><button type="button" class="cc38b cta" id="cc38Xem">Xem lại thay đổi</button></div>';
+    var Ms = function (m, loai) { var e = sh.querySelector('#cc38Ms'); e.className = 'cc38Ms ' + (loai || ''); e.textContent = m || ''; };
+    var ins = [].slice.call(sh.querySelectorAll('.cc38I'));
+    var doi = function () {
+      return ins.map(function (i) { return { i: i, v0: i.getAttribute('data-v'), v: cc38Int(i.value) }; }).filter(function (x) { return String(x.v) !== String(cc38Int(x.v0)); });
+    };
+    ins.forEach(function (i) { i.oninput = function () { var dg = i.value.replace(/[^\d]/g, ''); i.value = dg ? vnd0(dg) : ''; i.classList.toggle('doi', String(cc38Int(i.value)) !== String(cc38Int(i.getAttribute('data-v')))); Ms(''); }; });
+    sh.querySelector('#cc38Dg').onclick = function () { sh.remove(); };
+    var xem = sh.querySelector('#cc38Xem'), huy = null;
+    xem.onclick = function () {
+      var ds = doi();
+      if (!ds.length) { Ms('Chưa sửa số nào.'); return; }
+      var thieu = ds.filter(function (x) { return x.v === '' && !/lương mới/.test(x.i.getAttribute('data-t')); });
+      if (thieu.length) { Ms('Không để trống: ' + thieu[0].i.getAttribute('data-t') + '.', 'bad'); return; }
+      sh.querySelector('#cc38Fm').style.display = 'none';
+      var rv = sh.querySelector('#cc38Rv'); rv.style.display = '';
+      rv.innerHTML = '<table class="cc38R"><thead><tr><th>Mục sửa</th><th class="r">Cũ</th><th class="r">Mới</th></tr></thead><tbody>' + ds.map(function (x) {
+        return '<tr><td>' + esc(x.i.getAttribute('data-t')) + '</td><td class="r">' + (x.v0 === '' ? 'trống' : vnd0(x.v0)) + '</td><td class="r"><b>' + (x.v === '' ? 'trống (giữ lương cũ)' : vnd0(x.v)) + '</b></td></tr>';
+      }).join('') + '</tbody></table><div class="cc38Ln" style="margin-top:8px">' + yDong(['Ghi xong máy đọc lại cả 2 file để so; lệch thì tự trả về số cũ.', 'Lương tính lại trong vài phút.']) + '</div>';
+      xem.textContent = 'Ghi vào file'; xem.onclick = ghi;
+      huy = sh.querySelector('#cc38Dg'); huy.textContent = 'Quay lại sửa'; huy.onclick = function () { cc38SuaVe(sh, cty, d); };
+    };
+    function ghi() {
+      var ds = doi(); xem.disabled = true; xem.textContent = 'Đang ghi…'; Ms('');
+      apiT({ v: 'coCheLuu', cty: cty, sua: ds.map(function (x) { return { r: +x.i.getAttribute('data-r'), c: +x.i.getAttribute('data-c'), v: x.v }; }) }).then(function (r) {
+        if (!r || r.loi) throw new Error((r && r.loi) || 'Máy chủ không trả lời.');
+        if (r.doc) { BL.d[cty] = r.doc; try { luu('vlta_bl', JSON.stringify(BL.d)); } catch (e) { } }
+        CT21.luc[cty] = 0;
+        toast('Đã ghi ' + r.doi + ' ô vào file nhập liệu và file chủ ' + cty);
+        if (CC38.sh === sh) sh.remove();
+        if (typeof mt2Ve === 'function') mt2Ve();
+      }).catch(function (e) {
+        xem.disabled = false; xem.textContent = 'Ghi vào file'; Ms((e && e.message || e) + '', 'bad');
+      });
+    }
+  }
+  // ---- Giá mới giữa kỳ ----
+  function cc38Gia(cty) { cc38Doc(cty, { tieu: 'Giá mới giữa kỳ', ve: cc38GiaVe }); }
+  function cc38GiaVe(sh, cty, d) {
+    var coGia = !!(d.ngayVt && d.giaVt);
+    sh.querySelector('.cc38K').innerHTML = '<h3>Giá mới giữa kỳ · ' + esc(cty) + '</h3>' +
+      '<div class="cc38Ln">' + yDong(['Kỳ hiện tại: ' + esc(cc38Ngay(d.kyTu)) + ' – ' + esc(cc38Ngay(d.kyDen)) + '.', d.giaDang ? 'Giá khách đang áp dụng: ' + vnd0(d.giaDang) + ' đ/giờ (hệ số 1).' : '', 'Từ ngày áp dụng: tiền khách, bảng kê và tiền vendor tính theo giá mới.', 'Lương công nhân đổi từ cùng ngày: điền cột "Lương mới" ở nút Sửa bảng lương.', 'Để trống ngày = không đổi giá, không đổi lương theo ngày.']) + '</div>' +
+      (coGia ? '<div class="cc38Fd"><label for="cc38Ng">Ngày bắt đầu áp dụng</label><input type="date" id="cc38Ng" min="' + esc(d.kyTu) + '" max="' + esc(d.kyDen) + '" value="' + esc(d.ngayIso || '') + '">' +
+        '<label for="cc38Gi">Giá khách mới (đ/giờ, hệ số 1)</label><input id="cc38Gi" inputmode="numeric" placeholder="để trống = không đổi giá" value="' + cc38S(d.gia) + '"></div>' :
+        '<div class="cc38Ms bad">File chủ chưa có ô giá mới giữa kỳ. Chờ máy cập nhật file rồi mở lại.</div>') +
+      '<div class="cc38Ms" id="cc38Ms"></div><div class="cc38F"><button type="button" class="cc38b" id="cc38Dg">Đóng</button>' + (coGia ? '<button type="button" class="cc38b" id="cc38Bo">Bỏ giá khách mới</button><button type="button" class="cc38b cta" id="cc38Ghi">Ghi vào file</button>' : '') + '</div>';
+    var Ms = function (m, loai) { var e = sh.querySelector('#cc38Ms'); e.className = 'cc38Ms ' + (loai || ''); e.textContent = m || ''; };
+    sh.querySelector('#cc38Dg').onclick = function () { sh.remove(); };
+    if (!coGia) return;
+    var ng = sh.querySelector('#cc38Ng'), gi = sh.querySelector('#cc38Gi'), g = sh.querySelector('#cc38Ghi'), chac = '';
+    gi.oninput = function () { var s = gi.value.replace(/[^\d]/g, ''); gi.value = s ? vnd0(s) : ''; chac = ''; g.textContent = 'Ghi vào file'; Ms(''); };
+    if (gi.value) gi.value = vnd0(gi.value);
+    ng.oninput = function () { chac = ''; g.textContent = 'Ghi vào file'; Ms(''); };
+    function gui(q, xong) {
+      g.disabled = true; sh.querySelector('#cc38Bo').disabled = true; Ms('Đang ghi…');
+      apiT(Object.assign({ v: 'coCheLuu', cty: cty }, q)).then(function (r) {
+        if (!r || r.loi) throw new Error((r && r.loi) || 'Máy chủ không trả lời.');
+        if (r.doc) { BL.d[cty] = r.doc; try { luu('vlta_bl', JSON.stringify(BL.d)); } catch (e) { } }
+        CT21.luc[cty] = 0;
+        toast(r.doi ? 'Đã ghi giá mới giữa kỳ ' + cty : 'Không có gì thay đổi');
+        if (CC38.sh === sh) sh.remove();
+        if (typeof mt2Ve === 'function') mt2Ve();
+      }).catch(function (e) { g.disabled = false; sh.querySelector('#cc38Bo').disabled = false; Ms((e && e.message || e) + '', 'bad'); });
+    }
+    g.onclick = function () {
+      var q = {}, mo = ng.value || '', gia = cc38Int(gi.value), gcu = d.gia === null || d.gia === undefined ? '' : Number(d.gia);
+      if (mo !== (d.ngayIso || '')) q.ngay = mo;
+      if (String(gia) !== String(gcu)) q.gia = gia;
+      if (q.ngay === undefined && q.gia === undefined) { Ms('Chưa sửa gì.'); return; }
+      if (gia !== '' && !mo) { Ms('Giá khách mới cần có ngày bắt đầu áp dụng.', 'bad'); return; }
+      var tom = 'Sẽ ghi: ' + (mo ? 'ngày áp dụng ' + cc38Ngay(mo) : 'bỏ ngày áp dụng') + (gia === '' ? '' : ', giá khách mới ' + vnd0(gia) + ' đ/giờ') + '. Bấm thêm một lần để xác nhận.';
+      if (chac !== JSON.stringify(q)) { chac = JSON.stringify(q); g.textContent = 'Xác nhận ghi'; Ms(tom); return; }
+      gui(q);
+    };
+    sh.querySelector('#cc38Bo').onclick = function () {
+      if (d.gia === null || d.gia === undefined || d.gia === '') { Ms('Chưa có giá khách mới để bỏ.'); return; }
+      gui({ gia: '' });
+    };
+  }
+  // ---- File tháng mới ----
+  function cc38Thang(cty) {
+    var sh = cc38Hop('', '<h3>File tháng mới · ' + esc(cty) + '</h3><div class="meta">Đang kiểm tra file tháng mới…</div><div class="cc38F"><button type="button" class="cc38b" id="cc38Dg">Đóng</button></div>');
+    sh.querySelector('#cc38Dg').onclick = function () { sh.remove(); };
+    cc38ThangXem(sh, cty);
+  }
+  function cc38ThangXem(sh, cty) {
+    apiT({ v: 'thangMoiXem', cty: cty }).then(function (x) {
+      if (!x || x.loi) throw new Error((x && x.loi) || 'Máy chủ không trả lời.');
+      if (CC38.sh !== sh) return;
+      cc38ThangVe(sh, cty, x, '');
+    }).catch(function (e) {
+      if (CC38.sh !== sh) return;
+      var m = sh.querySelector('.meta'); if (m) { m.className = 'cc38Ms bad'; m.textContent = 'Chưa kiểm tra được: ' + (e && e.message || e); }
+    });
+  }
+  function cc38ThangVe(sh, cty, x, tin, can) {
+    var tt = function (f) { return f && f.co ? '<span style="color:var(--good);font-weight:600">Đã có</span> · <a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.ten) + '</a>' : '<span style="color:var(--warn);font-weight:600">Chưa có</span>' + (f && f.ro === 0 ? ' (chưa tìm thấy file nhập liệu để kiểm tra)' : ''); };
+    sh.querySelector('.cc38K').innerHTML = '<h3>File tháng mới · ' + esc(cty) + '</h3>' +
+      '<div class="cc38Ln">' + yDong(['Kỳ mới bắt đầu ngày ' + esc(x.kyMoi) + ' (tháng ' + esc(x.thang) + ')' + (x.som ? ', còn ' + x.som + ' ngày.' : '.'), 'Máy tự tạo cả 2 file lúc 0 giờ ngày đầu kỳ mới.', 'Nút này dùng khi máy tự tạo bị lỗi hoặc anh muốn tạo sớm.']) + '</div>' +
+      '<div class="cc38Tm"><b>File chủ</b><span>' + tt(x.chu) + '</span><b>File nhập liệu</b><span>' + tt(x.nl) + '</span></div>' +
+      (tin ? '<div class="cc38Ln">' + yDong((tin || []).map(esc)) + '</div>' : '') +
+      (can ? '<div class="cc38Ms bad">Còn ' + can.som + ' ngày mới tới kỳ mới. Tạo sớm thì số dư kỳ trước chưa chốt; máy tự đồng bộ lại trong 10 ngày đầu kỳ. Vẫn tạo thì bấm "Vẫn tạo sớm".</div>' : '') +
+      '<div class="cc38Ms" id="cc38Ms"></div><div class="cc38F"><button type="button" class="cc38b" id="cc38Dg">Đóng</button><button type="button" class="cc38b" id="cc38Lai">Kiểm tra lại</button>' +
+      (x.du ? '' : '<button type="button" class="cc38b cta" id="cc38Tao">' + (can ? 'Vẫn tạo sớm' : 'Tạo file còn thiếu') + '</button>') + '</div>';
+    var Ms = function (m, loai) { var e = sh.querySelector('#cc38Ms'); e.className = 'cc38Ms ' + (loai || ''); e.textContent = m || ''; };
+    sh.querySelector('#cc38Dg').onclick = function () { sh.remove(); };
+    sh.querySelector('#cc38Lai').onclick = function () { cc38ThangXem(sh, cty); };
+    var tao = sh.querySelector('#cc38Tao'); if (!tao) return;
+    var chac = false;
+    tao.onclick = function () {
+      if (!chac) { chac = true; tao.textContent = 'Xác nhận tạo'; Ms('Máy sẽ chép file ' + (x.chu.co ? '' : 'chủ ') + (x.nl.co ? '' : 'nhập liệu ') + 'sang tháng ' + x.thang + '. File tháng này giữ nguyên, không xóa gì. Bấm thêm một lần để xác nhận.'); return; }
+      tao.disabled = true; Ms('Đang tạo file, có thể mất 1–2 phút…');
+      apiT({ v: 'thangMoiTao', cty: cty, ok: 1, som: can ? 1 : 0 }).then(function (r) {
+        if (!r || r.loi) throw new Error((r && r.loi) || 'Máy chủ không trả lời.');
+        if (r.can === 'som') { cc38ThangVe(sh, cty, x, '', r); return; }
+        toast(r.du ? 'Đã tạo đủ file tháng ' + r.thang : 'Đã chạy, còn thiếu file – bấm Kiểm tra lại');
+        cc38ThangVe(sh, cty, { kyMoi: x.kyMoi, thang: r.thang, som: x.som, chu: r.chu, nl: r.nl, du: r.du }, r.tin);
+      }).catch(function (e) { tao.disabled = false; Ms((e && e.message || e) + ' – nếu máy chủ chạy lâu, đợi 1–2 phút rồi bấm Kiểm tra lại, file có thể đã được tạo.', 'bad'); });
+    };
   }
   var ctVe432 = ctVe;
   ctVe = function (box, d) {
@@ -15284,6 +15494,7 @@ body.mtb .nav button{font-size:0!important;gap:0!important;padding:0 9px!importa
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 438, ds: [{ i: '🛠️', t: 'Chủ sửa cơ chế trên app', m: 'Bản máy tính, tab Cơ chế (chỉ chủ): nút Sửa bảng lương, Giá mới giữa kỳ, File tháng mới. Máy ghi cả file nhập liệu và file chủ, đọc lại so sánh, lệch thì trả số cũ.' }] },
     { so: 437, ds: [{ i: '✅', t: 'Xác nhận công lẻ ngay trên bảng công', m: 'Bản máy tính: bấm chuột phải vào ô công lẻ (ô xám) để chọn Trả công lẻ hoặc Không trả ngay tại chỗ, không phải mở trang người đó.', v: 'chu,sale,ketoan' }] },
     { so: 436, ds: [{ i: '📤', t: 'MINGJIE: Xuất file gửi khách', m: 'Bản máy tính, tab Bảng kê của MINGJIE (chủ và kế toán): nút Xuất file gửi MINGJIE tạo file Excel sạch gồm bảng công 4 dòng/người, chỉ các ngày có công, kèm trang Bảng kê. Không có phần nội bộ của Tâm An.' }] },
     { so: 435, ds: [{ i: '💰', t: 'Chia theo vị trí MINGJIE hiện đủ giờ và tiền', m: 'Bản máy tính: cột Chia theo vị trí ở bảng công MINGJIE hiện đủ giờ và tiền ngồi máy, lắp ráp của từng người (trước chỉ hiện giờ ngồi máy).' }] },
