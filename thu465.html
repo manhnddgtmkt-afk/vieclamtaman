@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 457, luc: "20/12 15:05" };</script>
+<script>window.PB = { so: 457, luc: "20/12 15:07" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -5787,7 +5787,7 @@ body.mtb .dnW .dnR.tiep{border-top-color:rgba(127,127,127,.08)}
     if (L && L.ds) return L.ds.filter(function (P) { return P.ctt; }).length;
     return Number(d && d.khongTen) || 0;
   }
-  var KT_VE = null, KT_CTY = '';
+  var KT_VE = null, KT_CTY = '', DN_BOX = null, DN_TAI = {};
   function viecCty(c) {   // số loại việc cần làm của 1 công ty
     var n = 0, ma = c.ma;
     if (laCQ(ma)) {
@@ -8979,6 +8979,14 @@ body.mtb .dnW .dnR.tiep{border-top-color:rgba(127,127,127,.08)}
     tthGan(document.getElementById('tt9'));
     box.querySelectorAll('.dnC').forEach(function (b) { b.onclick = function () { moCty(b.getAttribute('data-c')); }; });
     box.querySelectorAll('.dnR').forEach(function (b) { b.onclick = function () { var r = viec[Number(b.getAttribute('data-v'))]; if (r && r.mo) r.mo(); }; });
+    try {   // b465: tải sẵn lưới bảng công để đếm đủ người chưa có họ tên
+      DN_BOX = box;
+      (S.toi.cty || []).forEach(function (c) {
+        if (laCQ(c.ma) || c.het || DN_TAI[c.ma] || (MT3.luoi[c.ma] && MT3.luoi[c.ma].ds) || MT3.tai[c.ma]) return;
+        DN_TAI[c.ma] = 1;
+        mt3Tai(c.ma, 1).then(function () { if (DN_BOX && document.body.contains(DN_BOX) && DN_BOX.querySelector('.dnW')) dnVe(DN_BOX); });
+      });
+    } catch (eDnT) { }
     box.querySelectorAll('.dnVr').forEach(function (b) {   // app449: bấm 1 dòng việc ngay trên thẻ công ty -> nhảy đúng chỗ xử lý
       function di(e) { e.preventDefault(); e.stopPropagation(); var r = viec[Number(b.getAttribute('data-vi'))]; if (r && r.mo) r.mo(); }
       b.onclick = di; b.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') di(e); };
