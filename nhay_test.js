@@ -28,7 +28,7 @@ window.__nhay = async function (opt) {
       tieuDeCo: h ? getComputedStyle(h).fontSize + '/' + getComputedStyle(h).fontWeight : null,
       rong: document.documentElement.clientWidth,
       thanhCuon: innerWidth - document.documentElement.clientWidth,
-      than: R(document.getElementById('than'))
+      than: (function () { var r = R(document.getElementById('than')); return r ? [r[0], r[1], r[2]] : null; })()   /* bỏ chiều cao: nội dung tải thêm làm #than cao lên là bình thường */
     };
   };
   var trungVi = function (a) { a.sort(function (x, y) { return x - y; }); return a.length ? a[a.length >> 1] : 0; };
