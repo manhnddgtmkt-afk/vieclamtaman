@@ -3651,6 +3651,7 @@ body.mtb .top.mtbWH>*{max-width:none;margin:0!important}
 body.mtb .top.mtbWH>.row{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:10px}
 body.mtb .top.mtbWH h2{position:absolute;left:16px;top:0;line-height:52px;margin:0!important;font-size:17px;font-weight:700;letter-spacing:0}
 body.mtb .top.mtbWH small,body.mtb .top.mtbWH>#tnLui{display:none}
+body.mtb:has(#ccThan.ccKhoOn) .top.mtbWH small{display:block;position:absolute;top:0;line-height:52px;margin:0;font-size:13px;color:var(--muted);white-space:nowrap}   /* b456: kho CCCD hiện tổng số người ở thanh trên như trên điện thoại */
 body.mtb .top.mtbWH .chuong{width:30px;height:28px;border-radius:6px;background:transparent;box-shadow:none;color:var(--muted)}
 body.mtb .top.mtbWH .chuong svg{width:20px;height:20px}
 body.mtb .top.mtbWH .chuong-s{top:-4px;right:-5px;min-width:16px;height:16px;line-height:16px;padding:0 4px;font-size:10px;font-weight:600;background:#FF3B30;box-shadow:none}
@@ -11872,6 +11873,7 @@ body.ccDropOn::after{content:'Thả ảnh CCCD vào đây';position:fixed;inset:
       S.dtGt = null; S.tab = 'ld'; S.dtMo = true; veDs(); return;
     }
     var phu = document.querySelector('.top small'); if (phu && !S.dtGt) phu.textContent = ccPhu();   // b186
+    t.classList.toggle('ccKhoOn', !!CCS.kho);
     if (CCS.kho) { ccVeKho(t); return; }
     if (CCS.duyet) { ccVeDuyet(t); return; }
     if (CCS.dslMo && (CCS.anLuot || !CCS.dang && !CCS.soat)) { dslVe(t); return; }   // b224: đã rời lượt thì sang Thẻ / Danh sách được, lượt vẫn chạy
@@ -12966,7 +12968,7 @@ body.ccDropOn::after{content:'Thả ảnh CCCD vào đây';position:fixed;inset:
     if (S.dtGt || S.tab !== 'cc') h += '<div class="ccday ckCty"><button class="btn ghost" id="ckLai">Quay lại</button>' + (CCS.dslTuKho ? '<button class="btn ckA" id="ckDsl">Thêm vào danh sách</button>' : '<button class="btn ckA" id="ckThe">Làm thẻ</button>') + '</div><div class="ccdem"></div>';   // b289: mở kho từ trang công ty
     else h += '<div class="ccday">' + ccMay(0) + '<button class="btn ghost" id="ckLai">Quay lại</button><button class="btn ghost ccgui ccg2" id="ckGui" aria-label="Chia sẻ PDF">' + ICON_GUI + '<small>PDF</small></button><button class="btn ghost ccgui ccg2" id="ckAnh" aria-label="Lưu ảnh về máy">' + ICON_ANH + '<small>Ảnh</small></button><button class="btn" id="ckIn"></button></div><div class="ccdem"></div>';
     t.innerHTML = h;
-    ccDayDat(t); ckBar();
+    ccDayDat(t); ckBar(); ckPhuViTri();
     document.getElementById('ckLocB').onclick = function () { var p = document.getElementById('ckLocP'); k.locMo = p.hidden; p.hidden = !k.locMo; this.setAttribute('aria-expanded', k.locMo ? 'true' : 'false'); };
     document.getElementById('ckLai').onclick = function () { CCS.kho = null; CCS.dslTuKho = 0; ccVe(); window.scrollTo(0, 0); };
     t.querySelectorAll('[data-gi]').forEach(function (e) { e.onclick = function () { k.gioi = e.getAttribute('data-gi'); t.querySelectorAll('[data-gi]').forEach(function (x) { x.classList.toggle('on', x === e); }); if (k.q) ckTenLoc(); }; });
@@ -12996,7 +12998,11 @@ body.ccDropOn::after{content:'Thả ảnh CCCD vào đây';position:fixed;inset:
     ckPhuVe();
   }
   function ckTongTxt() { var ds = CCS.db ? CCS.db.ds : []; if (!ds.length) return 'Kho CCCD trên Drive'; var nu = ds.filter(function (x) { return /^\d{3}[13579]/.test(x.so || ''); }).length; return 'Kho ' + ds.length + ' CCCD · Nam ' + (ds.length - nu) + ' · Nữ ' + nu; }
-  function ckPhuVe() { var phu = document.querySelector('.top small'); if (phu && !S.dtGt && CCS.kho) phu.textContent = ckTongTxt(); }
+  function ckPhuVe() { var phu = document.querySelector('.top small'); if (phu && !S.dtGt && CCS.kho) { phu.textContent = ckTongTxt(); ckPhuViTri(); } }
+  function ckPhuViTri() {   // b456: bản máy tính – tổng số người trong kho nằm ngay sau chữ CCCD ở thanh trên
+    var top = document.querySelector('.top'), h = top && top.querySelector('h2'), phu = top && top.querySelector('small'); if (!h || !phu || !mtbLa()) return;
+    phu.style.left = Math.round(h.getBoundingClientRect().right - top.getBoundingClientRect().left + 14) + 'px';
+  }
   function ckTong() {   // bản 166: tổng số CCCD trong kho (theo danh bạ máy chủ: người còn ảnh trong kho), tách Nam / Nữ theo chữ số thứ 4 của số CCCD
     var ds = CCS.db ? CCS.db.ds : []; if (!ds.length) return 'Đang đếm số CCCD trong kho…';
     var nu = ds.filter(function (x) { return /^\d{3}[13579]/.test(x.so || ''); }).length;
@@ -15814,6 +15820,7 @@ body.ccDropOn::after{content:'Thả ảnh CCCD vào đây';position:fixed;inset:
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 456, ds: [{ i: '🗂️', t: 'Kho CCCD bản máy tính: hiện tổng số người', m: 'Thanh trên cùng của màn Kho CCCD ghi lại tổng số người trong kho, kèm số Nam và số Nữ như trên điện thoại.', v: 'chu,sale,ketoan' }] },
     { so: 455, ds: [{ i: '🖥️', t: 'Bản máy tính: đăng nhập, tab CCCD, duyệt ảnh máy tự lưu', m: 'Đăng nhập chia đôi màn, thẻ nằm giữa, gõ PIN bằng bàn phím (số, Backspace, Esc). Tab CCCD không còn bị thẻ Máy tự lưu kho đè mất 2 nút chọn ảnh, kéo thả ảnh CCCD vào màn là nạp được. Màn Duyệt ảnh máy tự lưu có tiêu đề đúng, nút Đạt hết, nút Đạt / Chỉnh tay / Làm lại gọn, tên file không tràn.', v: 'chu,sale,ketoan' }] },
     { so: 454, ds: [{ i: '📊', t: 'Tổng quan máy tính: 3 màn vừa khít, không phải cuộn', m: 'Tổng quan trên máy tính nay trình bày như bảng Tổng hợp công nợ: 6 ô số, bảng hiệu quả theo khách hàng, cơ cấu chi phí, dòng tiền, công nợ phải thu, vendor và lương sale. Mỗi nhóm vừa một màn hình, không thanh cuộn; chữ dài bấm mới hiện đủ. Đổi nhóm bằng nút dưới hoặc phím mũi tên trái/phải.', v: 'chu' }] },
     { so: 453, ds: [{ i: '📊', t: 'Tổng quan máy tính: 3 màn vừa khít, không phải cuộn', m: 'Tổng quan trên máy tính nay trình bày như bảng Tổng hợp công nợ: 6 ô số, bảng hiệu quả theo khách hàng, cơ cấu chi phí, dòng tiền, công nợ phải thu, vendor và lương sale. Mỗi nhóm vừa một màn hình, không thanh cuộn; chữ dài bấm mới hiện đủ. Đổi nhóm bằng nút dưới hoặc phím mũi tên trái/phải.', v: 'chu' }] },
@@ -26550,6 +26557,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
             h2.style.setProperty('left', lx, 'important');
             try { if (typeof tqDViTri === 'function') tqDViTri(); } catch (e1) { }
             try { if (typeof vtDViTri === 'function') vtDViTri(); } catch (e2) { }
+            try { if (typeof ckPhuViTri === 'function') ckPhuViTri(); } catch (e3) { }
           }
         }
       } catch (e) { }
