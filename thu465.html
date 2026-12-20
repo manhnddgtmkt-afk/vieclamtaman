@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 457, luc: "20/12 14:20" };</script>
+<script>window.PB = { so: 457, luc: "20/12 14:23" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -4553,11 +4553,13 @@ body.mtb .dnW .dnR .dnMui{justify-self:center}
 @media (min-width:1700px){body.mtb .dnW{max-width:2000px;margin:0 auto;padding-left:48px;padding-right:48px}}
 @media (min-width:2200px){body.mtb .dnW{padding-left:56px;padding-right:56px}}
 @media (min-width:1700px) and (max-width:2199px){   /* màn 1920: nén chiều cao để vừa 1 màn hình (đã nhân zoom 1.15) */
-body.mtb .dnW{gap:18px;padding:20px 28px 18px}
+body.mtb .dnW{gap:16px;padding:16px 40px 14px}
 body.mtb .dnW .dnC{min-height:196px;padding:16px 18px 14px;gap:10px}
 body.mtb .dnW .dnSo b{font-size:44px}
 body.mtb .dnW .dnD{min-height:22px}
-body.mtb .dnW .dnR{height:58px}
+body.mtb .dnW .dnR{height:52px}
+body.mtb .dnW .dnChao .tt9l.tt9m{padding:9px 16px}
+body.mtb .dnW .dnSec{margin-bottom:-6px}
 }
 @media (min-width:900px) and (max-width:1699px){   /* màn 1280–1600 */
 body.mtb .dnW{gap:14px;padding:14px 20px 12px}
@@ -4591,6 +4593,28 @@ body.mtb .dnW .dnR .dnLg{width:30px;height:30px;font-size:11px}
 body.mtb .dnW .dnRc{font-size:13.5px}
 body.mtb .dnW .dnVt b{font-size:13.5px}
 body.mtb .dnW .dnVt small{font-size:12px}
+}
+
+/* b465: chế độ tối – ô thời tiết, nhãn trạng thái không được dùng màu cố định của chế độ sáng */
+@media (min-width:900px) and (prefers-color-scheme:dark){
+:root:not([data-theme=light]) body.mtb .dnW .dnChao .tt9l.xau{background:rgba(255,149,0,.14);box-shadow:0 0 0 1px rgba(255,149,0,.38)}
+:root:not([data-theme=light]) body.mtb .dnW .dnChao .tt9l.tt9m.xau .tt9-ic{background:rgba(255,255,255,.12)}
+:root:not([data-theme=light]) body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-c{color:#FFB45A}
+:root:not([data-theme=light]) body.mtb .dnW .dnHan{background:rgba(150,170,200,.16);color:#B4BED0}
+:root:not([data-theme=light]) body.mtb .dnW .dnR.do .dnHan{background:rgba(255,69,58,.16);color:#FF7A70}
+:root:not([data-theme=light]) body.mtb .dnW .dnV.cam{background:rgba(255,149,0,.18);color:#FFB45A}
+:root:not([data-theme=light]) body.mtb .dnW .dnV.do{background:rgba(255,69,58,.16);color:#FF7A70}
+:root:not([data-theme=light]) body.mtb .dnW .dnV.ok{background:rgba(52,199,89,.16);color:#5BD98A}
+}
+@media (min-width:900px){
+:root[data-theme=dark] body.mtb .dnW .dnChao .tt9l.xau{background:rgba(255,149,0,.14);box-shadow:0 0 0 1px rgba(255,149,0,.38)}
+:root[data-theme=dark] body.mtb .dnW .dnChao .tt9l.tt9m.xau .tt9-ic{background:rgba(255,255,255,.12)}
+:root[data-theme=dark] body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-c{color:#FFB45A}
+:root[data-theme=dark] body.mtb .dnW .dnHan{background:rgba(150,170,200,.16);color:#B4BED0}
+:root[data-theme=dark] body.mtb .dnW .dnR.do .dnHan{background:rgba(255,69,58,.16);color:#FF7A70}
+:root[data-theme=dark] body.mtb .dnW .dnV.cam{background:rgba(255,149,0,.18);color:#FFB45A}
+:root[data-theme=dark] body.mtb .dnW .dnV.do{background:rgba(255,69,58,.16);color:#FF7A70}
+:root[data-theme=dark] body.mtb .dnW .dnV.ok{background:rgba(52,199,89,.16);color:#5BD98A}
 }
 </style>
 </head>
@@ -8933,7 +8957,7 @@ body.mtb .dnW .dnVt small{font-size:12px}
       viec.map(function (r, i) {
         var c = r.cty ? dnCtyObj(r.cty) : null, ph = String(r.p || '');
         if (c && c.ten) ph = ph.replace(new RegExp('^' + String(c.ten).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*·\\s*', 'i'), '');   // b465: tên công ty đã có ở cột Công ty
-        return '<button class="dnR' + (r.gap ? ' do' : '') + '" data-v="' + i + '"><span class="dnRc">' + (c ? dnLg(c) : '<span class="dnLg xam">' + (r.loai === 'vdo' ? ICON.vdo : r.loai === 'tien' ? '<b>đ</b>' : ICON_CHUONG) + '</span>') + '<b>' + esc(c ? c.ten : 'Chung') + '</b></span><span class="dnVt"><b>' + esc(r.t) + '</b><small>' + esc(ph) + '</small></span><span class="dnHan">' + (r.han ? esc(r.han) : '') + '</span><span class="dnMui">' + DN_MUI + '</span></button>';
+        return '<button class="dnR' + (r.gap ? ' do' : '') + '" data-v="' + i + '"><span class="dnRc">' + (c ? dnLg(c) : '<span class="dnLg xam">' + (r.loai === 'vdo' ? ICON.vdo : r.loai === 'tien' ? '<b>đ</b>' : ICON_CHUONG) + '</span>') + '<b>' + esc(c ? c.ten : 'Chung') + '</b></span><span class="dnVt"><b>' + esc(c && c.ten ? String(r.t).replace(new RegExp('^' + String(c.ten).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*:\\s*', 'i'), '') : r.t) + '</b><small>' + esc(ph) + '</small></span><span class="dnHan">' + (r.han ? esc(r.han) : '') + '</span><span class="dnMui">' + DN_MUI + '</span></button>';
       }).join('') + '</div>';
     var tt = '', ttMay = false; try { tt = tthHtmlMay(); ttMay = !!tt; if (!tt) tt = tthHtml(); } catch (e) { }
     box.innerHTML = nhom.length ? '<div class="dnW ' + (sale ? 'dnSale' : 'dnChu') + '"><div class="dnChao"><div>' + dnChao(viec.length, soCty) + '</div>' + tt + '</div>' + (sale ? '' : '<div class="dnSec"><b>Công ty</b><span>bấm vào thẻ để làm việc với công ty đó</span><i></i></div>') + '<div class="dnLuoi' + (mot ? '' : ' nhieu') + '" style="--dnN:' + tong + '">' + luoi + '</div>' + pv + '</div>'
