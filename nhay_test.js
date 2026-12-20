@@ -50,9 +50,9 @@ window.__nhay = async function (opt) {
       l.getEntries().forEach(function (e) {
         (e.sources || []).forEach(function (s) {
           var a = s.previousRect, b = s.currentRect;
-          ls.push({ gt: r1(e.value), nut: tenEl(s.node), dx: r1(b.x - a.x), dy: r1(b.y - a.y), dw: r1(b.width - a.width), dh: r1(b.height - a.height) });
+          ls.push({ gt: Math.round(e.value * 10000) / 10000, nut: tenEl(s.node), codinh: !!(s.node && s.node.closest && s.node.closest('.top,.dkB,.nav')), dx: r1(b.x - a.x), dy: r1(b.y - a.y), dw: r1(b.width - a.width), dh: r1(b.height - a.height) });
         });
-        if (!(e.sources || []).length) ls.push({ gt: r1(e.value), nut: '?', dx: 0, dy: 0, dw: 0, dh: 0 });
+        if (!(e.sources || []).length) ls.push({ gt: Math.round(e.value * 10000) / 10000, nut: '?', codinh: false, dx: 0, dy: 0, dw: 0, dh: 0 });
       });
     });
     po.observe({ type: 'layout-shift', buffered: false });
@@ -69,7 +69,8 @@ window.__nhay = async function (opt) {
     var tre = khacGiua.length ? khacGiua[khacGiua.length - 1].t : 0;   // mốc cuối cùng phần cố định còn khác trạng thái cuối
     var tong = 0; ls.forEach(function (x) { tong += x.gt; });
     var top = ls.slice().sort(function (a, b) { return b.gt - a.gt; }).slice(0, 3).map(function (x) { return x.nut + ' dy' + x.dy + ' dx' + x.dx + ' dh' + x.dh; });
-    return { tu: tu, den: den, trangThaiKhacGiua: khacGiua.length, mocCuoiKhac_ms: tre, LS: r1(tong * 1000) / 1000, dichNhieuNhat: top };
+    var cdDich = ls.filter(function (x) { return x.codinh && (Math.abs(x.dx) > 0.5 || Math.abs(x.dy) > 0.5); }).map(function (x) { return x.nut + ' dx' + x.dx + ' dy' + x.dy; });
+    return { tu: tu, den: den, trangThaiKhacGiua: khacGiua.length, mocCuoiKhac_ms: tre, LS: Math.round(tong * 10000) / 10000, dichNhieuNhat: top, codinhDich: cdDich };
   };
   // chọn màn đầu để làm chuẩn
   nutNav(TEN[0]).click(); await sleep(CHO + 500);
@@ -93,6 +94,7 @@ window.__nhay = async function (opt) {
     nutNav(TEN[a]).click(); await sleep(CHO);
     var p = await chuyen(TEN[b], TEN[a]); kq.pairs.push(p);
     if (p.trangThaiKhacGiua > 0) kq.loi.push(TEN[a] + '→' + TEN[b] + ': phần cố định đổi ' + p.trangThaiKhacGiua + ' khung, đến ' + p.mocCuoiKhac_ms + 'ms');
+    if (p.codinhDich.length) kq.loi.push(TEN[a] + '→' + TEN[b] + ': PHẦN CỐ ĐỊNH nhảy trong 1 khung: ' + p.codinhDich.join(' | '));
     if (p.LS > (opt.nguongLS || 0.02)) kq.loi.push(TEN[a] + '→' + TEN[b] + ': nội dung dịch LS=' + p.LS + ' (' + p.dichNhieuNhat.join(' | ') + ')');
   }
   // chuông mở / đóng
