@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 457, luc: "20/12 14:32" };</script>
+<script>window.PB = { so: 457, luc: "20/12 14:34" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -4619,6 +4619,10 @@ body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-k span b{font-weight:400;color:inherit;ma
 body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-k span.xau,body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-k span.xau b{font-weight:700;color:#C2410C}
 @media (min-width:900px) and (prefers-color-scheme:dark){:root:not([data-theme=light]) body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-k span.xau,:root:not([data-theme=light]) body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-k span.xau b{color:#FF9F5A}}
 @media (min-width:900px){:root[data-theme=dark] body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-k span.xau,:root[data-theme=dark] body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-k span.xau b{color:#FF9F5A}}
+
+/* gộp công ty: dòng tiếp theo của cùng công ty ẩn tên, viền nhạt hơn */
+body.mtb .dnW .dnR.tiep .dnRc{visibility:hidden}
+body.mtb .dnW .dnR.tiep{border-top-color:rgba(127,127,127,.08)}
 </style>
 </head>
 <body>
@@ -8956,11 +8960,12 @@ body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-k span.xau,body.mtb .dnW .dnChao .tt9l.tt
       var ds = g[2].map(function (c, i) { return { c: c, i: i, v: viec.filter(function (r) { return r.cty === c.ma || (DT_SONG[c.ma] && r.cty === DT_SONG[c.ma].ma); }).length }; }).sort(function (a, b) { return ((b.v > 0) - (a.v > 0)) || (a.i - b.i); });
       return '<div class="dnG" style="' + (mot ? 'grid-column:span ' + ds.length : '') + '"><div class="dnNh"><b>' + g[0] + '</b>' + (g[1] ? '<small>' + g[1] + '</small>' : '') + '</div><div class="dnGc" style="' + (mot ? 'grid-template-columns:repeat(' + ds.length + ',minmax(0,1fr))' : '') + '">' + ds.map(function (o) { return dnThe(o.c, viec, g[0]); }).join('') + '</div></div>';
     }).join('');
-    var pv = '<div class="dnVc"><div class="dnVh"><b>Việc cần xử lý</b>' + (viec.length ? '<span class="dnNb">' + viec.length + '</span>' : '') + '<small>' + (viec.length ? 'Việc quá hạn lên đầu · bấm một dòng để mở đúng công ty' : 'Không có việc nào đang chờ') + '</small></div>' + (viec.length ? '<div class="dnTh"><span>Công ty</span><span>Việc</span><span>Tình trạng</span><span></span></div>' : '') +
-      viec.map(function (r, i) {
+    var pv = '<div class="dnVc"><div class="dnVh"><b>Việc cần xử lý</b>' + (viec.length ? '<span class="dnNb">' + viec.length + '</span>' : '') + '<small>' + (viec.length ? 'Gộp theo công ty, công ty có việc quá hạn lên đầu · bấm một dòng để mở đúng công ty' : 'Không có việc nào đang chờ') + '</small></div>' + (viec.length ? '<div class="dnTh"><span>Công ty</span><span>Việc</span><span>Tình trạng</span><span></span></div>' : '') +
+      (function () { var o = [], g = {}; viec.forEach(function (r, i) { var k = 'k' + (r.cty || ''); if (!g[k]) { g[k] = []; o.push(k); } g[k].push(i); }); return [].concat.apply([], o.map(function (k) { return g[k]; })); })().map(function (i, n, ord) {
+        var r = viec[i], tiep = n > 0 && r.cty && viec[ord[n - 1]].cty === r.cty;
         var c = r.cty ? dnCtyObj(r.cty) : null, ph = String(r.p || '');
         if (c && c.ten) ph = ph.replace(new RegExp('^' + String(c.ten).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*·\\s*', 'i'), '');   // b465: tên công ty đã có ở cột Công ty
-        return '<button class="dnR' + (r.gap ? ' do' : '') + '" data-v="' + i + '"><span class="dnRc">' + (c ? dnLg(c) : '<span class="dnLg xam">' + (r.loai === 'vdo' ? ICON.vdo : r.loai === 'tien' ? '<b>đ</b>' : ICON_CHUONG) + '</span>') + '<b>' + esc(c ? c.ten : 'Chung') + '</b></span><span class="dnVt"><b>' + esc(c && c.ten ? String(r.t).replace(new RegExp('^' + String(c.ten).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*:\\s*', 'i'), '') : r.t) + '</b><small>' + esc(ph) + '</small></span><span class="dnHan">' + (r.han ? esc(r.han) : '') + '</span><span class="dnMui">' + DN_MUI + '</span></button>';
+        return '<button class="dnR' + (r.gap ? ' do' : '') + (tiep ? ' tiep' : '') + '" data-v="' + i + '"><span class="dnRc">' + (c ? dnLg(c) : '<span class="dnLg xam">' + (r.loai === 'vdo' ? ICON.vdo : r.loai === 'tien' ? '<b>đ</b>' : ICON_CHUONG) + '</span>') + '<b>' + esc(c ? c.ten : 'Chung') + '</b></span><span class="dnVt"><b>' + esc(c && c.ten ? String(r.t).replace(new RegExp('^' + String(c.ten).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*:\\s*', 'i'), '') : r.t) + '</b><small>' + esc(ph) + '</small></span><span class="dnHan">' + (r.han ? esc(r.han) : '') + '</span><span class="dnMui">' + DN_MUI + '</span></button>';
       }).join('') + '</div>';
     var tt = '', ttMay = false; try { tt = tthHtmlMay(); ttMay = !!tt; if (!tt) tt = tthHtml(); } catch (e) { }
     box.innerHTML = nhom.length ? '<div class="dnW ' + (sale ? 'dnSale' : 'dnChu') + '"><div class="dnChao"><div>' + dnChao(viec.length, soCty) + '</div>' + tt + '</div>' + (sale ? '' : '<div class="dnSec"><b>Công ty</b><span>bấm vào thẻ để làm việc với công ty đó</span><i></i></div>') + '<div class="dnLuoi' + (mot ? '' : ' nhieu') + '" style="--dnN:' + tong + '">' + luoi + '</div>' + pv + '</div>'
