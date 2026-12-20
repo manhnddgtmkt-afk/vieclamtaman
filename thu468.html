@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 460, luc: "20/12 17:47" };</script>
+<script>window.PB = { so: 460, luc: "20/12 17:49" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -7670,7 +7670,7 @@ body.mtb .tkBd.t468,body.mtb .tkBd.t468.tk1{grid-template-columns:minmax(0,1fr);
   function t468Theo(id, ve) {   // chữ gốc do mã cũ ghi vào <small id>; ẩn đi, vẽ bản dễ đọc ngay dưới, chữ gốc đổi thì vẽ lại
     var sm = document.getElementById(id); if (!sm) return;
     var o = document.createElement('div'); o.className = 't468x'; sm.after(o); sm.classList.add('t468an');
-    var chay = function () { var h = ve(sm.textContent || '', sm); if (h === null) { sm.classList.remove('t468an'); o.innerHTML = ''; } else { sm.classList.add('t468an'); o.innerHTML = h; } };
+    var chay = function () { var h = ve(String(sm.textContent || '').replace(/[\u00a0\s]+/g, ' '), sm); if (h === null) { sm.classList.remove('t468an'); o.innerHTML = ''; } else { sm.classList.add('t468an'); o.innerHTML = h; } };
     new MutationObserver(chay).observe(sm, { childList: true, characterData: true, subtree: true }); chay();
   }
   function t468Thanh(ten, dem, tran) {
@@ -7678,12 +7678,12 @@ body.mtb .tkBd.t468,body.mtb .tkBd.t468.tk1{grid-template-columns:minmax(0,1fr);
     return '<span class="t468n">' + esc(ten) + '</span><span class="t468b' + lo + '"><i style="width:' + p + '%"></i></span><span class="t468s' + lo + '">' + dem.toLocaleString('vi-VN') + '\u00a0/\u00a0' + tran.toLocaleString('vi-VN') + ' lượt</span>';
   }
   function t468Vi(t) {
-    var a = /đã dùng (\d+)\/(\d+)/.exec(t), b = /(\d+)\/(\d+) lượt tháng này\s*$/.exec(t);
+    var a = /đã\s*dùng\s*(\d+)\/(\d+)/.exec(t), b = /(\d+)\/(\d+)\s*lượt\s*tháng\s*này\s*$/.exec(t);
     if (!a) return null;
     return '<div class="t468v"><span class="t468k">Tháng này</span>' + t468Thanh('Đọc CCCD', +a[1], +a[2]) + (b && b.index > a.index ? t468Thanh('Đọc bảng công, CCCD dùng thêm', +b[1], +b[2]) : '') + '</div>';
   }
   function t468Ai(t, sm) {
-    var n = /Hôm nay:\s*([\d.,]+)/.exec(t), th = /Tháng này:\s*([\d.,]+)/.exec(t);
+    var n = /Hôm\s*nay:\s*([\d.,]+)/.exec(t), th = /Tháng\s*này:\s*([\d.,]+)/.exec(t);
     if (!n || !th || /Lỗi/.test(t)) return null;
     return '<div class="t468a"><span><b>' + esc(th[1]) + '\u00a0USD</b> tháng này</span><span class="t468d">·</span><span>' + esc(n[1]) + '\u00a0USD hôm nay</span></div>';
   }
@@ -7699,8 +7699,13 @@ body.mtb .tkBd.t468,body.mtb .tkBd.t468.tk1{grid-template-columns:minmax(0,1fr);
       ob.disconnect();
       var G = {}, thu = [];
       rs.forEach(function (r) {
-        var sm = r.querySelector('small'), t = sm ? sm.textContent : '', i = t.indexOf(' · Đăng nhập'), ai = i > 0 ? t.slice(0, i) : '';
-        if (sm && i > 0) sm.textContent = t.slice(i + 3);
+        var sm = r.querySelector('small'), t = sm ? String(sm.textContent).replace(/[\u00a0\s]+/g, ' ') : '', ai = r.getAttribute('data-ai') || '';
+        if (!r.hasAttribute('data-ai')) {   // chữ phụ gốc "Tên · Đăng nhập …" (app tách ý thành từng khối phC, bỏ dấu ·)
+          var cs = sm ? [].slice.call(sm.querySelectorAll('.phC')) : [], i = t.search(/·?\s*Đăng nhập/);
+          if (cs.length > 1 && /^Đăng nhập/.test(cs[cs.length - 1].textContent.trim())) { ai = cs.slice(0, -1).map(function (x) { return x.textContent.trim(); }).join(' '); cs.slice(0, -1).forEach(function (x) { x.remove(); }); }
+          else if (i > 0) { ai = t.slice(0, i).replace(/[\s·]+$/, ''); sm.textContent = t.slice(i).replace(/^·\s*/, ''); }
+          r.setAttribute('data-ai', ai);
+        }
         var toi = !!r.querySelector('.tk27Tag'); if (toi) r.classList.add('t468toi');
         var bt = r.querySelector('button[data-m]'); if (bt) { bt.className = 't468Ra'; bt.textContent = 'Đăng xuất'; }
         if (!G[ai]) { G[ai] = { ten: ai, ds: [], toi: 0 }; thu.push(G[ai]); }
