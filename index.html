@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 451, luc: "20/12 00:00" };</script>
+<script>window.PB = { so: 452, luc: "20/12 10:10" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -2094,7 +2094,7 @@ table.mt2T{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;f
 .mt3F{gap:12px}
 .mt3C{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .mt3C i{width:12px;height:12px;border-radius:3px;border:1px solid var(--line)}
-.mt3C i.g-vt{background:#FFF1DC}.mt3C i.g-sale{background:#BDEBF5}.mt3C i.g-le{background:#ECECEE}
+.mt3C i.g-vt{background:#FFF1DC}.mt3C i.g-sale{background:#BDEBF5}.mt3C i.g-le{background:#ECECEE}.mt3C i.g-xn{background:var(--g-xn,#C6EFCE)}
 .mt3H{flex:1 1 320px;min-width:0}
 .mt3Ly{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px;background:#FFF7EA;border-bottom:1px solid var(--line);font-size:13px}
 .mt3Ly .cau{flex:1 1 260px}
@@ -7488,7 +7488,7 @@ body.mtb .nav button{font-size:0!important;gap:0!important;padding:0 9px!importa
     if (L.cu41 === 2) { toast('Chưa cập nhật được số mới, kiểm tra mạng rồi bấm Làm mới.'); return; }
     var i = L.ds.indexOf(P), cu = P.o.map(function (r) { return r[j]; }), moi = cu.slice(), q = {}, bao = '';
     function veO() {   // vẽ lại ô ngày này trên bảng công máy tính
-      for (var k = 0; k < L.n; k++) { var td = document.querySelector('.ctS tr[data-i="' + i + '"] td.o[data-k="' + k + '"][data-j="' + j + '"]'); if (td && !td.querySelector('input')) { td.textContent = mt3Hien(L, P, k, j); td.classList.add('vua'); (function (t) { setTimeout(function () { t.classList.remove('vua'); }, 1600); })(td); } }
+      for (var k = 0; k < L.n; k++) { var td = document.querySelector('.ctS tr[data-i="' + i + '"] td.o[data-k="' + k + '"][data-j="' + j + '"]'); if (td && !td.querySelector('input')) { td.textContent = mt3Hien(L, P, k, j); if (!L.best) { td.classList.remove('g-le', 'g-xn'); var g52 = mt3Gc(P, k, j); if (g52 === 'le' || g52 === 'xn') td.classList.add('g-' + g52); var gn52 = P.gn && P.gn[k + '_' + j]; if (gn52) td.title = gn52; else td.removeAttribute('title'); } td.classList.add('vua'); (function (t) { setTimeout(function () { t.classList.remove('vua'); }, 1600); })(td); } }
       try { mt3TinhNgay(cty, L, P, j); } catch (e0) { }
     }
     var cuGn = JSON.parse(JSON.stringify(P.gn || {})), cuCl = P.cl ? JSON.parse(JSON.stringify(P.cl)) : null, cuO = cu.slice();
@@ -7511,6 +7511,7 @@ body.mtb .nav button{font-size:0!important;gap:0!important;padding:0 9px!importa
       if (!moi.some(function (x, k) { return String(x) !== String(cu[k]); })) { toast('Chưa đọc được số giờ công lẻ ngày ' + nhan + '. Mở trang người này để xác nhận.'); return; }
       q = { v: 'suaNgay', cty: cty, r: P.r, s: s, cu: cu, moi: moi, kieu: 'le', lyDo: ly || '' };
       moi.forEach(function (x, k) { P.o[k][j] = x; });
+      P.gn = P.gn || {}; P.gn[cl.ks[0] + '_' + j] = 'SALE ĐÃ XÁC NHẬN TRẢ\nCông lẻ này ' + S.cty + ' đồng ý trả.' + (ly ? '\nLý do: ' + ly : '');   // b452: đổi xanh + ghi chú ngay
       bao = 'Đã trả công lẻ ngày ' + nhan + '.';
     }
     veO(); toast(bao);
@@ -15710,6 +15711,7 @@ body.mtb .nav button{font-size:0!important;gap:0!important;padding:0 9px!importa
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 452, ds: [{ i: '🟢', t: 'Công lẻ đã xác nhận trả đổi màu xanh ngay', m: 'Ô công lẻ sale đã bấm Trả công lẻ (có số giờ và ghi chú "Sale đã xác nhận trả") hiện màu xanh thay vì xám, đổi ngay lúc bấm, rê chuột thấy ghi chú.', v: 'chu,sale,ketoan' }] },
     { so: 451, ds: [{ i: '☁️', t: 'Thời tiết ở Tổng quan nằm dưới câu chào, gọn 1–2 dòng', m: 'Thanh thời tiết dời sang bên trái, ngay dưới lời chào cho dễ đọc; ngày thường chữ nhạt không nền, ngày xấu trời nền vàng kèm lời khuyên. Bấm vào vẫn mở chi tiết.', v: 'chu,sale,ketoan' }] },
     { so: 449, ds: [{ i: '🖥️', t: 'Tổng quan máy tính: thời tiết ghi rõ, thẻ công ty bấm vào đúng việc', m: 'Ô thời tiết ghi ngày, tình trạng, nhiệt độ, từng ca (giờ, độ C, % mưa) và lời khuyên khi xấu. Mỗi thẻ công ty liệt kê việc cần làm, bấm một dòng nhảy thẳng tới chỗ xử lý (bảng công đã lọc Cần kiểm tra, phiếu chờ chuyển khoản, ghi kết quả phỏng vấn…).', v: 'chu,sale,ketoan' }, { i: '🧾', t: 'Phiếu lương máy tính luôn hiện trọn', m: 'Phiếu tự co vừa khung ở mọi cỡ màn hình và mức phóng, không bị cắt phần cuối. Màn máy tính bỏ khối Lịch đi làm (đã có bảng công to); ảnh gửi công nhân vẫn có lịch.', v: 'chu,sale,ketoan' }, { i: '🏢', t: 'Hộp chọn công ty không nhảy ra góc', m: 'Hộp bám ngay dưới nút công ty, tự lật lên khi hết chỗ, đóng khi bấm ra ngoài hoặc Esc. Công ty có cả thời vụ và chính thức ghi rõ nhãn.', v: 'chu,sale,ketoan' }] },
     { so: 448, ds: [{ i: '🟦', t: 'Ô sale đã xác nhận đổi màu xanh ngọc', m: 'Ô giờ do sale xác nhận tay (Xác nhận có đi làm) hiện màu xanh ngọc, khác hẳn cột hôm nay, và đổi màu ngay khi bấm. Câu báo khi bấm Đi làm đổi thành: đã thêm vào danh sách, bảng công hiện tên khi máy có giờ vân tay.', v: 'chu,sale,ketoan' }] },
@@ -23134,7 +23136,12 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if ((Math.round(v * 2 * 1e6) / 1e6) % 1 === 0) return false;
     return !((Number(P.r) + k) % 2 === 1 && v >= 7 && v < 8);
   }
-  function mt3Lop(L, P, k, j) { var g = P.gc[k + '_' + j]; return 'o' + (g ? ' g-' + g : '') + (P.dang && P.dang[k + '_' + j] ? ' dang' : '') + (P.loi && P.loi[k + '_' + j] ? ' loi' : '') + (b38Lal(L, P, k, j) ? ' lal' : ''); }
+  function mt3Gc(P, k, j) {   // b452: công lẻ đã được sale xác nhận trả (có số giờ + ghi chú xác nhận) hiện xanh như ô xác nhận, không còn xám "chưa tính"; P.gc vẫn giữ 'le' cho logic menu
+    var g = P.gc[k + '_' + j];
+    if (g === 'le' && Number(P.o[k][j]) > 0 && /^SALE ĐÃ XÁC NHẬN TRẢ/.test((P.gn && P.gn[k + '_' + j]) || '')) return 'xn';
+    return g;
+  }
+  function mt3Lop(L, P, k, j) { var g = mt3Gc(P, k, j); return 'o' + (g ? ' g-' + g : '') + (P.dang && P.dang[k + '_' + j] ? ' dang' : '') + (P.loi && P.loi[k + '_' + j] ? ' loi' : '') + (b38Lal(L, P, k, j) ? ' lal' : ''); }
   function mt3Ve(box, d) {
     if (box.querySelector('.mt3I') || box.querySelector('.mt3Ly:not(.hidden)')) return;   // đang gõ ô hoặc ghi lý do thì không vẽ lại
     var cty = S.cty, L = MT3.luoi[cty];
@@ -23178,7 +23185,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
         return hang;
       }).join('');
       giua = ds.length ? '<table class="mt3T' + (L.sua ? ' sua' : '') + (L.best ? ' best' : '') + '"><thead>' + th + '</thead><tbody>' + tb + '</tbody></table>' : '<div class="mt2E">' + (L.ds.length ? 'Không có người nào khớp tìm kiếm.' : 'Bảng công kỳ này chưa có người nào.') + '</div>';
-      duoi = '<span class="mt3C"><i class="g-vt"></i>Thiếu vân tay</span><span class="mt3C"><i class="g-sale"></i>Sale đã điền giờ</span><span class="mt3C"><i class="g-le"></i>Công lẻ chưa tính</span>' +
+      duoi = '<span class="mt3C"><i class="g-vt"></i>Thiếu vân tay</span><span class="mt3C"><i class="g-sale"></i>Sale đã điền giờ</span><span class="mt3C"><i class="g-le"></i>Công lẻ chưa tính</span><span class="mt3C"><i class="g-xn"></i>Sale đã xác nhận trả</span>' +
         '<span class="mt3H">' + (L.sua ? (L.best ? 'Gõ giờ dạng 07:30. ' : 'Gõ số giờ, ví dụ 8 hoặc 1,5. ') + 'Enter xuống dòng, Tab sang ngày sau, Esc bỏ. ' : 'Chỉ người phụ trách công ty này được sửa. ') + 'Chuột phải vào dòng để mở trang người đó.</span>';
     }
     var w0 = box.querySelector('.mt2W'), cuon = w0 && box.querySelector('.mt3T') ? [w0.scrollTop, w0.scrollLeft] : null, coQ = document.activeElement && document.activeElement.classList.contains('mt2Q');
