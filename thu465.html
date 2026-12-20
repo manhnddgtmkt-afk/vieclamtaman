@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 457, luc: "20/12 14:23" };</script>
+<script>window.PB = { so: 457, luc: "20/12 14:28" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -4616,6 +4616,14 @@ body.mtb .dnW .dnVt small{font-size:12px}
 :root[data-theme=dark] body.mtb .dnW .dnV.do{background:rgba(255,69,58,.16);color:#FF7A70}
 :root[data-theme=dark] body.mtb .dnW .dnV.ok{background:rgba(52,199,89,.16);color:#5BD98A}
 }
+
+/* b465: ô thời tiết gọn như mockup – tên ca ngắn, chữ nhạt, chỉ ca xấu mới đậm màu cam */
+body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-k{gap:1px 22px;margin-top:2px}
+body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-k span{font-weight:400;color:var(--muted);white-space:nowrap}
+body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-k span b{font-weight:400;color:inherit;margin-right:6px}
+body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-k span.xau,body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-k span.xau b{font-weight:700;color:#C2410C}
+@media (min-width:900px) and (prefers-color-scheme:dark){:root:not([data-theme=light]) body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-k span.xau,:root:not([data-theme=light]) body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-k span.xau b{color:#FF9F5A}}
+@media (min-width:900px){:root[data-theme=dark] body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-k span.xau,:root[data-theme=dark] body.mtb .dnW .dnChao .tt9l.tt9m .tt9m-k span.xau b{color:#FF9F5A}}
 </style>
 </head>
 <body>
@@ -14221,7 +14229,7 @@ body.mtb .dnW .dnVt small{font-size:12px}
     var o = TTH.d, ng = tthMacDinh(), nd = o.ngay.filter(function (x) { return x.d === ng; })[0] || o.ngay[0], ks = tthKhe(ng), xau = ks.filter(function (k) { return k.xau; });
     var ten = tthNgayTen(ng) + ' ' + tthDm(ng), k0 = xau[0], ic = k0 ? tthIcon(k0) : (ks.length ? tthIcon(ks[0]) : tthIcon(nd));
     var tt = k0 ? (k0.ret && !k0.mua && !k0.gong ? 'Trời rét' : k0.mo) : (nd.mo || ''), nhiet = nd.tmin != null ? nd.tmin + '–' + nd.tmax + '°C' : '';
-    var ca = ks.slice(0, 3).map(function (k) { return '<span class="' + (k.xau ? 'xau' : '') + '"><b>' + tthKheTen(k.gio) + ' ' + k.tu + 'h–' + k.den + 'h</b>' + (k.t != null ? k.t + '°C · ' : '') + 'mưa ' + k.p + '%</span>'; }).join('');
+    var ca = ks.slice(0, 3).map(function (k) { return '<span class="' + (k.xau ? 'xau' : '') + '"><b>' + (k.gio < 12 ? 'Ca sáng' : k.gio < 17 ? 'Phỏng vấn' : 'Ca đêm') + ' ' + k.tu + 'h–' + k.den + 'h</b>' + (k.t != null ? k.t + '°C · ' : '') + 'mưa ' + k.p + '%</span>'; }).join('');
     var canh = k0 ? '<span class="tt9m-c">' + esc((xau.length > 1 ? 'Còn ' + (xau.length - 1) + ' ca khác cũng bất lợi. ' : '') + 'Nên đăng ký thêm người dự phòng và nhắc lao động.') + '</span>' : '';
     return '<button class="tt9l tt9m' + (xau.length ? ' xau' : '') + '" id="tt9" data-ttng="' + ng + '"><span class="tt9-ic">' + ic + '</span><span class="tt9m-b"><span class="tt9m-t"><em>Thời tiết giờ đi làm</em><b>' + esc(ten + ': ' + tt) + '</b>' + (nhiet ? ' · ' + nhiet : '') + (!ks.length ? ' · đã qua giờ vào các ca' : '') + '</span>' + (ca ? '<span class="tt9m-k">' + ca + '</span>' : '') + canh + '</span><span class="tt9-mui" aria-hidden="true">›</span></button>';
   }
