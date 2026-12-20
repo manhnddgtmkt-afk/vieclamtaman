@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 457, luc: "20/12 14:45" };</script>
+<script>window.PB = { so: 457, luc: "20/12 15:05" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -5782,6 +5782,12 @@ body.mtb .dnW .dnR.tiep{border-top-color:rgba(127,127,127,.08)}
     d.ds.filter(ktLyDo).concat(d.ds.filter(function (p) { return p.con < 0; }), d.ds.filter(thieuNguon), d.ds.filter(function (p) { return thieuCccd(d, p); })).forEach(function (p) { var k = d.ds.indexOf(p); if (da[k]) return; da[k] = 1; out.push(p); });
     return out;
   }
+  function ktChuaTenSo(ma) {   // b465: số dòng chưa có họ tên – ưu tiên lưới bảng công (khớp thanh Cần kiểm tra), chưa tải thì dùng số máy chủ
+    var L = MT3.luoi[ma], d = S.data[ma];
+    if (L && L.ds) return L.ds.filter(function (P) { return P.ctt; }).length;
+    return Number(d && d.khongTen) || 0;
+  }
+  var KT_VE = null, KT_CTY = '';
   function viecCty(c) {   // số loại việc cần làm của 1 công ty
     var n = 0, ma = c.ma;
     if (laCQ(ma)) {
@@ -8889,7 +8895,7 @@ body.mtb .dnW .dnR.tiep{border-top-color:rgba(127,127,127,.08)}
           var b = cqBay(dq); if (b.length) rows.push({ cty: ma, t: 'Đủ 7 ngày, chưa trả thưởng', p: ten + ' · ' + b.length + ' người', mo: function () { chuongVeLd(ma, 'cq2Viec'); } });
         } else {
           var d = S.data[ma]; if (!d || !d.ds) return;
-          var n = ktDsCua(d).length; if (n) rows.push({ cty: ma, t: 'Cần kiểm tra bảng công', p: ten + ' · ' + n + ' người thiếu công hoặc cần xem lại', han: 'Trong kỳ', mo: function () { ctDenLoc(ma, 'bc', 'kt'); } });
+          var n = ktDsCua(d).length + ktChuaTenSo(ma); if (n) rows.push({ cty: ma, t: 'Cần kiểm tra bảng công', p: ten + ' · ' + n + ' người thiếu công hoặc cần xem lại', han: 'Trong kỳ', mo: function () { ctDenLoc(ma, 'bc', 'kt'); } });
           var np = d.ds.filter(function (p) { return p.con > 0; }).length; if (new Date().getDay() === 3 && np) rows.push({ cty: ma, t: 'Hôm nay trả lương tuần', p: ten + ' · còn ' + np + ' người chưa trả', han: 'Hôm nay', mo: function () { ctDenLoc(ma, 'ds', ''); } });
         }
       } catch (e) { }
@@ -9247,13 +9253,14 @@ body.mtb .dnW .dnR.tiep{border-top-color:rgba(127,127,127,.08)}
     var ktDs = [], daCo = {};
     cb.concat(am, d.ds.filter(thieuNguon), d.ds.filter(function (p) { return thieuCccd(d, p); })).forEach(function (p) { var k = d.ds.indexOf(p); if (daCo[k]) return; daCo[k] = 1; ktDs.push(p); });
     var ktB = document.getElementById('ktBox');
-    if (ktB) (function veKt() {   // b299: thu gọn danh sách Cần kiểm tra (nhớ theo công ty; từ 6 người mặc định thu gọn, hiện 3 người đầu)
+    if (ktB) KT_CTY = S.cty;
+    if (ktB) (KT_VE = function veKt() {   // b299: thu gọn danh sách Cần kiểm tra (nhớ theo công ty; từ 6 người mặc định thu gọn, hiện 3 người đầu)
       var kGon = 'vlta_ktGon_' + S.cty, luu0 = null; try { luu0 = localStorage.getItem(kGon); } catch (eL) { }
       var coGon = ktDs.length > 3, gon = coGon && (luu0 === null ? ktDs.length >= 6 : luu0 === '1'), hien = gon ? ktDs.slice(0, 3) : ktDs;
       var nutGon = coGon ? '<button class="link ktGon" style="float:right;padding:0;font-size:13px">' + (gon ? 'Xem cả ' + ktDs.length : 'Thu gọn') + '</button>' : '';
-      var kt0 = Number(d.khongTen) || 0;   // PB284 / app 355: khối có giờ công nhưng chưa có họ tên (máy chủ đếm) – chỉ sửa được trên bảng chấm công
+      var kt0 = ktChuaTenSo(S.cty);   // b465 (trước: Number(d.khongTen)) PB284 / app 355: khối có giờ công nhưng chưa có họ tên (máy chủ đếm) – chỉ sửa được trên bảng chấm công
       var nCc = d.ds.filter(function (p) { return thieuCccd(d, p); }).length;
-      ktB.innerHTML = ktDs.length || kt0 ? '<div class="ktk"><div class="ktk-h">⚠ Cần kiểm tra · ' + (ktDs.length + (kt0 ? 1 : 0)) + (kt0 ? '' : ' người') + nutGon + '</div>' +
+      ktB.innerHTML = ktDs.length || kt0 ? '<div class="ktk"><div class="ktk-h">⚠ Cần kiểm tra · ' + (ktDs.length + kt0) + ' người' + nutGon + '</div>' +
         (nCc ? '<div class="cau" style="color:var(--bad);font-weight:600;padding:2px 14px 8px">🪪 ' + nCc + ' người chưa có CCCD. Bấm vào từng người, chọn "Bổ sung CCCD".</div>' : '') + hien.map(function (p) {
         var ly = lyDo(p) || (p.con < 0 ? 'Nhận trước' : '');
         if (thieuNguon(p) && !/nguồn/i.test(ly)) ly = 'Chưa có nguồn tuyển' + (ly ? ' · ' + ly : '');
@@ -9262,7 +9269,7 @@ body.mtb .dnW .dnR.tiep{border-top-color:rgba(127,127,127,.08)}
         return '<button class="ktr" data-i="' + d.ds.indexOf(p) + '"><span class="ktr-a">' + esc(hoaDau(p.ten).split(' ').slice(-2).map(function (w) { return w.charAt(0); }).join('')) + '</span>' +
           '<span class="ktr-t"><b class="ell">' + esc(hoaDau(p.ten)) + '</b><span class="ell">' + esc(soVN(ly)) + '</span></span>' +
           (p.con ? '<span class="ktr-s num">' + vnd(p.con) + '<small>' + (p.con < 0 ? 'nhận trước' : 'còn phải trả') + '</small></span>' : '') + '<i class="v7ch" aria-hidden="true">›</i></button>';
-      }).join('') + (kt0 ? '<div class="ktr" style="cursor:default"><span class="ktr-a">!</span><span class="ktr-t"><b class="cau">' + kt0 + ' người có giờ công nhưng chưa có họ tên</b><span class="cau">Bổ sung họ tên trên bảng chấm công của công ty</span></span></div>' : '') + (gon ? '<button class="link ktGon" style="display:block;width:100%;padding:10px 0 4px;font-size:13px;text-align:center">Còn ' + (ktDs.length - 3) + ' người · Xem tất cả</button>' : '') + '</div>' : '';
+      }).join('') + (kt0 ? '<div class="ktr" style="cursor:default"><span class="ktr-a">!</span><span class="ktr-t"><b class="cau">' + kt0 + ' người chưa có họ tên</b><span class="cau">Bổ sung họ tên trên bảng chấm công của công ty</span></span></div>' : '') + (gon ? '<button class="link ktGon" style="display:block;width:100%;padding:10px 0 4px;font-size:13px;text-align:center">Còn ' + (ktDs.length - 3) + ' người · Xem tất cả</button>' : '') + '</div>' : '';
       ktB.querySelectorAll('.ktr').forEach(function (b) { b.onclick = function () { moHs(d.ds[Number(b.getAttribute('data-i'))]); }; });
       ktB.querySelectorAll('.ktGon').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); try { localStorage.setItem(kGon, gon ? '0' : '1'); } catch (eS) { } veKt(); }; });
       veNha();
@@ -23546,7 +23553,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (MT3.tai[cty]) return MT3.tai[cty];
     return MT3.tai[cty] = apiT({ v: 'bccLuoi', cty: cty }).then(function (o) {
       delete MT3.tai[cty]; if (MT3.cho && lang) return;   // đang có ô chờ lưu thì giữ số đang hiện
-      MT3.luoi[cty] = (o && !o.loi) ? mt3Phu(cty, o) : (o || { loi: 'Máy chủ chưa trả bảng công.' }); MT3.luoi[cty].nap = Date.now(); if (o && !o.loi) { b41Luu(cty, o); } if (S.cty === cty && MT3.xem === 'bc') mt2Ve();   // b441
+      MT3.luoi[cty] = (o && !o.loi) ? mt3Phu(cty, o) : (o || { loi: 'Máy chủ chưa trả bảng công.' }); MT3.luoi[cty].nap = Date.now(); if (o && !o.loi) { b41Luu(cty, o); } if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); try { if (KT_VE && KT_CTY === cty) KT_VE(); } catch (eKt) { }   // b441
     }, function (e) { delete MT3.tai[cty]; if (lang) return; var cu = MT3.luoi[cty]; if (cu && cu.cu41) { cu.cu41 = 2; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); return; } MT3.luoi[cty] = { loi: e.message, nap: Date.now() }; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); });
   }
   function mt3Nut() { return '<div class="mt3V">' + [['ds', 'Danh sách lao động'], ['bc', 'Bảng công']].map(function (x) { return '<button data-x="' + x[0] + '"' + (MT3.xem === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>'; }
