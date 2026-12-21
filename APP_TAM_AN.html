@@ -9609,25 +9609,20 @@ html body.mtb:not(#a):not(#b) .tqTb{left:332px!important}
   // Phiếu vẫn do máy chủ tính như cũ, app chỉ lấy về trước. Từng người một, người nợ nhiều trước.
   // Bảng công đổi (ver khác) thì phiếu cũ đã bị xoá khỏi PC -> vòng này tự tải lại; phiếu tải lúc ver cũ thì bỏ.
   var tsDang = false, tsBo = {};   // tsBo: phiếu máy chủ báo lỗi -> bỏ qua người đó, tải tiếp người khác
-  function taiSanPhieu() {
+  function taiSanPhieu() {   // b462: tải sẵn phiếu theo lô (phieuNhieu, 10 người / lệnh) và chỉ công ty đang mở – trước: mỗi người 1 lệnh, mọi công ty (~1.500 lệnh / ngày)
     if (tsDang || !S.t) return;
-    var vc = null;
-    Object.keys(S.data).forEach(function (c) {
-      var d = S.data[c]; if (!d || !d.ds) return;
-      d.ds.forEach(function (p) {
-        if (p.con > 0 && p.r && !PC[c + '|' + p.r + '|TUAN'] && !tsBo[c + '|' + p.r + '|' + d.ver] && (!vc || p.con > vc.p.con)) vc = { c: c, p: p, ver: d.ver };
-      });
-    });
-    if (!vc) return;
+    var c = S.cty, d = S.data[c]; if (!c || !d || !d.ds) return;
+    var ver = d.ver, ds = d.ds.filter(function (p) { return p.con > 0 && p.r && !PC[c + '|' + p.r + '|TUAN'] && !tsBo[c + '|' + p.r + '|' + ver]; })
+      .sort(function (a, b) { return b.con - a.con; }).slice(0, 10);
+    if (!ds.length) return;
     tsDang = true;
-    var key = vc.c + '|' + vc.p.r;
     function tiep(ok) { tsDang = false; if (ok) setTimeout(taiSanPhieu, 300); }
-    apiT({ v: 'phieuTuan', cty: vc.c, r: vc.p.r, im: 1 }).then(function (o) {
-      var d = S.data[vc.c];
-      if (o.loi) { tsBo[key + '|' + vc.ver] = 1; tiep(true); return; }
-      if (!d || d.ver !== vc.ver) { tiep(true); return; }   // bảng công vừa đổi: phiếu này đã cũ, bỏ
-      if (!PC[key + '|TUAN']) PC[key + '|TUAN'] = o;
-      tiep(true);
+    apiT({ v: 'phieuNhieu', cty: c, rs: ds.map(function (p) { return p.r; }), im: 1 }).then(function (o) {
+      var d2 = S.data[c];
+      if (!d2 || d2.ver !== ver) { tiep(true); return; }   // bảng công vừa đổi: các phiếu này đã cũ, bỏ
+      var m = (o && o.ds) || {};
+      ds.forEach(function (p) { var x = m[p.r], key = c + '|' + p.r; if (!x || x.loi) { tsBo[key + '|' + ver] = 1; return; } if (!PC[key + '|TUAN']) PC[key + '|TUAN'] = x; });
+      tiep(!(o && o.loi));
     }, function () { tiep(false); });
   }
 
@@ -10414,9 +10409,9 @@ html body.mtb:not(#a):not(#b) .tqTb{left:332px!important}
   }
   // ---------- b341: Tốc độ app (chủ) – số đo máy chủ [DO], lệnh doXem tho=1 ----------
   var DO_TEN = { ds: 'Mở danh sách người', phieuTuan: 'Phiếu lương tuần', phieu: 'Phiếu lương', dkDs: 'Đăng ký đi làm', dkSo: 'Số người đăng ký', dkGhi: 'Ghi đăng ký đi làm', dkCapMa: 'Cấp mã thẻ',
-    ghiUT: 'Ghi ứng / trả', suaUT: 'Sửa ứng / trả', sauLam: 'Việc phụ sau khi ghi', utNT: 'Ghi người trả', utGan: 'Ứng / trả gần đây', ctDs: 'Danh sách chính thức', ctPvThem: 'Thêm lịch phỏng vấn', ctPvKq: 'Kết quả phỏng vấn',
+    ghiUT: 'Ghi ứng / trả', suaUT: 'Sửa ứng / trả', phieuNhieu: 'Tải sẵn phiếu lương', dkChoNhap: 'Ca chưa nhập bảng công', donDs: 'Người đón lao động', bccLuoi: 'Bảng công (máy tính)', saleHang: 'Bảng xếp hạng sale', thuNhap: 'Thu nhập', theMa: 'Mã thẻ', kbDs: 'Kịch bản video', sauLam: 'Việc phụ sau khi ghi', utNT: 'Ghi người trả', utGan: 'Ứng / trả gần đây', ctDs: 'Danh sách chính thức', ctPvThem: 'Thêm lịch phỏng vấn', ctPvKq: 'Kết quả phỏng vấn',
     vtTep: 'Tệp vân tay', capNhat: 'Cập nhật vân tay', tq: 'Tổng quan', thuChi: 'Thu chi', tn: 'Thu nhập', khoLamMoi: 'Làm mới ngầm', cccdLuu: 'Lưu ảnh CCCD', cccdTim: 'Tìm CCCD', vdoDs: 'Video', doXem: 'Xem tốc độ' };
-  var DO_NGAM = { khoLamMoi: 1, sauLam: 1 };   // việc chạy ngầm: không ai phải chờ, chỉ để biết
+  var DO_NGAM = { khoLamMoi: 1, sauLam: 1, phieuNhieu: 1 };   // việc chạy ngầm: không ai phải chờ, chỉ để biết
   function doGiay(ms) { return (Math.round(ms / 100) / 10).toFixed(1).replace('.', ',') + ' giây'; }
   function moTocDo(lui) {
     var d0 = new Date(Date.now() - lui * 864e5), ngay = d0.getFullYear() + ('0' + (d0.getMonth() + 1)).slice(-2) + ('0' + d0.getDate()).slice(-2);
@@ -15062,7 +15057,7 @@ html body.mtb:not(#a):not(#b) .tqTb{left:332px!important}
   }
   function dknTai(cty, ep) {   // ca chưa nhập bảng công của 1 công ty (nhớ 60 giây)
     if (!S.t || DKN.dang[cty] || !dknQ(cty) || cty === 'TREND') return;   // b305: BEST có đăng ký đi làm
-    if (!ep && DKN.m[cty] && Date.now() - DKN.luc[cty] < 60000) return;
+    if (!ep && DKN.m[cty] && Date.now() - DKN.luc[cty] < 180000) return;   // b462: nhớ 3 phút (trước 1 phút)
     DKN.dang[cty] = 1;
     apiT({ v: 'dkChoNhap', cty: cty, im: 1 }).then(function (o) { DKN.dang[cty] = 0; if (!o || o.loi) return; var cu = JSON.stringify(DKN.m[cty] || null); DKN.m[cty] = o.cho || []; DKN.luc[cty] = Date.now(); if (cu !== JSON.stringify(DKN.m[cty])) dknVe(); bbSau(); }, function () { DKN.dang[cty] = 0; });
   }
@@ -16448,6 +16443,9 @@ html body.mtb:not(#a):not(#b) .tqTb{left:332px!important}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 462, ds: [
+      { i: '⚡', t: 'Máy chủ nhẹ hơn, app nhanh hơn', m: 'Phiếu lương chỉ tính lại cho người có số liệu thay đổi và được tải sẵn theo lô, các màn khác bớt phải chờ máy chủ.' }
+    ] },
     { so: 461, ds: [
       { i: '⚡', t: 'Ghi ứng, trả lương xong ngay', m: 'Bấm Ghi là hộp đóng và số còn phải trả đổi ngay, app tự lưu vào sổ ở phía sau, không phải chờ.' }
     ] },
@@ -20730,7 +20728,7 @@ html body.mtb:not(#a):not(#b) .tqTb{left:332px!important}
   function donToi(cty) { var me = kd((S.toi || {}).saleTen || ''); return !!me && DON.ds.some(function (x) { return x.cty === cty && kd(x.ng) === me; }); }   // tôi là người đón ca nào đó của công ty này
   function donNhan(o) { DON.ds = o.ds || []; DON.sale = o.sale || DON.sale; DON.mac = o.mac || DON.mac; DON.luc = Date.now(); }
   function donTai(fn, ep) {
-    if (!S.t || DON.dang || (!ep && DON.luc && Date.now() - DON.luc < 60000)) { if (fn) fn(); return; }
+    if (!S.t || DON.dang || (!ep && DON.luc && Date.now() - DON.luc < 180000)) { if (fn) fn(); return; }   // b462: nhớ 3 phút
     DON.dang = 1;
     apiT({ v: 'donDs' }).then(function (o) { DON.dang = 0; if (o && !o.loi) donNhan(o); if (fn) fn(); }, function () { DON.dang = 0; if (fn) fn(); });
   }
