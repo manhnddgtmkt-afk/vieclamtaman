@@ -5507,8 +5507,77 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   }
   function lenBanMoi(dongBoMa) {   // tải bản app mới nhất: (chủ) chép mã máy chủ mới nhất, xoá bộ nhớ đệm, mở lại app
     toast('Đang cập nhật ứng dụng…');
-    var canh = setTimeout(function () { toastLoi('Mạng chậm, app chưa mở lại được. Tắt hẳn app rồi mở lại.'); }, 25000);
-    hanGio(dongBoMa ? fetch(DONG_BO_MA) : null, 12000).then(lamMoiApp).then(function () { location.reload(); });
+    giuCho(function () {   // b465: gửi nốt lệnh đang chờ, nhớ màn đang làm rồi mới tải lại
+      var canh = setTimeout(function () { toastLoi('Mạng chậm, app chưa mở lại được. Tắt hẳn app rồi mở lại.'); }, 25000);
+      giuChup();
+      hanGio(dongBoMa ? fetch(DONG_BO_MA) : null, 12000).then(lamMoiApp).then(function () { location.reload(); });
+    });
+  }
+  // ---------- b465 (anh Mạnh 21/12): bấm Cập nhật xong vẫn về đúng màn đang làm dở (trước đây luôn văng về Đối tác) ----------
+  // Trước khi tải lại: chờ gửi xong lệnh đang chờ máy chủ (tối đa 30 giây), chụp chỗ đang đứng + chữ đang gõ vào sessionStorage.
+  // Mở bản mới: vaoApp gọi giuVe() mở lại đúng màn; dấu chỉ dùng 1 lần, trong 2 phút; màn cũ không mở được thì về Đối tác như cũ.
+  var GIU_K = 'vlta_giuMan', GIU_HAN = 120000;
+  function giuKho() { try { return window.sessionStorage; } catch (e) { return null; } }
+  function giuDangGui() { return API_DANG > 0 || (typeof MT3 !== 'undefined' && MT3.cho > 0); }
+  function giuCho(xong, ms) {   // xong(true) khi hết lệnh đang gửi, xong(false) khi quá hạn
+    var t0 = Date.now(), han = ms || 30000;
+    (function lap() { if (!giuDangGui()) { xong(true); return; } if (Date.now() - t0 > han) { xong(false); return; } setTimeout(lap, 300); })();
+  }
+  function giuChup() {
+    try {
+      var k = giuKho(); if (!k || !S.toi) return;
+      var o = { luc: Date.now(), sdt: String(S.toi.sdt || ''), tab: S.tab, dtGt: S.dtGt || '', dtMo: !!S.dtMo, cty: S.cty || '', kb: KBV.phan || '', y: window.scrollY || 0, q: S.q || '', loc: S.loc || 'all', ut: S.utMo ? 1 : 0, vt: S.vtMo ? 1 : 0 };
+      if (S.hs && S.hs.p && !S.hs.p.fid) o.hs = { ma: S.hs.p.ma, ten: S.hs.p.ten, kieu: S.hs.kieu };
+      var L = CCS.dsl || {}; if (S.dtGt === 'ds') o.dk = { cty: L.dkCty, ngay: L.ngay, ca: L.ca, chon: L.dkChon };
+      if (mtbLa()) o.mt = { tab: CT.tab, loc: CT.loc, xem: MT3.xem, q: MT2.q };
+      var nh = {};
+      [].forEach.call($app.querySelectorAll('input[id],textarea[id]'), function (e) {
+        if (e.closest('.sheet') || e.id === 'q' || /^(password|file|hidden|checkbox|radio|button|submit|date)$/i.test(e.type || '')) return;
+        if (e.value && e.value !== e.defaultValue && e.value.length < 2000) nh[e.id] = e.value;
+      });
+      o.nhap = nh;
+      k.setItem(GIU_K, JSON.stringify(o));
+    } catch (e) { }
+  }
+  function giuVe() {   // -> true nếu đã mở lại màn cũ
+    var k = giuKho(), o = null; if (!k) return false;
+    try { o = JSON.parse(k.getItem(GIU_K) || 'null'); k.removeItem(GIU_K); } catch (e) { o = null; }
+    if (!o || !S.toi || Date.now() - (o.luc || 0) > GIU_HAN || o.sdt !== String(S.toi.sdt || '')) return false;
+    if (!cacTab().some(function (x) { return x[0] === o.tab; })) return false;
+    var coCty = !!o.cty && (S.toi.cty || []).concat(S.toi.ctt || []).some(function (c) { return c.ma === o.cty; });
+    try {
+      if (!coCty && (o.dtGt || (o.tab === 'ld' && o.dtMo))) return false;   // công ty không còn trong quyền: về Đối tác như cũ
+      if (o.kb) KBV.phan = o.kb;
+      if (coCty) { S.cty = o.cty; luu('vlta_cty', o.cty); }
+      if (o.mt && mtbLa() && coCty) {
+        CT.cty = o.cty; CT.sx = null; CT.tab = o.mt.tab || 'bc'; CT.loc = o.mt.loc || ''; MT3.xem = o.mt.xem || 'bc'; MT2.q = o.mt.q || ''; CT.dr = 0;
+        if (CT.tab === 'in') TH24.fresh = 1; else TC24.fresh = 1;
+      }
+      S.q = o.q || ''; S.loc = o.loc || 'all';
+      if (o.dtGt && coCty) {   // Đăng ký đi làm / Thẻ ra vào của công ty
+        S.dtMo = true; moTab('ld');
+        if (o.dtGt === 'ds' && o.dk && o.dk.cty === o.cty && o.dk.chon && dkNgayCo(o.dk.ngay)) { var L = CCS.dsl; L.dkCty = o.cty; L.kq = null; L.ngay = o.dk.ngay; L.ca = o.dk.ca; L.dkChon = 1; }
+        moGt(o.dtGt);
+      } else if (o.tab === 'ld') {
+        S.dtMo = !!o.dtMo && coCty; moTab('ld');
+        if (S.dtMo && !laCQ(S.cty)) { if (o.ut) moUT(); else if (o.vt) moVT(); else if (o.hs) giuHs(o.hs, 0); }
+      } else moTab(o.tab);
+      if (!o.ut && !o.vt && !o.hs) [80, 500, 1500].forEach(function (ms) { setTimeout(function () { window.scrollTo(0, o.y || 0); }, ms); });
+      if (o.nhap && Object.keys(o.nhap).length) [500, 1500, 3500].forEach(function (ms) { setTimeout(function () { giuNhap(o.nhap); }, ms); });
+      return true;
+    } catch (e) { try { console.warn('[giuVe]', e); } catch (x) { } return false; }
+  }
+  function giuHs(h, lan) {   // hồ sơ người đang xem: chờ danh sách công ty có trong máy rồi mở
+    var d = S.data[S.cty], p = d && d.ds ? d.ds.filter(function (y) { return String(y.ma || '') === String(h.ma || '') && kd(y.ten) === kd(h.ten); })[0] : null;
+    if (p) { if (S.tab === 'ld' && S.dtMo && !S.hs) moHs(p, { kieu: h.kieu }); return; }
+    if (lan < 16) setTimeout(function () { giuHs(h, lan + 1); }, 500);
+  }
+  function giuNhap(nh) {   // điền lại chữ đang gõ dở vào ô trống cùng id (chỉ ô trên màn, không đụng ô người dùng đã gõ lại)
+    Object.keys(nh).forEach(function (id) {
+      var e = document.getElementById(id); if (!e || e.value || e.closest('.sheet') || !/^(INPUT|TEXTAREA)$/.test(e.tagName)) return;
+      e.value = nh[id]; delete nh[id];
+      try { e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } catch (x) { }
+    });
   }
   function moXemNhu() {   // b219: chủ chọn nhân viên (kế toán / sale) để xem app như người đó
     var sh = moSheet('<div class="row sp"><h3>Xem app như nhân viên</h3><button class="link" id="xnDong">Đóng</button></div>' +
@@ -5835,8 +5904,9 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     var uIt = /[?&]inthe=1/.test(location.search);
     if (/[?&]tt=1/.test(location.search)) TTH.mo = 1;   // b318: chạm thông báo thời tiết -> hộp thời tiết bất lợi
     var uTc = /[?&]tctrua=1/.test(location.search);   // b315: nút trên trang TĂNG CA 30P TRƯA của file nhập liệu HOJEONG (?tab=ld&cty=HOJEONG&tctrua=1)   // b306: nút "IN THẺ HOJEONG" trên Google Sheet (?tab=ld&cty=HOJEONG&inthe=1) -> mở thẳng mục Danh sách đi làm, chọn hôm nay   // b278: nút trên Sheet QUẢN LÝ LAO ĐỘNG TREND CT (?tab=ld&cty=TREND&bk=1) -> mở thẳng màn bảng kê
-    if (/[?&]tab=/.test(location.search)) try { history.replaceState(null, '', location.pathname); } catch (e) { }
-    moTab(t);
+    var coUrl = /[?&]tab=/.test(location.search);
+    if (coUrl) try { history.replaceState(null, '', location.pathname); } catch (e) { }
+    if (coUrl || !giuVe()) moTab(t); else t = S.tab;   // b465: vừa bấm Cập nhật -> mở lại đúng màn đang làm
     if (uDk && uCty && S.cty === uCty && t === 'ld') setTimeout(function () { dkMoCa(uCty, uDk[1], uDk[2] === 'D' ? 'Đêm' : 'Ngày'); }, 350);
     if (uBk && uCty === 'TREND' && S.cty === 'TREND') setTimeout(function () { tbkMo(''); }, 500);
     if (uTc && uCty === 'HOJEONG' && S.cty === 'HOJEONG' && t === 'ld') setTimeout(tctMo, 500);
@@ -10827,10 +10897,10 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   // Vừa mở app (≤ 12 giây), chưa mở hộp / chưa gõ gì thì tự cập nhật luôn như trước đây (không bắt bấm). Quá hạn / đang làm dở / vừa thử mà vẫn bản cũ -> hộp "Có phiên bản mới" như cũ.
   function autoBanMoi(so) {
     try {
-      if (/thumaytinh/.test(location.pathname) || (window.performance && performance.now() > 12000) || document.querySelector('.sheet')) return false;
+      if (/thumaytinh/.test(location.pathname) || (window.performance && performance.now() > 12000) || document.querySelector('.sheet') || (typeof MT3 !== 'undefined' && MT3.cho > 0)) return false;
       var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName || '') && a.value) return false;   // ô đang gõ dở thì không tự tải lại
       var lan = Number(doc('vlta_bm_' + so) || 0); if (lan && Date.now() - lan < 90000) return false;
-      luu('vlta_bm_' + so, String(Date.now())); BM.mo = 1;
+      luu('vlta_bm_' + so, String(Date.now())); BM.mo = 1; giuChup();
       lamMoiApp().then(function () { location.replace(location.pathname + '?v=' + so + '&t=' + Date.now()); });
       return true;
     } catch (e) { return false; }
@@ -16716,6 +16786,9 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 465, ds: [
+      { i: '📌', t: 'Cập nhật không văng ra ngoài', m: 'Bấm Cập nhật xong, app mở lại đúng màn bạn đang làm (đăng ký đi làm, ứng/trả, hồ sơ, bảng công…), giữ cả chữ đang gõ dở. Còn dữ liệu đang gửi thì app chờ gửi xong mới cập nhật.' }
+    ] },
     { so: 464, ds: [
       { i: '🤫', t: 'Bớt vòng chờ trên màn hình', m: 'Việc chạy lâu quá 30 giây và các việc tải ngầm không còn hiện vòng chờ đếm giây, app tự làm tiếp ở phía sau.' }
     ] },
@@ -17222,11 +17295,21 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     d.innerHTML = '<div><div class="bmi">↻</div><h3>Có phiên bản mới</h3><div class="meta">Bản ' + so + ' · máy đang dùng bản ' + PB.so + '.<br>Bấm cập nhật để dùng bản mới nhất.</div><button class="btn" id="bmOk">Cập nhật ngay</button><div class="meta" id="bmTt"></div></div>';
     document.body.appendChild(d);
     document.getElementById('bmOk').onclick = function () {
-      var b = this, tt = document.getElementById('bmTt'), lan = Number(doc('vlta_bm_' + so) || 0);
+      var b = this, tt = document.getElementById('bmTt');
+      if (!BM.luon && giuDangGui()) {   // b465: còn lệnh đang gửi lên máy chủ -> chờ gửi xong mới tải lại (không mất dữ liệu)
+        b.disabled = true; b.textContent = 'Đang gửi nốt dữ liệu…'; tt.textContent = 'Chờ gửi xong lên máy chủ rồi app tự cập nhật.';
+        giuCho(function (ok) {
+          if (ok) { b.disabled = false; b.onclick(); return; }
+          BM.luon = 1; b.disabled = false; b.textContent = 'Cập nhật luôn';
+          tt.textContent = 'Còn việc đang gửi lên máy chủ. Chờ thêm chút rồi bấm, hoặc bấm Cập nhật luôn.';
+        });
+        return;
+      }
+      var lan = Number(doc('vlta_bm_' + so) || 0);
       var cho = lan && Date.now() - lan < 90000 ? 15 : 0;   // vừa bấm mà vẫn bản cũ: chờ máy chủ đưa bản mới lên (có đếm ngược)
       b.disabled = true; b.textContent = 'Đang cập nhật…'; tt.textContent = '';
       luu('vlta_bm_' + so, String(Date.now()));
-      var xong = function () { location.replace(location.pathname + '?v=' + so + '&t=' + Date.now()); };
+      var xong = function () { giuChup(); location.replace(location.pathname + '?v=' + so + '&t=' + Date.now()); };
       clearTimeout(BM.canh); clearInterval(BM.dem);
       BM.canh = setTimeout(function () { clearInterval(BM.dem); b.disabled = false; b.textContent = 'Thử lại'; tt.textContent = 'Mạng chậm – bấm Thử lại hoặc tắt hẳn app rồi mở lại.'; }, (cho + 15) * 1000);
       lamMoiApp().then(function () {
