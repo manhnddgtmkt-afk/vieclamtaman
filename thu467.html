@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 466, luc: "21/12 19:38" };</script>
+<script>window.PB = { so: 466, luc: "21/12 20:27" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -9494,6 +9494,14 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   var xfVeLK = veLK; veLK = function () { var r = xfVeLK.apply(this, arguments); try { xfDoi(); } catch (e) { } return r; };
   var xfCkx = ckxVe; ckxVe = function () { var r = xfCkx.apply(this, arguments); try { xfDoi(); } catch (e) { } return r; };
   var xfBx = bxVe; bxVe = function () { var r = xfBx.apply(this, arguments); try { xfDoi(); } catch (e) { } return r; };
+  function xfAnhCap() {   // số ảnh còn thiếu: lấy bảng đang giữ (BX.xem) nếu đúng kỳ, chưa có thì mời bấm mở
+    var o = document.querySelector('.ctW .dai [data-f="xfAnh"]'); if (!o) return;
+    var b = o.querySelector('b'), x = null, n = 0;
+    try { if (BX.xem && BX.xemKy === bxKyKhoa(bxKy())) { x = BX.xem; n = bxThieu(x); } } catch (e) { }
+    b.textContent = x ? (n ? 'Còn thiếu ' + n + ' ảnh' : 'Đủ ảnh') : 'Bấm để chọn ảnh';
+    o.classList.toggle('cam', !!(x && n));
+  }
+  var xfBxSh = bxVeSh; bxVeSh = function () { var r = xfBxSh.apply(this, arguments); try { xfAnhCap(); } catch (e) { } return r; };
   function xfLich(cty) {
     var d = new Date(), ng = d.getDate(), th = d.getMonth() + 1, ql = !!(S.toi && (S.toi.vai === 'chu' || S.toi.vai === 'ketoan')), dd = ('0' + ng).slice(-2) + '/' + ('0' + th).slice(-2);
     var pn = ''; try { pn = ckxPN(cty); } catch (e) { pn = 'Đại Thành'; }
@@ -9510,7 +9518,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     var ql = !!(S.toi && (S.toi.vai === 'chu' || S.toi.vai === 'ketoan')), them = '';
     if (cty === 'MINGJIE' && ql) them += '<button class="it v7ro xfThem" id="xfMj"><div style="flex:1;min-width:0"><div class="nm" style="font-weight:600">Xuất file gửi MINGJIE</div><div class="sub">File Excel bảng công 4 dòng/người + bảng kê</div></div><i class="v7ch" aria-hidden="true">›</i></button>';
     if (cty === 'CHUNQIU' && ql) them += '<button class="it v7ro xfThem" id="xfCqBk"><div style="flex:1;min-width:0"><div class="nm" style="font-weight:600">Xuất bảng kê CHUNQIU</div><div class="sub">Chọn file bảng lương CHUNQIU gửi cuối kỳ</div></div><i class="v7ch" aria-hidden="true">›</i></button>';
-    return '<div class="xfW"><div class="xfT"><b>Xuất file cuối kỳ · ' + esc(ctyTen(cty)) + '</b></div>' +
+    return '<div class="xfW"><div class="xfT"><b>Cuối kỳ · ' + esc(ctyTen(cty)) + '</b></div>' +
       '<div class="xfG"><div class="xfC">' + (them ? '<div class="xfThG">' + them + '</div>' : '') + '<div id="xfHost"></div>' +
       '<div class="xfRong">Hôm nay chưa tới đợt xuất file cuối kỳ của ' + esc(ctyTen(cty)) + '.<br>Các nút sẽ tự hiện ở đây theo lịch bên cạnh.</div></div>' + xfLich(cty) + '</div></div>';
   }
@@ -9522,12 +9530,19 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
       var seg = box.querySelector('.dday .seg');
       if (seg && xfCo()) {
         var sau = seg.querySelector('[data-t="bk"]') || seg.querySelector('[data-t="ung"]');
-        var a = document.createElement('a'); a.href = '#'; a.setAttribute('data-t', 'xf'); a.textContent = 'Xuất file'; if (CT.tab === 'xf') a.className = 'on';
+        var a = document.createElement('a'); a.href = '#'; a.setAttribute('data-t', 'xf'); a.textContent = 'Cuối kỳ'; if (CT.tab === 'xf') a.className = 'on';
         if (sau && sau.nextSibling) seg.insertBefore(a, sau.nextSibling); else seg.appendChild(a);
         a.onclick = function (e) { e.preventDefault(); CCS.theMo = false; CCS.kho = null; CT.tab = 'xf'; CT.loc = ''; MT3.xem = 'bc'; CT.dr = 0; ctDr(); mt2Ve(); };
         var b = document.createElement('a'); b.href = '#'; b.setAttribute('data-t', 'bl'); b.className = 'xfBl'; b.textContent = 'Bảng lương'; b.title = 'Bảng lương công nhân';
         seg.appendChild(b);
         b.onclick = function (e) { e.preventDefault(); try { blMo(S.cty); } catch (e1) { toast('Chưa mở được bảng lương. Bấm Làm mới rồi thử lại.'); } };
+      }
+      var dai = box.querySelector('.dai');
+      if (dai && S.cty === 'BEST' && xfCo() && !dai.querySelector('[data-f="xfAnh"]')) {   // b467: ô Ảnh check in-out (việc hằng ngày) ở dải ô đầu trang BEST
+        var o = document.createElement('button'); o.className = 'th'; o.setAttribute('data-f', 'xfAnh'); o.innerHTML = '<small>Ảnh check in-out</small><b></b>';
+        dai.appendChild(o); xfAnhCap();
+        try { if (!BX.xemDang && !(BX.xem && BX.xemKy === bxKyKhoa(bxKy())) && Date.now() - (XF.anhLuc || 0) > 300000) { XF.anhLuc = Date.now(); bxXemTai(); } } catch (e3) { }   // đọc ngầm số ảnh còn thiếu, tối đa 5 phút/lần
+        o.onclick = function (e) { e.stopPropagation(); try { bxMo(); } catch (e2) { toast('Chưa mở được phần chọn ảnh. Bấm Làm mới rồi thử lại.'); } };
       }
       if (CT.tab === 'xf' && xfCo()) {
         var bc = box.querySelector('.bc');
