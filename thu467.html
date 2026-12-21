@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 466, luc: "21/12 19:25" };</script>
+<script>window.PB = { so: 466, luc: "21/12 19:38" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -4292,6 +4292,7 @@ body.mtb #thKho{display:none!important}
 .ctW .th[data-f="dk"]{position:relative;padding-right:40px}
 .ctW .th[data-f="dk"]::after{content:"+";position:absolute;right:11px;top:50%;margin-top:-11px;width:22px;height:22px;line-height:21px;text-align:center;border-radius:50%;background:#007AFF;color:#fff;font-size:17px;font-weight:500}
 /* b456 */body.mtb.ctOn .mtbCL #v7w{display:none!important}
+.ttpill{display:none!important}   /* b467: anh Mạnh 21/12 – bỏ viên chữ "Đang tải…", chỉ giữ vạch xanh */
 /* b466 tab Xuất file */.xfW{padding:18px 22px 28px;max-width:1280px}
 .xfT{font-size:17px;margin:0 0 14px}
 .xfG{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
@@ -5354,6 +5355,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     if (XNHU && q && q.v && !XNHU_DOC[q.v]) { try { console.info('[xem như] chặn lệnh ' + q.v); } catch (e) { } return Promise.resolve({ loi: 'Đang xem như ' + XNHU.ten + ' – chỉ xem, không ghi được.' }); }
     var tt = (q.im || q.lang) ? null : ttBat(q), t0Api = Date.now();   // 21/10: q.im = tải ngầm; q.lang = việc lâu chạy nền (nút tự báo đang làm) -> không hiện thanh chờ
     API_DANG++;
+    if (q.v && /^(lk|cuoi|ckx|bx(?!h$))/.test(q.v) && mtbLa()) q.mt = 1;   // b467: bản máy tính – máy chủ cho xuất cả tháng (kỳ đang chạy)
     q.sau = 1;   // b461 (PB351): máy chủ dồn việc phụ (báo file chủ…) vào hàng làm sau, trả lời ngay kèm _sau -> app gửi ngầm sauLam
     q.kho = 1;   // b341 [KHO]: app biết làm mới ngầm -> máy chủ trả ngay bản đọc sẵn (kể cả hơi cũ), báo nguồn cũ ở o._khoCu
     var baoCham = function () { var ms = Date.now() - t0Api; if (ms > 60000 && q.v !== 'doCham' && S.t) api0({ v: 'doCham', t: S.t, vv: q.v, ms: ms }).then(function () { }, function () { }); };   // b464: lệnh quá 60 giây (kể cả bị Google dừng ở 6 phút) báo tên về bảng Tốc độ app
@@ -9483,6 +9485,8 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     var n = XF.n; if (!n) return;
     if (host) { if (n.parentNode !== host) host.appendChild(n); }
     else if (v7 && n.parentNode !== v7 && !v7.querySelector(':scope>.v7cky')) v7.appendChild(n);
+    var hb = document.querySelector('#xfHost #lkBox .lkk .tbk-h>b'), ng0 = new Date().getDate();
+    if (hb && ng0 < 25 && !hb.querySelector('.xfTam')) hb.insertAdjacentHTML('beforeend', ' <small class="xfTam" style="font-weight:400;color:var(--muted)">· tạm tính đến ' + ('0' + ng0).slice(-2) + '/' + ('0' + (new Date().getMonth() + 1)).slice(-2) + '</small>');
     var c = document.querySelector('.xfC'); if (!c) return;
     var co = !!c.querySelector('.xfThem') || ['lkBox', 'ckxBox', 'bxBox'].some(function (id) { var e = document.getElementById(id); return !!(e && e.closest('#xfHost') && e.innerHTML.trim()); });
     c.classList.toggle('xfTrong', !co);
@@ -9491,16 +9495,16 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   var xfCkx = ckxVe; ckxVe = function () { var r = xfCkx.apply(this, arguments); try { xfDoi(); } catch (e) { } return r; };
   var xfBx = bxVe; bxVe = function () { var r = xfBx.apply(this, arguments); try { xfDoi(); } catch (e) { } return r; };
   function xfLich(cty) {
-    var d = new Date(), ng = d.getDate(), th = d.getMonth() + 1, ql = !!(S.toi && (S.toi.vai === 'chu' || S.toi.vai === 'ketoan'));
+    var d = new Date(), ng = d.getDate(), th = d.getMonth() + 1, ql = !!(S.toi && (S.toi.vai === 'chu' || S.toi.vai === 'ketoan')), dd = ('0' + ng).slice(-2) + '/' + ('0' + th).slice(-2);
     var pn = ''; try { pn = ckxPN(cty); } catch (e) { pn = 'Đại Thành'; }
     var dong = [];
-    if (cty === 'HOJEONG') dong.push(['Xuất BCC gửi HOJEONG', 'từ ngày 25 đến mùng 5 tháng sau']);
-    if (cty === 'BEST') { dong.push(['Xuất bảng công gửi BEST', 'luôn mở']); dong.push(['Gửi Đại Thành (bảng công, file CCCD)', 'bảng công từ ngày 25 đến mùng 5 · file CCCD từ ngày 25 đến cuối tháng']); }
-    else dong.push(['Xuất file CCCD gửi ' + pn, 'từ ngày 25 đến cuối tháng']);
+    if (cty === 'HOJEONG') dong.push(['Xuất BCC gửi HOJEONG', 'đợt chốt từ ngày 25 đến cuối tháng']);
+    if (cty === 'BEST') { dong.push(['Xuất bảng công gửi BEST', 'luôn mở']); dong.push(['Gửi Đại Thành (bảng công, file CCCD)', 'đợt chốt từ ngày 25 đến mùng 5']); }
+    else dong.push(['Xuất file CCCD gửi ' + pn, 'đợt chốt từ ngày 25 đến cuối tháng']);
     if (cty === 'MINGJIE' && ql) dong.push(['Xuất file gửi MINGJIE', 'luôn mở']);
     if (cty === 'CHUNQIU' && ql) dong.push(['Xuất bảng kê CHUNQIU', 'luôn mở']);
-    var hn = 'Hôm nay ' + ('0' + ng).slice(-2) + '/' + ('0' + th).slice(-2) + (ng >= 6 && ng < 25 ? ' · còn ' + (25 - ng) + ' ngày tới đợt cuối kỳ (25/' + ('0' + th).slice(-2) + ')' : ng >= 25 ? ' · đang trong đợt cuối kỳ' : ' · đang trong đợt cuối kỳ tháng trước');
-    return '<div class="xfL"><div class="xfLh"><b>Lịch mở nút</b><span>' + esc(hn) + '</span></div>' + dong.map(function (x) { return '<div class="xfLd"><span>' + esc(x[0]) + '</span><em>' + esc(x[1]) + '</em></div>'; }).join('') + '</div>';
+    var hn = 'Hôm nay ' + dd + (ng >= 25 || ng <= 5 ? ' · đang trong đợt chốt' : ' · ngoài đợt chốt: bấm xuất ra kỳ đang chạy, số tạm tính đến hôm nay. Tới đợt chốt xuất lại để có bản đủ.');
+    return '<div class="xfL"><div class="xfLh"><b>Bản máy tính: các nút mở cả tháng</b><span>' + esc(hn) + '</span></div>' + dong.map(function (x) { return '<div class="xfLd"><span>' + esc(x[0]) + '</span><em>' + esc(x[1]) + '</em></div>'; }).join('') + '</div>';
   }
   function xfHtml(cty) {
     var ql = !!(S.toi && (S.toi.vai === 'chu' || S.toi.vai === 'ketoan')), them = '';
@@ -25498,9 +25502,9 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function ckxKy(cty) { return (CKX.ky && CKX.ky[cty]) || ''; }   // b330: Trend – kỳ bảng công đang xuất (2026-T11); công ty khác không có kỳ riêng
   function ckxKyTxt(ky) { var m = /^(\d{4})-T(\d{2})$/.exec(ky || ''); return m ? 'T' + Number(m[2]) + '/' + m[1] : ''; }
   var ICON_CKX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.8 15.8c.6-1.4 1.6-2.1 2.7-2.1s2.1.7 2.7 2.1M13.5 10h4.5M13.5 13.5h3"/></svg>';
-  function ckxDot() { var d = new Date(), ng = d.getDate(), th = d.getMonth() + 1, nm = d.getFullYear(); if (ng >= 25) return { thang: th, nam: nm }; if (ng <= 5) { th--; if (!th) { th = 12; nm--; } return { thang: th, nam: nm }; } return null; }
+  function ckxDot() { var d = new Date(), ng = d.getDate(), th = d.getMonth() + 1, nm = d.getFullYear(); if (ng >= 25) return { thang: th, nam: nm }; if (ng <= 5) { th--; if (!th) { th = 12; nm--; } return { thang: th, nam: nm }; } if (mtbLa()) return { thang: th, nam: nm, tam: 1 }; return null; }   // b467: bản máy tính mở cả tháng – ngoài đợt là kỳ đang chạy, tạm tính đến hôm nay
   function ckxPN(cty) { var t = CKX.tt[cty]; return t && t.pn ? (t.pn === 'DT VINA' ? 'DT Vina' : t.pn === 'ĐẠI THÀNH' ? 'Đại Thành' : t.pn === 'JOBSMART' ? 'Jobsmart' : t.pn) : (CKX_PN[cty] || 'Đại Thành'); }
-  function ckxDot2() { return new Date().getDate() >= 25 ? ckxDot() : null; }   // b310 (anh 01/12): Xuất file CCCD chỉ 25 -> hết cuối tháng (BEST giữ ckxDot)
+  function ckxDot2() { var d = new Date(); if (d.getDate() < 25 && mtbLa()) return { thang: d.getMonth() + 1, nam: d.getFullYear(), tam: 1 }; return d.getDate() >= 25 ? ckxDot() : null; }   // b467   // b310 (anh 01/12): Xuất file CCCD chỉ 25 -> hết cuối tháng (BEST giữ ckxDot)
   function ckxQ(cty) {   // b331: quyền thấy việc cuối kỳ của công ty (không xét ngày)
     if (laCQ(cty)) return false;
     var c = ((S.toi && S.toi.cty) || []).filter(function (x) { return x.ma === cty; })[0];
@@ -25524,7 +25528,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var cty = S.cty;
     if (cty === 'BEST') { b.innerHTML = ''; bxVe(); return; }   // b274: BEST – Xuất file CCCD nằm trong "Gửi Đại Thành"
     if (!ckxCo(cty)) { b.innerHTML = ''; return; }
-    var t = CKX.tt[cty], dot = ckxDot2(), sub = 'Kỳ T' + dot.thang + ' · mở từ ngày 25 đến cuối tháng';
+    var t = CKX.tt[cty], dot = ckxDot2(), sub = 'Kỳ T' + dot.thang + (dot.tam ? ' · tạm tính đến ' + ('0' + new Date().getDate()).slice(-2) + '/' + ('0' + (new Date().getMonth() + 1)).slice(-2) : ' · mở từ ngày 25 đến cuối tháng');
     if (t && t.dang) sub = 'Máy chủ đang tạo PDF…';
     else if (t && t.kq && t.kq.luc) sub = t.kq.loi ? 'Lần xuất gần nhất bị lỗi · ' + ngayGio(t.kq.luc) : 'Đã xuất ' + ngayGio(t.kq.luc) + (t.kq.thieu && t.kq.thieu.length ? ' · thiếu ' + t.kq.thieu.length + ' người' : ' · đủ ' + t.kq.co + ' người');
     b.innerHTML = '<button class="it v7ro" id="moCKX"><span class="v7ti">' + ICON_CKX + '</span><div style="flex:1;min-width:0"><div class="nm" style="font-weight:600">Xuất file CCCD gửi ' + esc(ckxPN(cty)) + '</div><div class="sub">' + esc(sub) + '</div></div><i class="v7ch" aria-hidden="true">›</i></button>';
@@ -25536,7 +25540,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     CKX.cty = cty;
     if (ky) (CKX.ky = CKX.ky || {})[cty] = ky;
     var tr = cty === 'TREND';
-    CKX.sh = moSheet('<h3>' + (ngan ? 'Xuất file CCCD' : 'Xuất file CCCD gửi ' + esc(ckxPN(cty))) + '</h3><div class="meta">' + esc(cty) + ' · kỳ ' + (tr ? esc(ckxKyTxt(ckxKy(cty))) : 'T' + ckxDot().thang) + ' · ' + (tr ? 'người có giờ trong bảng công Trend' : 'chỉ người có công trong kỳ') + '</div><div id="ckxNd"></div>');
+    CKX.sh = moSheet('<h3>' + (ngan ? 'Xuất file CCCD' : 'Xuất file CCCD gửi ' + esc(ckxPN(cty))) + '</h3><div class="meta">' + esc(cty) + ' · kỳ ' + (tr ? esc(ckxKyTxt(ckxKy(cty))) : 'T' + (ckxDot2() || ckxDot()).thang + ((ckxDot2() || {}).tam ? ' (tạm tính đến hôm nay)' : '')) + ' · ' + (tr ? 'người có giờ trong bảng công Trend' : 'chỉ người có công trong kỳ') + '</div><div id="ckxNd"></div>');
     ckxVeSh(); ckxTai(cty, 1).then(function (o) { ckxTuKiem(cty, o); });
     clearInterval(CKX.hen);
     CKX.hen = setInterval(function () {   // đang chạy trên máy chủ: 20 giây hỏi lại 1 lần (chỉ khi hộp còn mở)
