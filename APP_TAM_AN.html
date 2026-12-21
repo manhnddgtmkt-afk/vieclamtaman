@@ -4367,16 +4367,16 @@ body.mtb table.mtbF{table-layout:fixed}
 body.mtb table.mtbF.mtbM{table-layout:auto!important;width:max-content!important;min-width:0!important}
 body.mtb table.mtbF.mtbM col{width:auto!important}
 body.mtb table.mtbF.mtbM td.ten span{display:none!important}
-body.mtb table.mtbF td,body.mtb table.mtbF th{white-space:nowrap!important;text-align:center!important;padding-left:8px!important;padding-right:8px!important;overflow:hidden;text-overflow:ellipsis}
+body.mtb table.mtbF td,body.mtb table.mtbF th{white-space:nowrap!important;text-align:center!important;padding-left:8px!important;padding-right:8px!important}
 body.mtb table.mtbF thead th{height:auto!important;line-height:1.25!important;padding-top:4px!important;padding-bottom:4px!important}
 body.mtb table.mtbF tr.w th{top:var(--hh,28px)!important;padding-top:0!important;padding-bottom:0!important}
 body.mtb table.mtbF td.o,body.mtb table.mtbF th.so,body.mtb table.mtbF tr.w th:not(.s0):not(.s1):not(.s2):not(.s3):not(.s4){padding-left:1px!important;padding-right:1px!important}
 body.mtb table.mtbF th.s0,body.mtb table.mtbF td.s0{padding-left:4px!important;padding-right:4px!important}
 body.mtb table.mtbF th.ngan,body.mtb table.mtbF td.ngan{padding:0!important}
 body.mtb table.mtbF td.ten,body.mtb table.mtbF th.l{text-align:left!important;padding-left:10px!important;padding-right:10px!important}
-body.mtb table.mtbF td.ten b{display:block;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important}
+body.mtb table.mtbF td.ten b{display:block;white-space:nowrap!important;overflow-wrap:normal!important}
 body.mtb table.mtbF td.ten .tw{min-width:0}
-body.mtb table.mtbF td.ten span{display:block!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+body.mtb table.mtbF td.ten span{display:block!important;white-space:nowrap!important}
 body.mtb table.mtbF td.ten span::before{display:inline-block!important;margin-right:5px;vertical-align:middle}
 body.mtb table.mtbF td.ca{padding-right:24px!important}
 body.mtb table.mtbF th.s4{padding-right:24px!important}
@@ -4388,6 +4388,10 @@ body.mtb table.mtbG col{width:auto!important}
 body.mtb table.mtbG th,body.mtb table.mtbG td{white-space:nowrap!important;text-align:center!important;padding-left:10px;padding-right:10px;max-width:340px;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important;word-break:normal!important}
 body.mtb table.mtbG th.mtbL,body.mtb table.mtbG td.mtbL{text-align:left!important}
 
+
+/* b466: chữ bị cắt "…" ở bản máy tính thì xuống dòng, hiện đủ (anh Mạnh 21/12/2026) */
+body.mtb .kc66.kc66.kc66,body.mtb table .kc66.kc66.kc66{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;height:auto!important;max-height:none!important;overflow-wrap:break-word!important;word-break:normal!important}
+body.mtb .ctW .oc .chu{flex-wrap:wrap!important;row-gap:4px;min-width:0}
 /* app432: menu lên thanh trên cùng (anh Mạnh chốt 19/12/2026) – bỏ thanh bên trái, trả chỗ cho bảng công */
 @media (min-width:900px){
 :root:root{--mtbR:0px!important}
@@ -9060,7 +9064,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   function mtbBangCong(box) {
     var T = box && box.querySelector ? box.querySelector('table.ctS') : null; if (!T) return;
     var wv = box.querySelector('.bc'), thN = T.querySelector('th.nay'), thay = !!(thN && wv && thN.offsetLeft + thN.offsetWidth <= wv.scrollLeft + wv.clientWidth + 2);
-    if (!mtbBang(T, { dinh: true, toiThieuCodinh: 30, codinh: function (th) { return th.classList.contains('so') || th.classList.contains('ngan'); }, tran: function (th) { return th.classList.contains('s1') ? 170 : 320; } })) return;
+    if (!mtbBang(T, { dinh: true, toiThieuCodinh: 30, codinh: function (th) { return th.classList.contains('so') || th.classList.contains('ngan'); }, tran: function (th) { return th.classList.contains('s1') ? 480 : 720; } })) return;
     [].forEach.call(T.querySelectorAll('td.ten b'), function (b) { if (b.scrollWidth > b.clientWidth + 1) b.parentNode.title = b.parentNode.title || (b.textContent || '').trim(); else if (b.parentNode.title === (b.textContent || '').trim()) b.parentNode.removeAttribute('title'); });   // b424: tên dài bị cắt "…" thì rê chuột thấy đủ
     if (wv && thay && thN.offsetLeft + thN.offsetWidth > wv.scrollLeft + wv.clientWidth + 2) wv.scrollLeft = Math.max(0, thN.offsetLeft + thN.offsetWidth + 24 - wv.clientWidth);   // cột "Nay" đang thấy thì vẫn thấy sau khi đổi độ rộng
     if (wv && wv.onscroll) wv.onscroll();
@@ -9097,6 +9101,32 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     try { new MutationObserver(lich).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(lich);
     window.addEventListener('resize', lich);
+  })();
+  /* b466 (21/12/2026, anh Mạnh: màn 13 inch nhiều chỗ bị cắt "…", cắt cả tên trên bảng công): KHÔNG cắt chữ ở bất cứ đâu trên bản máy tính.
+     Gom mọi quy tắc CSS có text-overflow:ellipsis / line-clamp / nowrap + overflow:hidden, chỗ nào chữ thật sự bị cắt thì gắn class kc66 cho xuống dòng, hiện đủ chữ. Chạy lại khi màn đổi, cửa sổ đổi cỡ. */
+  var KC66 = null;
+  function kc66Chon() {
+    if (KC66 !== null) return KC66;
+    var a = {};
+    function duyet(rs) { [].forEach.call(rs || [], function (r) { try { if (r.cssRules && !r.selectorText) duyet(r.cssRules); else if (r.style && r.selectorText && (r.style.textOverflow === 'ellipsis' || r.style.webkitLineClamp || /nowrap/.test(r.style.whiteSpace) && /hidden|clip/.test(r.style.overflow + r.style.overflowX))) r.selectorText.split(',').forEach(function (x) { x = x.trim(); if (x && !/::?(before|after|placeholder)/.test(x)) a[x] = 1; }); } catch (e) { } }); }
+    [].forEach.call(document.styleSheets, function (sh) { try { duyet(sh.cssRules); } catch (e) { } });
+    var ok = Object.keys(a).filter(function (x) { try { document.querySelector(x); return true; } catch (e) { return false; } });
+    ok.push('[style*="ellipsis"]', '[style*="line-clamp"]');
+    return (KC66 = ok.join(','));
+  }
+  function kc66() {
+    if (!document.body.classList.contains('mtb')) return;
+    var sel = kc66Chon(); if (!sel) return;
+    var ds = document.querySelectorAll(sel), sua = [];
+    for (var i = 0; i < ds.length; i++) { var e = ds[i]; if (e.classList.contains('kc66') || !e.getClientRects().length) continue; var cs = getComputedStyle(e); if (cs.textOverflow !== 'ellipsis' && cs.webkitLineClamp === 'none' && ![].some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })) continue; if (e.closest('table.ctS td.o')) continue; if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2 && cs.webkitLineClamp !== 'none') sua.push(e); }
+    sua.forEach(function (e) { e.classList.add('kc66'); if (e.title && e.title === (e.textContent || '').trim()) e.removeAttribute('title'); });
+  }
+  (function () {
+    var cho = 0;
+    function lich() { if (cho) return; cho = setTimeout(function () { cho = 0; try { kc66(); } catch (e) { window.__kc66E = String(e && e.stack || e); } }, 400); }
+    try { new MutationObserver(lich).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) { }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(lich);
+    window.addEventListener('resize', function () { [].forEach.call(document.querySelectorAll('.kc66'), function (e) { e.classList.remove('kc66'); }); lich(); });
   })();
   var ctVe421 = ctVe;
   ctVe = function (box, d) {
@@ -16786,6 +16816,9 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 466, ds: [
+      { i: '🔤', t: 'Không còn chữ bị cắt', m: 'Bản máy tính hiện đủ chữ ở mọi màn, kể cả họ tên trên bảng công và cột Chia theo vị trí của MINGJIE; màn nhỏ thì chữ xuống dòng thay vì bị cắt "…".' }
+    ] },
     { so: 465, ds: [
       { i: '📌', t: 'Cập nhật không văng ra ngoài', m: 'Bấm Cập nhật xong, app mở lại đúng màn bạn đang làm (đăng ký đi làm, ứng/trả, hồ sơ, bảng công…), giữ cả chữ đang gõ dở. Còn dữ liệu đang gửi thì app chờ gửi xong mới cập nhật.' }
     ] },
