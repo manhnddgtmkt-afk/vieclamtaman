@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 460, luc: "20/12 18:16" };</script>
+<script>window.PB = { so: 462, luc: "21/12 16:37" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -4853,7 +4853,7 @@ html body.mtb:not(#a):not(#b) .top h2,html body.mtb:not(#a):not(#b) .top.mtbWH h
 html body.mtb:not(#a):not(#b) .top .row.sp:has(>.dnTim)>div>h2{left:0!important}
 html body.mtb:not(#a):not(#b) .tqTb{left:332px!important}
 }
-/* t468 (trang thử): Tài khoản bản máy tính thiết kế lại – 2 cột, bỏ danh sách máy tổng */
+/* t468 (app 463): Tài khoản bản máy tính thiết kế lại – 2 cột, bỏ danh sách máy tổng */
 @media (min-width:900px){
 html body.mtb:not(#a):not(#b):has(.sheet.tkPg) .nav button.on{background:transparent!important;color:inherit!important;text-shadow:none!important}
 body.mtb .sheet.tkPg .tkXong{display:none!important}
@@ -5330,11 +5330,15 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     if (XNHU && q && q.v && !XNHU_DOC[q.v]) { try { console.info('[xem như] chặn lệnh ' + q.v); } catch (e) { } return Promise.resolve({ loi: 'Đang xem như ' + XNHU.ten + ' – chỉ xem, không ghi được.' }); }
     var tt = (q.im || q.lang) ? null : ttBat(q);   // 21/10: q.im = tải ngầm; q.lang = việc lâu chạy nền (nút tự báo đang làm) -> không hiện thanh chờ
     API_DANG++;
+    q.sau = 1;   // b461 (PB351): máy chủ dồn việc phụ (báo file chủ…) vào hàng làm sau, trả lời ngay kèm _sau -> app gửi ngầm sauLam
     q.kho = 1;   // b341 [KHO]: app biết làm mới ngầm -> máy chủ trả ngay bản đọc sẵn (kể cả hơi cũ), báo nguồn cũ ở o._khoCu
-    return (BEN_V[q.v] ? apiBen(q) : api0(q)).then(function (o) { API_DANG--; if (tt) ttTat(tt); if (o && o._khoCu) khoNgam(o._khoCu); return o; }, function (e) { API_DANG--; if (tt) ttTat(tt); throw e; });
+    return (BEN_V[q.v] ? apiBen(q) : api0(q)).then(function (o) { API_DANG--; if (tt) ttTat(tt); if (o && o._khoCu) khoNgam(o._khoCu); if (o && o._sau) sauGui(); return o; }, function (e) { API_DANG--; if (tt) ttTat(tt); throw e; });
   }
   // b341 [KHO] làm mới ngầm: máy chủ báo bản đọc sẵn đã cũ -> gửi khoLamMoi (không tính vào vòng chờ, không thanh chờ),
   // xong thì tải lại lặng lẽ màn đang mở có dùng nguồn đó. Mỗi nguồn tối đa 1 lần / 60 giây.
+  // b461 (PB351): việc phụ sau khi ghi (báo file chủ lấy dữ liệu, đánh dấu phiếu đã chuyển) – gửi ngầm, gộp các lần ghi liền nhau, không ai phải chờ
+  var SAU_TM = 0;
+  function sauGui() { clearTimeout(SAU_TM); SAU_TM = setTimeout(function () { if (S.t && !XNHU) api0({ v: 'sauLam', t: S.t }).then(function () { }, function () { }); }, 1200); }
   var KHO_NGAM = { luc: {}, dang: 0 };
   function khoNgam(ds) {
     var can = (ds || []).filter(function (t) { return Date.now() - (KHO_NGAM.luc[t] || 0) > 60000; });
@@ -7669,7 +7673,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     } catch (e) { window.__b427E = String(e && e.stack || e); }
     return r;
   };
-  // --- t468 (20/12/2026, trang thử): Tài khoản bản máy tính thiết kế lại – 2 cột (Cá nhân | Quản trị + AI & chi phí), bỏ danh sách máy tổng:
+  // --- t468 (app 463, 21/12/2026): Tài khoản bản máy tính thiết kế lại – 2 cột (Cá nhân | Quản trị + AI & chi phí), bỏ danh sách máy tổng:
   //     máy của chính mình mở bằng 1 dòng "Máy đang đăng nhập"; máy của nhân viên xem / đăng xuất ở Quản lý nhân viên (mỗi người 1 ô). Chỉ dời DOM nên mọi nút cũ giữ nguyên xử lý
   var t468Tk0 = moTaiKhoan;
   moTaiKhoan = function () {
@@ -9885,25 +9889,20 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   // Phiếu vẫn do máy chủ tính như cũ, app chỉ lấy về trước. Từng người một, người nợ nhiều trước.
   // Bảng công đổi (ver khác) thì phiếu cũ đã bị xoá khỏi PC -> vòng này tự tải lại; phiếu tải lúc ver cũ thì bỏ.
   var tsDang = false, tsBo = {};   // tsBo: phiếu máy chủ báo lỗi -> bỏ qua người đó, tải tiếp người khác
-  function taiSanPhieu() {
+  function taiSanPhieu() {   // b462: tải sẵn phiếu theo lô (phieuNhieu, 10 người / lệnh) và chỉ công ty đang mở – trước: mỗi người 1 lệnh, mọi công ty (~1.500 lệnh / ngày)
     if (tsDang || !S.t) return;
-    var vc = null;
-    Object.keys(S.data).forEach(function (c) {
-      var d = S.data[c]; if (!d || !d.ds) return;
-      d.ds.forEach(function (p) {
-        if (p.con > 0 && p.r && !PC[c + '|' + p.r + '|TUAN'] && !tsBo[c + '|' + p.r + '|' + d.ver] && (!vc || p.con > vc.p.con)) vc = { c: c, p: p, ver: d.ver };
-      });
-    });
-    if (!vc) return;
+    var c = S.cty, d = S.data[c]; if (!c || !d || !d.ds) return;
+    var ver = d.ver, ds = d.ds.filter(function (p) { return p.con > 0 && p.r && !PC[c + '|' + p.r + '|TUAN'] && !tsBo[c + '|' + p.r + '|' + ver]; })
+      .sort(function (a, b) { return b.con - a.con; }).slice(0, 10);
+    if (!ds.length) return;
     tsDang = true;
-    var key = vc.c + '|' + vc.p.r;
     function tiep(ok) { tsDang = false; if (ok) setTimeout(taiSanPhieu, 300); }
-    apiT({ v: 'phieuTuan', cty: vc.c, r: vc.p.r, im: 1 }).then(function (o) {
-      var d = S.data[vc.c];
-      if (o.loi) { tsBo[key + '|' + vc.ver] = 1; tiep(true); return; }
-      if (!d || d.ver !== vc.ver) { tiep(true); return; }   // bảng công vừa đổi: phiếu này đã cũ, bỏ
-      if (!PC[key + '|TUAN']) PC[key + '|TUAN'] = o;
-      tiep(true);
+    apiT({ v: 'phieuNhieu', cty: c, rs: ds.map(function (p) { return p.r; }), im: 1 }).then(function (o) {
+      var d2 = S.data[c];
+      if (!d2 || d2.ver !== ver) { tiep(true); return; }   // bảng công vừa đổi: các phiếu này đã cũ, bỏ
+      var m = (o && o.ds) || {};
+      ds.forEach(function (p) { var x = m[p.r], key = c + '|' + p.r; if (!x || x.loi) { tsBo[key + '|' + ver] = 1; return; } if (!PC[key + '|TUAN']) PC[key + '|TUAN'] = x; });
+      tiep(!(o && o.loi));
     }, function () { tiep(false); });
   }
 
@@ -10663,31 +10662,36 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
       var so = lay(), m = document.getElementById('gm'), btn = this, nt = '';   // 06/11: bỏ chọn người trả (tiền luôn là quỹ)
       if (so < 1000) { m.textContent = 'Nhập số tiền.'; return; }
       if (!confirmLan(btn, (tra ? 'Trả ' : 'Ứng ') + vnd(so) + ' cho ' + p.ten + ' – bấm lần nữa để ghi')) return;
-      btn.disabled = true; btn.textContent = 'Đang ghi…';
-      var qG = { v: 'ghiUT', id: idGhi, ma: p.ma || '', ten: p.ten, cty: S.cty, r: p.r, loai: tra ? 'tra' : 'ung', so: so, nguoiTra: nt, ghiChu: [tra && pc && /^Tuần /.test(pc.tuan || '') ? 'Ghi từ phiếu lương ' + pc.tuan.replace(/^Tuần/, 'tuần') : '', document.getElementById('gg').value.trim()].filter(Boolean).join(' · ') };
-      apiT(qG).then(function (o) {
-        if (o.canNguon) { btn.disabled = false; btn.textContent = 'Ghi'; p.ng = ''; ntMo(p, tra ? 'ghi trả lương' : 'ghi ứng tiền', function () { var g = document.getElementById('gok'); if (g) g.click(); }); return; }   // 04/11
-        if (utLaKhoa(o.loi)) { sh.remove(); utChoThem(qG); return; }   // b341: file đang cập nhật vân tay -> app tự ghi lại, không bắt chờ
-        if (o.loi) { btn.disabled = false; btn.textContent = 'Ghi'; m.textContent = o.loi; return; }
-        sh.remove(); toast('Đã ghi ' + (tra ? 'trả lương ' : 'ứng ') + vnd(so));
-        PC = {}; var r = p.r;
-        if (tra && S.cho && S.cho.ds) S.cho.ds = S.cho.ds.filter(function (y) { return !(y.cty === S.cty && kd(y.ten) === kd(p.ten)); });
-        apiT({ v: 'ds', cty: S.cty }).then(function (x) {
-          (x.cty || []).forEach(function (c) { if (!c.giong) { c.luc = x.luc; S.data[c.cty] = c; } }); luuDs();
-          setTimeout(taiSanPhieu, 1500);
-          if (x.cho) datCho(x.cho);
-          if (S.utMo) { delete UTG[S.cty]; taiUT(); }
-          var np = (S.data[S.cty].ds || []).filter(function (z) { return z.r === r; })[0];
-          if (S.hs && S.hs.p.r === r && np) moHs(np, { kieu: S.hs.kieu, mon: S.hs.monChon });
-        }, function (e) { toastLoi('Đã ghi vào sổ nhưng chưa tải lại được danh sách: ' + e.message + '. Kéo xuống hoặc bấm làm mới.'); });
-      }, function (e) { btn.disabled = false; btn.textContent = 'Ghi'; m.textContent = e.message; });
+      var qG = { v: 'ghiUT', id: idGhi, hopId: idGhi, ma: p.ma || '', ten: p.ten, cty: S.cty, r: p.r, loai: tra ? 'tra' : 'ung', so: so, nguoiTra: nt, ghiChu: [tra && pc && /^Tuần /.test(pc.tuan || '') ? 'Ghi từ phiếu lương ' + pc.tuan.replace(/^Tuần/, 'tuần') : '', document.getElementById('gg').value.trim()].filter(Boolean).join(' · ') };
+      // b461 (hộp thư đi): bấm là xong – đóng hộp, trừ ngay số còn phải trả, app gửi ngầm (cùng mã không ghi 2 dòng); lỗi thì chuông đỏ + trả lại số thật
+      var cty = S.cty, r = p.r, chu = (tra ? 'trả lương ' : 'ứng ') + vnd(so) + ' cho ' + hoaDau(p.ten);
+      if (!hopGui(qG, function (o) {
+        function taiLai() {
+          apiT({ v: 'ds', cty: cty }).then(function (x) {
+            (x.cty || []).forEach(function (c) { if (!c.giong) { c.luc = x.luc; S.data[c.cty] = c; } }); luuDs();
+            setTimeout(taiSanPhieu, 1500);
+            if (x.cho) datCho(x.cho);
+            if (S.utMo && S.cty === cty) { delete UTG[cty]; taiUT(); }
+            var np = ((S.data[cty] || {}).ds || []).filter(function (z) { return z.r === r; })[0];
+            if (S.hs && S.hs.p.r === r && S.cty === cty && np) moHs(np, { kieu: S.hs.kieu, mon: S.hs.monChon });
+          }, function () { });
+        }
+        PC = {}; delete UTG[cty]; taiLai();
+        if (o.ok) toast('Đã lưu vào sổ: ' + chu);
+        return false;   // lỗi: hộp thư đi đưa lên chuông đỏ (Gửi lại / Bỏ)
+      })) return;
+      sh.remove();
+      p.con = Math.round((Number(p.con) || 0) - so); PC = {};
+      if (tra && S.cho && S.cho.ds) S.cho.ds = S.cho.ds.filter(function (y) { return !(y.cty === cty && kd(y.ten) === kd(p.ten)); });
+      toast('Đã ghi ' + chu + '. App đang lưu vào sổ, không cần chờ.');
+      if (S.hs && S.hs.p.r === r) moHs(p, { kieu: S.hs.kieu, mon: S.hs.monChon });
     };
   }
   // ---------- b341: Tốc độ app (chủ) – số đo máy chủ [DO], lệnh doXem tho=1 ----------
   var DO_TEN = { ds: 'Mở danh sách người', phieuTuan: 'Phiếu lương tuần', phieu: 'Phiếu lương', dkDs: 'Đăng ký đi làm', dkSo: 'Số người đăng ký', dkGhi: 'Ghi đăng ký đi làm', dkCapMa: 'Cấp mã thẻ',
-    ghiUT: 'Ghi ứng / trả', suaUT: 'Sửa ứng / trả', utGan: 'Ứng / trả gần đây', ctDs: 'Danh sách chính thức', ctPvThem: 'Thêm lịch phỏng vấn', ctPvKq: 'Kết quả phỏng vấn',
+    ghiUT: 'Ghi ứng / trả', suaUT: 'Sửa ứng / trả', phieuNhieu: 'Tải sẵn phiếu lương', dkChoNhap: 'Ca chưa nhập bảng công', donDs: 'Người đón lao động', bccLuoi: 'Bảng công (máy tính)', saleHang: 'Bảng xếp hạng sale', thuNhap: 'Thu nhập', theMa: 'Mã thẻ', kbDs: 'Kịch bản video', sauLam: 'Việc phụ sau khi ghi', utNT: 'Ghi người trả', utGan: 'Ứng / trả gần đây', ctDs: 'Danh sách chính thức', ctPvThem: 'Thêm lịch phỏng vấn', ctPvKq: 'Kết quả phỏng vấn',
     vtTep: 'Tệp vân tay', capNhat: 'Cập nhật vân tay', tq: 'Tổng quan', thuChi: 'Thu chi', tn: 'Thu nhập', khoLamMoi: 'Làm mới ngầm', cccdLuu: 'Lưu ảnh CCCD', cccdTim: 'Tìm CCCD', vdoDs: 'Video', doXem: 'Xem tốc độ' };
-  var DO_NGAM = { khoLamMoi: 1 };   // việc chạy ngầm: không ai phải chờ, chỉ để biết
+  var DO_NGAM = { khoLamMoi: 1, sauLam: 1, phieuNhieu: 1 };   // việc chạy ngầm: không ai phải chờ, chỉ để biết
   function doGiay(ms) { return (Math.round(ms / 100) / 10).toFixed(1).replace('.', ',') + ' giây'; }
   function moTocDo(lui) {
     var d0 = new Date(Date.now() - lui * 864e5), ngay = d0.getFullYear() + ('0' + (d0.getMonth() + 1)).slice(-2) + ('0' + d0.getDate()).slice(-2);
@@ -10718,6 +10722,20 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
      An toàn tiền: mỗi lệnh 1 mã (máy chủ nhớ 6 giờ, gửi trùng không ghi 2 dòng); gửi kèm mã NV + tên (bảng công dồn dòng vẫn ghi đúng người);
      mạng lỗi lúc gửi lại / sang ngày khác / quá 8 phút -> dừng, chuông báo, người dùng tự xem rồi bấm Gửi lại hoặc Bỏ. */
   var UTCHO = (function () { try { return JSON.parse(doc('vlta_utcho') || '[]') || []; } catch (e) { return []; } })(), utChoTm = 0, UTCHO_HAN = 8 * 60000;
+  UTCHO.forEach(function (x) { x.dang = 0; });   // b461: lệnh đang gửi dở lúc đóng app -> mở lại thì gửi tiếp
+  /* b461 HỘP THƯ ĐI (PB351): ghi ứng / trả, sửa / xoá, ghi người trả bấm là xong – lệnh nằm ở đây (x.ngam = 1), app gửi ngầm ngay.
+     Mỗi lệnh 1 mã q.hopId: máy chủ nhớ kết quả 6 giờ nên gửi lại (mạng lỗi, máy chủ chậm, file đang cập nhật vân tay) không làm 2 lần.
+     Mạng lỗi / máy chủ đang làm dở cùng mã -> tự gửi lại 20 giây một lần, tối đa 8 phút; máy chủ từ chối -> chuông đỏ, Gửi lại hoặc Bỏ.
+     HOP_CB: việc màn hình làm khi có kết quả (không lưu; tải lại trang thì dùng cách báo mặc định). */
+  var HOP_CB = {};
+  function hopGui(q, cb) {
+    if (XNHU) { toastLoi('Đang xem như ' + XNHU.ten + ' – chỉ xem, không ghi được.'); return false; }
+    q.hopId = String(q.hopId || ('h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));
+    if (cb) HOP_CB[q.hopId] = cb;
+    UTCHO.push({ q: q, sdt: String((S.toi || {}).sdt || ''), t0: Date.now(), lan: 0, ngam: 1 }); utChoLuu(); utChoHen(0);
+    return true;
+  }
+  function hopCb(x, o) { var k = x.q.hopId, cb = k && HOP_CB[k]; if (k) delete HOP_CB[k]; if (!cb) return { co: 0 }; try { return { co: 1, v: cb(o) }; } catch (e) { console.error(e); return { co: 1 }; } }
   function utChoLuu() { luu('vlta_utcho', UTCHO.length ? JSON.stringify(UTCHO) : null); }
   function utLaKhoa(loi) { return /^File đang .*chờ khoảng 1 phút/.test(loi || ''); }
   function utChoTen(x) {   // việc của lệnh, dạng "ghi ứng 200.000 đ" / "xoá trả lương …" / "ghi người trả Hòa"
@@ -10728,7 +10746,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   }
   function utChoNg(x) { return hoaDau(x.q.ten || (x.q.cu || {}).ten || ''); }
   function utChoThem(q) {   // b341: ghiUT, suaUT, utNT – đều dò lại dòng / chống làm 2 lần trên máy chủ nên gửi lại an toàn
-    var x = { q: q, sdt: String((S.toi || {}).sdt || ''), t0: Date.now(), lan: 0 };
+    var x = { q: q, sdt: String((S.toi || {}).sdt || ''), t0: Date.now(), lan: 0, sau: Date.now() + 20000 };
     UTCHO.push(x); utChoLuu(); chuongCap();
     toast('File đang cập nhật vân tay. App tự ' + utChoTen(x) + ' – ' + utChoNg(x) + ' khi xong, không cần bấm lại.');
     utChoHen(20000);
@@ -10737,13 +10755,17 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   function utChoHong(x, ly) { x.hong = ly; utChoLuu(); chuongCap(); toastLoi('Chưa ' + utChoTen(x) + ' – ' + utChoNg(x) + ': ' + ly + ' Mở chuông để xem.'); }
   function utChoChay() {
     var toi = String((S.toi || {}).sdt || ''); if (!toi || XNHU_MEM) { utChoHen(20000); return; }
-    var x = UTCHO.filter(function (y) { return !y.hong && !y.dang && y.sdt === toi; })[0]; if (!x) return;
-    if (new Date(x.t0).toDateString() !== new Date().toDateString() && !x.tay) { utChoHong(x, 'Đã sang ngày khác nên app không tự ghi (sổ sẽ ghi ngày hôm nay).'); utChoHen(500); return; }
-    x.dang = 1;
+    var bay = Date.now(), cho = UTCHO.filter(function (y) { return !y.hong && !y.dang && y.sdt === toi; });
+    var x = cho.filter(function (y) { return (y.sau || 0) <= bay; })[0];
+    if (!x) { if (cho.length) utChoHen(Math.max(500, Math.min.apply(null, cho.map(function (y) { return y.sau || 0; })) - bay)); return; }
+    if (new Date(x.t0).toDateString() !== new Date().toDateString() && !x.tay) { utChoHong(x, 'Đã sang ngày khác nên app không tự ghi (sổ sẽ ghi ngày hôm nay).'); hopCb(x, { loi: 'sang ngày' }); utChoHen(500); return; }
+    x.dang = 1; utChoHen(300);   // b461: các lệnh khác trong hộp gửi song song, không xếp hàng sau lệnh này
+    function lai(ms) { x.lan++; x.sau = Date.now() + ms; utChoLuu(); chuongCap(); utChoHen(500); }
     apiT(x.q).then(function (o) {
       x.dang = 0;
       if (o.ok) {
         UTCHO.splice(UTCHO.indexOf(x), 1); utChoLuu(); chuongCap();
+        if (hopCb(x, o).co) { utChoHen(500); return; }   // màn hình tự báo + tải lại
         toast(o.daCo ? 'Dòng của ' + utChoNg(x) + ' đã có người trả: ' + o.daCo : o.khongDoi ? 'Không có gì thay đổi' : 'Đã ' + utChoTen(x) + ' – ' + utChoNg(x) + '.');
         var cty = x.q.cty; PC = {}; try { delete UTT[cty]; if (S.cty === cty && x.q.v === 'utNT') taiUTT(1); } catch (eT) { }
         if (x.q.loai === 'tra' && S.cho && S.cho.ds) S.cho.ds = S.cho.ds.filter(function (y) { return !(y.cty === cty && kd(y.ten) === kd(x.q.ten)); });
@@ -10751,17 +10773,26 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
         if (S.cty === cty) taiDs(false, 1);
         utChoHen(500); return;
       }
-      if (utLaKhoa(o.loi) && Date.now() - x.t0 < UTCHO_HAN) { x.lan++; utChoLuu(); utChoHen(20000); return; }
-      utChoHong(x, utLaKhoa(o.loi) ? 'File cập nhật vân tay lâu quá 8 phút.' : o.loi || 'Máy chủ không nhận.'); utChoHen(500);
-    }, function (e) { x.dang = 0; utChoHong(x, 'Mạng lỗi lúc gửi lại (' + e.message + '), chưa rõ đã ghi chưa. Xem Ứng / trả gần đây trước khi gửi lại.'); });
+      if (o.hopDang && Date.now() - x.t0 < UTCHO_HAN) { lai(15000); return; }   // máy chủ đang ghi đúng lệnh này (lần gửi trước) -> chờ lấy kết quả
+      if (utLaKhoa(o.loi) && Date.now() - x.t0 < UTCHO_HAN) { lai(20000); return; }
+      var ly = utLaKhoa(o.loi) ? 'File cập nhật vân tay lâu quá 8 phút.' : o.hopDang ? 'Máy chủ ghi lâu quá 8 phút, chưa rõ đã ghi chưa. Xem Ứng / trả gần đây trước khi gửi lại.' : o.loi || 'Máy chủ không nhận.';
+      if (hopCb(x, o).v === true) { UTCHO.splice(UTCHO.indexOf(x), 1); utChoLuu(); chuongCap(); utChoHen(500); return; }   // màn hình đã báo lỗi ngay tại chỗ
+      utChoHong(x, ly); utChoHen(500);
+    }, function (e) {
+      x.dang = 0;
+      if (x.q.hopId && Date.now() - x.t0 < UTCHO_HAN) { lai(20000); return; }   // b461: có mã chống trùng -> tự gửi lại an toàn
+      var ly = 'Mạng lỗi lúc gửi (' + e.message + '), chưa rõ đã ghi chưa. Xem Ứng / trả gần đây trước khi gửi lại.';
+      if (hopCb(x, { loi: ly, mang: 1 }).v === true) { UTCHO.splice(UTCHO.indexOf(x), 1); utChoLuu(); chuongCap(); utChoHen(500); return; }
+      utChoHong(x, ly); utChoHen(500);
+    });
   }
   function utChoMo(x) {
     var sh = moSheet('<h3>' + (x.hong ? 'Chưa làm được' : 'Đang chờ gửi') + '</h3><div class="meta cau">' + esc(utChoNg(x)) + ' · ' + esc(utChoTen(x)) + ' · bấm lúc ' + esc(gioPhut(x.t0)) + '</div>' +
-      '<div class="note ' + (x.hong ? 'bad' : 'warn') + '" style="margin-top:10px">' + esc(x.hong || 'File đang cập nhật vân tay. App tự gửi lại 20 giây một lần, tối đa 8 phút.') + '</div>' +
+      '<div class="note ' + (x.hong ? 'bad' : 'warn') + '" style="margin-top:10px">' + esc(x.hong || (x.ngam ? 'App đang gửi lên máy chủ, tự gửi lại 20 giây một lần, tối đa 8 phút.' : 'File đang cập nhật vân tay. App tự gửi lại 20 giây một lần, tối đa 8 phút.')) + '</div>' +
       '<button class="btn" id="ucGui">' + (x.hong ? 'Gửi lại' : 'Gửi ngay') + '</button><button class="btn ghost xoa" id="ucBo">Bỏ lệnh này (sổ không đổi)</button><button class="btn ghost" id="ucDong">Đóng</button>');
     sh.querySelector('#ucDong').onclick = function () { sh.remove(); };
-    sh.querySelector('#ucBo').onclick = function () { var i = UTCHO.indexOf(x); if (i >= 0) UTCHO.splice(i, 1); utChoLuu(); chuongCap(); sh.remove(); toast('Đã bỏ lệnh, sổ không đổi gì.'); };
-    sh.querySelector('#ucGui').onclick = function () { if (x.hong) { x.hong = ''; x.tay = 1; x.t0 = Date.now(); utChoLuu(); chuongCap(); } sh.remove(); utChoHen(0); };   // gửi lại cùng mã: đã ghi rồi thì máy chủ không ghi thêm
+    sh.querySelector('#ucBo').onclick = function () { if (x.q.hopId) delete HOP_CB[x.q.hopId]; var i = UTCHO.indexOf(x); if (i >= 0) UTCHO.splice(i, 1); utChoLuu(); chuongCap(); sh.remove(); toast('Đã bỏ lệnh, sổ không đổi gì.'); };
+    sh.querySelector('#ucGui').onclick = function () { if (x.hong) { x.hong = ''; x.tay = 1; x.t0 = Date.now(); } x.sau = 0; utChoLuu(); chuongCap(); sh.remove(); utChoHen(0); };   // gửi lại cùng mã: đã ghi rồi thì máy chủ không ghi thêm
   }
   if (UTCHO.length) utChoHen(5000);
   function confirmLan(btn, chu) {   // bấm 2 lần mới ghi (tránh bấm nhầm)
@@ -15306,7 +15337,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   }
   function dknTai(cty, ep) {   // ca chưa nhập bảng công của 1 công ty (nhớ 60 giây)
     if (!S.t || DKN.dang[cty] || !dknQ(cty) || cty === 'TREND') return;   // b305: BEST có đăng ký đi làm
-    if (!ep && DKN.m[cty] && Date.now() - DKN.luc[cty] < 60000) return;
+    if (!ep && DKN.m[cty] && Date.now() - DKN.luc[cty] < 180000) return;   // b462: nhớ 3 phút (trước 1 phút)
     DKN.dang[cty] = 1;
     apiT({ v: 'dkChoNhap', cty: cty, im: 1 }).then(function (o) { DKN.dang[cty] = 0; if (!o || o.loi) return; var cu = JSON.stringify(DKN.m[cty] || null); DKN.m[cty] = o.cho || []; DKN.luc[cty] = Date.now(); if (cu !== JSON.stringify(DKN.m[cty])) dknVe(); bbSau(); }, function () { DKN.dang[cty] = 0; });
   }
@@ -16692,6 +16723,16 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 463, ds: [
+      { i: '🖥️', t: 'Bản máy tính: trang Tài khoản gọn hơn', m: 'Trang Tài khoản còn 2 cột, máy đang đăng nhập gom vào một dòng, bấm vào để xem và đăng xuất máy cũ.' },
+      { i: '📱', t: 'Máy đăng nhập của nhân viên', m: 'Quản lý nhân viên có thêm cột Máy đăng nhập, đăng xuất hết máy của một người chỉ bằng một nút.', v: 'chu' }
+    ] },
+    { so: 462, ds: [
+      { i: '⚡', t: 'Máy chủ nhẹ hơn, app nhanh hơn', m: 'Phiếu lương chỉ tính lại cho người có số liệu thay đổi và được tải sẵn theo lô, các màn khác bớt phải chờ máy chủ.' }
+    ] },
+    { so: 461, ds: [
+      { i: '⚡', t: 'Ghi ứng, trả lương xong ngay', m: 'Bấm Ghi là hộp đóng và số còn phải trả đổi ngay, app tự lưu vào sổ ở phía sau, không phải chờ.' }
+    ] },
     { so: 460, ds: [
       { i: '🖥️', t: 'Bản máy tính: thanh trên đứng yên hẳn', m: 'Chuyển giữa các tab, chữ menu, chuông và tiêu đề đứng yên một chỗ, không còn xê dịch hay đổi cỡ.' }
     ] },
@@ -18315,8 +18356,9 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     choCanLam().forEach(function (x) {
       out.push({ cty: x.cty, ai: x.toi ? '' : x.nguoi, k: 'ph:' + x.ma, loai: 'tien', t: hoaDau(x.ten) + ' – phiếu đã gửi, chưa ghi chuyển khoản', p: [ctyTen(x.cty), x.tuan, vnd0(x.so) + ' đ', 'gửi ' + gioPhut(x.luc)].join(' · '), luc: x.luc || 0, gap: laQua(x), mo: function () { moChoViec(x); }, g: 'ph|' + x.cty, gTen: ctyTen(x.cty), so: x.so, tn: hoaDau(x.ten), pn: [x.tuan, vnd0(x.so) + ' đ', 'gửi ' + gioPhut(x.luc)].join(' · ') });
     });
-    (UTCHO || []).filter(function (x) { return x.sdt === String((S.toi || {}).sdt || ''); }).forEach(function (x) {   // b341 (UTCHO khai báo ở mục ghi ứng / trả, có thể chưa chạy tới): lệnh ứng / trả chờ gửi lại
-      out.push({ k: 'uc:' + x.t0 + (x.hong ? ':h' : ''), loai: 'tien', t: utChoNg(x) + ' – ' + (x.hong ? 'chưa ' : 'đang chờ ') + utChoTen(x), p: x.hong || 'File đang cập nhật vân tay, app tự ghi lại', luc: x.t0, gap: !!x.hong, mo: function () { utChoMo(x); } });
+    (UTCHO || []).filter(function (x) { return x.sdt === String((S.toi || {}).sdt || '') && (!x.ngam || x.hong || x.lan); }).forEach(function (x) {   // b461: lệnh hộp thư đi chỉ lên chuông khi phải gửi lại / hỏng
+   // b341 (UTCHO khai báo ở mục ghi ứng / trả, có thể chưa chạy tới): lệnh ứng / trả chờ gửi lại
+      out.push({ k: 'uc:' + x.t0 + (x.hong ? ':h' : ''), loai: 'tien', t: utChoNg(x) + ' – ' + (x.hong ? 'chưa ' : 'đang chờ ') + utChoTen(x), p: x.hong || (x.ngam ? 'Máy chủ chưa nhận, app tự gửi lại' : 'File đang cập nhật vân tay, app tự ghi lại'), luc: x.t0, gap: !!x.hong, mo: function () { utChoMo(x); } });
     });
     try {   // b385: người khác chuyển cho tôi đón
       donChuong().forEach(function (x) {
@@ -19830,15 +19872,15 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
         b.onclick = function () {
           var nt = b.getAttribute('data-n');
           if (!confirmLan(b, 'Bấm lần nữa: ' + nt + ' đã trả')) return;
-          g.querySelectorAll('button').forEach(function (c) { c.disabled = true; }); b.textContent = 'Đang ghi…';
           var qN = { v: 'utNT', cty: cty, dong: x.dong, cu: { ngay: x.ngay, ten: x.ten, loai: x.loai, so: x.so }, nguoi: nt };
-          apiT(qN).then(function (k) {
-            if (utLaKhoa(k.loi)) { sh.remove(); utChoThem(qN); return; }   // b341: file bận -> lệnh chờ
-            if (k.loi) { document.getElementById('ntm').textContent = k.loi; g.querySelectorAll('button').forEach(function (c) { c.disabled = false; }); b.textContent = nt; return; }
-            sh.remove(); toast(k.daCo ? 'Dòng này đã có người trả: ' + k.daCo : 'Đã ghi ' + nt + ' trả ' + vnd(x.so) + ' cho ' + hoaDau(x.ten));
+          if (!hopGui(qN, function (k) {   // b461 hộp thư đi: bấm là xong, app gửi ngầm
+            if (!k.ok) return false;
+            toast(k.daCo ? 'Dòng này đã có người trả: ' + k.daCo : 'Đã lưu: ' + nt + ' trả ' + vnd(x.so) + ' cho ' + hoaDau(x.ten));
             delete UTG[cty]; delete UTT[cty];
-            if (S.utMo) taiUT(); taiUTT(1);
-          }, function (e) { document.getElementById('ntm').textContent = e.message; g.querySelectorAll('button').forEach(function (c) { c.disabled = false; }); b.textContent = nt; });
+            if (S.utMo && S.cty === cty) taiUT(); if (S.cty === cty) taiUTT(1);
+          })) return;
+          sh.remove(); toast('Đã ghi ' + nt + ' trả ' + vnd(x.so) + ' cho ' + hoaDau(x.ten) + '. App đang lưu, không cần chờ.');
+          UTT[cty] = UTT[cty] && { luc: UTT[cty].luc, ds: (UTT[cty].ds || []).filter(function (y) { return y.dong !== x.dong; }) }; try { veUTT(); } catch (eV) { }
         };
       });
     }, function (e) { var g = document.getElementById('ntg'); if (g) g.innerHTML = '<div class="msg">' + esc(e.message) + '</div>'; });
@@ -19920,9 +19962,9 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     return true;
   }
   function xoaUT(x) {
-    var cty = S.cty; toast('Đang xoá…');
+    var cty = S.cty; toast('Đang xoá ' + x.loai.toLowerCase() + ' ' + vnd(x.so) + ' của ' + hoaDau(x.ten) + '. App tự lưu, không cần chờ.');
     var qX = { v: 'suaUT', cty: cty, dong: x.dong, cu: utCu(x), xoa: 1 };
-    apiT(qX).then(function (o) { if (utLaKhoa(o.loi)) { utChoThem(qX); return; } utXong(cty, o, 'Đã xoá ' + x.loai.toLowerCase() + ' ' + vnd(x.so) + ' của ' + hoaDau(x.ten)); }, function (e) { toastLoi(e.message); });   // b341: file bận -> lệnh chờ
+    hopGui(qX, function (o) { if (o.ok) { utXong(cty, o, 'Đã xoá ' + x.loai.toLowerCase() + ' ' + vnd(x.so) + ' của ' + hoaDau(x.ten)); return; } return false; });   // b461 hộp thư đi
   }
   function moSuaUT(x) {
     var cty = S.cty, tra = x.loai === 'Trả lương', iso = soVeIso(x.ngay);
@@ -19941,13 +19983,9 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
       var so = bp.lay(), m = document.getElementById('suM'), btn = this;
       if (so < 1000) { m.textContent = 'Nhập số tiền.'; return; }
       if (!document.getElementById('suN').value) { m.textContent = 'Chọn ngày.'; return; }
-      btn.disabled = true; btn.textContent = 'Đang lưu…';
       var qS = { v: 'suaUT', cty: cty, dong: x.dong, cu: utCu(x), moi: { loai: loai, so: so, ngay: document.getElementById('suN').value, nguoi: x.nguoi || '', ghi: document.getElementById('suG').value.trim() } };
-      apiT(qS).then(function (o) {
-        if (utLaKhoa(o.loi)) { sh.remove(); utChoThem(qS); return; }   // b341: file bận -> lệnh chờ
-        if (o.loi) { btn.disabled = false; btn.textContent = 'Lưu'; m.textContent = o.loi; return; }
-        sh.remove(); utXong(cty, o, 'Đã sửa');
-      }, function (e) { btn.disabled = false; btn.textContent = 'Lưu'; m.textContent = e.message; });
+      if (!hopGui(qS, function (o) { if (o.ok) { utXong(cty, o, 'Đã lưu bản sửa của ' + hoaDau(x.ten)); return; } return false; })) return;   // b461 hộp thư đi
+      sh.remove(); toast('Đang lưu bản sửa của ' + hoaDau(x.ten) + '. App tự lưu, không cần chờ.');
     };
   }
 
@@ -20974,7 +21012,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   function donToi(cty) { var me = kd((S.toi || {}).saleTen || ''); return !!me && DON.ds.some(function (x) { return x.cty === cty && kd(x.ng) === me; }); }   // tôi là người đón ca nào đó của công ty này
   function donNhan(o) { DON.ds = o.ds || []; DON.sale = o.sale || DON.sale; DON.mac = o.mac || DON.mac; DON.luc = Date.now(); }
   function donTai(fn, ep) {
-    if (!S.t || DON.dang || (!ep && DON.luc && Date.now() - DON.luc < 60000)) { if (fn) fn(); return; }
+    if (!S.t || DON.dang || (!ep && DON.luc && Date.now() - DON.luc < 180000)) { if (fn) fn(); return; }   // b462: nhớ 3 phút
     DON.dang = 1;
     apiT({ v: 'donDs' }).then(function (o) { DON.dang = 0; if (o && !o.loi) donNhan(o); if (fn) fn(); }, function () { DON.dang = 0; if (fn) fn(); });
   }
@@ -23928,10 +23966,11 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     var b = document.getElementById('mtbUb'), ds = b.querySelectorAll('tr.mtbGr'), moi = tr === ds[ds.length - 1] ? mtbUHang(tr) : null;
     if (moi) moi.querySelector('[data-f=ng]').focus();
     var chu = (tra ? 'trả lương ' : 'ứng ') + vnd(so) + ' cho ' + hoaDau(p.ten);
-    apiT(qG).then(function (o) {
-      if (o.canNguon) { mtbUMo(tr); p.ng = ''; ntMo(p, viec, function () { mtbULuu(tr); }); return; }
+    qG.hopId = qG.id;   // b461 hộp thư đi: gửi ngầm, mạng lỗi tự gửi lại cùng mã (không ghi 2 dòng)
+    hopGui(qG, function (o) {
+      if (o.canNguon) { if (!tr.isConnected) return false; mtbUMo(tr); p.ng = ''; ntMo(p, viec, function () { mtbULuu(tr); }); return true; }
       if (utLaKhoa(o.loi)) { tr.setAttribute('data-tt', 'xong'); tr.className = 'mtbGr xong'; f('luu').textContent = 'Chờ ghi'; g.textContent = 'File đang cập nhật vân tay. App tự ' + chu + ' khi xong.'; g.className = 'mtbGs'; utChoThem(qG); return; }
-      if (o.loi) { mtbUMo(tr); loi('Chưa ghi được: ' + o.loi); return; }
+      if (o.loi) { if (!tr.isConnected) return false; mtbUMo(tr); loi('Chưa ghi được: ' + o.loi); return true; }
       tr.setAttribute('data-tt', 'xong'); tr.className = 'mtbGr xong';
       g.textContent = '✓ Đã ghi ' + chu; g.className = 'mtbGs tot';
       MTBU.da++; mtbUDem();
@@ -23966,8 +24005,6 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
           setTimeout(function () { mtbBo(tr); }, 4000);
         }, function (er) { nut.textContent = 'Chưa được'; g.textContent = er.message + '.'; g.className = 'mtbGs loi'; });
       };
-    }, function (e) {   // lỗi mạng: không tự gửi lại; cùng mã nên bấm Lưu lại không ghi 2 dòng
-      mtbUMo(tr); loi('Chưa chắc đã ghi: ' + e.message + '. Xem danh sách Gần đây, chưa có thì bấm Lưu lại.');
     });
   }
   function mtbUtXep(giu, ae, sel) {
