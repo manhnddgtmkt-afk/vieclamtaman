@@ -5302,12 +5302,14 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   function ttVe() {
     var now = Date.now(), con = TT.viec.filter(function (v) { return !v.xong || now - v.t1 < 350; });
     TT.viec = con;
+    con = con.filter(function (v) { return v.xong || now - v.t0 < 30000; });   // b464: chờ quá 30 giây thì cho chạy ngầm, không hiện vòng chờ nữa (anh Mạnh: nhìn xót ruột)
     if (!con.length) { clearInterval(TT.t); TT.t = null; if (TT.el) TT.el.classList.remove('on'); return; }
     var v = con.reduce(function (a, b) { return (b.giay > a.giay && !b.xong) ? b : a; }, con[0]);
     var p = v.xong ? 100 : Math.min(97, 100 * (1 - Math.exp(-2.2 * (now - v.t0) / 1000 / v.giay)));
     TT.el.classList.add('on');
     TT.el.querySelector('.ttbar i').style.width = p.toFixed(1) + '%';
-    var nhan = v.nhan || (now - v.t0 > 3000 ? 'Đang chờ máy chủ' : ''), dai = (v.giay >= 6 || now - v.t0 > 1800) && nhan;
+    var nhan = v.nhan,   // b464: lệnh không có tên riêng chạy ngầm, không hiện chữ "Đang chờ máy chủ"
+       dai = (v.giay >= 6 || now - v.t0 > 1800) && nhan;
     TT.el.querySelector('.ttpill').classList.toggle('hidden', !dai);
     TT.el.classList.toggle('cho', !v.xong && p >= 90);   // b454: chờ lâu hơn dự kiến -> thanh nhấp nháy nhẹ cho biết máy vẫn đang chạy
     if (dai) {
@@ -5317,11 +5319,12 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   var API_DANG = 0;   // 07/11: số lệnh máy chủ đang chờ trả lời (vuốt làm mới biết lúc xong)
   function api(q) {
     if (XNHU && q && q.v && !XNHU_DOC[q.v]) { try { console.info('[xem như] chặn lệnh ' + q.v); } catch (e) { } return Promise.resolve({ loi: 'Đang xem như ' + XNHU.ten + ' – chỉ xem, không ghi được.' }); }
-    var tt = (q.im || q.lang) ? null : ttBat(q);   // 21/10: q.im = tải ngầm; q.lang = việc lâu chạy nền (nút tự báo đang làm) -> không hiện thanh chờ
+    var tt = (q.im || q.lang) ? null : ttBat(q), t0Api = Date.now();   // 21/10: q.im = tải ngầm; q.lang = việc lâu chạy nền (nút tự báo đang làm) -> không hiện thanh chờ
     API_DANG++;
     q.sau = 1;   // b461 (PB351): máy chủ dồn việc phụ (báo file chủ…) vào hàng làm sau, trả lời ngay kèm _sau -> app gửi ngầm sauLam
     q.kho = 1;   // b341 [KHO]: app biết làm mới ngầm -> máy chủ trả ngay bản đọc sẵn (kể cả hơi cũ), báo nguồn cũ ở o._khoCu
-    return (BEN_V[q.v] ? apiBen(q) : api0(q)).then(function (o) { API_DANG--; if (tt) ttTat(tt); if (o && o._khoCu) khoNgam(o._khoCu); if (o && o._sau) sauGui(); return o; }, function (e) { API_DANG--; if (tt) ttTat(tt); throw e; });
+    var baoCham = function () { var ms = Date.now() - t0Api; if (ms > 60000 && q.v !== 'doCham' && S.t) api0({ v: 'doCham', t: S.t, vv: q.v, ms: ms }).then(function () { }, function () { }); };   // b464: lệnh quá 60 giây (kể cả bị Google dừng ở 6 phút) báo tên về bảng Tốc độ app
+    return (BEN_V[q.v] ? apiBen(q) : api0(q)).then(function (o) { API_DANG--; if (tt) ttTat(tt); baoCham(); if (o && o._khoCu) khoNgam(o._khoCu); if (o && o._sau) sauGui(); return o; }, function (e) { API_DANG--; if (tt) ttTat(tt); baoCham(); throw e; });
   }
   // b341 [KHO] làm mới ngầm: máy chủ báo bản đọc sẵn đã cũ -> gửi khoLamMoi (không tính vào vòng chờ, không thanh chờ),
   // xong thì tải lại lặng lẽ màn đang mở có dùng nguồn đó. Mỗi nguồn tối đa 1 lần / 60 giây.
@@ -10750,7 +10753,8 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     if (new Date(x.t0).toDateString() !== new Date().toDateString() && !x.tay) { utChoHong(x, 'Đã sang ngày khác nên app không tự ghi (sổ sẽ ghi ngày hôm nay).'); hopCb(x, { loi: 'sang ngày' }); utChoHen(500); return; }
     x.dang = 1; utChoHen(300);   // b461: các lệnh khác trong hộp gửi song song, không xếp hàng sau lệnh này
     function lai(ms) { x.lan++; x.sau = Date.now() + ms; utChoLuu(); chuongCap(); utChoHen(500); }
-    apiT(x.q).then(function (o) {
+    var qq = JSON.parse(JSON.stringify(x.q)); qq.im = 1;   // b464: hộp thư đi gửi ngầm, không hiện vòng chờ
+    apiT(qq).then(function (o) {
       x.dang = 0;
       if (o.ok) {
         UTCHO.splice(UTCHO.indexOf(x), 1); utChoLuu(); chuongCap();
@@ -16712,6 +16716,9 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 464, ds: [
+      { i: '🤫', t: 'Bớt vòng chờ trên màn hình', m: 'Việc chạy lâu quá 30 giây và các việc tải ngầm không còn hiện vòng chờ đếm giây, app tự làm tiếp ở phía sau.' }
+    ] },
     { so: 463, ds: [
       { i: '🖥️', t: 'Bản máy tính: trang Tài khoản gọn hơn', m: 'Trang Tài khoản còn 2 cột, máy đang đăng nhập gom vào một dòng, bấm vào để xem và đăng xuất máy cũ.' },
       { i: '📱', t: 'Máy đăng nhập của nhân viên', m: 'Quản lý nhân viên có thêm cột Máy đăng nhập, đăng xuất hết máy của một người chỉ bằng một nút.', v: 'chu' }
