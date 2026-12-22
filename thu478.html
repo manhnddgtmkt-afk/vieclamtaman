@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 478, luc: "22/12 22:05" };</script>
+<script>window.PB = { so: 478, luc: "22/12 22:08" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -29711,7 +29711,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function pc9Phan(el) {   // app đã tách câu "a · b" thành các mảnh .phC
     if (!el) return [];
     var c = el.querySelectorAll('.phC');
-    return (c.length ? [].map.call(c, function (x) { return x.textContent; }) : el.textContent.split(' · ')).map(function (x) { return x.trim(); }).filter(Boolean);
+    return (c.length ? [].map.call(c, function (x) { return x.textContent; }) : el.textContent.split(' · ')).map(function (x) { return x.replace(/\u00a0/g, ' ').trim(); }).filter(Boolean);
   }
   function pc9Dong(r, loai) {
     r.classList.add('pcR');
@@ -29745,9 +29745,9 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var gh = (ng.querySelector('.soNgH b') || {}).textContent || '';
       [].forEach.call(ng.querySelectorAll('.it:not(.pcX)'), function (it) {
         var nm = it.querySelector('.nm'), sub = it.querySelector('.sub'); if (!nm || !sub) return;
-        var m = /^(\d+) người · (.*?) xuất lúc (.+)$/.exec(sub.textContent.trim()); if (!m) return;
+        var m = /^(\d+) người · (.*?) xuất lúc (.+)$/.exec(pc9Phan(sub).join(' · ')); if (!m) return;
         var gio = m[3].trim(), g = /^(\d{1,2}\/\d{1,2}) (.+)$/.exec(gio); if (g && gh.indexOf(g[1]) >= 0) gio = g[2];
-        var ca = nm.textContent.replace(/^Ca (\S)/, function (_, a) { return a.toUpperCase(); });
+        var ca = nm.textContent.replace(/\u00a0/g, ' ').replace(/^Ca (\S)/, function (_, a) { return a.toUpperCase(); });
         it.classList.add('pcX'); it.title = nm.textContent + ' · ' + sub.textContent;
         it.innerHTML = '<span class="pcXc">' + esc(ca) + '</span><span class="pcXn">' + esc(m[1]) + ' người</span><span class="pcXw">' + esc(m[2]) + '</span><span class="pcXg">' + esc(gio) + '</span><i class="v7ch">›</i>';
       });
@@ -29755,7 +29755,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var cty = CCS.dsl && CCS.dsl.cty;   // ghi chú chuyển ca trong cùng công ty: viết gọn cho vừa 2 dòng
     if (cty) [].forEach.call(document.querySelectorAll('.tzZ .dkR'), function (R) {
       var w = document.createTreeWalker(R, NodeFilter.SHOW_TEXT), n;
-      while ((n = w.nextNode())) if (n.nodeValue.indexOf('Chuyển từ ' + cty + ' ca ') >= 0) { n.parentNode.title = n.nodeValue; n.nodeValue = n.nodeValue.replace('Chuyển từ ' + cty + ' ca ', 'Từ ca '); n.parentNode.classList.add('pcChuyen'); }
+      while ((n = w.nextNode())) { var v = n.nodeValue.replace(/\u00a0/g, ' '), tu = 'Chuyển từ ' + cty + ' ca '; if (v.indexOf(tu) >= 0) { n.parentNode.title = v; n.nodeValue = v.replace(tu, 'Từ ca ').replace(/ (\d{1,2}\/\d{1,2})/, '\u00a0$1'); n.parentNode.classList.add('pcChuyen'); } }
     });
   }
   new MutationObserver(function () { if (mtbLa()) try { pc9Bang(); } catch (e) { window.__pc9E = String(e && e.stack || e); } }).observe(document.body, { childList: true, subtree: true });
