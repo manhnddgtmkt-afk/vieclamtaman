@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 468, luc: "22/12 17:52" };</script>
+<script>window.PB = { so: 468, luc: "22/12 17:56" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -28355,85 +28355,6 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function glDangMo() { return S.tab === 'tq' && S.tqNhom === 'gl'; }
   function glKb(R0) { if (glDung.kb) glDung.kb(); }
 
-  // ---------- khởi động ----------
-  S.tqNhom = doc('vlta_tqn') || 'ln';
-  S.t = doc('vlta_t');
-  if (S.t) {
-    var toiCu = null, dsCu = null;
-    try { toiCu = JSON.parse(doc('vlta_toi') || 'null'); dsCu = JSON.parse(doc('vlta_ds') || 'null'); } catch (e) { }
-    if (toiCu && !dsCu && VK.ok()) {   // b445: localStorage không giữ được danh sách (đầy) -> lấy ở kho IndexedDB
-      VK.lay('ds').then(function (r) { S.toi = toiCu; S.data = r || {}; TQ = docSo('vlta_tq'); TN = docSo('vlta_tn'); QUY = docSo('vlta_quy'); vaoApp(); });
-    }
-    else if (toiCu) { S.toi = toiCu; S.data = dsCu || {}; TQ = docSo('vlta_tq'); TN = docSo('vlta_tn'); QUY = docSo('vlta_quy'); vaoApp(); }   // hiện ngay bản đã lưu, tải bản mới phía sau
-    else {
-      $app.innerHTML = '<div class="lg"><div class="lg-top"><div class="mark">TA</div><h1>VIỆC LÀM TÂM AN</h1><p>Đang mở…</p></div></div>';
-      api({ v: 'toi', t: S.t }).then(function (o) { if (o.loi) { dangXuat(true); return; } S.toi = o.toi; luuDs(); vaoApp(); }, function () { veDangNhap(); });
-    }
-  } else veDangNhap();
-
-  /* app432 (anh Mạnh chốt 19/12/2026): bản máy tính bỏ thanh bên – menu nằm sát lề trái thanh trên cùng của màn đang mở.
-     Thanh trên mỗi màn khác nhau (.top, thanh của trang Đăng ký, Giá theo kỳ, TREND…, có màn phóng to) nên đo tại chỗ:
-     tìm thanh trên đang hiện dưới menu, chừa lề trái bằng bề rộng menu, lề phải cho Làm mới + tài khoản, menu cao bằng thanh. */
-  (function () {
-    var TRANG = '.gpPg,.gxPg,.qpPg,#ccThan.dkP,#ccThan.ccP,#ctPg,#tnPg,#nvPg,.sheet.csPg,.sheet.tkPg,.app,.top';
-    var hen = 0, cuoi = null;
-    function dinh() { var rt = document.documentElement; return rt.classList.contains('xnMo') ? (parseInt(rt.style.getPropertyValue('--xnh'), 10) || 34) : 0; }   // chế độ "Xem app như nhân viên" có thanh cam ở trên cùng
-    function thanhTren(nv, x) {
-      var y0 = dinh(), ds = document.elementsFromPoint(x, y0 + 8);
-      for (var i = 0; i < ds.length; i++) {
-        var a = ds[i]; if (nv.contains(a)) continue;
-        while (a && a !== document.body && a !== document.documentElement) {
-          var r = a.getBoundingClientRect();
-          if (Math.abs(r.top - y0) <= 2 && r.height >= 36 && r.height <= 120 && r.width >= innerWidth * 0.5) return a;
-          a = a.parentElement;
-        }
-      }
-      return null;
-    }
-    function phu(nv) {   // có hộp nổi / lớp phủ toàn màn (không phải trang) đang che -> menu nằm dưới, không nổi lên trên lớp tối
-      var ds = [].slice.call(document.body.children).concat($app ? [].slice.call($app.children) : []);
-      for (var i = 0; i < ds.length; i++) {
-        var e = ds[i]; if (e === nv || e.contains(nv) || e === $app) continue;
-        var cs = getComputedStyle(e); if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') continue;
-        if ((parseInt(cs.zIndex, 10) || 0) < 46 || e.matches(TRANG)) continue;
-        var r = e.getBoundingClientRect(); if (r.width > innerWidth * 0.6 && r.height > innerHeight * 0.6) return true;
-      }
-      return false;
-    }
-    function chay() {
-      hen = 0;
-      try {
-        var nv = document.querySelector('.nav');
-        if (!mtbLa() || !nv) { if (cuoi) { cuoi.style.removeProperty('padding-left'); cuoi.style.removeProperty('padding-right'); cuoi = null; } return; }
-        nv.querySelectorAll('button[data-t]').forEach(function (b) { if (!b.title) b.title = b.textContent.trim(); });
-        document.body.classList.toggle('mtbPhu', phu(nv));
-        var nr = nv.getBoundingClientRect(), bar = thanhTren(nv, Math.min(innerWidth - 160, nr.right + 20));
-        var t = $app && $app.querySelector(':scope>.top'); var ds = t && t !== bar ? [bar, t] : [bar];
-        ds.forEach(function (b, k) {
-          if (!b) return;
-          var z = b.currentCSSZoom || 1, pl = Math.round((nr.right + 12) / z) + 'px', pr = Math.round(104 / z) + 'px';
-          if (b.style.paddingLeft !== pl) b.style.setProperty('padding-left', pl, 'important');
-          if (b.style.paddingRight !== pr) b.style.setProperty('padding-right', pr, 'important');
-          if (!k) { var h = Math.round(b.getBoundingClientRect().height) + 'px'; if (document.documentElement.style.getPropertyValue('--mtbNH') !== h) document.documentElement.style.setProperty('--mtbNH', h); }
-        });
-        cuoi = bar || cuoi;
-        if (t) {   // màn có tiêu đề nằm tuyệt đối (CCCD, Thu chi, Tổng quan, Vân tay…): dời tiêu đề ra sau menu, rồi đặt lại thanh công cụ đứng sau tiêu đề
-          var h2 = t.querySelector('h2'), lx = Math.round(nr.right + 12) + 'px';
-          if (h2 && getComputedStyle(h2).position === 'absolute' && h2.style.left !== lx) {
-            h2.style.setProperty('left', lx, 'important');
-            try { if (typeof tqDViTri === 'function') tqDViTri(); } catch (e1) { }
-            try { if (typeof vtDViTri === 'function') vtDViTri(); } catch (e2) { }
-            try { if (typeof ckPhuViTri === 'function') ckPhuViTri(); } catch (e3) { }
-          }
-        }
-      } catch (e) { }
-    }
-    function hen1() { if (!hen) { hen = 1; Promise.resolve().then(chay); } }
-    try {
-      new MutationObserver(hen1).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-      addEventListener('resize', hen1); hen1();
-    } catch (e) { }
-  })();
 
   // ---------- TK474: bản máy tính – thiết kế lại các trang (chỉ khi mtbLa(); điện thoại không đổi) ----------
   function tkCss(css) { var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }
@@ -29047,6 +28968,97 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     'body.mtb #xfPg #tzB2 .tzB2T{flex:1;display:flex;flex-direction:column;justify-content:center;padding:12px}body.mtb #xfPg .xfTha{flex:1;max-width:none;width:100%;margin:0;min-height:160px;box-sizing:border-box}body.mtb #xfPg #tzB2>header{display:flex;align-items:center;gap:10px}' +
     'body.mtb #xfPg .xfTha{background:rgba(0,122,255,.06);border:1.5px dashed rgba(0,122,255,.45)}body.mtb #xfPg .xfTha b{color:#007AFF}body.mtb #xfPg .tzSo1{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#007AFF;color:#fff;font-style:normal;font-size:12.5px;font-weight:700;flex:none}' +
     'body.mtb #xfPg #gxPg:not(.xfMot) #lkBox .lkB{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;gap:8px;flex:1}body.mtb #xfPg #gxPg:not(.xfMot) #lkBox .lkB>.btn{align-self:center;width:auto;min-width:240px;flex:none}}');
+  // TK474-5: F5 / tải lại trang -> mở lại đúng màn đang đứng (dùng cơ chế b465 của nút Cập nhật); sửa lỗi nhớ Đăng ký đi làm thành CCCD
+  var tzTabVe0 = tabVe; tabVe = function () { var r = tzTabVe0.apply(this, arguments); if (r && S.dtGt) luu('vlta_tab', 'ld'); return r; };
+  var tzChup0 = giuChup; giuChup = function () {
+    tzChup0.apply(this, arguments);
+    try { var k = giuKho(), o = JSON.parse(k.getItem(GIU_K) || 'null'); if (!o) return; o.tz = { cty: TZQ.cty, tab: TZQ.tab, ng: TZQ.ng, ca: TZQ.ca }; k.setItem(GIU_K, JSON.stringify(o)); } catch (e) { }
+  };
+  var tzGiuVe0 = giuVe; giuVe = function () {
+    var tz = null; try { tz = (JSON.parse(giuKho().getItem(GIU_K) || 'null') || {}).tz; } catch (e) { }
+    if (tz && tz.cty) { TZQ.cty = tz.cty; TZQ.tab = tz.tab || ''; TZQ.ng = tz.ng || ''; TZQ.ca = tz.ca || ''; }   // đặt trước khi vẽ (đang xem ca đã qua thì mở lại ca đó)
+    return tzGiuVe0.apply(this, arguments);
+  };
+  window.addEventListener('pagehide', function () { if (mtbLa() && S.toi) giuChup(); });
+  // ---------- khởi động ----------
+  S.tqNhom = doc('vlta_tqn') || 'ln';
+  S.t = doc('vlta_t');
+  if (S.t) {
+    var toiCu = null, dsCu = null;
+    try { toiCu = JSON.parse(doc('vlta_toi') || 'null'); dsCu = JSON.parse(doc('vlta_ds') || 'null'); } catch (e) { }
+    if (toiCu && !dsCu && VK.ok()) {   // b445: localStorage không giữ được danh sách (đầy) -> lấy ở kho IndexedDB
+      VK.lay('ds').then(function (r) { S.toi = toiCu; S.data = r || {}; TQ = docSo('vlta_tq'); TN = docSo('vlta_tn'); QUY = docSo('vlta_quy'); vaoApp(); });
+    }
+    else if (toiCu) { S.toi = toiCu; S.data = dsCu || {}; TQ = docSo('vlta_tq'); TN = docSo('vlta_tn'); QUY = docSo('vlta_quy'); vaoApp(); }   // hiện ngay bản đã lưu, tải bản mới phía sau
+    else {
+      $app.innerHTML = '<div class="lg"><div class="lg-top"><div class="mark">TA</div><h1>VIỆC LÀM TÂM AN</h1><p>Đang mở…</p></div></div>';
+      api({ v: 'toi', t: S.t }).then(function (o) { if (o.loi) { dangXuat(true); return; } S.toi = o.toi; luuDs(); vaoApp(); }, function () { veDangNhap(); });
+    }
+  } else veDangNhap();
+
+  /* app432 (anh Mạnh chốt 19/12/2026): bản máy tính bỏ thanh bên – menu nằm sát lề trái thanh trên cùng của màn đang mở.
+     Thanh trên mỗi màn khác nhau (.top, thanh của trang Đăng ký, Giá theo kỳ, TREND…, có màn phóng to) nên đo tại chỗ:
+     tìm thanh trên đang hiện dưới menu, chừa lề trái bằng bề rộng menu, lề phải cho Làm mới + tài khoản, menu cao bằng thanh. */
+  (function () {
+    var TRANG = '.gpPg,.gxPg,.qpPg,#ccThan.dkP,#ccThan.ccP,#ctPg,#tnPg,#nvPg,.sheet.csPg,.sheet.tkPg,.app,.top';
+    var hen = 0, cuoi = null;
+    function dinh() { var rt = document.documentElement; return rt.classList.contains('xnMo') ? (parseInt(rt.style.getPropertyValue('--xnh'), 10) || 34) : 0; }   // chế độ "Xem app như nhân viên" có thanh cam ở trên cùng
+    function thanhTren(nv, x) {
+      var y0 = dinh(), ds = document.elementsFromPoint(x, y0 + 8);
+      for (var i = 0; i < ds.length; i++) {
+        var a = ds[i]; if (nv.contains(a)) continue;
+        while (a && a !== document.body && a !== document.documentElement) {
+          var r = a.getBoundingClientRect();
+          if (Math.abs(r.top - y0) <= 2 && r.height >= 36 && r.height <= 120 && r.width >= innerWidth * 0.5) return a;
+          a = a.parentElement;
+        }
+      }
+      return null;
+    }
+    function phu(nv) {   // có hộp nổi / lớp phủ toàn màn (không phải trang) đang che -> menu nằm dưới, không nổi lên trên lớp tối
+      var ds = [].slice.call(document.body.children).concat($app ? [].slice.call($app.children) : []);
+      for (var i = 0; i < ds.length; i++) {
+        var e = ds[i]; if (e === nv || e.contains(nv) || e === $app) continue;
+        var cs = getComputedStyle(e); if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') continue;
+        if ((parseInt(cs.zIndex, 10) || 0) < 46 || e.matches(TRANG)) continue;
+        var r = e.getBoundingClientRect(); if (r.width > innerWidth * 0.6 && r.height > innerHeight * 0.6) return true;
+      }
+      return false;
+    }
+    function chay() {
+      hen = 0;
+      try {
+        var nv = document.querySelector('.nav');
+        if (!mtbLa() || !nv) { if (cuoi) { cuoi.style.removeProperty('padding-left'); cuoi.style.removeProperty('padding-right'); cuoi = null; } return; }
+        nv.querySelectorAll('button[data-t]').forEach(function (b) { if (!b.title) b.title = b.textContent.trim(); });
+        document.body.classList.toggle('mtbPhu', phu(nv));
+        var nr = nv.getBoundingClientRect(), bar = thanhTren(nv, Math.min(innerWidth - 160, nr.right + 20));
+        var t = $app && $app.querySelector(':scope>.top'); var ds = t && t !== bar ? [bar, t] : [bar];
+        ds.forEach(function (b, k) {
+          if (!b) return;
+          var z = b.currentCSSZoom || 1, pl = Math.round((nr.right + 12) / z) + 'px', pr = Math.round(104 / z) + 'px';
+          if (b.style.paddingLeft !== pl) b.style.setProperty('padding-left', pl, 'important');
+          if (b.style.paddingRight !== pr) b.style.setProperty('padding-right', pr, 'important');
+          if (!k) { var h = Math.round(b.getBoundingClientRect().height) + 'px'; if (document.documentElement.style.getPropertyValue('--mtbNH') !== h) document.documentElement.style.setProperty('--mtbNH', h); }
+        });
+        cuoi = bar || cuoi;
+        if (t) {   // màn có tiêu đề nằm tuyệt đối (CCCD, Thu chi, Tổng quan, Vân tay…): dời tiêu đề ra sau menu, rồi đặt lại thanh công cụ đứng sau tiêu đề
+          var h2 = t.querySelector('h2'), lx = Math.round(nr.right + 12) + 'px';
+          if (h2 && getComputedStyle(h2).position === 'absolute' && h2.style.left !== lx) {
+            h2.style.setProperty('left', lx, 'important');
+            try { if (typeof tqDViTri === 'function') tqDViTri(); } catch (e1) { }
+            try { if (typeof vtDViTri === 'function') vtDViTri(); } catch (e2) { }
+            try { if (typeof ckPhuViTri === 'function') ckPhuViTri(); } catch (e3) { }
+          }
+        }
+      } catch (e) { }
+    }
+    function hen1() { if (!hen) { hen = 1; Promise.resolve().then(chay); } }
+    try {
+      new MutationObserver(hen1).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      addEventListener('resize', hen1); hen1();
+    } catch (e) { }
+  })();
 })();
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });</script>
