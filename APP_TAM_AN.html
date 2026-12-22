@@ -5786,7 +5786,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   function dangXuat(het) {
     if (XNHU) { xnhuThoat(); return; }
     if (!het && S.t) api({ v: 'ra', t: S.t }).catch(function () { });
-    S.t = null; S.toi = null; S.data = {}; luu('vlta_t', null); luu('vlta_bl', null); luu('vlta_lk', null); LK = null; BL.d = {}; luu('vlta_ds', null); luu('vlta_toi', null); VK.xoa(); luuSo('vlta_tq', null); tqkXoa(); luuSo('vlta_tn', null); luuSo('vlta_quy', null); QUY = null; TQ = null; TN = null; PC = {};
+    S.t = null; S.toi = null; S.data = {}; luu('vlta_t', null); luu('vlta_bl', null); luu('vlta_lk', null); LK = null; BL.d = {}; luu('vlta_ds', null); luu('vlta_toi', null); VK.xoa(); luuSo('vlta_tq', null); tqkXoa(); luuSo('vlta_tn', null); luuSo('vlta_tnc', null); TN_CHU = {}; S.tnSale = ''; luuSo('vlta_quy', null); QUY = null; TQ = null; TN = null; PC = {};
     var wh = document.querySelector('.wpHop'); if (wh) wh.remove();
     veDangNhap(); if (het) setTimeout(function () { toast('Phiên đăng nhập đã hết, mời đăng nhập lại.'); }, 50);
   }
@@ -6258,7 +6258,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
       var doiCt = o.toi && S.toi && JSON.stringify(o.toi.ctt || []) !== JSON.stringify(S.toi.ctt || []);   // 12/11: vừa có / bỏ công ty chính thức
       if (o.toi) { delete o.toi.anhGiu; S.toi = o.toi; }
       if (doiCt) { luuDs(); if (S.tab === 'ld' && !S.hs && !S.utMo && !S.vtMo && !document.querySelector('.sheet')) veDs(); (S.toi.ctt || []).forEach(function (c) { cqTai(c.ma, 1); }); }
-      if (doiVai) { S.data = {}; QUY = TQ = TN = null; PC = {}; VK.xoa(); luuSo('vlta_tq', null); tqkXoa(); luuSo('vlta_tn', null); luuSo('vlta_quy', null); luuDs(); vaoApp(); return; }   // quyền vừa đổi: vẽ lại theo vai trò mới
+      if (doiVai) { S.data = {}; QUY = TQ = TN = null; PC = {}; VK.xoa(); luuSo('vlta_tq', null); tqkXoa(); luuSo('vlta_tn', null); luuSo('vlta_tnc', null); TN_CHU = {}; S.tnSale = ''; luuSo('vlta_quy', null); luuDs(); vaoApp(); return; }   // quyền vừa đổi: vẽ lại theo vai trò mới
       var doi = false;
       (o.cty || []).forEach(function (c) {
         if (c.giong) { if (S.data[c.cty]) S.data[c.cty].luc = o.luc; return; }
@@ -18229,6 +18229,9 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 483, ds: [
+      { i: '⚡', v: 'chu,sale', t: 'Trang lương sale mở nhanh hơn', m: 'Kỳ đã trả lương được lưu sẵn. Bấm Làm mới khi cần tính lại.' }
+    ] },
     { so: 482, ds: [
       { i: '💰', v: 'chu', t: 'Lương riêng từng người', m: 'HOJEONG, tab Cơ chế, nút Lương riêng: đặt mức theo ca, mốc giờ, ngày thường hoặc Chủ nhật.' },
       { i: '🧾', t: 'Phiếu lương tính đúng mức riêng', m: 'Người có mức riêng không cần cộng tay ở ô Phạt / ĐC nữa.' }
@@ -24305,21 +24308,40 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     // b197: chủ vào từ Tổng quan -> tiêu đề ngắn (không bị cắt), có nút quay lại, thanh dưới vẫn sáng tab Tổng quan
     khung(chuX ? 'Lương sale' : 'Thu nhập của tôi', chuX ? 'Trang lương của từng sale' : 'Lương và phụ cấp theo kỳ', chuX ? '<button class="link" id="tnLui" style="padding:0;min-height:44px">‹ Quay lại Tổng quan</button>' : '', '<div class="sk" style="height:140px"></div><div class="sk" style="height:220px"></div>');
     if (chuX) { var tl = document.getElementById('tnLui'); if (tl) tl.onclick = function () { moTab('tq'); }; var nt = document.querySelector('.nav button[data-t="tq"]'); if (nt) nt.classList.add('on'); }
-    if (chuX) { var c = TN_CHU[S.tnSale || '']; if (c) hienTN(c); taiTN(false, !!c); return; }
+    if (chuX) { tnChuNap(); var c = TN_CHU[S.tnSale || '']; if (c) hienTN(c); taiTN(false, !!c); return; }
     if (TN) hienTN(TN);
     taiTN(false, !!TN);
   }
   var TN_CHU = {};   // 24/11: chủ xem trang lương từng sale (theo tên)
+  // b483: số lần trước của chủ giữ trên máy -> mở trang thấy ngay, số mới tải phía sau
+  function tnChuNap() { if (Object.keys(TN_CHU).length) return; var c = docSo('vlta_tnc'); if (c && c.ds) { TN_CHU = c.ds; if (!S.tnSale && TN_CHU[c.sale]) S.tnSale = c.sale; } }
+  function tnChuGiu(sl, o) { TN_CHU[sl] = o; luuSo('vlta_tnc', { sale: S.tnSale || sl, ds: TN_CHU }); }
+  // b483: bấm Làm mới -> hiện số đang chạy trước, rồi tính lại kỳ đã trả ở phía sau (máy chủ cất sẵn số kỳ cũ)
+  function tnTinhKyCu(sl) {
+    var chuX = laChu();
+    apiT({ v: 'thuNhap', tinhLai: 1, im: 1, sale: chuX ? sl : '' }).then(function (o) {
+      if (!o || o.loi) return;
+      if (chuX) tnChuGiu(sl, o); else { TN = o; luuSo('vlta_tn', o); }
+      var ve = function () { if (S.tab === 'tn' && (!chuX || (S.tnSale || '') === sl)) hienTN(o); };
+      if (!mtbLa()) { ve(); return; }
+      apiT({ v: 'thuNhapKy', n: 3, sale: chuX ? sl : '', tinhLai: 1 }).then(ve, ve);
+    }, function () { });
+  }
   function taiTN(moi, im) {
     var chuX = laChu(), sl = S.tnSale || '';
-    apiT({ v: 'thuNhap', moi: moi ? 1 : 0, im: im ? 1 : 0, sale: chuX ? sl : '' }).then(function (o) {
+    apiT({ v: 'thuNhap', moi: moi ? 1 : 0, im: im ? 1 : 0, sale: chuX ? sl : '', saleDau: chuX && !sl ? 1 : 0 }).then(function (o) {
       if (chuX) {
-        if (!sl && o.ct && o.ct.sales && o.ct.sales.length) { S.tnSale = o.ct.sales[0]; TN_CHU[''] = o; taiTN(false, false); return; }
-        if (im && (o.loi || giongJ(o, TN_CHU[sl]))) return;
-        if (!o.loi) TN_CHU[sl] = o; hienTN(o); return;
+        if (!sl && o.saleDa) sl = S.tnSale = o.saleDa;   // máy chủ đã chọn sẵn sale đầu tiên (1 lượt)
+        else if (!sl && o.ct && o.ct.sales && o.ct.sales.length) { S.tnSale = o.ct.sales[0]; taiTN(false, false); return; }
+        var cu = TN_CHU[sl];
+        if (!o.loi) tnChuGiu(sl, o);
+        if (sl && S.tnSale !== sl) return;   // đã bấm sang sale khác trong lúc chờ
+        if (im && (o.loi || giongJ(o, cu))) return;
+        hienTN(o); if (moi && !o.loi) tnTinhKyCu(sl); return;
       }
       if (im && (o.loi || giongJ(o, TN))) return;
       if (!o.loi) { TN = o; luuSo('vlta_tn', o); } hienTN(o);
+      if (moi && !o.loi) tnTinhKyCu('');
     }, function (e) { if (im) return; var t = document.getElementById('than'); if (t && !TN) t.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
   }
   function hienTN(o) {
