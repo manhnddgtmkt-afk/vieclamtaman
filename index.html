@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 485, luc: "23/12 00:52" };</script>
+<script>window.PB = { so: 486, luc: "23/12 01:16" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -2041,6 +2041,7 @@ body.mtb .mtbCR>#list.mt2Tim{display:block!important}
 .mt2Seg button{border:0;background:transparent;font:inherit;font-size:12.5px;padding:4px 10px;border-radius:6px;color:var(--fg2);cursor:pointer;white-space:nowrap}
 .mt2Seg button.on{background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.12);color:var(--fg);font-weight:600}
 .mt2Q{border:0;background:var(--soft);border-radius:7px;padding:5px 10px;font:inherit;font-size:13px;width:170px;color:var(--fg)}
+.mt3Moi{border:0;background:var(--soft);border-radius:7px;padding:5px 10px;font:inherit;font-size:13px;color:var(--fg);white-space:nowrap;cursor:pointer;flex:none}.mt3Moi:disabled{opacity:.6;cursor:default}
 .mt2W{overflow:auto;flex:1;min-height:0}
 table.mt2T{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
 .mt2T th{position:sticky;top:0;z-index:2;background:var(--soft);font-weight:600;color:var(--muted);text-align:left;padding:6px 7px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:nowrap}
@@ -4154,6 +4155,7 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
 .ctW .s td.hlC:not(.chon):not(.rg){background-image:linear-gradient(rgba(0,122,255,.085),rgba(0,122,255,.085))}
 .ctW .oc .ctCo{flex:none;height:22px;padding:0 9px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--fg);font-size:11.5px;font-weight:600;cursor:pointer;margin-left:4px}
 .ctW .oc .ctCo:hover{background:rgba(0,122,255,.1);color:#007AFF}
+.ctW .oc .ctCo:disabled{opacity:.6;cursor:default}
 #ctCoM{position:fixed;z-index:60;min-width:190px;padding:8px 6px;border-radius:10px;background:var(--card);color:var(--fg);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:12.5px}
 #ctCoM .ctCoT{padding:2px 10px 6px;font-weight:600;color:var(--muted);font-size:11.5px}
 #ctCoM label{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:6px;cursor:pointer}
@@ -5647,6 +5649,11 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   // b470 (anh 22/12: bấm Cập nhật phải được ngay): chỉ lệnh GHI chưa lưu trong máy mới bắt cập nhật chờ.
   // Không chờ: lệnh chỉ đọc (XNHU_DOC + CN_DOC, đã soát mã máy chủ) và lệnh hộp thư đi (q.hopId – nằm sẵn trong máy, mở lại tự gửi tiếp).
   var API_GHI = 0, CN_DOC = { lrDoc: 1, bangKe: 1, bxXem: 1, bxTai: 1, bxNho: 1, ccDuyetDs: 1, ccDuyetGoc: 1, cuoiDs: 1, ctPvHuyDs: 1, ctTvDs: 1, dcLay: 1, dcXem: 1, doXem: 1, dsTra: 1, lkTai: 1, ngDs: 1, ngTinh: 1, nkApp: 1, nv: 1, phienDs: 1, phieuNhieu: 1, thangMoiXem: 1, vdPhieu: 1, vdoGuiDs: 1, coCheDoc: 1, giaLap: 1, tq: 1, ckxKiem: 1, hoi: 1 };
+  var BCC_SAN = {};
+  function bccSanHen(cty) {   // PB374: vừa ghi xong -> ngừng ghi 30 giây thì nhờ máy chủ đọc sẵn bảng công, lần mở sau khỏi chờ
+    clearTimeout(BCC_SAN[cty]);
+    BCC_SAN[cty] = setTimeout(function () { if (S.t) api0({ v: 'khoLamMoi', t: S.t, ds: ['bccSan_' + cty], kho: 1 }).then(function () { }, function () { }); }, 30000);
+  }
   function cnPhaiCho(q) { return !!q && !q.hopId && !XNHU_DOC[q.v] && !CN_DOC[q.v]; }
   function api(q) {
     if (XNHU && q && q.v && !XNHU_DOC[q.v]) { try { console.info('[xem như] chặn lệnh ' + q.v); } catch (e) { } return Promise.resolve({ loi: 'Đang xem như ' + XNHU.ten + ' – chỉ xem, không ghi được.' }); }
@@ -5657,7 +5664,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     q.sau = 1;   // b461 (PB351): máy chủ dồn việc phụ (báo file chủ…) vào hàng làm sau, trả lời ngay kèm _sau -> app gửi ngầm sauLam
     q.kho = 1;   // b341 [KHO]: app biết làm mới ngầm -> máy chủ trả ngay bản đọc sẵn (kể cả hơi cũ), báo nguồn cũ ở o._khoCu
     var baoCham = function () { var ms = Date.now() - t0Api; if (ms > 60000 && q.v !== 'doCham' && S.t) api0({ v: 'doCham', t: S.t, vv: q.v, ms: ms }).then(function () { }, function () { }); };   // b464: lệnh quá 60 giây (kể cả bị Google dừng ở 6 phút) báo tên về bảng Tốc độ app
-    return (BEN_V[q.v] ? apiBen(q) : api0(q)).then(function (o) { API_DANG--; if (ghiCN) API_GHI--; if (tt) ttTat(tt); baoCham(); if (o && o._khoCu) khoNgam(o._khoCu); if (o && o._sau) sauGui(); return o; }, function (e) { API_DANG--; if (ghiCN) API_GHI--; if (tt) ttTat(tt); baoCham(); throw e; });
+    return (BEN_V[q.v] ? apiBen(q) : api0(q)).then(function (o) { API_DANG--; if (ghiCN) API_GHI--; if (tt) ttTat(tt); baoCham(); if (o && o._khoCu) khoNgam(o._khoCu); if (o && o._sau) sauGui(); if (ghiCN && q.cty && o && !o.loi) bccSanHen(q.cty); return o; }, function (e) { API_DANG--; if (ghiCN) API_GHI--; if (tt) ttTat(tt); baoCham(); throw e; });
   }
   // b341 [KHO] làm mới ngầm: máy chủ báo bản đọc sẵn đã cũ -> gửi khoLamMoi (không tính vào vòng chờ, không thanh chờ),
   // xong thì tải lại lặng lẽ màn đang mở có dùng nguồn đó. Mỗi nguồn tối đa 1 lần / 60 giây.
@@ -6371,6 +6378,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
       taiDs(false, true);
       if (S.tab === 'ld' && laCQ(S.cty)) cqTai(S.cty, 1);   // 12/11
       var t = S.tab;
+      if (t === 'ld' && MT3.xem === 'bc' && MT3.luoi[S.cty] && !MT3.cho) mt3Tai(S.cty, 1, 1);   // PB374
       if (t === 'tq') taiTQ({ im: 1 }); else if (t === 'quy') taiQuy(false, false, true); else if (t === 'tn') taiTN(false, true);
       else if (t === 'vdo') { VDO.tai0 = 0; taiVideo(1, 1); if (GUI.sh) guiTaiDs(); KBV.tai0 = 0; kbvTai(1); }
       else if (t === 'cc') { CCS.tamLuc = 0; ccTamDem(); }
@@ -8593,8 +8601,13 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   function b41Tai() {   // mở app xong tự tải sẵn bảng công các công ty (chỉ bản máy tính)
     if (B41.pre || window.innerWidth < 900) return;
     var cs = S.toi && S.toi.cty; if (!cs || !cs.length) return;
-    B41.pre = 1; var i = 0;
-    (function buoc() { var c = cs[i++]; if (!c) return; if (!MT3.luoi[c.ma] && !MT3.tai[c.ma]) { try { mt3Tai(c.ma, 1); } catch (e0) { } } setTimeout(buoc, 2500); })();
+    B41.pre = 1; var i = 0, ds = cs.slice().sort(function (a, b) { return (b.ma === S.cty) - (a.ma === S.cty); });
+    (function buoc() {   // PB374: từng công ty một (trước: 4 lệnh chạy chen nhau, mỗi lệnh chậm gấp đôi); 25 giây chưa về thì sang công ty sau
+      var c = ds[i++]; if (!c) return;
+      var p = null; if (!MT3.luoi[c.ma] && !MT3.tai[c.ma]) { try { p = mt3Tai(c.ma, 1); } catch (e0) { } }
+      var qua = 0, tiep = function () { if (!qua) { qua = 1; buoc(); } };
+      if (p) { p.then(tiep, tiep); setTimeout(tiep, 25000); } else tiep();
+    })();
   }
   var B41T = setInterval(function () { if (S.toi && S.toi.cty) { clearInterval(B41T); setTimeout(b41Tai, 1500); } }, 1000);
   // --- ẩn / hiện cột
@@ -18240,6 +18253,10 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 486, ds: [
+      { i: '📄', t: 'Vân tay: cập nhật tay', m: 'Máy không tự lấy file nữa, sale tự chọn file để cập nhật.' },
+      { i: '⚡', t: 'Bảng công mở nhanh hơn', m: 'Bấm Làm mới khi cần đọc lại số mới nhất.' }
+    ] },
     { so: 485, ds: [
       { i: '🧾', t: 'Phiếu lương ghi rõ ngày', m: 'Khoản bổ sung trên phiếu ghi rõ ngày nào và lý do.' }
     ] },
@@ -25899,13 +25916,20 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   // ---------- b399 thử (Đợt B): Bảng công dạng lưới như file nhập liệu, gõ thẳng vào ô (ghi bằng suaNgay như điện thoại) ----------
   var MT3 = { the: 0, xem: 'ds', luoi: {}, tai: {}, hang: Promise.resolve(), cho: 0, hen: 0, cuonNay: {}, giu: {}, lo: {}, loCu: 0 };   // b430: giu = ô vừa gõ (đang chờ / chưa lưu / vừa lưu), luôn phủ lên bảng tải về
   function mt3Nay() { var n = new Date(); return Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(1899, 11, 30)) / 864e5); }
-  function mt3Tai(cty, lang) {
+  function mt3Tai(cty, lang, thang) {   // thang = người bấm Làm mới: đọc thẳng, không dùng bản đọc sẵn
     if (MT3.tai[cty]) return MT3.tai[cty];
-    var tu = Date.now();
-    return MT3.tai[cty] = apiT({ v: 'bccLuoi', cty: cty }).then(function (o) {
+    var tu = Date.now(), qL = { v: 'bccLuoi', cty: cty }; if (thang) qL.khongDem = 1;
+    return MT3.tai[cty] = apiT(qL).then(function (o) {
       delete MT3.tai[cty]; if (MT3.cho && lang) return;   // đang có ô chờ lưu thì giữ số đang hiện
       MT3.luoi[cty] = (o && !o.loi) ? mt3Phu(cty, o) : (o || { loi: 'Máy chủ chưa trả bảng công.' }); MT3.luoi[cty].nap = Date.now(); if (o && !o.loi) { dcApCho(cty, tu); b41Luu(cty, o); } if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); try { if (KT_VE && KT_CTY === cty) KT_VE(); } catch (eKt) { }   // b441
     }, function (e) { delete MT3.tai[cty]; if (lang) return; var cu = MT3.luoi[cty]; if (cu && cu.cu41) { cu.cu41 = 2; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); return; } MT3.luoi[cty] = { loi: e.message, nap: Date.now() }; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); });
+  }
+  function mt3LamMoi(cty) {
+    if (MT3.cho) { toast('Đang lưu ô vừa gõ. Chờ vài giây rồi bấm Làm mới.'); return; }
+    if (MT3.tai[cty]) { toast('Đang đọc bảng công, chờ một chút.'); return; }
+    MT3.moi = MT3.moi || {}; MT3.moi[cty] = 1; if (S.cty === cty && MT3.xem === 'bc') mt2Ve();
+    var xong = function () { delete MT3.moi[cty]; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); };
+    mt3Tai(cty, 1, 1).then(function () { xong(); var L = MT3.luoi[cty]; if (L && !L.loi && Date.now() - (L.nap || 0) < 5000) toast('Đã đọc lại bảng công ' + cty); else toastLoi('Chưa đọc lại được bảng công. Thử lại sau.'); }, xong);
   }
   function mt3Nut() { return '<div class="mt3V">' + [['ds', 'Danh sách lao động'], ['bc', 'Bảng công']].map(function (x) { return '<button data-x="' + x[0] + '"' + (MT3.xem === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>'; }
   function mt3GanNut(box) { box.querySelectorAll('.mt3V button').forEach(function (b) { b.onclick = function () { if (MT3.xem === b.getAttribute('data-x')) return; MT3.xem = b.getAttribute('data-x'); mt2Ve(); }; }); }
@@ -25936,6 +25960,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (ngL.length) kyL = 'Kỳ ' + ddmm(serialDate(ngL[0])) + ' - ' + ddmm(serialDate(ngL[ngL.length - 1]));
     if (L && L.cu41 === 1) kyL += ' · số lần trước, đang cập nhật…';   // b445
     var dau = '<div class="mt2H">' + mt3Nut() + '<span class="mt2S">' + kyL + '</span>' +
+      '<button type="button" class="mt3Moi" title="Đọc lại bảng công mới nhất"' + (MT3.moi && MT3.moi[cty] ? ' disabled>Đang đọc…' : '>↻ Làm mới') + '</button>' +
       '<input class="mt2Q" type="search" placeholder="Tìm tên hoặc mã NV" value="' + esc(MT2.q) + '" aria-label="Tìm trong bảng công"></div>';
     var giua, duoi = '';
     if (!L) giua = '<div class="mt2E mt2Sk" aria-label="Đang tải bảng công">' + skHang(10, 30) + '</div>';   // b445: khung xương thay chữ trên nền trống
@@ -25979,6 +26004,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var q = box.querySelector('.mt2Q'); q.oninput = function () { MT2.q = q.value; mt2Ve(); };
     if (coQ) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
     var lai = box.querySelector('.mt3Lai'); if (lai) lai.onclick = function () { delete MT3.luoi[cty]; mt2Ve(); };
+    var moi = box.querySelector('.mt3Moi'); if (moi) moi.onclick = function () { mt3LamMoi(cty); };
     var w = box.querySelector('.mt2W'), T = box.querySelector('.mt3T'); if (!T) return;
     if (cuon) { w.scrollTop = cuon[0]; w.scrollLeft = cuon[1]; }
     else if (!MT3.cuonNay[cty]) { MT3.cuonNay[cty] = 1; var thN = T.querySelector('th.nay'), s2 = T.querySelector('th.s2'); if (thN && s2) w.scrollLeft = Math.max(0, thN.offsetLeft - s2.offsetLeft - s2.offsetWidth - thN.offsetWidth * 4); }
@@ -26329,7 +26355,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var nl = CT.loc === 'kt' ? the.nk : the.cn.length;
       oc = '<div class="oc loc"><b>Đang xem: ' + (CT.loc === 'kt' ? 'Cần kiểm tra' : 'Chưa nhập bảng công ca ngày') + ' · ' + nl + ' người</b><span>Bấm ô để sửa giờ.</span>' + leg + '<button class="nn" data-a="bo" style="margin-left:auto">Bỏ lọc, xem cả ' + d.ds.length + ' người</button></div>';
     } else if (CT.tab === 'bc') {
-      oc = '<div class="oc"><span>Ô đang chọn:</span><b id="ctOcT">Chưa chọn ô nào</b><span class="o" id="ctOcV" style="display:none"></span><span class="ocN" id="ctOcN"></span>' + leg + '<span class="luu" title="Ctrl+Z hoàn tác ô vừa sửa">' + (L && L.cu41 ? (L.cu41 === 2 ? 'Chưa cập nhật được số mới' : 'Đang cập nhật số mới…') : '') + '</span>' + (L && L.best && L.hct ? (ctAnGio() ? '<span class="ctAg">Đang ẩn giờ vào/ra · bấm Hiện giờ để hiện lại</span>' : '') + '<button class="ctCo ctHc' + (ctAnGio() ? ' on' : '') + '" id="ctHc" data-a="agio" title="Ẩn / hiện giờ vào, ra (khi ẩn chỉ còn HC, TC để xem)">' + (ctAnGio() ? 'Hiện giờ' : 'Ẩn giờ') + '</button>' : '') + '<button class="ctCo" id="ctCo" title="Ẩn / hiện cột">Cột</button><button class="ctZm" id="ctZm" title="Thu nhỏ bảng để thấy nhiều dòng hơn (100% / 90% / 80%)">' + ctZmV() + '%</button></div>';   // b440
+      oc = '<div class="oc"><span>Ô đang chọn:</span><b id="ctOcT">Chưa chọn ô nào</b><span class="o" id="ctOcV" style="display:none"></span><span class="ocN" id="ctOcN"></span>' + leg + '<span class="luu" title="Ctrl+Z hoàn tác ô vừa sửa">' + (L && L.cu41 ? (L.cu41 === 2 ? 'Chưa cập nhật được số mới' : 'Đang cập nhật số mới…') : '') + '</span>' + (L && L.best && L.hct ? (ctAnGio() ? '<span class="ctAg">Đang ẩn giờ vào/ra · bấm Hiện giờ để hiện lại</span>' : '') + '<button class="ctCo ctHc' + (ctAnGio() ? ' on' : '') + '" id="ctHc" data-a="agio" title="Ẩn / hiện giờ vào, ra (khi ẩn chỉ còn HC, TC để xem)">' + (ctAnGio() ? 'Hiện giờ' : 'Ẩn giờ') + '</button>' : '') + '<button class="ctCo" data-a="lmoi" title="Đọc lại bảng công mới nhất"' + (MT3.moi && MT3.moi[cty] ? ' disabled>Đang đọc…' : '>↻ Làm mới') + '</button><button class="ctCo" id="ctCo" title="Ẩn / hiện cột">Cột</button><button class="ctZm" id="ctZm" title="Thu nhỏ bảng để thấy nhiều dòng hơn (100% / 90% / 80%)">' + ctZmV() + '%</button></div>';   // b440
     } else if (CT.tab === 'ung') { oc = ctUtOc(d); }
     else oc = '';
     var giua = '', day = '';
@@ -26527,6 +26553,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     box.querySelectorAll('[data-a]').forEach(function (el) {
       var a = el.getAttribute('data-a');
       if (a === 'bo') el.onclick = function () { CT.loc = ''; mt2Ve(); };
+      if (a === 'lmoi') el.onclick = function () { mt3LamMoi(cty); };   // PB374
       if (a === 'agio') el.onclick = function () { try { localStorage.setItem('ctAnGio', ctAnGio() ? '0' : '1'); } catch (e) { } mt2Ve(); };
       if (a === 'dr') el.onclick = function () { CT.dr = 1; ctDr(); };
     });
