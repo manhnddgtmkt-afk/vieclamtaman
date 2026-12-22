@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 468, luc: "22/12 16:59" };</script>
+<script>window.PB = { so: 468, luc: "22/12 17:04" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -28555,6 +28555,79 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     'body.mtb #xfPg .tzDo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:110px;border:1.5px dashed #007aff;border-radius:12px;background:rgba(0,122,255,.06);color:#007aff;font:inherit;cursor:pointer}body.mtb #xfPg .tzDo span{color:var(--muted);font-size:13px}' +
     'body.mtb #xfPg .tzC .xfTha{margin:0;min-height:170px}body.mtb #xfPg .tzC .bca-day{position:sticky;bottom:0;background:var(--bg);padding:10px 0;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:8px}body.mtb #xfPg .tzC .bca-day .btn{width:auto;flex:none;height:36px;min-height:0;padding:0 18px}' +
     'body.mtb #xfPg .tzC .tcs-nut{width:100%;margin:0}');
+
+  // TK474-2: Đăng ký đi làm – 3 cột (các ca | người trong ca dạng bảng | danh sách đã xuất)
+  var tkDx0 = qdDx;
+  qdDx = function (t) {
+    tkDx0.apply(this, arguments);
+    if (mtbLa() && t && t.classList.contains('dkP')) try { tkDk(t); } catch (e) { window.__tkE = String(e && e.stack || e); }
+  };
+  function tkDk(t) {
+    var W = t.querySelector(':scope>.dkW'), Z = W && W.querySelector('.dkWz'), the = Z && Z.querySelector('.dkxThe'); if (!the || Z.classList.contains('tzZ')) return;
+    Z.classList.add('tzZ');
+    var L = CCS.dsl, HJ = !!DKM_CTY[L.cty], sb = t.querySelector('.dkB .dkSb'); if (sb) sb.remove();
+    var R = Z.querySelector('.dkR'), P = tkEl('div', 'tzPh');
+    // cột phải: danh sách đã xuất (trước đây nằm ngoài khung, phải cuộn xuống mới thấy)
+    [].slice.call(t.children).forEach(function (e) { if (!e.matches('.dkB,.dkW,.dkxNgs,.dkxCa,.ccday,.ccdem,input,.dsdk')) (e.matches('.q2h,.v8dd,.soNg') ? P : R).appendChild(e); });
+    if (!P.children.length) P.innerHTML = '<div class="q2h">Danh sách đã xuất</div><div class="meta v8dd">Chưa có danh sách nào gần đây.</div>';
+    var h2 = P.querySelector('.q2h'); if (h2) h2.textContent = 'Danh sách đã xuất';
+    Z.appendChild(P);
+    // đầu thẻ ca: tên ca · số người · thời tiết · ⋯
+    var rh = the.querySelector('.dkRh'), dau = the.querySelector('.dkxDau'), tt = the.querySelector('.tt9c'), pill = dau && dau.querySelector('.pill'), mn = dau && dau.querySelector('#dkxQl');
+    if (rh && dau) {
+      var cur = dkxTT(L.cty, L.ngay, L.ca);
+      var sm = rh.querySelector('small'); if (sm) sm.textContent = cur.n + (cur.tt.can ? ' / ' + cur.tt.can : '') + ' người' + (cur.nCT ? ' · ' + cur.nCT + ' chính thức' : ''), sm.className = 'tzSo';
+      if (pill) rh.appendChild(pill);
+      if (tt) rh.appendChild(tt);
+      if (mn) { mn.classList.add('tzMn'); rh.appendChild(mn); }
+      dau.remove();
+    }
+    // hàng công cụ: người đón bên trái, in giấy tờ bên phải
+    var don = the.querySelector('.donR, .donH'), gt = Z.querySelector('.dkGc .dkGt'), tool = tkEl('div', 'tzTool');
+    if (don) tool.appendChild(don);
+    if (gt) { var gc = gt.parentNode; tool.appendChild(gt); gc.remove(); }
+    if (rh && tool.children.length) the.insertBefore(tool, rh.nextSibling);
+    // bảng người đăng ký
+    var ds = dslDs(), map = {}; ds.forEach(function (e) { map[e.k] = e; });
+    var rows = [].slice.call(the.querySelectorAll(':scope>.dkxDong')), coLv = !!the.querySelector('.dsdlv');
+    if (!rows.length) return;
+    var hd = tkEl('div', 'tzHd', '<span>STT</span><span>Ảnh</span><span>Mã NV</span><span class="t">Họ và tên</span><span>CCCD</span><span>Tuổi</span><span>Sale</span><span>Tình trạng</span><span></span>');
+    the.insertBefore(hd, rows[0]);
+    rows.forEach(function (r, i) {
+      var ten = r.querySelector('.dkxTen'), e = ten && map[ten.getAttribute('data-dkm')]; if (!e) return;
+      var x = e.dk, so = String((x && x.so) || e.so || ''), tuoi = dkxTuoi(x || e, L.ngay), av = r.querySelector('.dkxAv'), lv = r.querySelector('.dsdlv'), mnR = r.querySelector('[data-dkm2]');
+      var tinh = !x ? '<span class="tzTg cam">Chưa lên tờ</span>' : x.cu ? '<span class="tzTg lam" title="Người cũ, nghỉ từ ' + esc(x.cu) + '">Người cũ · ' + esc(x.cu) + '</span>' : HJ && dkmMoi(x) ? '<span class="tzTg xanh">Mới cấp mã</span>' : '<span class="tzTg">Đã đăng ký</span>';
+      var sub = ten.querySelector(':scope>.sub'); if (sub && x && sub.className === 'sub cau') sub.remove();   // dòng phụ đã tách thành các cột
+      var c = function (cls, html) { var s = tkEl('span', 'tzO ' + cls, html); s.onclick = function () { ten.click(); }; return s; };
+      if (!av) r.insertBefore(tkEl('span', 'dkxAv rong'), r.firstChild), av = r.firstChild;
+      r.insertBefore(tkEl('span', 'tzO tzStt', String(i + 1)), r.firstChild);
+      r.insertBefore(c('tzMa', esc((x && x.ma) || '—')), ten);
+      if (lv) lv.remove();
+      var sau = ten.nextSibling;
+      r.insertBefore(c('tzCc', so ? '…' + esc(so.slice(-4)) : '—'), sau);
+      r.insertBefore(c('tzTu', tuoi ? (tuoi < 18 ? '<span class="tzTg cam">' + tuoi + '</span>' : String(tuoi)) : '—'), sau);
+      r.insertBefore(c('tzSa', esc((x && x.sale) || '—')), sau);
+      var tc = tkEl('span', 'tzO tzTt', tinh + (x && x.ghi ? '<span class="dkCu" title="' + esc(x.ghi) + '">' + esc(x.ghi) + '</span>' : ''));
+      if (lv) { var tg = tc.querySelector('.tzTg'); if (tg && tg.textContent === 'Đã đăng ký') tg.remove(); tc.appendChild(lv); }
+      r.insertBefore(tc, sau);
+      if (mnR) r.appendChild(mnR);
+      r.classList.add('tzR');
+    });
+  }
+  var TZC = '30px 40px 56px minmax(170px,1fr) 52px 34px 44px 118px 36px';
+  tkCss('@media (min-width:900px){body.mtb #ccThan.dkP .dkWz.tzZ{grid-template-columns:clamp(252px,18vw,300px) minmax(0,1fr) clamp(225px,19vw,380px)}' +
+    'body.mtb #ccThan.dkP .tzZ>.tzPh{min-height:0;overflow:auto;scrollbar-width:thin;zoom:var(--dkZ)}body.mtb #ccThan.dkP .tzPh>.q2h{width:auto;margin:0 0 4px}body.mtb #ccThan.dkP .tzPh>.v8dd,body.mtb #ccThan.dkP .tzPh>.soNg{width:auto;margin-left:0;margin-right:0}' +
+    'body.mtb #ccThan.dkP .tzZ .dkR>.dkxThe{grid-template-columns:minmax(0,1fr);row-gap:0;gap:0}body.mtb #ccThan.dkP .tzZ .dkLc>.dkCd{flex:1;min-height:0;display:flex;flex-direction:column}body.mtb #ccThan.dkP .tzZ .dkLs{flex:1;max-height:none;min-height:0}body.mtb .tzZ .dkRh{display:flex;margin:0;border:0;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px}body.mtb .tzZ .dkRh b{font-size:16px}body.mtb .tzZ .dkRh .tzSo{font-weight:600}' +
+    'body.mtb .tzZ .dkRh .tt9c{margin:0;flex:1;min-width:0}body.mtb .tzZ .dkRh .tzMn{margin-left:auto;flex:none}' +
+    'body.mtb .tzZ .tzTool{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}body.mtb #ccThan.dkP .tzZ .dkLi b{white-space:nowrap!important;font-size:13px}body.mtb #ccThan.dkP .tzZ .dkLi small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}body.mtb #ccThan.dkP .tzZ .dkPl{padding:0 6px;font-size:11px}body.mtb .tzZ .tzTool .donR{margin:0;flex:0 0 auto}body.mtb .tzZ .tzTool .donH{margin:0}' +
+    'body.mtb .tzZ .tzTool .dkGt{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;margin:0 0 0 auto;padding:0;border:0}body.mtb .tzZ .tzTool .dkGtT{display:none}body.mtb .tzZ .tzTool .dkGt .btn{width:auto;flex:none;height:30px;min-height:0;margin:0;padding:0 12px;font-size:13px}body.mtb .tzZ .tzTool .dkGt .meta{flex:1 0 100%;margin:0;text-align:right}' +
+    'body.mtb .tzZ .tzHd,body.mtb .tzZ .dkR .dkxThe>.dkxDong.tzR{display:grid;grid-template-columns:' + TZC + ';align-items:center;column-gap:4px;padding:0 8px;border-right:0}' +
+    'body.mtb .tzZ .tzHd{background:var(--soft);color:var(--muted);font-size:12px;font-weight:600;min-height:32px;text-align:center}body.mtb .tzZ .tzHd .t{text-align:left}' +
+    'body.mtb .tzZ .dkR .dkxThe>.dkxDong.tzR{min-height:52px;row-gap:0}body.mtb .tzZ .dkR .dkxThe>.dkxDong.tzR.dkAn{display:none}body.mtb .tzZ .tzR>*{grid-row:1;min-width:0}' +
+    'body.mtb .tzZ .tzR .tzStt{grid-column:1}body.mtb .tzZ .tzR>.dkxAv{grid-column:2;justify-self:center;margin:3px 0}body.mtb .tzZ .tzR>.tzMa{grid-column:3}body.mtb .tzZ .tzR>.dkxTen{display:contents}body.mtb .tzZ .tzR .dkxTen>.nm{grid-column:4;grid-row:1;white-space:nowrap!important;overflow-x:auto;scrollbar-width:none;cursor:pointer}' +
+    'body.mtb .tzZ .tzR .dkxTen>:not(.nm){grid-column:4/-1;grid-row:auto;margin:0 0 6px}body.mtb .tzZ .tzR .dkxTen>button.link{justify-self:start}body.mtb .tzZ .tzR>.tzCc{grid-column:5}body.mtb .tzZ .tzR>.tzTu{grid-column:6}body.mtb .tzZ .tzR>.tzSa{grid-column:7}body.mtb .tzZ .tzR>.tzTt{grid-column:8}body.mtb .tzZ .tzR>.dkxMn{grid-column:9}' +
+    'body.mtb .tzZ .tzO{font-size:13px;text-align:center;white-space:nowrap;cursor:pointer}body.mtb .tzZ .tzStt,body.mtb .tzZ .tzCc{color:var(--muted)}body.mtb .tzZ .tzTt{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 4px}body.mtb .tzZ .tzTt .dkCu{flex:1 0 100%;max-width:118px;white-space:normal;line-height:1.25;font-size:11.5px}body.mtb .tzZ .tzTt .dsdlv{margin:0}' +
+    'body.mtb .tzZ .tzTg{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11.5px;font-weight:600;background:var(--soft);color:var(--muted)}body.mtb .tzZ .tzTg.xanh{background:rgba(31,157,85,.14);color:#1f9d55}body.mtb .tzZ .tzTg.cam{background:rgba(217,119,6,.16);color:#d97706}body.mtb .tzZ .tzTg.lam{background:rgba(0,122,255,.13);color:#0a6fe0}}');
 })();
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });</script>
