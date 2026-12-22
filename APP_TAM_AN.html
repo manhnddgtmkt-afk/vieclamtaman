@@ -2850,9 +2850,11 @@ body.mtb:has(main.hsM) .top>*{max-width:none;margin:0!important}
 .hsBar{display:flex;align-items:center;gap:10px;width:100%;min-width:0}
 .hsBar .back{flex:none;width:28px;height:28px;border-radius:6px;background:transparent;font-size:22px;line-height:1;color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0}
 .hsBar .back:hover{background:rgba(0,0,0,.05)}
-.hsTt{display:flex;align-items:baseline;gap:10px;min-width:0;flex:0 1 auto;overflow:hidden}
+.hsTt{display:flex;align-items:center;gap:10px;min-width:0;flex:0 1 auto;overflow:hidden}
 .hsTt h2{margin:0!important;font-size:17px!important;font-weight:600;letter-spacing:0;line-height:1.2;white-space:nowrap}
-.hsTt small{font-size:12.5px;line-height:1.2;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hsTt small{font-size:12px;line-height:1.25;color:var(--muted);display:block;min-width:0}
+html body.mtb:not(#a):not(#b) .top .hsBar .hsTt h2+small{font-size:12px!important;line-height:1.25!important;height:auto!important}
+@media (max-width:1279px){.hsTt{flex-direction:column;align-items:flex-start;gap:0}}
 .hsSp{flex:1}
 .hsPill{position:relative;flex:0 1 270px;min-width:170px;height:30px;border-radius:8px;background:rgba(0,0,0,.055);display:flex;align-items:center;gap:6px;padding:0 10px;color:var(--muted)}
 .hsPill>svg{flex:none}
@@ -6535,13 +6537,13 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     var bk = document.getElementById('bk'), h2 = top.querySelector('h2'), sm = top.querySelector('h2 + small'), tim = document.getElementById('hsTim'), rowI = top.querySelector(':scope>.row.sp>.row');
     if (!bk || !h2 || !tim) return;
     var cu = !!p.fid, ten = ctyTen(S.cty);
-    if (sm && !cu) sm.textContent = [p.ma ? 'Mã NV ' + p.ma : '', ten, p.sale ? 'sale tuyển ' + tenSale(p.sale) : '', p.ca ? 'ca ' + String(p.ca).toLowerCase() : '', p.nvao ? 'vào làm ' + p.nvao : ''].filter(String).join(' · ');
+    if (sm && !cu) sm.textContent = [p.ma ? 'Mã NV ' + p.ma : '', ten, p.sale ? 'sale tuyển ' + tenSale(p.sale) : '', p.ca ? 'ca ' + String(p.ca).toLowerCase() : '', p.nvao ? 'vào làm ' + p.nvao : ''].filter(String).map(function (x) { return String(x).replace(/ /g, '\u00a0'); }).join('\u00a0· ');   // app 480: chỉ xuống dòng giữa 2 ý
     var bar = document.createElement('div'); bar.className = 'hsBar';
     var tt = document.createElement('div'); tt.className = 'hsTt'; tt.appendChild(h2); if (sm) tt.appendChild(sm);
     bar.appendChild(bk); bar.appendChild(tt);
     var sp = document.createElement('span'); sp.className = 'hsSp'; bar.appendChild(sp);
     tim.classList.remove('hidden'); tim.classList.add('hsPill');
-    var q = document.getElementById('hsQ'); if (q) q.placeholder = 'Tìm người khác ở ' + ten;
+    var q = document.getElementById('hsQ'); if (q) q.placeholder = 'Tìm người khác';
     tim.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>');
     bar.appendChild(tim);
     if (rowI) [].slice.call(rowI.querySelectorAll('a.icb')).forEach(function (a) { bar.appendChild(a); });
@@ -17956,6 +17958,9 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 480, ds: [
+      { i: '🖥️', t: 'Thông tin cạnh tên hiện đủ', m: 'Màn hình hẹp: thông tin nằm dưới tên, không còn bị cắt.' }
+    ] },
     { so: 479, ds: [
       { i: '🖥️', t: 'Tên người không còn bị cắt', m: 'Trang xem một người trên máy tính hiện đủ họ tên.' }
     ] },
