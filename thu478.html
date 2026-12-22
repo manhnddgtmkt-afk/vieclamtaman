@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 478, luc: "22/12 22:08" };</script>
+<script>window.PB = { so: 478, luc: "22/12 22:15" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -29708,29 +29708,35 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   var PC9_DAU = { xt: ['', 'STT', 'Họ và tên', 'Ghi chú', 'Sale'], ma: ['', 'STT', 'Họ và tên', 'Mã NV', 'Tình trạng'], cu: ['', 'STT', 'Họ và tên', 'Sinh năm', 'Làm gần nhất'],
     ca: ['STT', 'Họ và tên', 'Mã NV', 'Sale', 'Tình trạng'], the: ['', 'STT', 'Họ và tên', 'Mã NV', 'Bộ phận', 'Ngày in'], tim: ['STT', 'Họ và tên', 'Mã NV', 'Tờ có tên', 'Đã ký', ''] };
   function pc9O(r, lop, chu) { var o = tkEl('span', 'pcO ' + lop); o.textContent = chu; r.appendChild(o); return o; }
-  function pc9Phan(el) {   // app đã tách câu "a · b" thành các mảnh .phC
+  function pc9Phan(el) {   // app tách câu "a · b" thành các mảnh .phC (dấu chấm do CSS vẽ) -> ghép lại đủ chữ, không bỏ sót phần nào
     if (!el) return [];
-    var c = el.querySelectorAll('.phC');
-    return (c.length ? [].map.call(c, function (x) { return x.textContent; }) : el.textContent.split(' · ')).map(function (x) { return x.replace(/\u00a0/g, ' ').trim(); }).filter(Boolean);
+    var b = el.cloneNode(true);
+    [].forEach.call(b.querySelectorAll('.phC, :scope>:not(.phW):not(br)'), function (x) { x.insertBefore(document.createTextNode(' · '), x.firstChild); });
+    return b.textContent.replace(/\u00a0/g, ' ').split(' · ').map(function (x) { return x.trim(); }).filter(Boolean);
   }
   function pc9Dong(r, loai) {
     r.classList.add('pcR');
-    var nhan = r.querySelector('small, .sub:not(.dsdw)'), p = pc9Phan(nhan), t = p.join(' · '), ma = '';
+    var nhan = r.querySelector('small, .sub:not(.dsdw), .bca-l2>.ten'), p = pc9Phan(nhan), ma = '';
     p = p.filter(function (x) { var m = /^Mã (\S+)$/.exec(x); if (m) { ma = m[1]; return false; } return true; });
     if (nhan) nhan.classList.add('pcAn');
     pc9O(r, 'pcSt', '');
+    if (ma && (loai === 'xt' || loai === 'cu')) p.unshift('Mã ' + ma);
     if (loai === 'xt') { var sale = p.length ? p.pop() : ''; pc9O(r, 'pcC1', p.join(' · ')); pc9O(r, 'pcC2', sale); }
     else if (loai === 'ma') pc9O(r, 'pcC1', ma), pc9O(r, 'pcC2', p.join(' · '));
     else if (loai === 'cu') { var sinh = p.length && /^Sinh /.test(p[0]) ? p.shift().slice(5) : ''; pc9O(r, 'pcC1', sinh); pc9O(r, 'pcC2', p.join(' · ').replace(/^Làm /, '')); }
     else if (loai === 'ca') {
-      var ghi = [], br = nhan && nhan.querySelector(':scope>br');
-      if (br) { var tmp = document.createElement('div'); for (var n = nhan.firstChild; n && n !== br; n = n.nextSibling) tmp.appendChild(n.cloneNode(true)); p = pc9Phan(tmp).filter(function (x) { var m = /^Mã (\S+)$/.exec(x); if (m) { ma = m[1]; return false; } return !!x; }); for (var k = br.nextSibling; k; k = k.nextSibling) ghi.push(k.textContent); }
+      var ghi = [], nua = nhan ? nhan.innerHTML.split(/<br[^>]*>/) : [''];   // dòng 2 (sau <br>): chờ vân tay / ai sửa
+      if (nua.length > 1) {
+        var doc = function (h) { var d = document.createElement('div'); d.innerHTML = h; return pc9Phan(d); };
+        p = doc(nua[0]).filter(function (x) { var m = /^Mã (\S+)$/.exec(x); if (m) { ma = m[1]; return false; } return true; });
+        ghi = doc(nua.slice(1).join(' · '));
+      }
       pc9O(r, 'pcC1', ma); pc9O(r, 'pcC2', p.join(' · '));
       [].forEach.call(r.children, function (e) { if (e.tagName !== 'DIV' && !e.classList.contains('pcO')) e.classList.add('pcTt'); });
-      if (ghi.join('').trim()) pc9O(r, 'pcGhi', ghi.join(''));
+      if (ghi.length) pc9O(r, 'pcGhi', ghi.join(' · '));
     }
-    else if (loai === 'the') pc9O(r, 'pcC1', ma), pc9O(r, 'pcC2', p[0] || ''), pc9O(r, 'pcC3', p[1] || '');
-    else if (loai === 'tim') { var m = /(\d+) tờ, đã ký (\d+) tờ/.exec(t); pc9O(r, 'pcC1', ma); pc9O(r, 'pcC2', m ? m[1] : '0'); pc9O(r, 'pcC3', m ? m[2] : '0'); }
+    else if (loai === 'the') { var ngay = p.length && /^\d{1,2}\/\d{1,2}/.test(p[p.length - 1]) ? p.pop() : ''; pc9O(r, 'pcC1', ma); pc9O(r, 'pcC2', p.join(' · ')); pc9O(r, 'pcC3', ngay); }
+    else if (loai === 'tim') { var m = /(\d+) tờ, đã ký (\d+) tờ/.exec(p.join(' · ')), khong = /Không có tên/.test(p.join(' ')); pc9O(r, 'pcC1', ma); pc9O(r, 'pcC2', m ? m[1] : khong ? '0' : p.join(' · ')); pc9O(r, 'pcC3', m ? m[2] : khong ? '0' : ''); }
   }
   function pc9Bang() {
     [].forEach.call(document.querySelectorAll('.sheet.pc9 .dkxDs, .sheet.pc9 .dscl, .sheet.pc9 .dlvSh>.grp, .sheet.pc9 .thlsDs, #xfPg .pcTc-tim>.bca-ds'), function (ds) {
