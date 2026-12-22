@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 471, luc: "22/12 20:04" };</script>
+<script>window.PB = { so: 472, luc: "22/12 20:14" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -8992,8 +8992,10 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     return true;
   }
   function dcApLuoi(cty, r, tong, dong) { if (dcDatO(cty, r, tong, dong) && S.cty === cty && MT3.xem === 'bc') { try { mt2Ve(); } catch (e) { } } }
-  function dcApCho(cty) {   // bảng vừa tải lại trong lúc lệnh còn chờ: giữ số mình vừa sửa
+  var DC_XONG = {};   // ô Phạt / ĐC máy chủ vừa ghi xong: lần tải bảng gửi đi TRƯỚC lúc đó còn mang số cũ
+  function dcApCho(cty, tu) {   // bảng vừa tải lại (gửi lúc tu): giữ số mình vừa sửa, dù lệnh còn chờ hay vừa ghi xong
     var toi = String((S.toi || {}).sdt || '');
+    Object.keys(DC_XONG).forEach(function (k) { var x = DC_XONG[k]; if (tu && x.cty === cty && x.luc >= tu) dcDatO(cty, x.r, x.tong, x.dong); });
     UTCHO.forEach(function (u) { var q = u.q; if (q.v === 'dcSuaKhoan' && q.moi && !u.hong && u.sdt === toi && q.cty === cty) dcDatO(cty, q.r, dcTong(q.moi.dong, q.moi.khong), q.moi.dong); });
   }
   function dcGui(cty, P, st, dong, khong) {   // đổi ngay trên màn hình rồi gửi ngầm; trả trạng thái mới
@@ -9004,6 +9006,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   }
   function dcKq(q, o) {   // máy chủ trả lời
     var cty = q.cty, r = q.r, loi = !o || o.loi;
+    if (!loi) DC_XONG[cty + '|' + r] = { luc: Date.now(), cty: cty, r: r, tong: o.tong, dong: o.dong };
     setTimeout(function () {
       PC = {};
       var con = dcCho(cty, r).length;
@@ -25318,9 +25321,10 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function mt3Nay() { var n = new Date(); return Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(1899, 11, 30)) / 864e5); }
   function mt3Tai(cty, lang) {
     if (MT3.tai[cty]) return MT3.tai[cty];
+    var tu = Date.now();
     return MT3.tai[cty] = apiT({ v: 'bccLuoi', cty: cty }).then(function (o) {
       delete MT3.tai[cty]; if (MT3.cho && lang) return;   // đang có ô chờ lưu thì giữ số đang hiện
-      MT3.luoi[cty] = (o && !o.loi) ? mt3Phu(cty, o) : (o || { loi: 'Máy chủ chưa trả bảng công.' }); MT3.luoi[cty].nap = Date.now(); if (o && !o.loi) { b41Luu(cty, o); dcApCho(cty); } if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); try { if (KT_VE && KT_CTY === cty) KT_VE(); } catch (eKt) { }   // b441
+      MT3.luoi[cty] = (o && !o.loi) ? mt3Phu(cty, o) : (o || { loi: 'Máy chủ chưa trả bảng công.' }); MT3.luoi[cty].nap = Date.now(); if (o && !o.loi) { dcApCho(cty, tu); b41Luu(cty, o); } if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); try { if (KT_VE && KT_CTY === cty) KT_VE(); } catch (eKt) { }   // b441
     }, function (e) { delete MT3.tai[cty]; if (lang) return; var cu = MT3.luoi[cty]; if (cu && cu.cu41) { cu.cu41 = 2; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); return; } MT3.luoi[cty] = { loi: e.message, nap: Date.now() }; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); });
   }
   function mt3Nut() { return '<div class="mt3V">' + [['ds', 'Danh sách lao động'], ['bc', 'Bảng công']].map(function (x) { return '<button data-x="' + x[0] + '"' + (MT3.xem === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>'; }
