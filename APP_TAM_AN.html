@@ -8953,7 +8953,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   function dcDocO(cty, P) {   // trạng thái ô Phạt / ĐC từ dữ liệu bảng đã tải; null = không chắc, phải hỏi máy chủ
     var L = MT3.luoi[cty]; if (!L || !L.ngay) return null;
     var ng = L.ngay.filter(function (x) { return x > 0; }), d1 = Math.min.apply(null, ng), d2 = Math.max.apply(null, ng);
-    var cho = dcCho(cty, P.r); if (cho.length) { var sau = cho[cho.length - 1].q.sau; return { tong: dcTong(sau.dong, sau.khong), dong: sau.dong.slice(), ghiCu: '', d1: d1, d2: d2 }; }
+    var cho = dcCho(cty, P.r); if (cho.length && cho[cho.length - 1].q.moi) { var sau = cho[cho.length - 1].q.moi; return { tong: dcTong(sau.dong, sau.khong), dong: sau.dong.slice(), ghiCu: '', d1: d1, d2: d2 }; }
     var tong = Math.round(Number((P.kt || {}).dc) || 0), gd = String(P.gd || '').trim();
     var st = { tong: tong, dong: [], ghiCu: '', d1: d1, d2: d2 };
     if (!tong) return st;
@@ -8983,10 +8983,10 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   function dcApLuoi(cty, r, tong, dong) { if (dcDatO(cty, r, tong, dong) && S.cty === cty && MT3.xem === 'bc') { try { mt2Ve(); } catch (e) { } } }
   function dcApCho(cty) {   // bảng vừa tải lại trong lúc lệnh còn chờ: giữ số mình vừa sửa
     var toi = String((S.toi || {}).sdt || '');
-    UTCHO.forEach(function (u) { var q = u.q; if (q.v === 'dcSuaKhoan' && !u.hong && u.sdt === toi && q.cty === cty) dcDatO(cty, q.r, dcTong(q.sau.dong, q.sau.khong), q.sau.dong); });
+    UTCHO.forEach(function (u) { var q = u.q; if (q.v === 'dcSuaKhoan' && q.moi && !u.hong && u.sdt === toi && q.cty === cty) dcDatO(cty, q.r, dcTong(q.moi.dong, q.moi.khong), q.moi.dong); });
   }
   function dcGui(cty, P, st, dong, khong) {   // đổi ngay trên màn hình rồi gửi ngầm; trả trạng thái mới
-    var q = { v: 'dcSuaKhoan', cty: cty, r: P.r, ten: P.ten, truoc: { tong: st.tong, dong: st.dong.slice() }, sau: { dong: dong, khong: khong || 0 }, xepHang: 'dc|' + cty + '|' + P.r, nguoiTen: hoaDau(P.ten) };
+    var q = { v: 'dcSuaKhoan', cty: cty, r: P.r, ten: P.ten, truoc: { tong: st.tong, dong: st.dong.slice() }, moi: { dong: dong, khong: khong || 0 }, xepHang: 'dc|' + cty + '|' + P.r, nguoiTen: hoaDau(P.ten) };
     if (!hopGui(q, function (o) { return dcKq(q, o); })) return null;
     PC = {}; dcApLuoi(cty, P.r, dcTong(dong, khong), dong);
     return { tong: dcTong(dong, khong), dong: dong, ghiCu: st.ghiCu, d1: st.d1, d2: st.d2 };
@@ -17759,6 +17759,9 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 471, ds: [
+      { i: '✏️', t: 'Sửa lỗi phạt / thưởng', m: 'Ghi, sửa, xóa đã vào sổ đúng.' }
+    ] },
     { so: 470, ds: [
       { i: '⚡', t: 'Bấm là xong, không phải chờ', m: 'Xác nhận đi làm, ghi trả lương, sửa phạt thưởng và cập nhật vân tay chạy ngầm. Cứ làm việc khác, xong app báo.' },
       { i: '✏️', t: 'Máy tính: sửa, xóa được tiền phạt / thưởng', m: 'Bấm đúp vào ô Phạt / ĐC. Lỡ xóa nhầm thì bấm Hoàn tác.' },
