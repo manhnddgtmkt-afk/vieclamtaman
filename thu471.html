@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 466, luc: "22/12 09:55" };</script>
+<script>window.PB = { so: 466, luc: "22/12 12:38" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -4421,6 +4421,29 @@ body.mtb #thKho{display:none!important}
 .ctW .th24 .in2So{font-size:12px;color:var(--muted)}
 @media (min-width:900px) and (max-width:1279px){.qpBar h2{display:none}.qpBar .qpTim{flex:0 1 190px;min-width:150px;width:auto}.qpBar .qpTim input{min-width:0;width:100%}}
 @media (min-width:900px){#qpPg.hnCo [data-qp="them"]{display:none!important}}
+/* XF471 vân tay */
+#vtPg{position:fixed;left:0;right:0;bottom:0;z-index:29;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);border-top:1px solid var(--line)}
+#vtPg .vtpT{display:flex;align-items:center;gap:12px;padding:10px 16px 0;flex:none}
+#vtPg .vtpT>b{font-size:17px;white-space:nowrap}
+#vtPg .vtpT>span{flex:1;min-width:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vtPg #vtpQ{width:210px;flex:0 1 210px;min-width:150px;height:32px;margin:0;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font-size:13px}
+#vtPg .vtpN{display:flex;gap:8px}
+#vtPg .vtpB{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:#007AFF;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+#vtPg .vtpB.chinh{background:#007AFF;border-color:#007AFF;color:#fff}
+#vtPg #vtM{flex:1;min-height:0;overflow:hidden}
+#vtPg .vtD{padding-top:10px}
+#vtPg .vtpTha{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 12px;border:1.5px dashed rgba(0,122,255,.55);border-radius:12px;background:rgba(0,122,255,.06);color:var(--fg);font:inherit;cursor:pointer;text-align:center}
+#vtPg .vtpTha b{font-size:13.5px;color:#007AFF}
+#vtPg .vtpTha span{font-size:12px;color:var(--muted)}
+#vtPg .vtpTha:hover,#vtPg .vtpTha.keo{background:rgba(0,122,255,.14);border-color:#007AFF}
+#vtPg .vtDF b{white-space:normal;overflow-wrap:anywhere}
+#vtPg .vtDTb table{table-layout:auto;width:100%}
+#vtPg .vtDTb th,#vtPg .vtDTb td{width:auto;white-space:nowrap}
+#vtPg .vtDTb td.vtDGc{white-space:normal;min-width:130px}
+#vtPg .vtDTb th.vtDTr,#vtPg .vtDTb td.vtDTr{width:34%}
+@media (max-width:1279px){#vtPg .vtDTb th.vtDTr,#vtPg .vtDTb td.vtDTr{display:none}}
+@media (max-height:800px){#vtPg .vtDNt{display:none}#vtPg .vtpTha{padding:10px 12px}}
+.ctW .dai.hn .th[data-f="vt"].on{box-shadow:0 0 0 2px #007AFF}
 body.mtb:has(.sheet.tkPg) .tqTb{display:none!important}
 /* ---------- b419: Thu chi bản máy tính giống bảng Google Sheet (19/12/2026) – một bảng lưới liền mạch: dải 4 số, thanh tháng, dòng nhập là dòng đầu của bảng, cột thẳng hàng với các dòng bên dưới ---------- */
 @media (min-width:900px){
@@ -9995,6 +10018,90 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     });
     if (theLogo && !theLogo.complete) theLogo.addEventListener('load', function () { if (xem.isConnected) in2Xem(xem); });
   };
+
+  /* XF471 vân tay (22/12): mở ngay dưới hàng nút như In thẻ, không đổi màn. Thân trang dùng lại đúng veVTThan */
+  var VTP = { pg: null, cty: '' };
+  function vtpHienNut() { var b = document.querySelector('.ctW .dai.hn .th[data-f="vt"]'); if (b) b.classList.toggle('on', !!VTP.pg); }
+  function vtpDong() {
+    if (!VTP.pg) return;
+    VTP.pg.remove(); VTP.pg = null; S.vtMo = 0; S.vtUp = null; vtpHienNut();
+  }
+  function vtpCoGoi() { var d = VTD[S.cty]; return d && !d.loi ? !!d.sua : !!(S.data[S.cty] || {}).het; }
+  function vtpThanh() {   // dòng đầu trang: tên việc, giờ file mới nhất, ô tìm, 2 nút
+    var d = VTD[S.cty], f = d && !d.loi && d.file ? d.file : (VTT[S.cty] && VTT[S.cty].luc ? VTT[S.cty] : null);
+    var hom = f && new Date(f.luc).toDateString() === new Date().toDateString(), sua = vtpCoGoi();
+    var t = VTP.pg.querySelector('.vtpT>span'), n = VTP.pg.querySelector('.vtpN');
+    t.textContent = f ? 'File mới nhất ' + (hom ? 'hôm nay ' : '') + gioPhut(f.luc) + (S.cty === 'BEST' ? '' : ' · chỉ người Tâm An') : 'Chưa có file';
+    if (sua && !n.firstChild) {
+      n.innerHTML = '<button type="button" class="vtpB" id="vtLai" title="Tính lại bảng công bằng file vân tay đang có. Số giờ sale đã gõ giữ nguyên.">Tính lại</button><button type="button" class="vtpB chinh" id="vtChon">Chọn file mới</button><input type="file" id="vtFileIn" class="hidden" accept=".xls,.xlsx,.xlsm,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">';
+    }
+  }
+  function vtpVe() {
+    if (!VTP.pg) return;
+    vtpThanh(); veVTThan();
+  }
+  var veVTGoc = veVT;
+  veVT = function () { if (VTP.pg) return vtpVe(); return veVTGoc.apply(this, arguments); };
+  var veVTThanGoc = veVTThan;
+  veVTThan = function () {
+    var r = veVTThanGoc.apply(this, arguments);
+    try {   // veVTThan vẽ lại cả khung nên gắn lại ô kéo thả
+      var dl = VTP.pg && VTP.pg.querySelector('.vtDL');
+      if (dl && vtpCoGoi() && !dl.querySelector('.vtpTha')) {
+        var tha = document.createElement('button'); tha.type = 'button'; tha.className = 'vtpTha';
+        tha.innerHTML = '<b>Kéo file vân tay vào đây</b><span>hoặc bấm để chọn file Excel trên máy</span>';
+        tha.onclick = function () { var b = VTP.pg && VTP.pg.querySelector('#vtChon'); if (b) b.click(); };
+        dl.insertBefore(tha, dl.firstChild);
+      }
+    } catch (e) { window.__xfE = String(e && e.stack || e); }
+    return r;
+  };
+  var moVTGoc = moVT;
+  moVT = function () {
+    var dai = mtbLa() && document.querySelector('.ctW .dai.hn');
+    if (!dai) return moVTGoc.apply(this, arguments);
+    hnDong(); vtpDong();
+    S.vtMo = 1; S.vtQ = ''; S.vtCa = ''; S.vtUp = null; VTP.cty = S.cty;
+    var pg = document.createElement('div'); pg.id = 'vtPg'; pg.style.top = Math.round(dai.getBoundingClientRect().bottom) + 'px';
+    pg.innerHTML = '<div class="vtpT"><b>Cập nhật vân tay</b><span></span><input type="search" id="vtpQ" placeholder="Tìm tên hoặc mã NV" autocomplete="off"><div class="vtpN"></div></div><div id="vtM"></div>';
+    document.body.appendChild(pg); VTP.pg = pg;
+    pg.querySelector('#vtpQ').oninput = function () { S.vtQ = this.value; veVTThan(); };
+    pg.addEventListener('dragover', function (e) { e.preventDefault(); var t = pg.querySelector('.vtpTha'); if (t) t.classList.add('keo'); });
+    pg.addEventListener('dragleave', function (e) { if (!pg.contains(e.relatedTarget)) { var t = pg.querySelector('.vtpTha'); if (t) t.classList.remove('keo'); } });
+    pg.addEventListener('drop', function (e) {
+      e.preventDefault(); var t = pg.querySelector('.vtpTha'); if (t) t.classList.remove('keo');
+      var fi = pg.querySelector('#vtFileIn'), fs = e.dataTransfer && e.dataTransfer.files;
+      if (!fi || !fs || !fs.length || (S.vtUp && S.vtUp.dang)) return;
+      fi.files = fs; fi.dispatchEvent(new Event('change'));
+    });
+    vtpVe(); vtpHienNut(); taiVT();
+  };
+  var hnDongGoc = hnDong;
+  hnDong = function () { vtpDong(); hnDongGoc(); };
+  var hnVeGoc = hnVe;
+  hnVe = function (box) {
+    var dai = box.querySelector('.dai'), moi = dai && !dai.classList.contains('hn');
+    hnVeGoc(box);
+    if (!moi || !dai.classList.contains('hn')) return;
+    // bấm lại nút vân tay khi đang mở thì đóng
+    dai.parentNode.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.th[data-f="vt"]');
+      if (b && VTP.pg) { e.stopPropagation(); vtpDong(); }
+    }, true);
+    if (VTP.pg && VTP.cty === S.cty) vtpHienNut();
+  };
+  var ctTopVtp = ctTop;
+  ctTop = function () { var r = ctTopVtp.apply(this, arguments); try { if (VTP.pg && VTP.cty !== S.cty) vtpDong(); } catch (e) { } return r; };
+  var ctyChuyenVtp = ctyChuyen;
+  ctyChuyen = function () { try { vtpDong(); } catch (e) { } return ctyChuyenVtp.apply(this, arguments); };
+  document.addEventListener('click', function (e) { if (VTP.pg && e.target.closest && e.target.closest('.nav button,#dtLui,#ctDk,.dday a')) vtpDong(); }, true);
+  document.addEventListener('focusin', function (e) { if (VTP.pg && e.target && e.target.id === 'ctQ') vtpDong(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !VTP.pg || document.querySelector('.sheet')) return;
+    var a = document.activeElement; if (a && a.id === 'vtpQ' && a.value) return;
+    vtpDong();
+  });
+  if (MTB_MQ && MTB_MQ.addEventListener) MTB_MQ.addEventListener('change', function () { if (!mtbLa()) vtpDong(); });
   /* b450: cột Excel còn thiếu – chèn vào bảng công (tiêu đề + cột + ô gộp dòng). Gọi từ b41An, chạy 1 lần mỗi bảng. */
   function ct50Phu(box, T, h1, h2, cg) {
     var L = MT3.luoi[S.cty]; if (!L) return;
