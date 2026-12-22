@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 468, luc: "22/12 17:27" };</script>
+<script>window.PB = { so: 468, luc: "22/12 17:31" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -28685,8 +28685,10 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var the = Z.querySelector('.dkxThe'), hd = the && the.querySelector(':scope>.tzHd'), rh = the && the.querySelector('.dkRh'); if (!rh) return;
     var ng = L.ngay, ca = L.ca, o = tzLayDlv(cty, ng), x = o && o.ca[ca], sm = rh.querySelector('.tzSo');
     if (sm) { if (sm.getAttribute('data-goc') === null) sm.setAttribute('data-goc', sm.textContent); sm.textContent = sm.getAttribute('data-goc') + (x && x.n && tzCho(x) ? ' · ' + tzCho(x) + ' chưa xác nhận' : ''); }
-    if (!x || !x.n || !hd) return;
-    Z.classList.add('tzXn'); Z.style.setProperty('--tzck', o.the ? '22px' : '0px');
+    var dang = !o && !DLV.loi[cty + '|' + ng] && ng <= dlvNgays()[0];   // máy chủ trả chậm: giữ sẵn cột, không để bảng đổi bố cục giữa chừng
+    if (!hd || (!dang && (!x || !x.n))) return;
+    var coThe = o ? !!o.the : cty === 'HOJEONG'; if (!x) x = { ds: [], n: 0 };
+    Z.classList.add('tzXn'); Z.style.setProperty('--tzck', coThe ? '22px' : '0px');
     var nut = tzNutCa(cty, ng, ca, o);
     if (nut) { var tool = the.querySelector(':scope>.tzTool'); if (!tool) { tool = tkEl('div', 'tzTool'); the.insertBefore(tool, rh.nextSibling); } var n = tkEl('div', 'tzNutCa', nut); tool.appendChild(n); tzNutGan(n, cty, ng, ca, x); }
     hd.insertBefore(tkEl('span', 'tzCkH'), hd.firstChild); hd.insertBefore(tkEl('span', 'tzXnH', 'Đi làm'), hd.lastChild);
@@ -28698,14 +28700,14 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var p = e ? (theoSo[tzSo((d && d.so) || e.so)] || (d && d.ma && theoMa[d.ma])) : null;
       var mn = r.querySelector('[data-dkm2]');
       [].forEach.call(r.querySelectorAll(':scope>.tzO'), function (s) { if (!s.matches('.tzTt')) s.onclick = mn ? function () { mn.click(); } : null; });
-      var xn = tkEl('span', 'tzXnO', p ? tzXnHtml(p, cty, x) : '—'); r.insertBefore(xn, mn || null);
-      var ck = tkEl('span', 'tzCk', p && o.the ? '<input type="checkbox" aria-label="Chọn in thẻ">' : ''); r.insertBefore(ck, r.firstChild);
+      var xn = tkEl('span', 'tzXnO', p ? tzXnHtml(p, cty, x) : dang ? 'Đang tải…' : '—'); r.insertBefore(xn, mn || null);
+      var ck = tkEl('span', 'tzCk', p && coThe ? '<input type="checkbox" aria-label="Chọn in thẻ">' : ''); r.insertBefore(ck, r.firstChild);
       if (p) {
         tzXnGan(xn, cty, ng, ca, p);
         var inp = ck.querySelector('input'), key = ng + '|' + ca + '|' + p.so;
         if (inp) { inp.checked = !!TZQ.chon[key]; inp.onchange = function () { if (inp.checked) TZQ.chon[key] = 1; else delete TZQ.chon[key]; tzGop(); }; }
         var nm = ten.querySelector(':scope>.nm');
-        if (nm && o.the) {
+        if (nm && coThe) {
           if (!nm.tzGan) { nm.tzGan = 1; ['pointerdown', 'pointerup'].forEach(function (k) { nm.addEventListener(k, function (ev) { ev.stopPropagation(); }); }); }
           nm.onclick = function () { tzThe(cty, ng, ca, x, p); };
         }
@@ -28745,6 +28747,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
         ls.appendChild(b);
       });
     });
+    if (!DLV.ngs[cty]) ls.appendChild(tkEl('div', 'tzQi tzQcho', 'Đang tải các ca cũ…'));
     var k = tkEl('button', 'tzQk', 'Ngày khác ▾'); k.type = 'button';
     k.onclick = function () {
       dlvLichMo(cty, TZQ.ng || dlvNgays()[2], dlvNgays()[2]);
@@ -28808,7 +28811,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     'body.mtb .tzZ .dkR .dkxThe>.dkxDong.tzR.tzChua{background:rgba(217,119,6,.07)}body.mtb .tzCuoiCa{padding:9px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}' +
     'body.mtb .dkWz.tzZ.tzPast .dkR>:not(.tzQv){display:none!important}body.mtb #ccThan.tzQua #dkXu,body.mtb #ccThan.tzQua #dkTh{display:none}' +
     'body.mtb .tzQv{background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--line);overflow:hidden}body.mtb .tzQh{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line)}body.mtb .tzQh b{font-size:16px}body.mtb .tzQh small{font-size:13px;font-weight:600;color:var(--muted)}body.mtb .tzQsp{flex:1}' +
-    'body.mtb .tzQt{width:100%;border-collapse:collapse;font-size:13.5px}body.mtb .tzQt th{background:var(--soft);color:var(--muted);font-size:12px;font-weight:600;padding:8px 6px;text-align:center;white-space:nowrap}body.mtb .tzQt td{padding:8px 6px;border-top:1px solid var(--line);text-align:center;white-space:nowrap}body.mtb .tzQt th.t,body.mtb .tzQt td.t{text-align:left;font-weight:600}body.mtb .tzQt td.bam{cursor:pointer}body.mtb .tzQt td.bam:hover{color:#007AFF}body.mtb .tzQt tr.chua{background:rgba(217,119,6,.07)}body.mtb .tzQt .tzGh{display:block}body.mtb .tzQtr{padding:28px;text-align:center;color:var(--muted)}}' +
+    'body.mtb .tzQt{width:100%;border-collapse:collapse;font-size:13.5px}body.mtb .tzQt th{background:var(--soft);color:var(--muted);font-size:12px;font-weight:600;padding:8px 6px;text-align:center;white-space:nowrap}body.mtb .tzQt td{padding:8px 6px;border-top:1px solid var(--line);text-align:center;white-space:nowrap}body.mtb .tzQt th.t,body.mtb .tzQt td.t{text-align:left;font-weight:600}body.mtb .tzQt td.bam{cursor:pointer}body.mtb .tzQt td.bam:hover{color:#007AFF}body.mtb .tzQt tr.chua{background:rgba(217,119,6,.07)}body.mtb .tzQt .tzGh{display:block}body.mtb .tzQcho{padding:10px 14px;font-size:13px;color:var(--muted)}body.mtb .tzQtr{padding:28px;text-align:center;color:var(--muted)}}' +
     '@media (min-width:900px) and (max-width:1499px){body.mtb #ccThan.dkP .dkWz.tzZ{grid-template-columns:252px minmax(0,1fr) 206px}body.mtb #ccThan.dkP .dkWz.tzZ.tzXn .tzHd,body.mtb #ccThan.dkP .dkWz.tzZ.tzXn .dkR .dkxThe>.dkxDong.tzR{grid-template-columns:var(--tzck,22px) 24px 40px 48px minmax(130px,1fr) 46px 26px 36px 104px 122px 28px;column-gap:3px}}');
 
   // TK474-3: trang Nhà thầu – trang riêng dưới hàng nút, không còn mở khung bên
