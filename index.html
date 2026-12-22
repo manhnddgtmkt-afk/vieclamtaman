@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 473, luc: "22/12 20:17" };</script>
+<script>window.PB = { so: 474, luc: "22/12 20:30" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -4992,6 +4992,29 @@ body.mtb .dnW .dnR .dnLg{width:30px;height:30px;font-size:11px}
 body.mtb .dnW .dnRc{font-size:13.5px}
 body.mtb .dnW .dnVt b{font-size:13.5px}
 body.mtb .dnW .dnVt small{font-size:12px}
+}
+
+/* b474: thẻ công ty ở cửa sổ hẹp không ngắt chữ giữa tên, không cắt cụt dòng phụ (nút bấm toàn app để nowrap nên thẻ phải cho xuống dòng lại) */
+@media (min-width:900px){
+body.mtb .dnW .dnChao h2{white-space:nowrap}
+body.mtb .dnW .dnC{white-space:normal}
+body.mtb .dnW .dnC .dnTn{white-space:normal;overflow-wrap:normal;word-break:keep-all}
+body.mtb .dnW .dnSo{flex-wrap:wrap;gap:0 7px;white-space:normal;overflow:visible}
+body.mtb .dnW .dnD span{align-items:flex-start}
+body.mtb .dnW .dnD svg{margin-top:1px}
+}
+@media (min-width:900px) and (max-width:1279px){
+body.mtb .dnW .dnC{padding-left:11px;padding-right:11px}
+body.mtb .dnW .dnDau{gap:8px}
+body.mtb .dnW .dnC .dnLg{width:30px;height:30px;border-radius:9px;font-size:12px}
+body.mtb .dnW .dnDau .dnMui{display:none}
+body.mtb .dnW .dnTn{font-size:15px}
+}
+@media (min-width:900px) and (max-width:1039px){
+body.mtb .dnW .dnC{padding-left:10px;padding-right:10px}
+body.mtb .dnW .dnDau{gap:7px}
+body.mtb .dnW .dnC .dnLg{width:28px;height:28px;font-size:11px}
+body.mtb .dnW .dnTn{font-size:14px}
 }
 
 /* b465: chế độ tối – ô thời tiết, nhãn trạng thái không được dùng màu cố định của chế độ sáng */
@@ -10433,6 +10456,10 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     if (!out.length && !laCQ(c.ma) && DK && (DK.d || (DKS && DKS.d)) && (CCS.dsl.ctys || []).some(function (y) { return y.ma === c.ma; })) out.push('Chưa có đăng ký ca tới');
     return out.slice(0, 2);
   }
+  function dnNgat(t) {   // giữ các cụm đi liền nhau, thẻ hẹp chỉ xuống dòng giữa các cụm
+    return String(t).replace(/(\d+) (người|việc)/g, '$1\u00a0$2').replace(/(chiều|sáng|ngày|đêm) (?=\d)/g, '$1\u00a0').replace(/(Phỏng) vấn/g, '$1\u00a0vấn')
+      .replace(/(đăng) ký/g, '$1\u00a0ký').replace(/ca tới/g, 'ca\u00a0tới').replace(/(đang|cần) làm/g, '$1\u00a0làm').replace(/Không có/g, 'Không\u00a0có');
+  }
   function dnThe(c, viec, nhan) {
     var s = soCty(c), ma = [c.ma].concat(DT_SONG[c.ma] ? [DT_SONG[c.ma].ma] : []), vs = viec.filter(function (r) { return ma.indexOf(r.cty) >= 0; }), qua = vs.some(function (r) { return r.gap; });
     var so = s ? (s.txt ? '<span class="dnTx">' + esc(s.txt) + '</span>' : '<b>' + s.so + '</b><span>' + esc(s.nhan) + '</span>') : '<span class="dnTx">Đang tải số người…</span>';
@@ -10442,8 +10469,8 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     }).join('') + (vs.length > 3 ? '<span class="dnVn">+' + (vs.length - 3) + ' việc nữa</span>' : '');
     return '<button class="dnC" data-c="' + esc(c.ma) + '" style="--dnA:' + dnMau(c)[0] + '"><span class="dnDau">' + dnLg(c) + '<span class="dnTw"><span class="dnTn">' + esc(c.ten) + '</span><em class="dnTg">' + esc(nhan || '') + '</em></span><span class="dnMui">' + DN_MUI + '</span></span>' +
       '<span class="dnSo' + (s && s.cu ? ' cu' : '') + '">' + so + '</span>' +
-      '<span class="dnD">' + (dnDong(c).map(function (t) { return '<span>' + dnIc(t) + esc(t) + '</span>'; }).join('') || '&nbsp;') + '</span>' +
-      (dong ? '<span class="dnVl">' + dong + '</span>' : '') + '<span class="dnCh"><span class="dnV ' + (!vs.length ? 'ok' : qua ? 'do' : 'cam') + '">' + (vs.length ? vs.length + ' việc cần làm' : 'Không có việc cần làm') + '</span></span></button>';
+      '<span class="dnD">' + (dnDong(c).map(function (t) { return '<span>' + dnIc(t) + esc(dnNgat(t)) + '</span>'; }).join('') || '&nbsp;') + '</span>' +
+      (dong ? '<span class="dnVl">' + dong + '</span>' : '') + '<span class="dnCh"><span class="dnV ' + (!vs.length ? 'ok' : qua ? 'do' : 'cam') + '">' + dnNgat(vs.length ? vs.length + ' việc cần làm' : 'Không có việc cần làm') + '</span></span></button>';
   }
   function dnVe(box) {
     var u = S.toi || {}, tv = u.cty || [], ct0 = u.ctt || [], sale = tv.some(function (c) { return !c.het; });
@@ -17773,6 +17800,9 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 474, ds: [
+      { i: '🖥️', t: 'Trang chủ máy tính gọn chữ hơn', m: 'Cửa sổ hẹp không còn ngắt giữa tên công ty hay cắt cụt dòng trên thẻ.' }
+    ] },
     { so: 473, ds: [
       { i: '✏️', t: 'Ô Phạt / ĐC hiện đúng số ngay', m: 'Sửa xong không còn nhảy về số cũ.' }
     ] },
