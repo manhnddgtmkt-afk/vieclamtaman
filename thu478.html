@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 478, luc: "22/12 22:26" };</script>
+<script>window.PB = { so: 479, luc: "22/12 22:42" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -17967,6 +17967,9 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 479, ds: [
+      { i: '🖥️', t: 'Tên người không còn bị cắt', m: 'Trang xem một người trên máy tính hiện đủ họ tên.' }
+    ] },
     { so: 478, ds: [
       { i: '🏷️', t: 'Phiếu lương ghi đúng loại tăng ca', m: 'Khoản tăng ca thêm ghi rõ: trưa, nửa đêm hoặc cuối ca, theo giờ trên tờ. Số tiền giữ nguyên.' },
       { i: '✅', t: 'Hết cảnh báo sai khi làm thêm cuối ca', m: 'Ngày có làm thêm cuối ca không còn bị báo là chưa tính lương.' },
@@ -29615,7 +29618,11 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
         nv.querySelectorAll('button[data-t]').forEach(function (b) { if (!b.title) b.title = b.textContent.trim(); });
         document.body.classList.toggle('mtbPhu', phu(nv));
         var nr = nv.getBoundingClientRect(), bar = thanhTren(nv, Math.min(innerWidth - 160, nr.right + 20));
-        var t = $app && $app.querySelector(':scope>.top'); var ds = t && t !== bar ? [bar, t] : [bar];
+        var t = $app && $app.querySelector(':scope>.top');
+        if (bar && t && bar !== t && t.contains(bar) && !/fixed|absolute/.test(getComputedStyle(bar).position)) {   // app 479: thanh nằm TRONG .top (trang chi tiết 1 người) -> chỉ chừa chỗ menu 1 lần ở .top, chừa 2 lần làm tên bị cắt
+          bar.style.removeProperty('padding-left'); bar.style.removeProperty('padding-right'); bar = t;
+        }
+        var ds = t && t !== bar ? [bar, t] : [bar];
         ds.forEach(function (b, k) {
           if (!b) return;
           var z = b.currentCSSZoom || 1, pl = Math.round((nr.right + 12) / z) + 'px', pr = Math.round(104 / z) + 'px';
@@ -29904,6 +29911,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       P + '>div:has(.bxhSeg){width:860px}' + P + ' .bxhSeg{max-width:260px}' +
       P + ' #bxhND{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:10px 20px;align-content:start;align-items:start}' +
       P + ' #bxhND>*{grid-column:2;margin:0}' + P + ' #bxhND>.bxhKy{grid-column:1/-1;text-align:left}' + P + ' #bxhND>.bxhBuc{grid-column:1;grid-row:2/span 3}' + P + ' #bxhND>.meta{grid-column:1/-1}' +
+      // chưa tới 4 sale thì không có danh sách bên phải: xếp 1 cột cho cân
+      P + '>div:has(.bxhSeg):not(:has(.bxhR)){width:520px}' + P + ' #bxhND:not(:has(.bxhR)){grid-template-columns:minmax(0,1fr)}' + P + ' #bxhND:not(:has(.bxhR))>*{grid-column:1;grid-row:auto}' +
       // bảng lương công nhân
       P + '>div:has(#blNd){width:780px}' + P + ' #blNd .seg{flex:0 0 300px;margin:0}' + P + ' #blNd #blNg{margin-right:auto}' + P + ' #blNd #blLoai{margin-right:12px}' +
       // nhập giờ bảng công
