@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 475, luc: "22/12 20:52" };</script>
+<script>window.PB = { so: 476, luc: "22/12 21:05" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -4215,6 +4215,26 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
 /* b448 */
 .ctW table.ctS td[data-n="Phạt / ĐC"]{cursor:default}
 .ctW table.ctS td[data-n="Phạt / ĐC"]:hover{box-shadow:none}
+/* b476 */
+.ctW table.ctS td[data-n="Phạt / ĐC"].dcoHong{background:var(--bad-bg)!important;box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
+.ctW table.ctS td[data-n="Phạt / ĐC"].dcoHong::before{content:'! ';font-weight:700}
+.dco{position:fixed;left:0;top:0;width:0;height:0;z-index:45}
+.dcoSo{position:fixed;box-sizing:border-box;border:2px solid var(--blue);border-radius:6px;background:var(--card);color:var(--fg);font:inherit;font-size:14px;text-align:right;padding:2px 6px;outline:0}
+.dcoHop{position:fixed;box-sizing:border-box;width:300px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.dcoHop[hidden],.dcoLoi[hidden]{display:none}
+.dcoDau{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dcoDau b{font-size:15px;white-space:nowrap}
+.dcoTen{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcoLy,.dcoNg input{box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:14px;padding:8px 10px}
+.dcoLy{width:100%}
+.dcoNg{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.dcoNg input{flex:1;padding:5px 8px}
+.dcoLoi{color:var(--bad)}
+.dcoNut{display:flex;gap:8px}
+.dco button{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.dco .dcoOk{flex:1;background:var(--blue);border-color:var(--blue);color:#fff}
+.dco .dcoDoi{color:var(--blue)}
+.dco .dcoThem{white-space:normal}
 /* b449 */
 .ctW .s:not(.best) td.o{min-width:28px;max-width:28px}
 .ctW .s.best{--l3:236px;--l4:288px}
@@ -6041,7 +6061,8 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
       '<label class="lb">Phụ trách công ty (thấy toàn bộ lao động công ty đó)</label><div class="fl" id="nPt">' + ctys.map(function (c) { return '<button data-c="' + esc(c) + '"' + (pt.indexOf(c) >= 0 ? ' class="on"' : '') + '>' + esc(c) + '</button>'; }).join('') + '</div>' +
       '<input class="inp" id="nSale" placeholder="Tên ở cột SALE (vd LONG)" value="' + esc(x.saleTen) + '">' +
       '<input class="inp" id="nPin" inputmode="numeric" maxlength="6" placeholder="' + (moi ? 'Mã PIN tạm 6 số *' : 'Cấp lại PIN tạm (bỏ trống nếu không đổi)') + '">' +
-      '<label class="sw" id="nGvL"><input type="checkbox" id="nGv"' + (x.xemGv ? ' checked' : '') + '> Cho xem giá vendor (trong Bảng lương công nhân)</label>' +   // b243
+      '<label class="sw" id="nGvL"><input type="checkbox" id="nGv"' + (x.xemGv ? ' checked' : '') + '> Cho xem giá vendor (trong Bảng lương công nhân)</label>' +
+      '<label class="sw" id="nDcL"><input type="checkbox" id="nDc"' + (x.ghiDc ? ' checked' : '') + '> Được ghi Phạt / ĐC ở công ty đang phụ trách (chỉ thấy cột này, không thấy tiền khác)</label>' +   // b243
       (moi ? '' : '<label class="sw"><input type="checkbox" id="nKhoa"' + (khoa ? ' checked' : '') + '> Khoá tài khoản (không cho đăng nhập)</label>') +
       (moi || x.toi ? '' : '<label class="btn ghost" style="text-align:center">Đổi ảnh đại diện<input type="file" id="nAnh" accept="image/*" hidden></label>') +
       '<div class="msg" id="nM"></div><button class="btn" id="nOk">Lưu</button><button class="btn ghost" id="nHuy">Thôi</button>');
@@ -6057,7 +6078,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
         }, function (e) { document.getElementById('nM').textContent = e.message; });
       }, function (loi) { document.getElementById('nM').textContent = loi; });
     };
-    var gvAn = function () { var v0 = sh.querySelector('#nVai button.on'), l = document.getElementById('nGvL'); if (l) l.style.display = v0 && kd(v0.getAttribute('data-v')).toUpperCase() === 'CHU' ? 'none' : ''; };   // b243: chủ luôn xem giá vendor
+    var gvAn = function () { var v0 = sh.querySelector('#nVai button.on'), l = document.getElementById('nGvL'); if (l) l.style.display = v0 && kd(v0.getAttribute('data-v')).toUpperCase() === 'CHU' ? 'none' : ''; var d0 = document.getElementById('nDcL'); if (d0) d0.style.display = v0 && kd(v0.getAttribute('data-v')).toUpperCase() === 'SALE' ? '' : 'none'; };   // b243: chủ luôn xem giá vendor
     sh.querySelectorAll('#nVai button').forEach(function (b) { b.onclick = function () { sh.querySelectorAll('#nVai button').forEach(function (y) { y.classList.toggle('on', y === b); }); gvAn(); }; });
     gvAn();
     sh.querySelectorAll('#nPt button').forEach(function (b) { b.onclick = function () { b.classList.toggle('on'); }; });
@@ -6065,7 +6086,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
       var btn = this, m = document.getElementById('nM'), v = sh.querySelector('#nVai button.on');
       var d = { dong: x.dong, sdt: document.getElementById('nSdt').value, ten: document.getElementById('nTen').value, vai: v ? v.getAttribute('data-v') : '',
         phuTrach: [].map.call(sh.querySelectorAll('#nPt button.on'), function (b) { return b.getAttribute('data-c'); }).join(','), saleTen: document.getElementById('nSale').value,
-        pinTam: document.getElementById('nPin').value, khoa: !moi && document.getElementById('nKhoa').checked, xemGv: document.getElementById('nGv').checked ? 1 : 0 };
+        pinTam: document.getElementById('nPin').value, khoa: !moi && document.getElementById('nKhoa').checked, xemGv: document.getElementById('nGv').checked ? 1 : 0, ghiDc: document.getElementById('nDc').checked ? 1 : 0 };
       btn.disabled = true;
       apiT({ v: 'nvLuu', nv: d }).then(function (o) { btn.disabled = false; if (o.loi) { m.textContent = o.loi; return; } sh.remove(); toast('Đã lưu tài khoản' + (d.pinTam ? ' – báo người đó đăng nhập bằng PIN tạm ' + d.pinTam : '') + '.'); taiNV(); },
         function (e) { btn.disabled = false; m.textContent = e.message; });
@@ -7888,25 +7909,25 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   };
   /* b425: bù chênh lệch – khối tiền ở bảng công (Giờ tính cho sale, Lương theo cơ chế, Phạt / ĐC). Chỉ hiện khi máy chủ (PB317) trả kt cho chủ / kế toán; máy chủ cũ thì giữ nguyên bảng */
   function ct25Tien(box) {
-    var L = MT3.luoi[S.cty]; if (!L || !L.kt) return;   // b451: BEST cũng có khối tiền
+    var L = MT3.luoi[S.cty]; if (!L || !(L.kt || L.dcq)) return;   // b451: BEST cũng có khối tiền; b475: sale được cấp quyền chỉ có cột Phạt / ĐC
     var T = box.querySelector('table.ctS'); if (!T || T.querySelector('th.kt25')) return;
     var h1 = T.querySelector('thead tr.h'), h2 = T.querySelector('thead tr.w'); if (!h1) return;
     var ix = -1; [].slice.call(h1.children).forEach(function (th, i) { if (th.textContent.trim() === 'Đã ứng') ix = i; });
     if (ix < 0) return;
-    var ten = ['Giờ tính cho sale', 'Lương theo cơ chế', 'Phạt / ĐC'], rong = [72, 96, 80], k;
-    for (k = 0; k < 3; k++) {
+    var chiDc = !L.kt, ten = chiDc ? ['Phạt / ĐC'] : ['Giờ tính cho sale', 'Lương theo cơ chế', 'Phạt / ĐC'], rong = chiDc ? [80] : [72, 96, 80], k;
+    for (k = 0; k < ten.length; k++) {
       var th = document.createElement('th'); th.className = 'kt25'; th.textContent = ten[k]; h1.insertBefore(th, h1.children[ix + k]);
       if (h2) { var t2 = document.createElement('th'); t2.className = 'kt25'; h2.insertBefore(t2, h2.children[ix + k]); }
     }
     var cg = T.querySelector('colgroup');
-    if (cg) for (k = 0; k < 3; k++) { var c = document.createElement('col'); c.style.width = rong[k] + 'px'; cg.insertBefore(c, cg.children[ix + k]); }
-    T.style.width = ((parseFloat(T.style.width) || 0) + 248) + 'px';
+    if (cg) for (k = 0; k < ten.length; k++) { var c = document.createElement('col'); c.style.width = rong[k] + 'px'; cg.insertBefore(c, cg.children[ix + k]); }
+    T.style.width = ((parseFloat(T.style.width) || 0) + (chiDc ? 80 : 248)) + 'px';
     T.querySelectorAll('tbody tr.p1').forEach(function (tr) {
       var P = L.ds[Number(tr.getAttribute('data-i'))], z = (P && P.kt) || {}, u = tr.querySelector('td[data-n="Đã ứng"]'); if (!u) return;
       var rs = u.getAttribute('rowspan') || '1', dc = Number(z.dc) || 0;
-      var v = [ctSo(z.gio), z.luong ? vnd0(z.luong) : '', dc ? (dc > 0 ? '+' : '−') + vnd0(Math.abs(dc)) : ''];
-      for (k = 0; k < 3; k++) {
-        var td = document.createElement('td'); td.className = 'gop r tien kt25' + (k === 2 && dc < 0 ? ' am' : ''); td.setAttribute('rowspan', rs); td.setAttribute('data-a', 'khoa'); td.setAttribute('data-n', ten[k]); td.textContent = v[k];
+      var v = [ctSo(z.gio), z.luong ? vnd0(z.luong) : '', dc ? (dc > 0 ? '+' : '−') + vnd0(Math.abs(dc)) : '']; if (chiDc) v = [v[2]];
+      for (k = 0; k < ten.length; k++) {
+        var td = document.createElement('td'); td.className = 'gop r tien kt25' + (ten[k] === 'Phạt / ĐC' && dc < 0 ? ' am' : ''); td.setAttribute('rowspan', rs); td.setAttribute('data-a', 'khoa'); td.setAttribute('data-n', ten[k]); td.textContent = v[k];
         tr.insertBefore(td, u);
       }
     });
@@ -8454,6 +8475,12 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     if (!h) { toast('Không còn thao tác nào để hoàn tác.'); return; }
     var L = MT3.luoi[S.cty], P = L && h.cty === S.cty ? L.ds.filter(function (y) { return y.r === h.r; })[0] : null;
     if (!L || !P) { B39.h.push(h); toast('Bảng công đang tải lại hoặc đã đổi công ty, thử lại sau ít giây.'); return; }
+    if (h.dc) {   // b476: hoàn tác Phạt / ĐC
+      var st = dcDocO(h.cty, P);
+      if (!st || st.tong !== h.moi) { toast('Ô này đã được sửa lại sau đó, không hoàn tác được.'); return; }
+      if (!dcGui(h.cty, P, st, h.truocDong, h.truocKhong)) { B39.h.push(h); return; }
+      toast('Đã hoàn tác phạt / thưởng của ' + h.ten + ': ' + b47Dau(h.moi) + ' → ' + b47Dau(dcTong(h.truocDong, h.truocKhong))); return;
+    }
     if (String(P.o[h.k][h.j]) !== String(h.moi)) { toast('Ô này đã được sửa lại sau đó, không hoàn tác được.'); return; }
     B39.bo = 1; var kq; try { kq = mt3Ghi(L, P, h.k, h.j, h.truoc === '' || h.truoc == null ? '' : String(h.truoc)); } finally { B39.bo = 0; }
     if (kq === false) { B39.h.push(h); return; }
@@ -9045,6 +9072,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
       PC = {};
       var con = dcCho(cty, r).length;
       if (!loi && !con) dcApLuoi(cty, r, o.tong, o.dong);
+      if (loi && !con) { delete DC_XONG[cty + '|' + r]; dcApLuoi(cty, r, q.truoc.tong, q.truoc.dong); }   // b476: máy chủ không nhận -> bảng về số cũ, ô tô đỏ
       var tai = function () { mt3Tai(cty); }; if (MT3.tai[cty]) MT3.tai[cty].then(tai, tai); else tai();
       if (S.hs && S.cty === cty && S.hs.p.r === r) hsSauGhi(cty, r); else if (S.cty === cty) taiDs(false, 1);
       if (B47.sh && document.body.contains(B47.sh) && B47.cty === cty && B47.P.r === r) {
@@ -9053,7 +9081,6 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
       }
     }, 0);
     if (loi) return false;   // hộp thư đi đưa lên chuông (Gửi lại / Bỏ)
-    toast('Đã lưu phạt / điều chỉnh – ' + q.nguoiTen);
     return true;
   }
   function b47Hoi() {   // đối chiếu ngầm với máy chủ
@@ -9140,23 +9167,152 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
       luuMoi(dong, 0, sua === null ? '' : 'Đã sửa thành ' + b47Dau(so) + '.');
     };
   }
+  // ---------- b476 (anh 22/12: sửa ô Phạt / ĐC 1 phát ăn ngay như Excel; lý do vẫn bắt buộc) ----------
+  //  Bấm đúp ô -> gõ số ngay trên ô (-50 = phạt 50.000, 50 = thưởng) -> Enter -> ô ghi lý do -> Enter là xong. Số đổi ngay, gửi ngầm.
+  //  Xóa số rồi Enter = xóa. Ô nhập nổi trên bảng (không nằm trong bảng) để bảng tải lại giữa chừng không mất chữ đang gõ.
+  var DCO = null;
+  function dcoDoc(t) {   // '' / 0 -> 0 (xóa); '-50' -> -50000; '50' -> 50000; không hiểu -> NaN
+    t = String(t || '').replace(/[−–—]/g, '-').trim(); if (!t) return 0;
+    var am = /^-/.test(t), n; t = t.replace(/^[+\-]\s*/, '');
+    if (/^0+$/.test(t)) return 0;
+    n = b47Tien(t); if (!isFinite(n) || n < 0) return NaN;
+    if (n && n < 1000) n = Math.round(n * 1000);
+    return am ? -n : n;
+  }
+  function dcoSo(x) { return x ? (x < 0 ? '-' : '') + vnd0(Math.abs(x)) : ''; }
+  function dcoHongDs(cty, r) {   // các lần ghi ô này máy chủ không nhận (còn nằm ở chuông)
+    var toi = String((S.toi || {}).sdt || '');
+    return UTCHO.filter(function (u) { var q = u.q; return q.v === 'dcSuaKhoan' && u.hong && q.moi && u.sdt === toi && q.cty === cty && (!r || q.r === r); });
+  }
+  function dcoTd() {
+    var L = DCO && MT3.luoi[DCO.cty]; if (!L || S.cty !== DCO.cty) return null;
+    var trs = document.querySelectorAll('.ctW table.ctS tbody tr.p1');
+    for (var i = 0; i < trs.length; i++) { var P = L.ds[Number(trs[i].getAttribute('data-i'))]; if (P && P.r === DCO.P.r) return trs[i].querySelector('td[data-n="Phạt / ĐC"]'); }
+    return null;
+  }
+  function dcoDat() {   // đặt ô nhập đè lên đúng ô trên bảng
+    if (!DCO) return;
+    var td = dcoTd(); if (!td) { DCO.el.style.visibility = 'hidden'; return; }
+    var g = td.getBoundingClientRect(), el = DCO.el, so = el.querySelector('.dcoSo'), hop = el.querySelector('.dcoHop'), rong = Math.max(g.width, 104);
+    el.style.visibility = ''; so.style.left = (g.right - rong) + 'px'; so.style.top = g.top + 'px'; so.style.width = rong + 'px'; so.style.height = Math.max(g.height, 30) + 'px';
+    if (!hop.hidden) {
+      var w = hop.offsetWidth, h = hop.offsetHeight, x = Math.min(Math.max(8, g.right - w), innerWidth - w - 8), y = g.top + Math.max(g.height, 30) + 4;
+      if (y + h > innerHeight - 8) y = Math.max(8, g.top - h - 4);
+      hop.style.left = x + 'px'; hop.style.top = y + 'px';
+    }
+  }
+  function dcoDong() {
+    if (!DCO) return; var d = DCO; DCO = null; clearInterval(d.tm);
+    window.removeEventListener('scroll', dcoDat, true); window.removeEventListener('resize', dcoDat);
+    if (d.el.parentNode) d.el.parentNode.removeChild(d.el);
+  }
+  function dcoBo(vi) { if (!DCO) return; var t = hoaDau(DCO.P.ten), coSo = DCO.buoc === 2; dcoDong(); if (coSo && vi) toastLoi('Chưa ghi phạt / thưởng của ' + t + ' vì chưa có lý do.'); }
+  function dcoLuu(cty, P, st, dong, khong) {   // đổi số ngay, gửi ngầm; nhớ để Ctrl+Z
+    var truocDong = st.dong.slice(), truocKhong = st.dong.length ? 0 : st.tong;
+    var hong = dcoHongDs(cty, P.r);
+    if (!dcGui(cty, P, st, dong, khong)) return false;
+    hong.forEach(function (u) { var i = UTCHO.indexOf(u); if (i >= 0) UTCHO.splice(i, 1); });
+    if (hong.length) { utChoLuu(); chuongCap(); if (S.cty === cty) mt2Ve(); }
+    B39.h.push({ dc: 1, cty: cty, r: P.r, truocDong: truocDong, truocKhong: truocKhong, moi: dcTong(dong, khong), ten: hoaDau(P.ten) });
+    if (B39.h.length > 50) B39.h.shift();
+    return true;
+  }
+  function dcoMo(P) {
+    if (!P || !(P.r > 0) || P.ctt) return;
+    if (DCO && DCO.cty === S.cty && DCO.P.r === P.r) { var cu0 = DCO.el.querySelector(DCO.buoc === 2 ? '.dcoLy' : '.dcoSo'); cu0.focus(); return; }
+    if (DCO) { if (DCO.buoc === 2 && !dcoGhi()) return; dcoDong(); }   // ô trước còn thiếu lý do thì ở lại ô đó
+    var cty = S.cty, st = dcDocO(cty, P);
+    if (!st || st.dong.length > 1) { b47Mo(P); return; }   // ghi chú dài / nhiều khoản: mở hộp đầy đủ
+    var hong = dcoHongDs(cty, P.r), h = hong.length ? hong[hong.length - 1] : null, hm = h && h.q.moi.dong.length ? h.q.moi.dong[h.q.moi.dong.length - 1] : null;
+    var el = document.createElement('div'); el.className = 'dco';
+    el.innerHTML = '<input class="dcoSo" type="text" inputmode="numeric" autocomplete="off" aria-label="Số tiền phạt hoặc thưởng"><div class="dcoHop" hidden></div>';
+    document.body.appendChild(el);
+    DCO = { el: el, cty: cty, P: P, st: st, buoc: 1, so: 0, cuSo: st.tong, hong: hm };
+    var o = el.querySelector('.dcoSo'); o.value = dcoSo(h ? h.q.moi.dong.reduce(function (a, x) { return a + x.so; }, 0) : st.tong); DCO.goc = o.value;
+    o.onkeydown = function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); dcoBuoc2(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dcoDong(); }
+    };
+    o.oninput = function () { if (DCO && DCO.buoc === 2) dcoBuoc2(1); };
+    o.onblur = function () { setTimeout(function () { if (!DCO || DCO.el !== el || DCO.buoc !== 1 || el.contains(document.activeElement)) return; if (o.value === DCO.goc && !DCO.hong) dcoDong(); else dcoBuoc2(); }, 0); };
+    window.addEventListener('scroll', dcoDat, true); window.addEventListener('resize', dcoDat);
+    DCO.tm = setInterval(function () { if (!DCO) return; DCO.mat = document.querySelector('.ctW table.ctS') ? 0 : (DCO.mat || 0) + 1; if (S.cty !== DCO.cty || CT.tab !== 'bc' || DCO.mat > 3) { dcoBo(1); return; } dcoDat(); }, 300);   // rời bảng công / đổi công ty thì đóng
+    dcoDat(); o.focus(); o.select();
+  }
+  function dcoBuoc2(giu) {   // đọc số trong ô rồi mở ô lý do; giu = đang sửa số khi ô lý do đã mở
+    var el = DCO.el, o = el.querySelector('.dcoSo'), hop = el.querySelector('.dcoHop'), st = DCO.st, so = dcoDoc(o.value);
+    if (!isFinite(so) || Math.abs(so) > 20000000) { if (!giu) { toastLoi(isFinite(so) ? 'Số tiền tối đa 20 triệu.' : 'Không hiểu số tiền. Gõ vd: -50 (phạt 50.000) hoặc 50 (thưởng 50.000).'); o.focus(); o.select(); } return; }
+    if (!so) {
+      if (giu) return;
+      if (st.tong || st.dong.length) { var c = DCO.cty, P = DCO.P; if (dcoLuu(c, P, st, [], 0)) toast('Đã xóa ' + b47Dau(st.tong) + ' của ' + hoaDau(P.ten) + '. Ctrl+Z để lấy lại.'); }
+      dcoDong(); return;
+    }
+    DCO.so = so;
+    if (DCO.buoc !== 2) {
+      DCO.buoc = 2;
+      var cu = st.dong.length === 1 ? st.dong[0] : null, mau = DCO.hong || cu;
+      var ng = Math.min(Math.max(mau ? mau.s : mt3Nay(), st.d1), st.d2);
+      hop.innerHTML = '<div class="dcoDau"><b></b><button type="button" class="dcoDoi"></button></div><div class="dcoTen">' + esc(hoaDau(DCO.P.ten)) + '</div>' +
+        '<input class="dcoLy" type="text" maxlength="200" autocomplete="off" placeholder="Lý do (bắt buộc), vd: đi muộn">' +
+        '<label class="dcoNg">Ngày <input type="date" min="' + b47Ngay(st.d1) + '" max="' + b47Ngay(st.d2) + '" value="' + b47Ngay(ng) + '"></label>' +
+        '<div class="dcoLoi" hidden></div>' +
+        '<div class="dcoNut"><button type="button" class="dcoOk">Lưu (Enter)</button><button type="button" class="dcoHuy">Hủy (Esc)</button></div>' +
+        (cu ? '<button type="button" class="dcoThem"></button>' : '');
+      hop.hidden = false;
+      var ly = hop.querySelector('.dcoLy'); ly.value = mau ? dcBoTem(mau.ly) : '';
+      hop.onkeydown = function (e) {
+        if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); e.stopPropagation(); dcoGhi(); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dcoDong(); }
+      };
+      hop.querySelector('.dcoOk').onclick = function () { dcoGhi(); };
+      hop.querySelector('.dcoHuy').onclick = function () { dcoDong(); };
+      hop.querySelector('.dcoDoi').onclick = function () { o.value = dcoSo(-DCO.so); dcoBuoc2(1); ly.focus(); };
+      var them = hop.querySelector('.dcoThem'); if (them) them.onclick = function () { dcoGhi(1); };
+    }
+    var b = hop.querySelector('.dcoDau b'); b.textContent = (so < 0 ? 'Phạt ' : 'Thưởng ') + b47Dau(so); b.className = so < 0 ? 'b47a' : 'b47d';
+    hop.querySelector('.dcoDoi').textContent = so < 0 ? 'Đổi thành thưởng' : 'Đổi thành phạt';
+    var t = hop.querySelector('.dcoThem'); if (t) t.textContent = 'Ghi thêm, giữ khoản cũ ' + b47Dau(st.dong[0].so);
+    if (!giu) { o.value = dcoSo(so); var l = hop.querySelector('.dcoLy'); l.focus(); l.select(); }
+    dcoDat();
+  }
+  function dcoGhi(them) {   // bước 2: kiểm lý do, ngày rồi lưu; trả false khi còn thiếu
+    var el = DCO.el, hop = el.querySelector('.dcoHop'), st = DCO.st;
+    var so = dcoDoc(el.querySelector('.dcoSo').value), ly = String(hop.querySelector('.dcoLy').value || '').replace(/\s+/g, ' ').trim(), sv = b47Serial(hop.querySelector('input[type=date]').value);
+    var loi = function (m, o) { var x = hop.querySelector('.dcoLoi'); x.textContent = m; x.hidden = false; dcoDat(); if (o) o.focus(); return false; };
+    if (!so || !isFinite(so) || Math.abs(so) > 20000000) return loi('Số tiền chưa đúng.', el.querySelector('.dcoSo'));
+    if (ly.length < 3) return loi('Ghi lý do (ít nhất 3 chữ).', hop.querySelector('.dcoLy'));
+    if (!sv || sv < st.d1 || sv > st.d2) return loi('Chọn ngày trong kỳ.', hop.querySelector('input[type=date]'));
+    var cu = st.dong.length === 1 ? st.dong[0] : null;
+    if (!them && cu && cu.s === sv && cu.so === so && dcBoTem(cu.ly) === ly && !DCO.hong) { dcoDong(); return true; }   // không đổi gì
+    var moi = { s: sv, so: so, ly: ly };
+    if (!dcoLuu(DCO.cty, DCO.P, st, them && cu ? st.dong.concat([moi]) : [moi], 0)) return false;
+    dcoDong(); return true;
+  }
+  function dcoDanhDau(box) {   // ô máy chủ không nhận: tô đỏ, rê chuột thấy lý do
+    var L = MT3.luoi[S.cty], ds = dcoHongDs(S.cty); if (!L || !ds.length) return;
+    box.querySelectorAll('table.ctS tbody tr.p1').forEach(function (tr) {
+      var P = L.ds[Number(tr.getAttribute('data-i'))], td = tr.querySelector('td[data-n="Phạt / ĐC"]'); if (!P || !td) return;
+      var h = ds.filter(function (u) { return u.q.r === P.r; }).pop(); if (!h) return;
+      td.classList.add('dcoHong'); td.title = 'CHƯA LƯU ĐƯỢC: ' + h.hong + '\nĐịnh ghi ' + b47Dau(h.q.moi.dong.reduce(function (a, x) { return a + x.so; }, 0)) + '. Bấm đúp để ghi lại.';
+    });
+  }
   function b47Duoc() {   // chỉ chủ / kế toán, công ty có cột Phạt / ĐC
     var L = MT3.luoi[S.cty];
-    if (!(S.toi && (S.toi.vai === 'chu' || S.toi.vai === 'ketoan'))) { toast('Chỉ chủ hoặc kế toán ghi được tiền phạt / điều chỉnh.'); return false; }
+    if (!(S.toi && (S.toi.vai === 'chu' || S.toi.vai === 'ketoan')) && !(L && L.dcq)) { toast('Tài khoản này chưa được ghi tiền phạt / điều chỉnh ở công ty này.'); return false; }
     if (L && L.best) { toast('BEST chưa có cột phạt / điều chỉnh.'); return false; }
     return true;
   }
   var ctVe47 = ctVe;
   ctVe = function (box, d) {
     var r = ctVe47.apply(this, arguments);
-    try { if (CT.tab === 'bc') box.querySelectorAll('table.ctS tbody td[data-n="Phạt / ĐC"]').forEach(function (td) { if (td.classList.contains('dcB')) return; td.classList.add('dcB'); var c = td.getAttribute('title'); td.setAttribute('title', 'Bấm đúp để ghi, sửa, xóa phạt / thưởng. Chuột phải để ghi chú.' + (c ? '\n' + c : '')); }); } catch (e) { window.__b447E = String(e && e.stack || e); }
+    try { if (CT.tab === 'bc') box.querySelectorAll('table.ctS tbody td[data-n="Phạt / ĐC"]').forEach(function (td) { if (td.classList.contains('dcB')) return; td.classList.add('dcB'); var c = td.getAttribute('title'); td.setAttribute('title', 'Bấm đúp rồi gõ số (-50 là phạt 50.000, 50 là thưởng), Enter, ghi lý do. Xóa số rồi Enter là xóa.' + (c ? '\n' + c : '')); }); if (CT.tab === 'bc') dcoDanhDau(box); } catch (e) { window.__b447E = String(e && e.stack || e); }
     return r;
   };
   document.addEventListener('dblclick', function (e) {   // b470: bấm đúp ô Phạt / ĐC -> hộp ghi / sửa / xóa (bấm 1 lần chỉ chọn ô)
     var td = e.target.closest && e.target.closest('.ctW table.ctS tbody td[data-n="Phạt / ĐC"]'); if (!td || td.querySelector('input')) return;
     var L = MT3.luoi[S.cty], P = L && L.ds && L.ds[Number(td.parentNode.getAttribute('data-i'))]; if (!P || !(P.r > 0) || P.ctt) return;
     e.preventDefault(); e.stopPropagation(); b42Dong(); try { window.getSelection().removeAllRanges(); } catch (eS) { }
-    if (b47Duoc()) b47Mo(P);
+    if (b47Duoc()) dcoMo(P);
   }, true);
   /* b448 */
   var B48 = { t: 0, sh: '', dang: false, cho: 0 };
@@ -17811,6 +17967,11 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 476, ds: [
+      { i: '⚡', t: 'Ô Phạt / ĐC gõ thẳng như Excel', m: 'Bấm đúp, gõ số (-50 là phạt 50.000, 50 là thưởng), Enter, ghi lý do, Enter là xong. Số đổi ngay.' },
+      { i: '↩️', t: 'Xóa, sửa nhanh', m: 'Xóa số rồi Enter là xóa. Ctrl+Z để hoàn tác. Ô không lưu được sẽ tô đỏ.' },
+      { i: '👤', t: 'Cho sale ghi phạt, thưởng', m: 'Chủ bật cho từng người. Sale không thấy tiền nào khác.' }
+    ] },
     { so: 475, ds: [
       { i: '🔔', t: 'Thông báo không che nút', m: 'Trên máy tính, thông báo nằm ở góc dưới bên phải và có nút × để đóng.' }
     ] },
