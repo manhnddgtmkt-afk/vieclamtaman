@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 468, luc: "22/12 17:08" };</script>
+<script>window.PB = { so: 468, luc: "22/12 17:10" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -28774,6 +28774,36 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     '#tzPg .tzC.tang span,#tzPg .tzLg i.tang{background:#1b7f47}#tzPg .tzC.giam span,#tzPg .tzLg i.giam{background:#ed6a27}#tzPg .tzC.cho span,#tzPg .tzLg i.cho{background:repeating-linear-gradient(45deg,#3b8cf0 0 4px,transparent 4px 8px)}#tzPg .tzC.nghi span{background:var(--line)}#tzPg .tzLg{display:flex;justify-content:center;align-items:center;gap:6px;padding:8px;font-size:12.5px;color:var(--muted)}#tzPg .tzLg i{width:12px;height:12px;border-radius:3px;margin-left:12px}' +
     '#tzPg .tzNha{cursor:pointer}#tzPg .tzNha.ta{background:rgba(0,122,255,.1)}#tzPg .tzCt td{white-space:normal;text-align:left;background:var(--soft)}' +
     '.ctW .dai .th.tzOn{box-shadow:0 0 0 2px #007AFF!important}');
+
+  // TK474-4: Xuất file – bỏ thanh bên, thẻ chuyển loại file nằm ngang; bảng công HOJEONG chia 2 bước + 2 bảng theo dõi
+  function tzXfDau() {
+    var pg = XF.pg, nv = pg && pg.querySelector('.xfNv'); if (!nv) return;
+    var th = LK && !LK.an && LK.thang ? String(LK.thang).replace(/^0/, '') : '';
+    var b = nv.querySelector('.xfNvT b'), t = XF.muc === 'bcc' && th ? 'Xuất file chốt công tháng ' + th : 'Xuất file'; if (b && b.textContent !== t) b.textContent = t;
+    var g = nv.querySelector('.xfNvG'), ng = new Date(); if (g && !g.getAttribute('data-tz')) { g.setAttribute('data-tz', 1); g.textContent = 'Chưa tới đợt chốt · số tạm tính đến ' + ('0' + ng.getDate()).slice(-2) + '/' + ('0' + (ng.getMonth() + 1)).slice(-2); }
+  }
+  var tzXfChon0 = xfChon; xfChon = function () { var r = tzXfChon0.apply(this, arguments); if (mtbLa()) try { tzXfDau(); } catch (e) { window.__tkE = String(e && e.stack || e); } return r; };
+  var tzBccSau0 = xfBccSau; xfBccSau = function () { var r = tzBccSau0.apply(this, arguments); if (mtbLa()) try { tzXfDau(); tzBcc(); } catch (e) { window.__tkE = String(e && e.stack || e); } return r; };
+  function tzBcc() {
+    var pg = XF.pg && XF.pg.querySelector('#gxPg'); if (!pg || pg.classList.contains('xfMot')) return;
+    var box = pg.querySelector('#lkBox'), inn = pg.querySelector('.gxIn'); if (!box || !inn) return;
+    var b2 = pg.querySelector('#tzB2');
+    if (!b2) { b2 = tkEl('section', 'gxC'); b2.id = 'tzB2'; b2.innerHTML = '<header><i class="tzSo1">2</i><b>Khi HOJEONG gửi danh sách linh kiện</b></header><div class="tzB2T"></div>'; inn.appendChild(b2); }
+    var T = b2.querySelector('.tzB2T'), moi = box.querySelector('.xfTha'), fi = box.querySelector('#lkF');
+    if (moi) { T.innerHTML = ''; T.appendChild(moi); moi.innerHTML = '<b>Kéo file linh kiện (.xlsx) vào đây</b><span>hoặc bấm để chọn file, rồi xuất lại và chọn Có linh kiện</span>'; moi.onclick = function () { var f = document.getElementById('lkF'); if (f) f.click(); }; }
+    else if (!fi || (LK && LK.dang)) T.innerHTML = '<div class="gxMt">' + (LK && LK.dang ? 'Máy đang làm file, chờ xong rồi đưa file tiếp.' : 'Đang tải…') + '</div>';
+    var hb = box.querySelector('.lkk>.tbk-h>b');
+    if (hb && !hb.querySelector('.tzSo1')) hb.innerHTML = '<i class="tzSo1">1</i> Gửi bảng công để HOJEONG đối chiếu';
+    if (LK && !LK.kq) [].forEach.call(box.querySelectorAll('.lkB>.lkS'), function (e) { if (/^Lần 1:/.test(e.textContent || '')) e.innerHTML = 'Bấm nút rồi chọn <b>Chưa có linh kiện</b>.<br><small>Máy làm bảng công và bảng kê để gửi trước.</small>'; });
+  }
+  tkCss('@media (min-width:900px){body.mtb #xfPg{flex-direction:column}body.mtb #xfPg>.xfNv{width:auto;flex:none;flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px;padding:10px 16px;border:0;background:var(--bg);overflow:visible}' +
+    'body.mtb #xfPg .xfNvT{padding:0 14px 0 0;flex-direction:row;align-items:baseline}body.mtb #xfPg .xfNvT span{display:none}body.mtb #xfPg .xfNvT b{font-size:19px}' +
+    'body.mtb #xfPg>.xfNv>.xfMuc{width:auto;flex:none;display:flex;align-items:center;height:34px;min-height:0;padding:0 16px;margin:0;border-radius:8px;border:1px solid var(--line);background:var(--card)}body.mtb #xfPg>.xfNv>.xfMuc>i,body.mtb #xfPg>.xfNv>.xfMuc small{display:none}body.mtb #xfPg>.xfNv>.xfMuc b{font-size:13.5px;white-space:nowrap}body.mtb #xfPg>.xfNv>.xfMuc.on{background:#007AFF;border-color:#007AFF;color:#fff}body.mtb #xfPg>.xfNv>.xfMuc.on b{color:#fff}' +
+    'body.mtb #xfPg>.xfNv>.xfNvG{margin:0 0 0 auto;padding:6px 14px;border-radius:16px;background:rgba(217,119,6,.13);color:#b45309;font-weight:600}body.mtb #xfPg>.xfMain{flex:1;min-height:0;padding:4px 16px 24px}body.mtb #xfPg>.xfMain.xfTc{padding:0}body.mtb #xfPg .xfBody{max-width:none}' +
+    'body.mtb #xfPg #gxPg>#gxTt{display:none}body.mtb #xfPg .xfBody.xfK-cc{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0}body.mtb #xfPg #gxPg:not(.xfMot) .gxIn{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"s1 s2" "dc dc" "l r";align-items:stretch}body.mtb #xfPg #gxPg:not(.xfMot) .gxM{display:contents}body.mtb #xfPg #gxPg:not(.xfMot) #lkBox{grid-area:s1;display:flex;flex-direction:column}body.mtb #xfPg #gxPg:not(.xfMot) #lkBox>*{flex:1;margin:0}body.mtb #xfPg #tzB2{grid-area:s2;display:flex;flex-direction:column}body.mtb #xfPg #gxPg:not(.xfMot) #gxDC{grid-area:dc}body.mtb #xfPg #gxPg:not(.xfMot) #gxL{grid-area:l;grid-column:auto}body.mtb #xfPg #gxPg:not(.xfMot) #gxR{grid-area:r;grid-column:auto}' +
+    'body.mtb #xfPg #tzB2 .tzB2T{flex:1;display:flex;flex-direction:column;justify-content:center;padding:12px}body.mtb #xfPg .xfTha{flex:1;max-width:none;width:100%;margin:0;min-height:160px;box-sizing:border-box}body.mtb #xfPg #tzB2>header{display:flex;align-items:center;gap:10px}' +
+    'body.mtb #xfPg .xfTha{background:rgba(0,122,255,.06);border:1.5px dashed rgba(0,122,255,.45)}body.mtb #xfPg .xfTha b{color:#007AFF}body.mtb #xfPg .tzSo1{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#007AFF;color:#fff;font-style:normal;font-size:12.5px;font-weight:700;flex:none}' +
+    'body.mtb #xfPg #gxPg:not(.xfMot) #lkBox .lkB{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;gap:8px;flex:1}body.mtb #xfPg #gxPg:not(.xfMot) #lkBox .lkB>.btn{align-self:center;width:auto;min-width:240px;flex:none}}');
 })();
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });</script>
