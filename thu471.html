@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 466, luc: "22/12 09:51" };</script>
+<script>window.PB = { so: 466, luc: "22/12 09:53" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -4420,6 +4420,7 @@ body.mtb #thKho{display:none!important}
 .ctW .th24 .in2P.a5 .in2O img{inset:auto;left:50%;top:50%;width:145.45%;height:68.75%;max-width:none;transform:translate(-50%,-50%) rotate(90deg)}
 .ctW .th24 .in2So{font-size:12px;color:var(--muted)}
 @media (max-width:1279px){.qpBar h2{display:none}.qpBar .qpTim{flex:0 1 190px;min-width:150px;width:auto}.qpBar .qpTim input{min-width:0;width:100%}}
+@media (min-width:900px){#qpPg.hnCo [data-qp="them"]{display:none!important}}
 body.mtb:has(.sheet.tkPg) .tqTb{display:none!important}
 /* ---------- b419: Thu chi bản máy tính giống bảng Google Sheet (19/12/2026) – một bảng lưới liền mạch: dải 4 số, thanh tháng, dòng nhập là dòng đầu của bảng, cột thẳng hàng với các dòng bên dưới ---------- */
 @media (min-width:900px){
@@ -9613,7 +9614,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     return cu;
   }
   function xfNut() {   // nút Xuất file + Cập nhật ảnh tăng ca (trang công ty và trang TREND)
-    var qp = document.getElementById('qpPg'), neo = qp ? qp.querySelector('.qpCt') : document.getElementById('ctPill');
+    var qp = document.getElementById('qpPg'), neo = qp ? (qp.querySelector('.qpBar>.hnThem') || qp.querySelector('.qpCt')) : document.getElementById('ctPill');
     var a = xfNutMot('xfNut', neo, !!(neo && xfDs(S.cty).length), 'Xuất file', 'M12 4v11M7.5 10.5L12 15l4.500-4.500M5 20h14', function () { if (XF.pg && XF.muc !== 'tc') xfDong(); else xfMo(); });
     var b = xfNutMot('tcNut', a || neo, !!(neo && !qp && xfTcCo()), 'Cập nhật ảnh tăng ca', 'M4 8h3l1.500-2h7L17 8h3v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', function () { if (XF.pg && XF.muc === 'tc') xfDong(); else xfMo('tc'); });
     if (a) a.classList.toggle('on', !!XF.pg && XF.muc !== 'tc');
@@ -9887,9 +9888,14 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   xfNut = function () {
     var qp = document.getElementById('qpPg');
     if (qp) {
+      var co = qp.querySelector('[data-qp="them"]'), neo = qp.querySelector('.qpCt'), hn = qp.querySelector('.hnThem');
+      if (hn && (!co || !mtbLa())) { hn.remove(); hn = null; }
+      if (!hn && co && neo && mtbLa()) {
+        neo.insertAdjacentHTML('afterend', '<button type="button" class="hnThem">＋ Thêm lịch phỏng vấn</button>');
+        qp.querySelector('.hnThem').onclick = function (e) { e.stopPropagation(); hnDong(); var g = qp.querySelector('[data-qp="them"]'); if (g) g.click(); };
+      }
+      qp.classList.toggle('hnCo', !!qp.querySelector('.hnThem'));
       xfNut470();
-      var them = qp.querySelector('[data-qp="them"]'), neo = qp.querySelector('.qpCt');
-      if (mtbLa() && them && neo && !them.classList.contains('hnThem')) { them.classList.add('hnThem'); neo.insertAdjacentElement('afterend', them); }
       return;
     }
     ['xfNut', 'tcNut'].forEach(function (i) { var e = document.getElementById(i); if (e) e.remove(); });
