@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 468, luc: "22/12 17:56" };</script>
+<script>window.PB = { so: 468, luc: "22/12 18:09" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -28980,6 +28980,54 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     return tzGiuVe0.apply(this, arguments);
   };
   window.addEventListener('pagehide', function () { if (mtbLa() && S.toi) giuChup(); });
+  // ---------- tk (anh 22/12 18:03): bảng công – ô tìm kiếm nằm đúng chỗ dòng "HÒA: … giờ · LONG: … giờ"; bỏ dòng giờ từng sale (xem ở Bảng lương) ----------
+  // Vẫn là ô tìm cũ, đặt đè lên chỗ chừa sẵn: bảng vẽ lại theo từng chữ gõ mà ô không bị dựng lại, con trỏ và bộ gõ tiếng Việt không bị ngắt.
+  var TZT = { el: null, b: null };
+  var TZT_RO = window.ResizeObserver ? new ResizeObserver(function () { tzTim(); }) : null;   // dòng phía trên đổi chiều cao (nút, chú giải xuống dòng) thì ô bám theo
+  var ct50PhuTz = ct50Phu;
+  ct50Phu = function (box) {
+    var r = ct50PhuTz.apply(this, arguments), d = box.querySelector('.tg50');
+    if (d) [].slice.call(d.childNodes).forEach(function (n) { if (n.nodeType === 3) n.remove(); });   // chữ trần trong dải = giờ từng sale; tiền công ty và chú thích MINGJIE giữ nguyên
+    return r;
+  };
+  function tzTim() {
+    var q = document.getElementById('ctQ'); if (q) TZT.el = q.parentNode;
+    var lb = TZT.el; if (!lb) return;
+    var B = mtbLa() && CT.tab === 'bc' && document.querySelector('#than>.mtbCR>.mt2B.ctW>.bc'), slot = null;
+    if (B) {
+      var dai = B.parentNode.querySelector('.tg50');
+      if (!dai) { dai = document.createElement('div'); dai.className = 'tg50'; B.parentNode.insertBefore(dai, B); }
+      if (TZT_RO && TZT.b !== B) { TZT_RO.disconnect(); TZT.b = B; TZT_RO.observe(B); }
+      slot = dai.querySelector('.tzSlot');
+      if (!slot) { slot = document.createElement('span'); slot.className = 'tzSlot'; dai.insertBefore(slot, dai.firstChild); }
+    }
+    if (slot) {
+      if (lb.parentNode !== document.body) { document.body.appendChild(lb); lb.classList.add('tzTim'); }
+      var r = slot.getBoundingClientRect(), x = Math.round(r.left) + 'px', y = Math.round(r.top) + 'px', w = Math.round(r.width) + 'px';
+      if (lb.style.left !== x) lb.style.left = x;
+      if (lb.style.top !== y) lb.style.top = y;
+      if (lb.style.width !== w) lb.style.width = w;
+    } else if (lb.parentNode === document.body) {   // rời bảng công: trả ô về thanh trên
+      var dk = document.getElementById('ctDk');
+      lb.classList.remove('tzTim'); lb.removeAttribute('style');
+      if (dk) dk.parentNode.insertBefore(lb, dk); else { lb.remove(); TZT.el = null; }
+    }
+  }
+  var ctTopTz = ctTop;
+  ctTop = function () {
+    if (!document.getElementById('ctPill') && TZT.el && TZT.el.parentNode === document.body) { TZT.el.remove(); TZT.el = null; }   // thanh trên dựng lại từ đầu: bỏ ô cũ, khỏi có 2 ô
+    return ctTopTz.apply(this, arguments);
+  };
+  new MutationObserver(function () { tzTim(); }).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('resize', function () { tzTim(); setTimeout(tzTim, 250); });
+  (function () {
+    var s = document.createElement('style');
+    s.textContent = '.ctW .tg50{display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px;padding:2px 12px}' +
+      '.ctW .tg50 .tzSlot{flex:none;width:260px;height:26px;margin:1px 0}.ctW .tg50 .tgT,.ctW .tg50 i.tgV{margin-left:0}' +
+      'body>.ctTim.tzTim{position:fixed;z-index:22;height:26px;margin:0;box-sizing:border-box;background:var(--card);box-shadow:0 0 0 1px var(--line)}' +
+      'body>.ctTim.tzTim:focus-within{box-shadow:0 0 0 3px rgba(0,122,255,.25),0 0 0 1px #007AFF}';
+    document.head.appendChild(s);
+  })();
   // ---------- khởi động ----------
   S.tqNhom = doc('vlta_tqn') || 'ln';
   S.t = doc('vlta_t');
