@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 468, luc: "22/12 16:31" };</script>
+<script>window.PB = { so: 468, luc: "22/12 16:37" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -4382,6 +4382,8 @@ body.mtb #thKho{display:none!important}
 .ctW .dai.hn .hnR>button small,.ctW .dai.hn .hnR>button b{grid-column:2;display:block;line-height:1.3;white-space:nowrap;overflow:visible}
 .ctW .dai.hn .hnR>button small{grid-row:1;font-size:14.5px;font-weight:600;color:var(--fg)}
 .ctW .dai.hn .hnR>button small::before{display:none}
+.ctW .dai.hn .hnR>button b:empty{display:none}
+.ctW .dai.hn .hnR>button:has(b:empty) small{grid-row:1/3}
 .ctW .dai.hn .hnR>button b{grid-row:2;font-size:12px;font-weight:400;color:var(--muted)}
 .ctW .dai.hn .hnR>button.on{box-shadow:0 0 0 2px #007AFF;background:rgba(0,122,255,.12)}
 .ctW .dai.hn .hnR>.th[data-f="dk"]{background:#007AFF;box-shadow:0 2px 8px rgba(0,122,255,.35);padding:0 15px 0 12px;margin-right:6px}
@@ -4397,6 +4399,7 @@ body.mtb #thKho{display:none!important}
 .ctW .dai.hn .hnS>.th span{display:flex;flex-direction:column;line-height:1.3;white-space:nowrap}
 .ctW .dai.hn .hnS>.th small{display:block;font-size:13px;font-weight:600;color:var(--fg);white-space:nowrap;overflow:visible}
 .ctW .dai.hn .hnS>.th small::before{display:none}
+.ctW .dai.hn .hnS>.th b:empty{display:none}
 .ctW .dai.hn .hnS>.th b{font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:visible}
 .ctW .dai.hn .hnS>.th.tin em{color:#1f9d55}
 .ctW .dai.hn .hnS>.th.cam em{color:#d97706}
@@ -9959,19 +9962,23 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     var b = document.createElement('button'); b.type = 'button'; b.className = 'hnB'; b.setAttribute('data-hn', k);
     b.innerHTML = '<small>' + esc(ten) + '</small><b>' + esc(phu) + '</b>'; b.onclick = function (e) { e.stopPropagation(); bam(); }; return b;
   }
+  function hnGon(t) {   // HN473: "Có file 3 giờ 58 phút trước" -> "3h58p trước"
+    t = t.replace(/^Có file /, '').replace(/^Có đến /, 'Đến ').replace(/(\d+) giờ (\d+) phút/, '$1h$2p').replace(/(\d+) giờ/, '$1h').replace(/(\d+) phút/, '$1p');
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
   function hnSo(b) {   // HN473: ô theo dõi = số to + tên + dòng phụ
     var s = b.querySelector('small'), v = b.querySelector('b'); if (!s || !v) return;
     var f = b.getAttribute('data-f'), t = s.textContent, g = v.textContent, m = g.match(/^(\d+) người(?: · (.+))?$/), so = '…', ten = t, phu = g;
     if (f === 'dl') {
-      var ng = (t.match(/\d\d\/\d\d/) || [''])[0], ngay = ng ? 'Ngày ' + ng : 'Hôm nay', nd = g.match(/^Ngày (\d+) · Đêm (\d+)$/);
-      ten = 'Người đi làm';
-      if (nd) { so = +nd[1] + +nd[2]; phu = ngay + ': ' + nd[1] + ' ca ngày, ' + nd[2] + ' ca đêm'; }
-      else if (m) { so = m[1]; phu = ngay; } else so = '–';
+      var nd = g.match(/^Ngày (\d+) · Đêm (\d+)$/);
+      if (nd) { so = +nd[1] + +nd[2]; phu = nd[1] + ' ca ngày, ' + nd[2] + ' ca đêm'; }
+      else if (m) { so = m[1]; phu = ''; } else so = '–';
     } else if (f === 'chua') {
-      if (m) { so = m[1]; phu = m[2] ? m[2].charAt(0).toUpperCase() + m[2].slice(1) : 'Người'; }
-      else if (g === 'Đã đủ') { so = '✓'; ten = 'Bảng công ca ngày'; phu = 'Đã nhập đủ'; }
-    } else if (f === 'kt') { so = m ? m[1] : '0'; ten = 'Người cần kiểm tra'; phu = m ? 'Trên bảng công' : 'Không có'; }
-    else if (f === 'cho') { so = m ? m[1] : '0'; phu = b.classList.contains('do') ? 'Có phiếu quá 2 tiếng' : 'Đã gửi, đang chờ ghi'; }
+      ten = 'Chưa nhập công ca ngày';
+      if (m) { so = m[1]; phu = m[2] ? m[2].charAt(0).toUpperCase() + m[2].slice(1) : ''; }
+      else if (g === 'Đã đủ') { so = '✓'; ten = 'Công ca ngày đã đủ'; phu = ''; }
+    } else if (f === 'kt') { so = m ? m[1] : '0'; phu = ''; }
+    else if (f === 'cho') { so = m ? m[1] : '0'; phu = b.classList.contains('do') ? 'Quá 2 tiếng' : ''; }
     var e = document.createElement('em'), w = document.createElement('span');
     s.textContent = ten; v.textContent = phu; e.textContent = so; w.appendChild(s); w.appendChild(v); b.appendChild(e); b.appendChild(w);
   }
@@ -9984,14 +9991,14 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     var dk = th('dk'), ds = th('ds'), vt = th('vt'), an = th('xfAnh');
     if (vt) {
       var vs = vt.querySelector('small').textContent, vb = vt.querySelector('b').textContent;
-      if (vs === 'Vân tay') chu(vt, 'Cập nhật vân tay', vb.replace(/\s*·\s*Cập nhật\s*$/, ''));
+      if (vs === 'Vân tay') chu(vt, 'Cập nhật vân tay', hnGon(vb.replace(/\s*·\s*Cập nhật\s*$/, '')));
       else { chu(vt, 'Nhập giờ bảng công', 'Từ ảnh hoặc Excel'); vt.classList.add('hnPhu'); }
     }
     [dk, ds, vt].forEach(function (b) { if (b) R.appendChild(b); });
     if (an) R.appendChild(an);
-    if (xfTcCo()) R.appendChild(hnNut('tc', 'Cập nhật ảnh tăng ca', '30 phút trưa', function () { if (XF.pg && XF.muc === 'tc') xfDong(); else xfMo('tc'); }));
-    if (S.cty === 'HOJEONG') R.appendChild(hnNut('in', 'In thẻ', 'Thẻ ra vào', hnMoIn));
-    if (xfDs(S.cty).length) R.appendChild(hnNut('xf', 'Xuất file', 'Cuối kỳ', function () { if (XF.pg && XF.muc !== 'tc') xfDong(); else xfMo(); }));
+    if (xfTcCo()) R.appendChild(hnNut('tc', 'Cập nhật ảnh tăng ca', '', function () { if (XF.pg && XF.muc === 'tc') xfDong(); else xfMo('tc'); }));
+    if (S.cty === 'HOJEONG') R.appendChild(hnNut('in', 'In thẻ', '', hnMoIn));
+    if (xfDs(S.cty).length) R.appendChild(hnNut('xf', 'Xuất file', '', function () { if (XF.pg && XF.muc !== 'tc') xfDong(); else xfMo(); }));
     ['dl', 'chua', 'kt', 'cho'].forEach(function (f) { var b = th(f); if (b) { St.appendChild(b); hnSo(b); } });
     [].slice.call(dai.children).forEach(function (b) { R.appendChild(b); });
     dai.appendChild(R); dai.appendChild(St);
