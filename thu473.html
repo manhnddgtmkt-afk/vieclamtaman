@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 468, luc: "22/12 17:41" };</script>
+<script>window.PB = { so: 468, luc: "22/12 17:52" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -28650,7 +28650,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function tzNutCa(o, x, nIn, nBo) {   // nút cho cả ca và cho những người đang tích
     var h = x && x.n && x.sua ? '<button type="button" class="tzQn" data-q="sua">Sửa cả ca</button>' : '';
     if (o && o.the && nIn) h += '<button type="button" class="tzQn xanh" data-q="inn">In ' + nIn + ' thẻ đã chọn</button><button type="button" class="tzQn" data-q="gui">Gửi ảnh ' + nIn + ' thẻ</button>';
-    if (nBo) h += TZQ.dangBo ? '<button type="button" class="tzQn do" disabled>Đang bỏ…</button>' : '<button type="button" class="tzQn do" data-q="bo">Bỏ ' + nBo + ' người</button>';
+    if (nBo) h += '<button type="button" class="tzQn" data-q="chuyen">Chuyển ' + nBo + ' người</button><button type="button" class="tzQn do" data-q="bo">Bỏ ' + nBo + ' người</button>';
     return h;
   }
   function tzNutGan(root, cty, ng, ca, inDs, boDs) {
@@ -28658,7 +28658,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       b.onclick = function () {
         var q = b.getAttribute('data-q');
         if (q === 'sua') dknHop(cty, ng, ca, function () { dlvTai(cty, ng, 1); });
-        else if (q === 'inn') dlvIn(inDs); else if (q === 'gui') dlvGui(inDs); else if (q === 'bo') tzBoHoi(cty, ng, ca, boDs);
+        else if (q === 'inn') dlvIn(inDs); else if (q === 'gui') dlvGui(inDs); else if (q === 'bo') tzBoHoi(cty, ng, ca, boDs); else if (q === 'chuyen') tzChuyenHoi(cty, ng, ca, boDs);
       };
     });
   }
@@ -28673,30 +28673,83 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       (khong.length ? '<div class="meta cau">Không bỏ được (chỉ người đã thêm hoặc người phụ trách mới bỏ được): ' + esc(khong.map(tzTenBo).join(', ')) + '.</div>' : '') +
       (duoc.length ? '<button class="btn ghost xoa" id="tzBoOk">Bỏ ' + duoc.length + ' người</button>' : '') + '<button class="btn lk" id="tzBoTh">Thôi</button>');
     sh.querySelector('#tzBoTh').onclick = function () { sh.remove(); };
-    var ok = sh.querySelector('#tzBoOk'); if (ok) ok.onclick = function () { if (TZQ.dangBo) return; tzBoGui(cty, ng, ca, duoc, sh, ok); };
+    var ok = sh.querySelector('#tzBoOk'); if (ok) ok.onclick = function () { sh.remove(); tzBoGui(cty, ng, ca, duoc); };
   }
-  function tzBoGui(cty, ng, ca, ds, sh, nut) {   // máy chủ bỏ từng người một
-    var i = 0, xong = [], loi = [], xoaBc = 0;
-    TZQ.dangBo = 1; nut.disabled = true;
-    var th = sh.querySelector('#tzBoTh'); if (th) th.textContent = 'Ẩn hộp này (vẫn bỏ tiếp)';
-    function het() {
-      TZQ.dangBo = 0; if (document.body.contains(sh)) sh.remove();
-      if (xong.length) { dkbGhi(); tzGoDlv(cty, ng, ca, xong); }
-      if (loi.length) toastLoi((xong.length ? 'Đã bỏ ' + xong.length + ' người. ' : '') + 'Chưa bỏ được ' + loi.join(', ') + '.');
-      else toast('Đã bỏ ' + xong.length + ' người khỏi tờ đăng ký' + (xoaBc ? ' và bảng công.' : '.'));
-      if (S.tab === 'cc' && CCS.dslMo) ccVe(); if (xoaBc) taiDs(true);
+  // bỏ / chuyển nhiều người: màn đổi ngay, app gửi ngầm 1 lệnh (hộp thư đi: mạng lỗi tự gửi lại, không làm 2 lần); máy chủ từ chối thì hiện lại kèm lý do
+  function tzLaNhieu(v) { return v === 'dkBoNhieu' || v === 'dkChuyenNhieu'; }
+  var tzUtTen0 = utChoTen; utChoTen = function (x) {
+    var q = x.q; if (q.v === 'dkBoNhieu') return 'bỏ khỏi tờ đăng ký'; if (q.v === 'dkChuyenNhieu') return 'chuyển sang ' + q.cty + ' ' + dkCau(q.ngay, q.ca, q.cty);
+    return tzUtTen0.apply(this, arguments);
+  };
+  var tzUtNg0 = utChoNg; utChoNg = function (x) { return x.q.nguoiTen || tzUtNg0.apply(this, arguments); };
+  function tzApCho(o) {   // tờ máy chủ gửi về trong lúc lệnh còn chờ: áp lệnh chờ lên, để người đã bỏ / chuyển không hiện lại
+    var toi = String((S.toi || {}).sdt || '');
+    UTCHO.forEach(function (u) {
+      var q = u.q; if (u.hong || u.sdt !== toi || !tzLaNhieu(q.v)) return;
+      var co = {}; q.ds.forEach(function (r) { co[r.id + '|' + r.so] = 1; });
+      if (q.v === 'dkBoNhieu') o.ds = o.ds.filter(function (x) { return !co[x.id + '|' + x.so]; });
+      else o.ds = o.ds.map(function (x) { return co[x.id + '|' + x.so] ? Object.assign({}, x, { cty: q.cty, ngay: q.ngay, ca: q.ca, tzCho: 1 }) : x; });
+    });
+    return o;
+  }
+  var tzNhan0 = dkNhan; dkNhan = function (o) { return tzNhan0.call(this, o && o.ds ? tzApCho(Object.assign({}, o)) : o); };
+  function tzLamLai(cty, ng, taiTo) {   // vẽ lại màn, lấy lại dữ liệu đi làm (và cả tờ đăng ký khi cần)
+    if (taiTo) dkTai(1);
+    if (ng <= dlvNgays()[0]) dlvTai(cty, ng, 1);
+    dkVeLai(); if (S.tab === 'cc' && CCS.dslMo) ccVe();
+  }
+  function tzGuiNhieu(q, ds, cty, ng, ca, viec, xong) {
+    q.ds = ds.map(function (x) { return { id: x.id, so: x.so }; });
+    q.nguoiTen = ds.length === 1 ? tzTenBo(ds[0]) : ds.length + ' người';
+    var vao = hopGui(q, function (o) {
+      if (!o || o.loi) {
+        var ly = o && o.mang ? 'mạng lỗi, chưa rõ máy chủ đã nhận chưa. Xem lại danh sách.' : (o && o.loi) || 'máy chủ không nhận.';
+        setTimeout(function () { if (o && o.dk) dkNhan(o.dk); tzLamLai(cty, ng, !(o && o.dk)); }, 0);   // lúc này lệnh đã rời hàng chờ
+        toastLoi('Chưa ' + viec + ' được ' + q.nguoiTen + ': ' + ly);
+        return true;
+      }
+      var khong = o.khong || [];
+      dkbGhi(); if (o.dk) dkNhan(o.dk); tzLamLai(cty, ng, !o.dk); if (o.xoaBc) taiDs(true);
+      if (khong.length) toastLoi('Chưa ' + viec + ' được ' + khong.map(function (h) { return (h.ten ? hoaDau(h.ten) : h.so) + ' (' + h.ly + ')'; }).join(', ') + '.');
+      return true;
+    });
+    if (!vao) return;
+    ds.forEach(function (x) { delete TZQ.chon[ng + '|' + ca + '|' + (x.so || x.id)]; });
+    if (q.v === 'dkBoNhieu') tzGoDlv(cty, ng, ca, ds); else if (q.cty !== cty || q.ngay !== ng || q.ca !== ca) tzGoDlv(cty, ng, ca, ds);
+    if (DK.d) dkNhan(DK.d);
+    dkVeLai(); if (S.tab === 'cc' && CCS.dslMo) ccVe();
+    toast(xong);
+  }
+  function tzBoGui(cty, ng, ca, ds) { tzGuiNhieu({ v: 'dkBoNhieu' }, ds, cty, ng, ca, 'bỏ', 'Đã bỏ ' + ds.length + ' người khỏi tờ đăng ký.'); }
+  function tzChuyenHoi(cty, ng, ca, ds) {   // chuyển nhiều người sang 1 ca / công ty khác
+    var duoc = ds.filter(function (x) { return dkDuocSua(x); }), khong = ds.filter(function (x) { return duoc.indexOf(x) < 0; });
+    var themSo = dkCaTT(cty, ng, ca).themSo, bc = duoc.filter(function (x) { return themSo.indexOf(x.so) >= 0; }), den = { cty: cty, ngay: '', ca: '' }, L = CCS.dsl;
+    if (!L.ctys) dslCtyTai();
+    var sh = moSheet('<div class="dkkSh"><h3>' + (duoc.length ? 'Chuyển ' + duoc.length + ' người sang ca khác' : 'Không chuyển được') + '</h3>' +
+      '<div class="meta cau">Đang ở ' + esc(cty + ' · ' + dkCau(ng, ca, cty)) + '.</div>' +
+      (duoc.length ? '<div class="meta cau tzChDs">' + esc(duoc.map(tzTenBo).join(', ')) + '.</div>' : '') +
+      (bc.length ? '<div class="meta cau tzBoBc">Đã vào bảng công, chuyển đi sẽ xoá khỏi bảng công ca này: ' + esc(bc.map(tzTenBo).join(', ')) + '.</div>' : '') +
+      (khong.length ? '<div class="meta cau">Không chuyển được (chỉ người đã thêm hoặc người phụ trách mới chuyển được): ' + esc(khong.map(tzTenBo).join(', ')) + '.</div>' : '') +
+      (duoc.length ? '<div class="seg" id="dkkCty">' + (L.ctys || [{ ma: cty }]).map(function (c) { return '<button type="button" data-kct="' + esc(c.ma) + '">' + esc(c.ma) + '</button>'; }).join('') + '</div><div class="dkkCot" id="dkkCa2"></div><button class="btn" id="dkkOk" disabled>Chọn ca mới</button>' : '') +
+      '<button class="btn lk" id="dkkTh">Thôi</button></div>');
+    sh.querySelector('#dkkTh').onclick = function () { sh.remove(); };
+    var ok = sh.querySelector('#dkkOk'); if (!ok) return;
+    function ve() {
+      sh.querySelectorAll('[data-kct]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-kct') === den.cty); });
+      var bx = sh.querySelector('#dkkCa2'), sl = bx.scrollLeft; bx.innerHTML = dkCotHtml(den.cty, den.ngay ? { ngay: den.ngay, ca: den.ca } : null, { cty: cty, ngay: ng, ca: ca }); bx.scrollLeft = sl;
+      bx.querySelectorAll('[data-kca]').forEach(function (b) { b.onclick = function () { var a = b.getAttribute('data-kca').split('|'); den.ngay = a[0]; den.ca = a[1]; ve(); }; });
+      ok.disabled = !den.ngay; ok.textContent = den.ngay ? 'Chuyển sang ' + den.cty + ' ' + dkCau(den.ngay, den.ca, den.cty) : 'Chọn ca mới';
     }
-    function mot() {
-      if (i >= ds.length) return het();
-      var x = ds[i++]; nut.textContent = 'Đang bỏ ' + i + '/' + ds.length + '…';
-      apiT({ v: 'dkBo', id: x.id, so: x.so }).then(function (o) {
-        if (o && o.dk) dkNhan(o.dk);
-        if (!o || o.loi) loi.push(tzTenBo(x) + (o && o.loi ? ' (' + String(o.loi).replace(/\.$/, '') + ')' : ''));
-        else { xong.push(x); if (o.xoaBc) xoaBc = 1; delete TZQ.chon[ng + '|' + ca + '|' + (x.so || x.id)]; }
-        mot();
-      }, function (er) { loi.push(tzTenBo(x) + ' (' + String(er.message).replace(/\.$/, '') + ')'); mot(); });
-    }
-    mot();
+    sh.querySelectorAll('[data-kct]').forEach(function (b) { b.onclick = function () { den.cty = b.getAttribute('data-kct'); den.ngay = ''; den.ca = ''; ve(); }; });
+    ok.onclick = function () {
+      if (!den.ngay) return; sh.remove();
+      var coRoi = {}; dkCaTT(den.cty, den.ngay, den.ca).ds.forEach(function (y) { if (y.so) coRoi[y.so] = 1; });
+      var di = duoc.filter(function (x) { return !coRoi[x.so]; }), trung = duoc.filter(function (x) { return coRoi[x.so]; });
+      var cau = den.cty + ' ' + dkCau(den.ngay, den.ca, den.cty), giu = trung.length ? ' Giữ nguyên ' + trung.map(tzTenBo).join(', ') + ' (đã có ở ca đó).' : '';
+      if (!di.length) { toastLoi('Không chuyển.' + giu); return; }
+      tzGuiNhieu({ v: 'dkChuyenNhieu', cty: den.cty, ngay: den.ngay, ca: den.ca }, di, cty, ng, ca, 'chuyển', 'Đã chuyển ' + di.length + ' người sang ' + cau + '.' + giu);
+    };
+    ve();
   }
   function tzGoDlv(cty, ng, ca, xong) {   // gỡ luôn khỏi dữ liệu đi làm đang giữ, khỏi phải chờ máy chủ tải lại
     var o = DLV.m[cty + '|' + ng], x = o && o.ca[ca]; if (!x) return;
@@ -28741,8 +28794,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var mn = r.querySelector('[data-dkm2]');
       [].forEach.call(r.querySelectorAll(':scope>.tzO'), function (s) { if (!s.matches('.tzTt')) s.onclick = mn ? function () { mn.click(); } : null; });
       if (coXn) { var xn = tkEl('span', 'tzXnO', p ? tzXnHtml(p, cty, x) : dang ? 'Đang tải…' : '—'); r.insertBefore(xn, mn || null); if (p) tzXnGan(xn, cty, ng, ca, p); }
-      var ck = tkEl('span', 'tzCk', d ? '<input type="checkbox" aria-label="Chọn ' + esc(tzTenBo(d)) + '">' : ''); r.insertBefore(ck, r.firstChild);
-      if (d) {
+      var ck = tkEl('span', 'tzCk', d ? '<input type="checkbox" aria-label="Chọn ' + esc(tzTenBo(d)) + '"' + (d.tzCho ? ' disabled title="Đang lưu"' : '') + '>' : ''); r.insertBefore(ck, r.firstChild);
+      if (d && !d.tzCho) {
         var key = ng + '|' + ca + '|' + (d.so || d.id), inp = ck.querySelector('input');
         inp.checked = !!TZQ.chon[key]; keys.push([key, r, inp]);
         if (inp.checked) { boDs.push(d); if (p) inDs.push(p); }
@@ -28866,7 +28919,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     'body.mtb .dkWz.tzZ.tzC .tzR>.tzCk{grid-column:1;text-align:center}body.mtb .dkWz.tzZ.tzC .tzR>.tzStt{grid-column:2}body.mtb .dkWz.tzZ.tzC .tzR>.dkxAv{grid-column:3}body.mtb .dkWz.tzZ.tzC .tzR>.tzMa{grid-column:4}body.mtb .dkWz.tzZ.tzC .tzR .dkxTen>.nm{grid-column:5}body.mtb .dkWz.tzZ.tzC .tzR .dkxTen>:not(.nm){grid-column:5/-1}body.mtb .dkWz.tzZ.tzC .tzR>.tzCc{grid-column:6}body.mtb .dkWz.tzZ.tzC .tzR>.tzTu{grid-column:7}body.mtb .dkWz.tzZ.tzC .tzR>.tzSa{grid-column:8}body.mtb .dkWz.tzZ.tzC .tzR>.tzTt{grid-column:9}body.mtb .dkWz.tzZ.tzC .tzR>.tzXnO{grid-column:10}body.mtb .dkWz.tzZ.tzC .tzR>.dkxMn{grid-column:-2/-1}' +
     'body.mtb #ccThan.dkP .dkWz.tzZ.tzC:not(.tzXn) .tzHd,body.mtb #ccThan.dkP .dkWz.tzZ.tzC:not(.tzXn) .dkR .dkxThe>.dkxDong.tzR{grid-template-columns:var(--tzck,22px) 30px 40px 56px minmax(170px,1fr) 52px 34px 44px 118px 36px}' +
     'body.mtb .tzZ .tzCkH{display:flex;justify-content:center}body.mtb .tzQn.do{color:#e5484d;border-color:rgba(229,72,77,.45)}body.mtb .tzQn:disabled{opacity:.6;cursor:default}' +
-    '.tzBoDs{margin:0;padding:0 0 0 22px;display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}.tzBoDs li span{margin-left:8px;color:var(--muted);font-size:13px}.tzBoBc{color:#d97706}' +
+    '.tzChDs{max-height:18vh;overflow:auto}.tzBoDs{margin:0;padding:0 0 0 22px;display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}.tzBoDs li span{margin-left:8px;color:var(--muted);font-size:13px}.tzBoBc{color:#d97706}' +
     'body.mtb .tzZ .tzXnO{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;text-align:center;color:var(--muted)}body.mtb .tzZ input[type=checkbox],body.mtb .tzQv input[type=checkbox]{width:16px;height:16px;margin:0}body.mtb .tzZ .dlvPN,body.mtb .tzQv .dlvPN{width:auto;height:26px;min-height:0;margin:0;padding:0 10px;line-height:24px;font-size:12px;white-space:nowrap}body.mtb .tzGh{font-size:11px;line-height:1.25;color:var(--muted);white-space:normal}' +
     'body.mtb .tzZ .dkR .dkxThe>.dkxDong.tzR.tzChua{background:rgba(217,119,6,.07)}body.mtb .tzCuoiCa{padding:9px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}' +
     'body.mtb .dkWz.tzZ.tzPast .dkR>:not(.tzQv){display:none!important}body.mtb #ccThan.tzQua #dkXu,body.mtb #ccThan.tzQua #dkTh{display:none}' +
