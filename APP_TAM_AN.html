@@ -9889,7 +9889,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     o.forEach(function (z) { ra.push({ ma: ma, ten: ten, ca: ca, l: z.l, g: z.g, m: z.m, tu: tu, den: 0 }); });
     return ra;
   }
-  function lrMuc(ds, ma, y) { for (var i = ds.length - 1; i >= 0; i--) { var x = ds[i]; if (x.ma === ma && x.ca === y[1] && x.l === y[2] && Math.abs(x.g - y[3]) < 0.001 && y[0] >= x.tu && (!x.den || y[0] <= x.den)) return x.m; } return 0; }
+  function lrMuc(ds, ma, y) { if (y[5]) return 0; for (var i = ds.length - 1; i >= 0; i--) { var x = ds[i]; if (x.ma === ma && x.ca === y[1] && x.l === y[2] && Math.abs(x.g - y[3]) < 0.001 && y[0] >= x.tu && (!x.den || y[0] <= x.den)) return x.m; } return 0; }
   function lrThem(ds, P, ca) { var n = 0, t = 0; ((P || {}).ngay || []).forEach(function (y) { if (ca && y[1] !== ca) return; var m = lrMuc(ds, P.ma, y); if (m) { n++; t += m - y[4]; } }); return { n: n, t: t }; }
   function lrNguoi(D, ma) { return D.ng.filter(function (p) { return p.ma === ma; })[0] || null; }
   function lrDsNg(D) {   // mỗi dòng = 1 người + 1 ca đang có mức riêng
@@ -9918,7 +9918,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     }).join('') + '</tbody></table></div>';
   }
   function lrQuy() {
-    return '<div class="lrC"><header><b>Quy định</b></header>' + [['Chỉ ô đã nhập mới dùng mức riêng.', 'Đặt được một hoặc nhiều mốc, ngày thường và Chủ nhật tách riêng.'], ['Ngày có tăng ca trưa vẫn được mức riêng.', 'Tiền tăng ca trưa cộng thêm như mọi người.'], ['Đổi mức thì chỉ tính từ ngày áp dụng.', 'Phiếu lương các ngày trước giữ nguyên.'], ['Sang kỳ mới, mức riêng tự chuyển theo.', 'Không cần nhập lại hằng tháng.']].map(function (x, i) { return '<div class="lrQ"><i>' + (i + 1) + '</i><div>' + x[0] + '<small>' + x[1] + '</small></div></div>'; }).join('') + '</div>';
+    return '<div class="lrC"><header><b>Quy định</b></header>' + [['Chỉ ô đã nhập mới dùng mức riêng.', 'Đặt được một hoặc nhiều mốc, ngày thường và Chủ nhật tách riêng.'], ['Ngày có làm thêm 30 phút tính theo mức chung.', 'Ví dụ ngày 11 tiếng trả như mọi người.'], ['Đổi mức thì chỉ tính từ ngày áp dụng.', 'Phiếu lương các ngày trước giữ nguyên.'], ['Sang kỳ mới, mức riêng tự chuyển theo.', 'Không cần nhập lại hằng tháng.']].map(function (x, i) { return '<div class="lrQ"><i>' + (i + 1) + '</i><div>' + x[0] + '<small>' + x[1] + '</small></div></div>'; }).join('') + '</div>';
   }
   function lrPhieu(D, ds) {   // tiền công từng ngày của tuần gần nhất đã làm xong
     var P = lrNguoi(D, LR.ma), h = '<header><b>Tiền công sau khi áp dụng</b>';
@@ -18229,6 +18229,9 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 484, ds: [
+      { i: '💰', v: 'chu', t: 'Lương riêng tính đúng mốc giờ', m: 'Ngày có làm thêm 30 phút trả theo mức chung như mọi người.' }
+    ] },
     { so: 483, ds: [
       { i: '⚡', v: 'chu,sale', t: 'Trang lương sale mở nhanh hơn', m: 'Kỳ đã trả lương được lưu sẵn. Bấm Làm mới khi cần tính lại.' }
     ] },
