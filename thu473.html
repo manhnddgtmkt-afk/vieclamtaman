@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 468, luc: "22/12 17:18" };</script>
+<script>window.PB = { so: 468, luc: "22/12 17:27" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -28629,7 +28629,189 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     'body.mtb .tzZ .tzO{font-size:13px;text-align:center;white-space:nowrap;cursor:pointer}body.mtb .tzZ .tzStt,body.mtb .tzZ .tzCc{color:var(--muted)}body.mtb .tzZ .tzTt{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 4px}body.mtb .tzZ .tzTt .dkCu{flex:1 0 100%;max-width:118px;white-space:normal;line-height:1.25;font-size:11.5px}body.mtb .tzZ .tzTt .dsdlv{margin:0}' +
     'body.mtb .tzZ .tzTg{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11.5px;font-weight:600;background:var(--soft);color:var(--muted)}body.mtb .tzZ .tzTg.xanh{background:rgba(31,157,85,.14);color:#1f9d55}body.mtb .tzZ .tzTg.cam{background:rgba(217,119,6,.16);color:#d97706}body.mtb .tzZ .tzTg.lam{background:rgba(0,122,255,.13);color:#0a6fe0}}');
 
-  // TK474-3: Danh sách đi làm (2 ca cạnh nhau) và trang Nhà thầu – trang riêng dưới hàng nút, không còn mở khung bên
+  // TK474-2b: gộp "Danh sách đi làm" vào trang Đăng ký đi làm – cột Đi làm để xác nhận, mục "Đã qua", in thẻ / sửa cả ca ngay trên ca
+  var TZQ = { cty: '', tab: '', ng: '', ca: '', chon: {}, tb: {}, anh: {} };
+  var tzQdx0 = qdDx; qdDx = function (t) { var r = tzQdx0.apply(this, arguments); if (mtbLa()) tzGop(); return r; };
+  var tzDlvQ0 = dlvVe; dlvVe = function () {
+    var r = tzDlvQ0.apply(this, arguments);
+    if (mtbLa()) tzGop();
+    return r;
+  };
+  function tzGop() { try { tzGopVe(); } catch (e) { window.__tkE = String(e && e.stack || e); } }
+  function tzSo(v) { return String(v || '').replace(/\D/g, ''); }
+  function tzCho(x) { return x.ds.filter(function (p) { return p.tt !== 'den' && p.tt !== 'xn' && p.tt !== 'khong'; }).length; }
+  function tzLayDlv(cty, ng) {   // dữ liệu đi làm của 1 ngày (máy chủ dlvNgay), tới ngày mai là xa nhất
+    if (ng > dlvNgays()[0]) return null;
+    var k = cty + '|' + ng; if (!DLV.loi[k]) dlvTai(cty, ng);
+    var o = DLV.m[k];
+    if (o && o.the && TZQ.anh[k] !== 1) { TZQ.anh[k] = 1; ['Ngày', 'Đêm'].forEach(function (ca) { if (o.ca[ca] && o.ca[ca].n) dlvAnhTai(o.ca[ca].ds, function () { }); }); }
+    return o || null;
+  }
+  function tzNutCa(cty, ng, ca, o) {   // nút cho cả ca: sửa danh sách vào bảng công, in / gửi ảnh thẻ
+    var x = o && o.ca[ca]; if (!x || !x.n) return '';
+    var nc = x.ds.filter(function (p) { return TZQ.chon[ng + '|' + ca + '|' + p.so]; }).length;
+    return (x.sua ? '<button type="button" class="tzQn" data-q="sua">Sửa cả ca</button>' : '') +
+      (o.the ? (nc ? '<button type="button" class="tzQn xanh" data-q="inn">In ' + nc + ' thẻ đã chọn</button><button type="button" class="tzQn" data-q="gui">Gửi ảnh ' + nc + ' thẻ</button>' : '<button type="button" class="tzQn xanh" data-q="inca">In thẻ cả ca</button>') : '');
+  }
+  function tzNutGan(root, cty, ng, ca, x) {
+    var chon = function () { return x.ds.filter(function (p) { return TZQ.chon[ng + '|' + ca + '|' + p.so]; }); };
+    [].forEach.call(root.querySelectorAll('[data-q]'), function (b) {
+      b.onclick = function () {
+        var q = b.getAttribute('data-q');
+        if (q === 'sua') dknHop(cty, ng, ca, function () { dlvTai(cty, ng, 1); });
+        else if (q === 'inca') dlvIn(x.ds); else if (q === 'inn') dlvIn(chon()); else if (q === 'gui') dlvGui(chon());
+      };
+    });
+  }
+  function tzGhiCa(x) { return [x.nhap ? 'Nhập bảng công: ' + (x.nhapBoi ? x.nhapBoi + ' lúc ' : '') + String(x.nhap).slice(-5) + '.' : '', x.quaHan ? 'Ca quá 7 ngày, báo chủ để sửa.' : ''].filter(String).join(' '); }
+  function tzXnHtml(p, cty, x) { var gh = dlvGhi(p, cty); return dlvTT(p, 0, x.sua) + (gh ? '<span class="tzGh">' + gh + '</span>' : ''); }
+  function tzThe(cty, ng, ca, x, p) { dlvTo(x.ds, x.ds.indexOf(p), { cty: cty, ng: ng, ca: ca, sua: x.sua, xong: tzGop }); }
+  function tzXnGan(el, cty, ng, ca, p) { var b = el.querySelector('[data-dlvs]'); if (b) b.onclick = function (ev) { ev.stopPropagation(); dlvSuaHop(cty, ng, ca, p, tzGop); }; }
+
+  function tzGopVe() {
+    var t = document.querySelector('#ccThan.dkP'); if (!t || !mtbLa()) return;
+    var Z = t.querySelector('.dkWz.tzZ'), bar = t.querySelector(':scope>.dkB'); if (!Z || !bar) return;
+    var L = CCS.dsl, cty = L.cty; if (!dlvCo(cty)) return;
+    if (TZQ.cty !== cty) { TZQ.cty = cty; TZQ.ng = ''; TZQ.ca = ''; TZQ.tab = ''; TZQ.chon = {}; }
+    var hn = dlvNgays()[1], homQua = dlvNgays()[2];
+    tzLayDlv(cty, homQua);
+    tzCotTrai(Z, cty);
+    tzThanh(bar, cty);
+    var cu = Z.querySelector('.tzQv'); if (cu) cu.remove();
+    [].forEach.call(Z.querySelectorAll('.tzCk,.tzXnO,.tzCkH,.tzXnH,.tzNutCa,.tzCuoiCa'), function (e) { e.remove(); });
+    Z.classList.remove('tzXn', 'tzPast'); t.classList.remove('tzQua');
+    if (TZQ.ng) { Z.classList.add('tzPast'); t.classList.add('tzQua'); tzXemQua(Z, cty); return; }
+    // ca đang có trên tờ đăng ký: thêm cột Đi làm
+    var the = Z.querySelector('.dkxThe'), hd = the && the.querySelector(':scope>.tzHd'), rh = the && the.querySelector('.dkRh'); if (!rh) return;
+    var ng = L.ngay, ca = L.ca, o = tzLayDlv(cty, ng), x = o && o.ca[ca], sm = rh.querySelector('.tzSo');
+    if (sm) { if (sm.getAttribute('data-goc') === null) sm.setAttribute('data-goc', sm.textContent); sm.textContent = sm.getAttribute('data-goc') + (x && x.n && tzCho(x) ? ' · ' + tzCho(x) + ' chưa xác nhận' : ''); }
+    if (!x || !x.n || !hd) return;
+    Z.classList.add('tzXn'); Z.style.setProperty('--tzck', o.the ? '22px' : '0px');
+    var nut = tzNutCa(cty, ng, ca, o);
+    if (nut) { var tool = the.querySelector(':scope>.tzTool'); if (!tool) { tool = tkEl('div', 'tzTool'); the.insertBefore(tool, rh.nextSibling); } var n = tkEl('div', 'tzNutCa', nut); tool.appendChild(n); tzNutGan(n, cty, ng, ca, x); }
+    hd.insertBefore(tkEl('span', 'tzCkH'), hd.firstChild); hd.insertBefore(tkEl('span', 'tzXnH', 'Đi làm'), hd.lastChild);
+    var theoSo = {}, theoMa = {}; x.ds.forEach(function (p) { if (tzSo(p.so)) theoSo[tzSo(p.so)] = p; if (p.ma) theoMa[p.ma] = p; });
+    var map = {}; dslDs().forEach(function (e) { map[e.k] = e; });
+    var rows = [].slice.call(the.querySelectorAll(':scope>.tzR')), cap = [];
+    rows.forEach(function (r, i) {
+      var ten = r.querySelector('.dkxTen'), e = ten && map[ten.getAttribute('data-dkm')], d = e && e.dk;
+      var p = e ? (theoSo[tzSo((d && d.so) || e.so)] || (d && d.ma && theoMa[d.ma])) : null;
+      var mn = r.querySelector('[data-dkm2]');
+      [].forEach.call(r.querySelectorAll(':scope>.tzO'), function (s) { if (!s.matches('.tzTt')) s.onclick = mn ? function () { mn.click(); } : null; });
+      var xn = tkEl('span', 'tzXnO', p ? tzXnHtml(p, cty, x) : '—'); r.insertBefore(xn, mn || null);
+      var ck = tkEl('span', 'tzCk', p && o.the ? '<input type="checkbox" aria-label="Chọn in thẻ">' : ''); r.insertBefore(ck, r.firstChild);
+      if (p) {
+        tzXnGan(xn, cty, ng, ca, p);
+        var inp = ck.querySelector('input'), key = ng + '|' + ca + '|' + p.so;
+        if (inp) { inp.checked = !!TZQ.chon[key]; inp.onchange = function () { if (inp.checked) TZQ.chon[key] = 1; else delete TZQ.chon[key]; tzGop(); }; }
+        var nm = ten.querySelector(':scope>.nm');
+        if (nm && o.the) {
+          if (!nm.tzGan) { nm.tzGan = 1; ['pointerdown', 'pointerup'].forEach(function (k) { nm.addEventListener(k, function (ev) { ev.stopPropagation(); }); }); }
+          nm.onclick = function () { tzThe(cty, ng, ca, x, p); };
+        }
+      }
+      cap.push([r, p, i]);
+    });
+    var coDen = x.ds.some(function (p) { return p.tt === 'den'; });
+    cap.sort(function (a, b) { return coDen ? ((a[1] && a[1].tt === 'den') - (b[1] && b[1].tt === 'den')) || a[2] - b[2] : a[2] - b[2]; });
+    var sau = hd; cap.forEach(function (c, i) { c[0].classList.toggle('tzChua', !!(coDen && c[1] && c[1].tt !== 'den')); if (sau.nextSibling !== c[0]) the.insertBefore(c[0], sau.nextSibling); sau = c[0]; var s = c[0].querySelector('.tzStt'); if (s) s.textContent = i + 1; });
+    var ghi = tzGhiCa(x); if (ghi) the.appendChild(tkEl('div', 'tzCuoiCa', esc(ghi)));
+  }
+
+  function tzCotTrai(Z, cty) {   // cột trái: Sắp tới | Đã qua
+    var cd = Z.querySelector('.dkLc>.dkCd'), ls = cd && cd.querySelector('.dkLs'), dau = cd && cd.querySelector('.dkCh2'); if (!ls || !dau) return;
+    var on = ls.querySelector('.dkLi.on'), L = CCS.dsl;
+    if (!TZQ.tab) TZQ.tab = on && on.classList.contains('qua') ? 'qua' : 'toi';
+    dau.innerHTML = '<b>Các ca</b><span class="tzSeg"><button type="button" data-tab="toi">Sắp tới</button><button type="button" data-tab="qua">Đã qua</button></span>';
+    [].forEach.call(dau.querySelectorAll('[data-tab]'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === TZQ.tab); b.onclick = function () { TZQ.tab = b.getAttribute('data-tab'); ls.scrollTop = 0; tzGop(); }; });
+    var qua = TZQ.tab === 'qua';
+    [].forEach.call(ls.querySelectorAll('.tzQi,.tzQk'), function (e) { e.remove(); });
+    [].forEach.call(ls.querySelectorAll('.dkLi'), function (b) {
+      b.classList.toggle('tzAn', b.classList.contains('qua') !== qua);
+      if (!b.tzGan) { b.tzGan = 1; b.addEventListener('click', function () { TZQ.ng = ''; TZQ.ca = ''; TZQ.chon = {}; }, true); }
+      if (TZQ.ng) b.classList.remove('on'); else if (b.getAttribute('data-dkn') === L.ngay + '|' + L.ca) b.classList.add('on');
+    });
+    if (!qua) return;
+    var ngs = DLV.ngs[cty] || {}, ds = dlvNgays().slice(2);
+    if (TZQ.ng && ds.indexOf(TZQ.ng) < 0) ds.unshift(TZQ.ng);
+    ds.forEach(function (d) {
+      var c = ngs[d] || [0, 0], o = DLV.m[cty + '|' + d];
+      ['Đêm', 'Ngày'].forEach(function (ca) {
+        var x = o && o.ca[ca], n = x ? x.n : c[ca === 'Đêm' ? 1 : 0];
+        if (!n && !(TZQ.ng === d && TZQ.ca === ca)) return;
+        var cho = x && x.n ? tzCho(x) : 0;
+        var b = tkEl('button', 'dkLi tzQi' + (TZQ.ng === d && TZQ.ca === ca ? ' on' : ''), '<span class="dkLt"><b>' + esc(dkCaN(cty, ca) + ' · ' + (d === dlvNgays()[2] ? 'Hôm qua' : dlvThu(d)) + ' ' + ngayDM(d)) + '</b><small>' + n + ' người đăng ký</small></span>' + (cho ? '<span class="dkPl cam">' + cho + ' chưa xác nhận</span>' : ''));
+        b.type = 'button'; b.onclick = function () { TZQ.ng = d; TZQ.ca = ca; TZQ.chon = {}; tzGop(); };
+        ls.appendChild(b);
+      });
+    });
+    var k = tkEl('button', 'tzQk', 'Ngày khác ▾'); k.type = 'button';
+    k.onclick = function () {
+      dlvLichMo(cty, TZQ.ng || dlvNgays()[2], dlvNgays()[2]);
+      var g = document.getElementById('lcG'); if (g) g.addEventListener('click', function (ev) {
+        var nut = ev.target.closest ? ev.target.closest('button[data-n]') : null; if (!nut || nut.disabled) return;
+        TZQ.ng = nut.getAttribute('data-n'); TZQ.ca = ''; TZQ.chon = {}; setTimeout(tzGop, 0);
+      }, true);
+    };
+    ls.appendChild(k);
+  }
+
+  function tzThanh(bar, cty) {   // thanh trên: xem lại thay đổi, nhập tay người mới
+    [].forEach.call(bar.querySelectorAll('.tzBn'), function (e) { e.remove(); });
+    var moc = bar.querySelector('#dkXu') || bar.querySelector('#dkTh'), them = function (chu, f) { var b = tkEl('button', 'dkNb tzBn', chu); b.type = 'button'; b.onclick = f; bar.insertBefore(b, moc); };
+    if (TZQ.tb[cty]) them('Xem lại ' + TZQ.tb[cty] + ' thay đổi', function () {
+      qdBam('#dtLui');
+      setTimeout(function () { CT.dr = 1; ctDr(); var n = document.getElementById('tbXl'); if (n) { if (!S.tbXl) n.click(); var m = document.getElementById('tbXl'); if (m) m.scrollIntoView({ block: 'center' }); } }, 500);
+    });
+    if (ddCo(cty)) them('Nhập tay người mới', function () { moThemNguoi(); });
+  }
+
+  function tzXemQua(Z, cty) {   // ca của ngày đã qua: bảng gọn lấy từ danh sách đi làm
+    var R = Z.querySelector('.dkR'), ng = TZQ.ng, o = tzLayDlv(cty, ng), loi = DLV.loi[cty + '|' + ng];
+    var box = tkEl('div', 'tzQv'); R.appendChild(box);
+    if (!o) { box.innerHTML = '<div class="tzQtr">' + (loi ? esc(loi) + '<br><button type="button" class="tzQn" id="tzLai">Tải lại</button>' : 'Đang tải…') + '</div>'; var l = box.querySelector('#tzLai'); if (l) l.onclick = function () { delete DLV.loi[cty + '|' + ng]; dlvTai(cty, ng, 1); tzGop(); }; return; }
+    if (!TZQ.ca || !o.ca[TZQ.ca]) { TZQ.ca = o.ca['Đêm'] && o.ca['Đêm'].n ? 'Đêm' : 'Ngày'; tzCotTrai(Z, cty); }
+    var ca = TZQ.ca, x = o.ca[ca]; if (!x) return;
+    var coDen = x.ds.some(function (p) { return p.tt === 'den'; }), ds = x.ds.map(function (p, i) { return [p, i]; });
+    if (coDen) ds.sort(function (a, b) { return (a[0].tt === 'den') - (b[0].tt === 'den') || a[1] - b[1]; });
+    var ghi = tzGhiCa(x);
+    box.innerHTML = '<div class="tzQh"><b>' + esc(dkCaN(cty, ca) + ' · ' + dlvThu(ng) + ' ' + ngayDM(ng)) + '</b><small>' + x.n + ' người' + (x.n && tzCho(x) ? ' · ' + tzCho(x) + ' chưa xác nhận' : '') + '</small><span class="tzQsp"></span>' + tzNutCa(cty, ng, ca, o) + '</div>' +
+      (x.n ? '<table class="tzQt"><thead><tr>' + (o.the ? '<th></th>' : '') + '<th>STT</th><th>Mã NV</th><th class="t">Họ và tên</th><th>Sale</th><th>Đi làm</th></tr></thead><tbody>' + ds.map(function (y, n) {
+        var p = y[0];
+        return '<tr data-i="' + y[1] + '" class="' + (coDen && p.tt !== 'den' ? 'chua' : '') + '">' + (o.the ? '<td><input type="checkbox" aria-label="Chọn in thẻ"' + (TZQ.chon[ng + '|' + ca + '|' + p.so] ? ' checked' : '') + '></td>' : '') +
+          '<td>' + (n + 1) + '</td><td>' + esc(p.ma || '—') + '</td><td class="t">' + esc(hoaDau(p.ten || p.so)) + '</td><td>' + esc(hoaDau(p.sale || '—')) + '</td><td>' + tzXnHtml(p, cty, x) + '</td></tr>';
+      }).join('') + '</tbody></table>' : '<div class="tzQtr">Không có người đăng ký.</div>') + (ghi ? '<div class="tzCuoiCa">' + esc(ghi) + '</div>' : '');
+    tzNutGan(box.querySelector('.tzQh'), cty, ng, ca, x);
+    [].forEach.call(box.querySelectorAll('tbody tr'), function (r) {
+      var p = x.ds[+r.getAttribute('data-i')], inp = r.querySelector('input'), key = ng + '|' + ca + '|' + p.so;
+      tzXnGan(r, cty, ng, ca, p);
+      if (inp) inp.onchange = function () { if (inp.checked) TZQ.chon[key] = 1; else delete TZQ.chon[key]; tzGop(); };
+      if (o.the) { var td = r.querySelector('td.t'); td.classList.add('bam'); td.onclick = function () { tzThe(cty, ng, ca, x, p); }; }
+    });
+    tzLocQua(box);
+  }
+  function tzLocQua(box) { var q = kd(QD.q || '').trim(); [].forEach.call(box.querySelectorAll('tbody tr'), function (r) { r.hidden = !!q && kd(r.textContent).indexOf(q) < 0; }); }
+  document.addEventListener('input', function (ev) { if (ev.target && ev.target.id === 'dkQ') { var b = document.querySelector('.tzQv'); if (b) tzLocQua(b); } });
+  setInterval(function () {   // số thay đổi cần xem lại: đọc ở trang công ty, dùng lại trên trang Đăng ký đi làm
+    if (!mtbLa()) return;
+    var n = document.querySelector('#tbXl'); if (!n) return;
+    var m = /(\d+) thay đổi/.exec(n.textContent || ''); if (m) TZQ.tb[S.cty] = m[1]; else if (!S.tbXl) TZQ.tb[S.cty] = '';
+  }, 1000);
+
+  tkCss('@media (min-width:900px){body.mtb .ctW .dai:has(.th[data-f="dk"]) .th[data-f="ds"]{display:none!important}' +
+    'body.mtb #ccThan.dkP .dkCh2 .tzSeg{margin-left:auto;display:inline-flex;gap:2px;background:var(--soft);border-radius:8px;padding:2px}body.mtb #ccThan.dkP .tzSeg button{width:auto;margin:0;height:26px;min-height:0;padding:0 10px;border:0;border-radius:6px;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}body.mtb #ccThan.dkP .tzSeg button.on{background:var(--card);color:var(--fg);box-shadow:0 0 0 1px var(--line)}' +
+    'body.mtb #ccThan.dkP .dkLi.tzAn{display:none}body.mtb #ccThan.dkP .tzQk{width:auto;margin:8px auto;height:30px;min-height:0;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:block;flex:none}' +
+    'body.mtb .tzNutCa{display:flex;gap:6px;flex-wrap:wrap}body.mtb .tzNutCa:not(:only-child){margin:0}body.mtb .tzQn{width:auto;flex:none;height:30px;min-height:0;margin:0;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}body.mtb .tzQn.xanh{color:#007AFF}' +
+    'body.mtb #ccThan.dkP .dkWz.tzZ.tzXn .tzHd,body.mtb #ccThan.dkP .dkWz.tzZ.tzXn .dkR .dkxThe>.dkxDong.tzR{grid-template-columns:var(--tzck,22px) 26px 40px 52px minmax(140px,1fr) 52px 30px 40px 100px 128px 28px}' +
+    'body.mtb .dkWz.tzZ.tzXn .tzR>.tzCk{grid-column:1;text-align:center}body.mtb .dkWz.tzZ.tzXn .tzR>.tzStt{grid-column:2}body.mtb .dkWz.tzZ.tzXn .tzR>.dkxAv{grid-column:3}body.mtb .dkWz.tzZ.tzXn .tzR>.tzMa{grid-column:4}body.mtb .dkWz.tzZ.tzXn .tzR .dkxTen>.nm{grid-column:5}body.mtb .dkWz.tzZ.tzXn .tzR .dkxTen>:not(.nm){grid-column:5/-1}body.mtb .dkWz.tzZ.tzXn .tzR>.tzCc{grid-column:6}body.mtb .dkWz.tzZ.tzXn .tzR>.tzTu{grid-column:7}body.mtb .dkWz.tzZ.tzXn .tzR>.tzSa{grid-column:8}body.mtb .dkWz.tzZ.tzXn .tzR>.tzTt{grid-column:9}body.mtb .dkWz.tzZ.tzXn .tzR>.tzXnO{grid-column:10}body.mtb .dkWz.tzZ.tzXn .tzR>.dkxMn{grid-column:11}' +
+    'body.mtb .tzZ .tzXnO{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;text-align:center;color:var(--muted)}body.mtb .tzZ input[type=checkbox],body.mtb .tzQv input[type=checkbox]{width:16px;height:16px;margin:0}body.mtb .tzZ .dlvPN,body.mtb .tzQv .dlvPN{width:auto;height:26px;min-height:0;margin:0;padding:0 10px;line-height:24px;font-size:12px;white-space:nowrap}body.mtb .tzGh{font-size:11px;line-height:1.25;color:var(--muted);white-space:normal}' +
+    'body.mtb .tzZ .dkR .dkxThe>.dkxDong.tzR.tzChua{background:rgba(217,119,6,.07)}body.mtb .tzCuoiCa{padding:9px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}' +
+    'body.mtb .dkWz.tzZ.tzPast .dkR>:not(.tzQv){display:none!important}body.mtb #ccThan.tzQua #dkXu,body.mtb #ccThan.tzQua #dkTh{display:none}' +
+    'body.mtb .tzQv{background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--line);overflow:hidden}body.mtb .tzQh{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line)}body.mtb .tzQh b{font-size:16px}body.mtb .tzQh small{font-size:13px;font-weight:600;color:var(--muted)}body.mtb .tzQsp{flex:1}' +
+    'body.mtb .tzQt{width:100%;border-collapse:collapse;font-size:13.5px}body.mtb .tzQt th{background:var(--soft);color:var(--muted);font-size:12px;font-weight:600;padding:8px 6px;text-align:center;white-space:nowrap}body.mtb .tzQt td{padding:8px 6px;border-top:1px solid var(--line);text-align:center;white-space:nowrap}body.mtb .tzQt th.t,body.mtb .tzQt td.t{text-align:left;font-weight:600}body.mtb .tzQt td.bam{cursor:pointer}body.mtb .tzQt td.bam:hover{color:#007AFF}body.mtb .tzQt tr.chua{background:rgba(217,119,6,.07)}body.mtb .tzQt .tzGh{display:block}body.mtb .tzQtr{padding:28px;text-align:center;color:var(--muted)}}' +
+    '@media (min-width:900px) and (max-width:1499px){body.mtb #ccThan.dkP .dkWz.tzZ{grid-template-columns:252px minmax(0,1fr) 206px}body.mtb #ccThan.dkP .dkWz.tzZ.tzXn .tzHd,body.mtb #ccThan.dkP .dkWz.tzZ.tzXn .dkR .dkxThe>.dkxDong.tzR{grid-template-columns:var(--tzck,22px) 24px 40px 48px minmax(130px,1fr) 46px 26px 36px 104px 122px 28px;column-gap:3px}}');
+
+  // TK474-3: trang Nhà thầu – trang riêng dưới hàng nút, không còn mở khung bên
   var TZP = { el: null, loai: '', cty: '', chon: {}, ky: '' };
   function tzDong() { if (TZP.el) TZP.el.remove(); TZP.el = null; TZP.loai = ''; TZP.ky = ''; tzNut(); }
   function tzNut() {
@@ -28647,63 +28829,9 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     TZP.el = el; TZP.loai = loai; TZP.cty = S.cty; TZP.chon = {};
     tzDat(); tzVe(); tzNut();
   }
-  function tzVe() { if (!TZP.el) return; try { (TZP.loai === 'ds' ? tzDs : tzNt)(); } catch (e) { window.__tkE = String(e && e.stack || e); } }
+  function tzVe() { if (!TZP.el) return; try { tzNt(); } catch (e) { window.__tkE = String(e && e.stack || e); } }
   var tzHenH = 0; function tzHen() { clearTimeout(tzHenH); tzHenH = setTimeout(tzVe, 120); }
-  var tzDlv0 = dlvVe; dlvVe = function () { var r = tzDlv0.apply(this, arguments); if (TZP.loai === 'ds') tzHen(); return r; };
   var tzNha0 = veNha; veNha = function () { var r = tzNha0.apply(this, arguments); if (TZP.loai === 'nt') tzHen(); tzO(); return r; };
-
-  function tzDs() {
-    var el = TZP.el, cty = TZP.cty;
-    if (!DLV.ng[cty]) DLV.ng[cty] = dlvNgays()[1];
-    var ng = DLV.ng[cty], k = cty + '|' + ng, o = DLV.m[k], loi = DLV.loi[k], ngs = dlvNgays();
-    if (!o && !loi) dlvTai(cty, ng);
-    var khac = ngs.slice(0, 3).indexOf(ng) < 0;
-    var tb = document.querySelector('#tbXl span, #tbXl'), tbC = tb && /(\d+) thay đổi/.exec(tb.textContent || '');
-    var sig = JSON.stringify([k, loi || '', o ? o.ca : 0, TZP.chon, tbC && tbC[1], Object.keys(DLV.img).length > 0]);
-    if (sig === TZP.ky) return; TZP.ky = sig;
-    var cu = {}; [].forEach.call(el.querySelectorAll('.tzCaB'), function (b) { cu[b.getAttribute('data-ca')] = b.scrollTop; });
-    var h = '<div class="tzDau"><h2>Danh sách đi làm</h2>' + [ngs[2], ngs[1], ngs[0]].map(function (d) { return '<button type="button" class="tzNg' + (d === ng ? ' on' : '') + '" data-ng="' + d + '">' + dlvNhan(d) + ' ' + ngayDM(d) + '</button>'; }).join('') +
-      '<button type="button" class="tzNg' + (khac ? ' on' : '') + '" id="tzLich">' + (khac ? dlvNhan(ng) + ' ' + ngayDM(ng) : 'Ngày khác') + ' ▾</button><span class="tzSp"></span>' +
-      (tbC ? '<button type="button" class="tzNg" id="tzTb">Xem lại ' + tbC[1] + ' thay đổi</button>' : '') +
-      (ddCo(cty) ? '<button type="button" class="tzNg" id="tzThem">Nhập tay người mới</button>' : '') +
-      '<button type="button" class="tzNg" id="tzX" aria-label="Đóng">✕</button></div>';
-    if (loi) h += '<div class="tzCd tzTr">' + esc(loi) + '<br><button type="button" class="tzNg" id="tzLai">Tải lại</button></div>';
-    else h += '<div class="tzHai">' + ['Ngày', 'Đêm'].map(function (ca) {
-      var x = o && o.ca[ca];
-      if (!x) return '<div class="tzCd"><div class="tzCaH"><b>' + dkCaN(cty, ca) + '</b></div><div class="tzTr">Đang tải…</div></div>';
-      var ds = x.ds.map(function (p, i) { return [p, i]; }), coDen = x.ds.some(function (p) { return p.tt === 'den'; });
-      if (coDen) ds.sort(function (a, b) { return (a[0].tt === 'den') - (b[0].tt === 'den') || a[1] - b[1]; });
-      var nc = x.ds.filter(function (p) { return TZP.chon[ca + '|' + p.so]; }).length, phu = dlvCaSub(x, cty).split(' · ').slice(1).join(' · ');
-      return '<div class="tzCd"><div class="tzCaH"><b>' + dkCaN(cty, ca) + ' · ' + x.n + ' người</b><small>' + esc(phu) + '</small><span class="tzSp"></span>' +
-        (x.sua && x.n ? '<button type="button" class="tzNg" data-sua="' + ca + '">Sửa cả ca</button>' : '') +
-        (o.the && x.n ? (nc ? '<button type="button" class="tzNg xanh" data-inn="' + ca + '">In ' + nc + ' thẻ</button><button type="button" class="tzNg" data-gui="' + ca + '">Gửi ảnh ' + nc + ' thẻ</button>' : '<button type="button" class="tzNg xanh" data-inca="' + ca + '">In thẻ cả ca</button>') : '') + '</div>' +
-        (x.n ? '<div class="tzCaB" data-ca="' + ca + '"><table class="tkT"><thead><tr>' + (o.the ? '<th></th>' : '') + '<th>STT</th><th>Mã NV</th><th class="t">Họ và tên</th><th>Sale</th><th>Trạng thái</th></tr></thead><tbody>' + ds.map(function (y, n) {
-          var p = y[0], gh = dlvGhi(p, cty);
-          return '<tr class="' + (coDen && p.tt !== 'den' ? 'chua' : '') + '">' + (o.the ? '<td><input type="checkbox" data-chon="' + ca + '|' + y[1] + '"' + (TZP.chon[ca + '|' + p.so] ? ' checked' : '') + ' aria-label="Chọn in thẻ"></td>' : '') +
-            '<td>' + (n + 1) + '</td><td>' + esc(p.ma || '—') + '</td><td class="t">' + (o.the ? '<button type="button" class="tzTen" data-to="' + ca + '|' + y[1] + '">' + esc(hoaDau(p.ten || p.so)) + '</button>' : esc(hoaDau(p.ten || p.so))) + '</td><td>' + esc(hoaDau(p.sale || '')) + '</td><td>' + dlvTT(p, ca + '|' + y[1], x.sua) + (gh ? '<div class="tzGh">' + gh + '</div>' : '') + '</td></tr>';
-        }).join('') + '</tbody></table></div>' : '<div class="tzTr">Không có người đăng ký.</div>') +
-        (x.quaHan || x.nhap ? '<div class="tzCuoi">' + esc([x.nhap ? 'Nhập bảng công: ' + (x.nhapBoi ? x.nhapBoi + ' lúc ' : '') + String(x.nhap).slice(-5) + '.' : '', x.quaHan ? 'Ca quá 7 ngày, báo chủ để sửa.' : ''].filter(String).join(' ')) + '</div>' : '') + '</div>';
-    }).join('') + '</div>';
-    el.innerHTML = h;
-    [].forEach.call(el.querySelectorAll('.tzCaB'), function (b) { b.scrollTop = cu[b.getAttribute('data-ca')] || 0; });
-    var q = function (s, f) { [].forEach.call(el.querySelectorAll(s), function (b) { b.onclick = function () { f(b); }; }); };
-    var cua = function (s) { var a = String(s).split('|'), x = o.ca[a[0]]; return { ca: a[0], x: x, i: +a[1], p: x.ds[+a[1]] }; };
-    q('[data-ng]', function (b) { DLV.ng[cty] = b.getAttribute('data-ng'); TZP.chon = {}; dlvVe(); tzVe(); });
-    q('#tzLich', function () { dlvLichMo(cty, ng, ngs[0]); });
-    q('#tzLai', function () { delete DLV.loi[k]; dlvTai(cty, ng, 1); tzVe(); });
-    q('#tzX', tzDong);
-    q('#tzThem', function () { moThemNguoi(); });
-    q('#tzTb', function () { tzDong(); CT.dr = 1; ctDr(); var n = document.getElementById('tbXl'); if (n) { if (!S.tbXl) n.click(); var m = document.getElementById('tbXl'); if (m) m.scrollIntoView({ block: 'center' }); } });
-    q('[data-chon]', function (b) { var c = cua(b.getAttribute('data-chon')), key = c.ca + '|' + c.p.so; if (TZP.chon[key]) delete TZP.chon[key]; else TZP.chon[key] = 1; tzVe(); });
-    q('[data-to]', function (b) { var c = cua(b.getAttribute('data-to')); dlvTo(c.x.ds, c.i, { cty: cty, ng: ng, ca: c.ca, sua: c.x.sua, xong: tzHen }); });
-    q('[data-dlvs]', function (b) { var c = cua(b.getAttribute('data-dlvs')); dlvSuaHop(cty, ng, c.ca, c.p, tzHen); });
-    q('[data-sua]', function (b) { var ca = b.getAttribute('data-sua'); dknHop(cty, ng, ca, function () { dlvTai(cty, ng, 1, tzHen); }); });
-    var chonCa = function (ca) { return o.ca[ca].ds.filter(function (p) { return TZP.chon[ca + '|' + p.so]; }); };
-    q('[data-inca]', function (b) { dlvIn(o.ca[b.getAttribute('data-inca')].ds); });
-    q('[data-inn]', function (b) { dlvIn(chonCa(b.getAttribute('data-inn'))); });
-    q('[data-gui]', function (b) { dlvGui(chonCa(b.getAttribute('data-gui'))); });
-    if (o && o.the && TZP.anh !== k) { TZP.anh = k; ['Ngày', 'Đêm'].forEach(function (ca) { if (o.ca[ca] && o.ca[ca].n) dlvAnhTai(o.ca[ca].ds, function () { }); }); }
-  }
 
   function tzNt() {
     var el = TZP.el, cty = TZP.cty, o = NHA[cty];
@@ -28752,7 +28880,6 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   document.addEventListener('click', function (ev) {
     var t = ev.target; if (!t || !t.closest || !mtbLa()) return;
     var b = t.closest('.ctW .dai .th[data-f]'), f = b && b.getAttribute('data-f');
-    if (f === 'ds' && dlvCo(S.cty)) { ev.stopPropagation(); ev.preventDefault(); tzMo('ds'); return; }
     if (f === 'dl' && nhaCo()) { ev.stopPropagation(); ev.preventDefault(); tzMo('nt'); return; }
     if (TZP.el && !t.closest('#tzPg') && (t.closest('.ctW .dai') || t.closest('.top') || t.closest('nav'))) tzDong();
   }, true);
