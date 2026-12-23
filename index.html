@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 492, luc: "23/12 11:53" };</script>
+<script>window.PB = { so: 493, luc: "23/12 14:48" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -6546,6 +6546,9 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     taT.innerHTML = '<div class="taTop">' + h + '</div>';
   }
   function diLamHtml(d, cty) {
+    if (nhaGonDuoc(cty || S.cty)) soTopTai(cty || S.cty);
+    var g = nhaGon(cty || S.cty);
+    if (g) return '<div class="dlm" id="dlm"><div class="dlmT"><b class="num">' + g.so + '</b><span>' + (svYmd(g.d) === ymdNay() ? 'Người đi làm hôm nay' : 'Người đi làm ngày ' + ddmm(serialDate(g.d))) + '</span></div>' + (g.phu ? '<div class="dlmP">' + esc(nhaGonPhu(g)) + '</div>' : '') + '</div>';
     var v = dlVT(cty || S.cty);
     if (v) {
       var hnV = svYmd(v.d) === ymdNay(), cuV = kbvTuoi(svYmd(v.d)) >= 2, gc = [(cty || S.cty) + ' ghi ' + v.tong];
@@ -6646,9 +6649,27 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
   // b270 (26/11 anh): thẻ công ty ở Đối tác phải ra CÙNG số với đầu trang công ty (trước: thẻ đếm bảng công file tháng mới –
   //   đầu kỳ bảng công chưa đủ người nên HOJEONG ghi 5 trong khi vân tay ngày 25/11 có 16)
   var SOTOP_T = {};
+  // 23/12 (PB377): sale phụ trách HOJEONG thấy cùng số người đi làm với chủ (ngày đủ ca đêm gần nhất); máy chủ chỉ trả số của Tâm An
+  var NHAG = {}, NHAG_DANG = {};
+  function nhaGonDuoc(cty) {
+    if (cty !== 'HOJEONG' || !S.toi || S.toi.vai !== 'sale') return false;
+    var ca = (S.toi.cty || []).filter(function (x) { return x.ma === cty; })[0]; return !(ca && ca.het === false);
+  }
+  function nhaGon(cty) { var o = nhaGonDuoc(cty) && NHAG[cty]; return o && o.d ? o : null; }
+  function taiNhaGon(cty, moi) {
+    if (NHAG_DANG[cty]) return; NHAG_DANG[cty] = 1;
+    apiT({ v: 'nhaTk', cty: cty, moi: moi, im: 1 }).then(function (o) {
+      NHAG_DANG[cty] = 0; if (!o || o.loi || !o.gon) return;
+      var cu = JSON.stringify([NHAG[cty] && NHAG[cty].d, NHAG[cty] && NHAG[cty].so, NHAG[cty] && NHAG[cty].phu]); NHAG[cty] = o;
+      if (JSON.stringify([o.d, o.so, o.phu]) !== cu) { veDTCap(); if (S.cty === cty) { taTopVe(); if (document.querySelector('.ctW')) mt2Ve(); } }
+      if (!moi) taiNhaGon(cty, 1);
+    }, function () { NHAG_DANG[cty] = 0; });
+  }
+  function nhaGonPhu(o) { return o.phu ? ddmm(serialDate(o.phu.d)).slice(0, 5) + ' mới có ca ngày: ' + o.phu.so + ' người' : ''; }
   function soTopTai(cty) {   // tải số vân tay / thống kê nhà cho thẻ công ty (10 phút / lần)
     if (laCQ(cty) || cty === 'BEST' || (SOTOP_T[cty] && Date.now() - SOTOP_T[cty] < 6e5)) return; SOTOP_T[cty] = Date.now();
     if (cty === 'HOJEONG' && S.toi && (S.toi.vai === 'chu' || S.toi.vai === 'ketoan') && !NHA[cty]) taiNha(cty, 0);
+    if (nhaGonDuoc(cty)) taiNhaGon(cty, NHAG[cty] ? 1 : 0);
     if (!VTT[cty]) taiVTTep(cty);
   }
   function soTop(cty) {   // {so, d: 'yyyy-mm-dd'} – đúng nguồn đầu trang công ty đang dùng; null = chưa có
@@ -6659,6 +6680,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
         if (L) return { so: nhaTong(L, o.ta), d: svYmd(L.d) };
       }
     }
+    var g = nhaGon(cty); if (g) return { so: g.so, d: svYmd(g.d) };
     var v = dlVT(cty); if (v) return { so: v.n, d: svYmd(v.d) };
     return null;
   }
@@ -18543,6 +18565,9 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 493, ds: [
+      { i: '👥', t: 'Số người đi làm HOJEONG khớp nhau', m: 'Người phụ trách thấy số người của ngày đã đủ giờ vân tay, ngày chưa đủ ghi riêng.' }
+    ] },
     { so: 492, ds: [
       { i: '📒', v: 'chu', t: 'Sổ thu chi mới', m: 'Bản máy tính: tiền vào, tiền ra nằm hai cột riêng, có nút lọc và dòng cộng cuối bảng.' },
       { i: '📊', v: 'chu', t: 'Vendor và sale, Giả lập tài chính', m: 'Bản máy tính: hai trang này trình bày lại, xem hết trên một màn.' },
@@ -30863,7 +30888,12 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     }, function (e) { toastLoi(e.message); });
   }
   var RS_NHA = {};
-  function rsDiLam(cty) {   // HOJEONG (chủ, kế toán): ngày đủ số liệu gần nhất, kèm ngày đang dở
+  function rsDiLam(cty) {   // HOJEONG: ngày đủ số liệu gần nhất, kèm ngày đang dở
+    if (nhaGonDuoc(cty) && mtbLa()) {
+      soTopTai(cty); var gg = nhaGon(cty); if (!gg) return null;
+      var hg = svYmd(gg.d) === ymdNay();
+      return [hg ? 'Đi làm hôm nay' : 'Đi làm ngày ' + ngayDM(svYmd(gg.d)), gg.so + ' người' + (gg.phu ? ' | ' + nhaGonPhu(gg) : ''), hg ? 'tin' : '', 'dl'];
+    }
     if (cty !== 'HOJEONG' || !mtbLa() || !S.toi || (S.toi.vai !== 'chu' && S.toi.vai !== 'ketoan')) return null;
     var o = NHA[cty];
     if (!o) { soTopTai(cty); if (!RS_NHA[cty]) { RS_NHA[cty] = 1; var lan = 0, hen = setInterval(function () { lan++; if (NHA[cty] || lan > 60) { clearInterval(hen); if (NHA[cty] && !NHA[cty].loi && S.cty === cty && document.querySelector('.ctW')) mt2Ve(); } }, 500); } return null; }
