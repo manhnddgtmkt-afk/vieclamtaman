@@ -7763,7 +7763,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     };
     if (ls) { if (ls.ds) ve(ls); return; }
     ls = CT21.ls = { cty: cty, g: g, ds: null };
-    apiT({ v: 'nkApp', n: 500, tim: 'sửa giá vendor', im: 1 }).then(function (o) { ls.ds = gpLsLoc(cty, o); if (CT21.ls === ls) ve(ls); }, function () { if (CT21.ls === ls) CT21.ls = null; });
+    apiT({ v: 'nkApp', n: 2000, tim: 'sửa giá vendor', im: 1 }).then(function (o) { ls.ds = gpLsLoc(cty, o); if (CT21.ls === ls) ve(ls); }, function () { if (CT21.ls === ls) CT21.ls = null; });
   }
   function ct21CcXep(nd) {   // chỉ cho khối nằm trong tab Bảng lương: chia 2 cột (bảng lương | giờ làm việc, quy định), giá theo kỳ nằm ngang bên dưới
     if (!nd || !nd.classList.contains('ccBl')) return;
@@ -8352,7 +8352,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     try {
       var pg = document.getElementById('gpPg'), g = BL.gv[GP.cty], inn = pg && pg.querySelector('.gpIn'); if (!inn || !laChu() || !g || g.loi || g.khong || inn.querySelector('#gp27')) return r;
       var cty = GP.cty, c = document.createElement('div'); c.id = 'gp27'; c.className = 'gpNote'; c.hidden = true; inn.appendChild(c);
-      apiT({ v: 'nkApp', n: 500, tim: 'sửa giá vendor' }).then(function (o) {
+      apiT({ v: 'nkApp', n: 2000, tim: 'sửa giá vendor' }).then(function (o) {
         if (!document.body.contains(c) || !o || o.loi || !o.ds) { c.remove(); return; }
         var ds = gpLsLoc(cty, o); if (!ds.length) { c.remove(); return; }
         c.hidden = false; c.innerHTML = '<b>Lịch sử sửa giá</b> (3 lần gần nhất)<br>' + gpLsDong(cty, ds);
@@ -18286,6 +18286,9 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 489, ds: [
+      { i: '🧾', t: 'Bảng lương gọn hơn', m: 'Khung Giờ làm việc của HOJEONG không còn lẫn dòng Thuế VAT.' }
+    ] },
     { so: 488, ds: [
       { i: '💵', t: 'Bảng lương xem tại chỗ', m: 'Bản máy tính: tab Cơ chế đổi tên thành Bảng lương, bấm vào xem ngay trong trang.' }
     ] },
@@ -20497,6 +20500,8 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
       '<div class="bl-moc"><span style="left:0">' + ts[0] + '</span>' + (coTc ? '<span class="g" style="left:' + pt(hc) + '">' + ts[1] + '</span><span style="left:100%">' + ts[ts.length - 1] + '</span>' : '<span style="left:100%">' + ts[1] + '</span>') + '</div>';
   }
   function blGioHtml(gio) {
+    gio = gio.filter(function (g) { return !/thuế|VAT/i.test(String(g[0])); });   // dòng Thuế VAT trong trang Cơ chế lương là cấu hình bảng kê, không phải giờ làm việc
+    if (!gio.length) return '';
     var coThanh = false, h = gio.map(function (g) {
       var t = String(g[0]), s = String(g[1] || '').replace(/\s*\(\d+(?:[.,]\d+)? tiếng\)/g, ''), de = /đêm/i.test(t), ng = !de && /ngày|thường/i.test(t) && !/chủ nhật/i.test(t);
       var m = (de || ng) ? /^(\d{1,2}:\d{2}[^.;]*)(?:[.;]\s*|$)/.exec(s) : null, th = m ? blThanh(m[1]) : null;
