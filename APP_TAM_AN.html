@@ -4281,6 +4281,8 @@ body.mtb .dkxNg.on small{color:#fff;opacity:.85}
 .dcoNg{display:flex;align-items:center;gap:8px;color:var(--muted)}
 .dcoNg input{flex:1;padding:5px 8px}
 .dcoLoi{color:var(--bad)}
+.dcTuan{color:var(--muted);font-size:13px;line-height:1.4}
+.dcTuan b{color:var(--fg);font-weight:600;white-space:nowrap}
 .dcoNut{display:flex;gap:8px}
 .dco button{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
 .dco .dcoOk{flex:1;background:var(--blue);border-color:var(--blue);color:#fff}
@@ -9431,6 +9433,23 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     if (ds.length) st.dong = ds.map(function (x) { return { s: x.s, so: x.so, ly: x.nd.replace(/^(?:trừ|cộng)\s[\d.]+đ\s-\s/, '') }; }); else st.ghiCu = gd;
     return st;
   }
+  // b495 (anh 24/12, ca Hoàng Thị Yến): tiền cơm ngày 10–19/12 ghi hôm 23/12 bị xếp sang phiếu tuần sau. Ngày của khoản = ngày công nhân được hưởng, không phải ngày ghi:
+  //  đọc ngày viết trong lý do ('ngày 17/12', '10, 11, 12/12') rồi tự điền ngày cuối cùng; dưới ô ngày ghi rõ khoản này vào phiếu tuần nào.
+  function dcDoan(ly, d1, d2) {
+    var re = /(\d{1,2})\s*\/\s*(\d{1,2})(?!\d)/g, m, k = 0, nam = serialDate(d1).getUTCFullYear();
+    while ((m = re.exec(String(ly || '')))) [nam, nam + 1].forEach(function (y) {
+      var t = new Date(Date.UTC(y, +m[2] - 1, +m[1])); if (t.getUTCMonth() !== +m[2] - 1 || t.getUTCDate() !== +m[1]) return;
+      var s = Math.round((t - Date.UTC(1899, 11, 30)) / 864e5); if (s >= d1 && s <= d2 && s > k) k = s;
+    });
+    return k;
+  }
+  function dcTuanChu(s) { if (!s) return ''; var t = s - (serialDate(s).getUTCDay() + 6) % 7; return 'Vào phiếu tuần <b>' + ddmm(serialDate(t)) + ' – ' + ddmm(serialDate(t + 6)) + '</b>'; }
+  function dcNoiNgay(oLy, oNg, oChu, d1, d2) {   // nối ô lý do với ô ngày; người dùng tự chọn ngày thì thôi đoán
+    var tay = false, ve = function () { oChu.innerHTML = dcTuanChu(b47Serial(oNg.value)); };
+    oLy.addEventListener('input', function () { if (tay) return; var s = dcDoan(oLy.value, d1, d2); if (s) { oNg.value = b47Ngay(s); ve(); } });
+    ['input', 'change'].forEach(function (e) { oNg.addEventListener(e, function () { tay = true; ve(); }); });
+    ve();
+  }
   function dcTu(o) { return { tong: o.tong, dong: o.dong.slice(), ghiCu: o.ghiCu || '', d1: o.d1, d2: o.d2 }; }
   function dcDatO(cty, r, tong, dong) {   // đặt số + ghi chú mới vào dữ liệu bảng đang giữ
     var L = MT3.luoi[cty], Q = L && L.ds && L.ds.filter(function (y) { return y.r === r; })[0]; if (!Q) return false;
@@ -9512,8 +9531,8 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
       h += (sua !== null ? '<div class="sec" style="margin:4px 0 0">' + (sua < 0 ? 'Ghi lý do cho khoản đang có' : 'Sửa khoản ' + ddmm(serialDate(x0.s))) + '</div>' : '') +
         '<div class="b47K"><button type="button" data-l="-1"' + (am ? ' class="on"' : '') + '>Phạt (−)</button><button type="button" data-l="1"' + (am ? '' : ' class="on"') + '>Thưởng / cộng (+)</button></div>' +
         '<label class="lb" for="b47So">Số tiền</label><input class="inp" id="b47So" inputmode="numeric" autocomplete="off" placeholder="Vd: 50k hoặc 50.000" value="' + so0 + '" data-goc="' + so0 + '">' +
-        '<label class="lb" for="b47Ng">Ngày</label><input class="inp" id="b47Ng" type="date" min="' + b47Ngay(st.d1) + '" max="' + b47Ngay(st.d2) + '" value="' + ng0 + '" data-goc="' + ng0 + '">' +
-        '<label class="lb" for="b47Ly">Lý do (bắt buộc)</label><textarea class="inp" id="b47Ly" rows="2" maxlength="200" placeholder="Vd: đi muộn có xin phép, làm hỏng máy…" data-goc="' + esc(ly0) + '">' + esc(ly0) + '</textarea>' +
+        '<label class="lb" for="b47Ng">Cho ngày nào</label><input class="inp" id="b47Ng" type="date" min="' + b47Ngay(st.d1) + '" max="' + b47Ngay(st.d2) + '" value="' + ng0 + '" data-goc="' + ng0 + '"><div class="dcTuan" id="b47Tu"></div>' +
+        '<label class="lb" for="b47Ly">Lý do (bắt buộc)</label><textarea class="inp" id="b47Ly" rows="2" maxlength="200" placeholder="Vd: tiền ăn ngày 17/12, làm hỏng máy…" data-goc="' + esc(ly0) + '">' + esc(ly0) + '</textarea>' +
         '<button class="btn" id="b47Ghi" type="button">' + (sua === null ? 'Ghi khoản này' : sua < 0 ? 'Ghi lý do cho khoản này' : 'Lưu thay đổi') + '</button>' +
         (sua !== null && sua >= 0 ? '<button class="btn ghost" id="b47Thoi" type="button">Thôi sửa</button>' : '');
     }
@@ -9521,6 +9540,7 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     sh.querySelector('.shXa').onclick = function () { sh.remove(); };
     if (!st) return;
     Object.keys(goNho).forEach(function (id) { var e = sh.querySelector('#' + id); if (e) e.value = goNho[id]; });
+    dcNoiNgay(sh.querySelector('#b47Ly'), sh.querySelector('#b47Ng'), sh.querySelector('#b47Tu'), st.d1, st.d2);
     sh.querySelectorAll('.b47K button').forEach(function (b) { b.onclick = function () { B47.loai = Number(b.getAttribute('data-l')); sh.querySelectorAll('.b47K button').forEach(function (y) { y.classList.toggle('on', y === b); }); }; });
     var luuMoi = function (dong, khong, chuHoan) {
       var truoc = B47.st, m = dcGui(cty, P, truoc, dong, khong); if (!m) return;
@@ -9639,13 +9659,14 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
       var cu = st.dong.length === 1 ? st.dong[0] : null, mau = DCO.hong || cu;
       var ng = Math.min(Math.max(mau ? mau.s : mt3Nay(), st.d1), st.d2);
       hop.innerHTML = '<div class="dcoDau"><b></b><button type="button" class="dcoDoi"></button></div><div class="dcoTen">' + esc(hoaDau(DCO.P.ten)) + '</div>' +
-        '<input class="dcoLy" type="text" maxlength="200" autocomplete="off" placeholder="Lý do (bắt buộc), vd: đi muộn">' +
-        '<label class="dcoNg">Ngày <input type="date" min="' + b47Ngay(st.d1) + '" max="' + b47Ngay(st.d2) + '" value="' + b47Ngay(ng) + '"></label>' +
+        '<input class="dcoLy" type="text" maxlength="200" autocomplete="off" placeholder="Lý do (bắt buộc), vd: tiền ăn ngày 17/12">' +
+        '<label class="dcoNg">Cho ngày nào <input type="date" min="' + b47Ngay(st.d1) + '" max="' + b47Ngay(st.d2) + '" value="' + b47Ngay(ng) + '"></label><div class="dcTuan"></div>' +
         '<div class="dcoLoi" hidden></div>' +
         '<div class="dcoNut"><button type="button" class="dcoOk">Lưu (Enter)</button><button type="button" class="dcoHuy">Hủy (Esc)</button></div>' +
         (cu ? '<button type="button" class="dcoThem"></button>' : '');
       hop.hidden = false;
       var ly = hop.querySelector('.dcoLy'); ly.value = mau ? dcBoTem(mau.ly) : '';
+      dcNoiNgay(ly, hop.querySelector('input[type=date]'), hop.querySelector('.dcTuan'), st.d1, st.d2);
       hop.onkeydown = function (e) {
         if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); e.stopPropagation(); dcoGhi(); }
         else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dcoDong(); }
@@ -18559,6 +18580,9 @@ body.mtb .sheet.t468Sh .set{overflow:auto}
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 495, ds: [
+      { i: '📅', t: 'Phạt, thưởng đúng tuần', m: 'Khi ghi phạt hoặc thưởng, chọn khoản đó cho ngày nào; app báo rõ sẽ vào phiếu tuần nào.' }
+    ] },
     { so: 494, ds: [
       { i: '🪪', t: 'Trùng tên không ghi nhầm', m: 'Ghi trả lương từ phiếu đã gửi nay theo đúng mã NV, người trùng tên hiện kèm mã.' }
     ] },
