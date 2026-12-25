@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 512, luc: "25/12 14:51" };</script>
+<script>window.PB = { so: 512, luc: "25/12 15:14" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -31952,7 +31952,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var ct = o.ct, r = t12Moi(ct), c = r.c, g = r.g, X = TN_CTX || {}, L = X.L || 0, Lg = vmCap(g), B = r.gT ? vmCap(r.gT) : 0, nk = tnNgLamKy(ct.kyTu, ct.kyDen), nq = tnNgayQua(ct.kyTu), tb = nq > 0 ? Math.round(g / (nq * 10)) : 0;
     var len = function (h) { return tnLuongGio(c, h) + tnMoc(c, h) + r.vuot(h) + r.pc + (r.vd.toiDa || 1000000); };
     var D = Lg < B ? B : Lg + 1, het = D >= VM_H.length, can = het ? 0 : tnNguoiDeu(VM_H[D].g, nk), them = can - tb;
-    var tieu = Lg > B ? 'Chúc mừng đã đạt hạng ' + VM_H[Lg].n + '!' : Lg < B ? 'Tiến tới hạng ' + VM_H[B].n : Lg ? 'Đã giữ vững hạng ' + VM_H[Lg].n + '!' : 'Chặng đường tới hạng ' + VM_H[1].n;
+    var tieu = Lg > B ? 'Chúc mừng đã đạt hạng ' + VM_H[Lg].n + '!' : Lg < B ? 'Tiến tới hạng ' + VM_H[B].n : L > Lg && Lg ? 'Đã đạt hạng ' + VM_H[Lg].n + ' theo thang hạng mới' : Lg ? 'Đã giữ vững hạng ' + VM_H[Lg].n + '!' : 'Chặng đường tới hạng ' + VM_H[1].n;
     var phu = het ? 'Đây là hạng cao nhất' : !g || !tb ? 'Cần <b>' + can + ' người</b> đi làm đều để ' + (Lg < B ? 'giữ' : 'lên') + ' hạng <b>' + VM_H[D].n + '</b>'
       : them > 0 ? 'Thêm <b>' + them + ' người</b> đi làm đều nữa là ' + (Lg < B ? 'giữ được' : 'lên') + ' <b>' + VM_H[D].n + '</b>' : 'Giữ <b>' + tb + ' người</b> đi làm đều đến ' + tnNgay(ct.kyDen) + ' là ' + (Lg < B ? 'giữ được' : 'lên') + ' <b>' + VM_H[D].n + '</b>';
     var vt = (Lg + (Lg < VM_H.length - 1 ? Math.min(1, (g - VM_H[Lg].g) / (VM_H[Lg + 1].g - VM_H[Lg].g)) : 0)) / (VM_H.length - 1) * 100;
@@ -31978,8 +31978,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       '<section class="t12C t12H2"><div><div class="t12Sp"><h3>Chi tiết thu nhập</h3><button type="button" class="t12Lk" id="t12Ctl">Cách tính lương ›</button></div>' + t12Dong(r.dong) + '</div>' +
       '<div><div class="t12Sp"><h3>' + (cao ? 'Thu nhập cao nhất trong ' + ds.length + ' kỳ' : 'Thu nhập các kỳ') + '</h3>' + (tang > 0 ? '<span class="t12Tg">Tăng ' + tnD(tang) + ' so với kỳ trước</span>' : '') + '</div>' + t12Cot(ds, ct.ky, 0) + '</div></section></div>';
   }
-  function t12Cu(k, ds) {   // xem lại 1 kỳ cũ
-    var i = ds.map(function (d) { return d.ky; }).indexOf(k.ky), tr = i > 0 ? ds[i - 1] : null, L = vmCap(k.gio), qua = Date.now() >= k.tra + 86400000, thieu = k.cu && k.con >= 100000;
+  function t12Cu(k, ds) {   // xem lại 1 kỳ cũ (trước kỳ T12 xét theo thang hạng cũ: mỗi 1.000 giờ 1 hạng, Kim cương 5.000)
+    var i = ds.map(function (d) { return d.ky; }).indexOf(k.ky), tr = i > 0 ? ds[i - 1] : null, L = k.ky < '2026-T12' ? Math.min(5, Math.floor((k.gio || 0) / 1000)) : vmCap(k.gio), qua = Date.now() >= k.tra + 86400000, thieu = k.cu && k.con >= 100000;
     var bg = !qua ? '<div class="t12Up cho">Chờ chốt giờ</div>' : thieu ? '<div class="t12Up cho">Còn ' + tnD(k.con) + ' chưa trả</div>' : '<div class="t12Up">✓ Đã trả lương</div>';
     var ss = []; if (tr) { if (k.tong > tr.tong) ss.push(tnD(k.tong - tr.tong)); if (tr.gio !== null && k.gio > tr.gio) ss.push(tnGio(Math.round((k.gio - tr.gio) * 10) / 10) + ' giờ'); if (tr.ng !== null && k.ng !== null && k.ng > tr.ng) ss.push((k.ng - tr.ng) + ' người'); }
     var nb = ss.length && k.tong > tr.tong ? '<div class="t12Sx"><p>Tăng so với kỳ tháng ' + Number(tr.ky.slice(-2)) + '</p><div>' + ss.map(function (s) { return '<b>' + s + '</b>'; }).join('') + '</div></div>' : t12O([['Giờ quản lý', tnGio(k.gio) + ' giờ']].concat(k.ng !== null ? [['Làm từ 3 công', k.ng + ' người']] : []));
