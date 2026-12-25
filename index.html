@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 500, luc: "25/12 09:33" };</script>
+<script>window.PB = { so: 501, luc: "25/12 09:47" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -18764,6 +18764,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 501, ds: [
+      { i: '🖥️', t: 'Tổng quan kỳ 9, 10, 11', m: 'Màn hình máy tính không còn bị thu nhỏ khi xem các kỳ này.', v: 'chu' }
+    ] },
     { so: 500, ds: [
       { i: '🧾', v: 'chu,ketoan', t: 'Hoa hồng nhân sự các công ty', m: 'Xem còn phải trả bao nhiêu, chọn tháng để xuất phiếu, trả xong ghi thẳng vào sổ thu chi. Mở ở Thu chi hoặc Tổng quan, mục Vendor và sale.' }
     ] },
@@ -28479,7 +28482,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     return h;
   }
   function q2MocSale(m3, gio) {   // thanh tới mốc thưởng kế tiếp, lấy theo cơ chế lương ghi trong bảng (kỳ theo cơ chế cũ không có thì không hiện)
-    var moc = v9Moc((m3.dong.filter(function (r) { return /^Lương kỳ/i.test(r[0]); })[0] || [''])[0]), toi = moc.filter(function (x) { return x[0] > gio; })[0];
+    var moc = v9Moc(v9Ghi(m3)), toi = moc.filter(function (x) { return x[0] > gio; })[0];
     if (!moc.length) return '';
     var g = toi ? toi[0] : moc[moc.length - 1][0];
     return '<div class="q2sep"></div><div class="q2sr"><span>Mốc ' + vnd0(g) + ' giờ</span><b>' + (toi ? 'còn ' + v9Gio(toi[0] - gio) + ' giờ' : 'đã đạt mốc cao nhất') + '</b></div>' +
@@ -29261,6 +29264,9 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   var V9_MAU = ['#2F6EBA', '#2BA59A', '#7C6BD6', '#C2608F', '#5B8C3A'];
   function v9So(v) { return parseFloat(String(v === undefined || v === null ? '' : v).replace(/−/g, '-').replace(/,/g, '')) || 0; }
   function v9Gio(n) { return n ? soVN(String((Math.round(n * 100) / 100).toFixed(2)).replace(/\.?0+$/, '').replace(/\B(?=(\d{3})+(?!\d))/g, function (_, __, i, t) { var k = t.indexOf('.'); return k >= 0 && i > k ? '' : ','; })) : '–'; }
+  function v9Ghi(m3) {   // dòng ghi chú cơ chế lương: kỳ mới "Lương kỳ 26/11…", kỳ 9–11 "Lương = 5,000,000 cơ bản…" (25/12: sót kiểu cũ -> thành 1 cột dài, cả màn bị thu nhỏ)
+    return (((m3 && m3.dong) || []).filter(function (r) { return /^Lương\s*(kỳ|=)/i.test(String(r[0] || '').trim()); })[0] || [''])[0];
+  }
   function v9Moc(ghi) {   // "thưởng mốc 1,000 giờ 100,000, 2,000 giờ 200,000…" -> [[1000, 100000], …]
     var t = (/thưởng mốc ([^;.]*)/i.exec(ghi || '') || [])[1] || '', re = /([\d,]+) giờ ([\d,]+)/g, k, kq = [];
     while ((k = re.exec(t))) { var g = q2So(k[1].replace(/,$/, '')), x = q2So(k[2].replace(/,$/, '')); if (g && x) kq.push([g, x]); }
@@ -29277,9 +29283,9 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     return kq;
   }
   function v9Sale(m3, tk) {
-    var ghi = (m3.dong.filter(function (r) { return /^Lương kỳ/i.test(r[0]); })[0] || [''])[0], moc = v9Moc(ghi), rs = m3.dong.filter(function (r) { return r[0] && r[0] !== ghi; });
+    var ghi = v9Ghi(m3), moc = v9Moc(ghi), rs = m3.dong.filter(function (r) { return r[0] && r[0] !== ghi; });
     var iT = -1; rs.forEach(function (r, i) { if (iT < 0 && /^Tổng nhân viên/i.test(r[0])) iT = i; });
-    var nv = rs.slice(0, iT < 0 ? rs.length : iT), tg = iT < 0 ? null : rs[iT], khac = iT < 0 ? [] : rs.slice(iT + 1).filter(function (r) { return !/^Giờ công toàn bộ/i.test(r[0]); }), tb = rs.filter(function (r) { return /^Giờ công toàn bộ/i.test(r[0]); })[0];
+    var nv = rs.slice(0, iT < 0 ? rs.length : iT), tg = iT < 0 ? null : rs[iT], khac = iT < 0 ? [] : rs.slice(iT + 1).filter(function (r) { return !/^Giờ công toàn bộ/i.test(r[0]) && r.slice(1).some(function (x) { return v9So(x); }); }), tb = rs.filter(function (r) { return /^Giờ công toàn bộ/i.test(r[0]); })[0];
     var the = nv.map(function (r, i) {
       var ten = String(r[0]).trim(), gio = v9So(tqGt(m3, r, 'Tổng giờ')), luong = q2So(tqGt(m3, r, 'Lương phải trả')), da = tqGt(m3, r, 'Đã thanh toán'), con = tqGt(m3, r, 'Chưa thanh toán');
       var toi = moc.filter(function (x) { return x[0] > gio; })[0], ph = v9Phan(ghi, ten, luong);
@@ -29563,7 +29569,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var glLuong = (function () {
       var x = { nac: [[2000, 2500], [3000, 1500], [Infinity, 2000]], moc: [[1000, 1e5], [2000, 2e5], [3000, 2e5], [4000, 3e5], [5000, 5e5], [7000, 1e6], [10000, 2e6]], pc: 1200000 };
       try {
-        var m3 = tqMuc(TQ, '3.'), ghi = (m3.dong.filter(function (r) { return /^Lương kỳ/i.test(r[0]); })[0] || [''])[0], mc = v9Moc(ghi), n = /([\d,]+) đ\/giờ đến giờ ([\d,]+), ([\d,]+) đ\/giờ đến giờ ([\d,]+), ([\d,]+) đ\/giờ từ giờ/.exec(ghi);
+        var m3 = tqMuc(TQ, '3.'), ghi = v9Ghi(m3), mc = v9Moc(ghi), n = /([\d,]+) đ\/giờ đến giờ ([\d,]+), ([\d,]+) đ\/giờ đến giờ ([\d,]+), ([\d,]+) đ\/giờ từ giờ/.exec(ghi);
         if (mc.length) x.moc = mc;
         if (n) x.nac = [[q2So(n[2]), q2So(n[1])], [q2So(n[4]), q2So(n[3])], [Infinity, q2So(n[5])]];
         var pc = []; ghi.replace(/ \+ phụ cấp ([\d,]+)/g, function (_, v) { pc.push(q2So(v)); });
