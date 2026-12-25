@@ -3832,6 +3832,7 @@ body.mtb .crop .czm{margin-bottom:20px}
 .ctW .s td.nay{background:var(--g-nay)}
 .ctW .s td.g-vt{background:var(--g-vt)}
 .ctW .s td.vtq{color:#B45309;font-weight:800;cursor:context-menu}
+.ctW .s td.tienCho{color:var(--muted);font-weight:500;font-size:11px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ctW .s td.vtq{color:#FBBF24}}
 .ctW .s td.g-sale{background:var(--g-sale)}
 .ctW .s td.g-le{background:var(--g-le);color:var(--g-mut)}
@@ -5776,11 +5777,12 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var tt = (q.im || q.lang) ? null : ttBat(q), t0Api = Date.now();   // 21/10: q.im = tải ngầm; q.lang = việc lâu chạy nền (nút tự báo đang làm) -> không hiện thanh chờ
     API_DANG++;
     var ghiCN = cnPhaiCho(q); if (ghiCN) API_GHI++;
+    var tien3 = q && /^sua(Ngay|Nhieu)$/.test(q.v || '') ? tienGui(q) : null; if (/^dc/.test(q && q.v || '')) tienBo(q.cty);   // b503: sửa giờ thì cột tiền đổi theo ngay
     if (q.v && /^(lk|cuoi|ckx|bx(?!h$))/.test(q.v) && mtbLa()) q.mt = 1;   // b467: bản máy tính – máy chủ cho xuất cả tháng (kỳ đang chạy)
     q.sau = 1;   // b461 (PB351): máy chủ dồn việc phụ (báo file chủ…) vào hàng làm sau, trả lời ngay kèm _sau -> app gửi ngầm sauLam
     q.kho = 1;   // b341 [KHO]: app biết làm mới ngầm -> máy chủ trả ngay bản đọc sẵn (kể cả hơi cũ), báo nguồn cũ ở o._khoCu
     var baoCham = function () { var ms = Date.now() - t0Api; if (ms > 60000 && q.v !== 'doCham' && S.t) api0({ v: 'doCham', t: S.t, vv: q.v, ms: ms }).then(function () { }, function () { }); };   // b464: lệnh quá 60 giây (kể cả bị Google dừng ở 6 phút) báo tên về bảng Tốc độ app
-    return (BEN_V[q.v] ? apiBen(q) : api0(q)).then(function (o) { API_DANG--; if (ghiCN) API_GHI--; if (tt) ttTat(tt); baoCham(); if (o && o._khoCu) khoNgam(o._khoCu); if (o && o._sau) sauGui(); if (ghiCN && q.cty && o && !o.loi) bccSanHen(q.cty); return o; }, function (e) { API_DANG--; if (ghiCN) API_GHI--; if (tt) ttTat(tt); baoCham(); throw e; });
+    return (BEN_V[q.v] ? apiBen(q) : api0(q)).then(function (o) { API_DANG--; if (ghiCN) API_GHI--; if (tt) ttTat(tt); baoCham(); if (o && o._khoCu) khoNgam(o._khoCu); if (o && o._sau) sauGui(); if (tien3) tienVeKq(q, o); if (ghiCN && q.cty && o && !o.loi) bccSanHen(q.cty); return o; }, function (e) { API_DANG--; if (ghiCN) API_GHI--; if (tt) ttTat(tt); baoCham(); if (tien3) tienVeKq(q, null); throw e; });
   }
   // b341 [KHO] làm mới ngầm: máy chủ báo bản đọc sẵn đã cũ -> gửi khoLamMoi (không tính vào vòng chờ, không thanh chờ),
   // xong thì tải lại lặng lẽ màn đang mở có dùng nguồn đó. Mỗi nguồn tối đa 1 lần / 60 giây.
@@ -6409,7 +6411,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         var cu = S.data[c.cty];
         if (cu && cu.ver !== c.ver) Object.keys(PC).forEach(function (k) { if (k.indexOf(c.cty + '|') === 0) delete PC[k]; });   // bảng công đổi: phiếu đã xem phải tính lại
         if (!cu || !giongJ(cu.ds, c.ds) || cu.moc !== c.moc || cu.moc2 !== c.moc2 || cu.ky !== c.ky) doi = true;
-        c.luc = o.luc; S.data[c.cty] = c;
+        c.luc = o.luc; S.data[c.cty] = c; tienPhu(c.cty);
       });
       luuDs();
       var choDoi = o.cho && !o.cho.loi && !choGiong(o.cho, S.cho);
@@ -8327,6 +8329,12 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       }
     });
   }
+  var ctVe503 = ctVe;
+  ctVe = function () {
+    var r = ctVe503.apply(this, arguments);
+    try { var L5 = MT3.luoi[S.cty]; if (CT.tab === 'bc' && L5 && L5.ds) setTimeout(function () { L5.ds.forEach(function (P) { if (tienCho(S.cty, P.r, P)) tienVe(S.cty, P.r); }); }, 0); } catch (e) { }
+    return r;
+  };
   var ctVe25 = ctVe;
   ctVe = function (box, d) {
     var r = ctVe25.apply(this, arguments);
@@ -12046,12 +12054,12 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       if (best) { var p2 = function (t) { var q = /^(\d{1,2}):(\d{2})$/.exec(t); return q ? Number(q[1]) * 60 + Number(q[2]) : -1; }, a = p2(moi[0]), b = p2(moi[1]); n.vao = moi[0]; n.ra = moi[1]; n.co = a >= 0 && b >= 0; n.hc = n.co ? Math.round(((b - a + 1440) % 1440) / 30) / 2 : 0; n.tc = 0; }
       else { n.hc = so(moi[0]) + so(moi[2]); n.tc = so(moi[1]) + so(moi[3]); n.co = n.hc + n.tc > 0; n.ca = so(moi[2]) + so(moi[3]) > 0 ? 'Đêm' : n.co ? 'Ngày' : ''; }
       raw.v = moi.map(function (x) { return best || x === '' ? x : so(x); }); raw.le = 0; n.tienCho = 1; if (!T.raw) T.raw = {}; T.raw[sv] = raw;
-      h.dongBo[sv] = 1; veLich(h, T);
+      h.dongBo[sv] = 1; veLich(h, T); var ctyG = S.cty; tienOngay(ctyG, h.p.r, sv, moi);   // b503
       apiT({ v: 'suaNgay', cty: S.cty, r: h.p.r, s: sv, cu: cuR.v, moi: moi, kieu: kieu, lyDo: canLy || kieu === 'le' ? nd : '' }).then(function (o) {
         delete h.dongBo[sv];
-        if (o.loi) { for (var k in cuN) n[k] = cuN[k]; T.raw[sv] = cuR; veLich(h, T); toastLoi('Chưa lưu được ' + ddmm(serialDate(sv)) + ': ' + o.loi); return; }
+        if (o.loi) { for (var k in cuN) n[k] = cuN[k]; T.raw[sv] = cuR; tienOngay(ctyG, h.p.r, sv, cuR.v); veLich(h, T); toastLoi('Chưa lưu được ' + ddmm(serialDate(sv)) + ': ' + o.loi); return; }
         lamMoiHs(h);
-      }, function (e) { delete h.dongBo[sv]; for (var k in cuN) n[k] = cuN[k]; T.raw[sv] = cuR; veLich(h, T); toastLoi('Chưa lưu được ' + ddmm(serialDate(sv)) + ': ' + e.message); });
+      }, function (e) { delete h.dongBo[sv]; for (var k in cuN) n[k] = cuN[k]; T.raw[sv] = cuR; tienOngay(ctyG, h.p.r, sv, cuR.v); veLich(h, T); toastLoi('Chưa lưu được ' + ddmm(serialDate(sv)) + ': ' + e.message); });
     };
     var xnChay = function (ca) {   // b405: điền sẵn 8 giờ đúng ca + lý do rồi bấm Lưu như sale tự gõ
       for (var k = 0; k < 4; k++) document.getElementById('og' + k).value = '';
@@ -18774,6 +18782,10 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 504, ds: [
+      { i: '💰', t: 'Sửa giờ, tiền đổi theo ngay', m: 'Sửa hoặc xóa giờ trên bảng công thì lương và Còn phải trả được tính lại ngay, không phải tải lại trang.', v: 'chu,sale,ketoan' },
+      { i: '❓', t: 'Xóa giờ đã xác nhận', m: 'Ngày sale đã xác nhận đi làm mà không được thanh toán: xóa giờ ở ô đó, ô trở về dấu ? và không tính công.', v: 'chu,sale,ketoan' }
+    ] },
     { so: 502, ds: [
       { i: '🔴', t: 'Bảng công hiện Chờ thanh toán', m: 'Người đã xuất phiếu lương mà chưa ghi trả có chữ đỏ Chờ thanh toán dưới số Còn phải trả.' }
     ] },
@@ -26505,7 +26517,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var tu = Date.now(), qL = { v: 'bccLuoi', cty: cty }; if (thang) qL.khongDem = 1;
     return MT3.tai[cty] = apiT(qL).then(function (o) {
       delete MT3.tai[cty]; if (MT3.cho && lang) return;   // đang có ô chờ lưu thì giữ số đang hiện
-      MT3.luoi[cty] = (o && !o.loi) ? mt3Phu(cty, o) : (o || { loi: 'Máy chủ chưa trả bảng công.' }); MT3.luoi[cty].nap = Date.now(); if (o && !o.loi) { dcApCho(cty, tu); b41Luu(cty, o); } if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); try { if (KT_VE && KT_CTY === cty) KT_VE(); } catch (eKt) { }   // b441
+      MT3.luoi[cty] = (o && !o.loi) ? mt3Phu(cty, o) : (o || { loi: 'Máy chủ chưa trả bảng công.' }); MT3.luoi[cty].nap = Date.now(); if (o && !o.loi) { dcApCho(cty, tu); tienPhuL(cty, tu); b41Luu(cty, o); } if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); try { if (KT_VE && KT_CTY === cty) KT_VE(); } catch (eKt) { }   // b441
     }, function (e) { delete MT3.tai[cty]; if (lang) return; var cu = MT3.luoi[cty]; if (cu && cu.cu41) { cu.cu41 = 2; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); return; } MT3.luoi[cty] = { loi: e.message, nap: Date.now() }; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); });
   }
   function mt3LamMoi(cty) {
@@ -26513,7 +26525,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (MT3.tai[cty]) { toast('Đang đọc bảng công, chờ một chút.'); return; }
     MT3.moi = MT3.moi || {}; MT3.moi[cty] = 1; if (S.cty === cty && MT3.xem === 'bc') mt2Ve();
     var xong = function () { delete MT3.moi[cty]; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); };
-    mt3Tai(cty, 1, 1).then(function () { xong(); var L = MT3.luoi[cty]; if (L && !L.loi && Date.now() - (L.nap || 0) < 5000) toast('Đã đọc lại bảng công ' + cty); else toastLoi('Chưa đọc lại được bảng công. Thử lại sau.'); }, xong);
+    Promise.all([mt3Tai(cty, 1, 1), tienTai(cty, 1)]).then(function () { xong(); var L = MT3.luoi[cty]; if (L && !L.loi && Date.now() - (L.nap || 0) < 5000) toast('Đã đọc lại bảng công ' + cty); else toastLoi('Chưa đọc lại được bảng công. Thử lại sau.'); }, xong);
   }
   function mt3Nut() { return '<div class="mt3V">' + [['ds', 'Danh sách lao động'], ['bc', 'Bảng công']].map(function (x) { return '<button data-x="' + x[0] + '"' + (MT3.xem === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>'; }
   function mt3GanNut(box) { box.querySelectorAll('.mt3V button').forEach(function (b) { b.onclick = function () { if (MT3.xem === b.getAttribute('data-x')) return; MT3.xem = b.getAttribute('data-x'); mt2Ve(); }; }); }
@@ -26646,21 +26658,23 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       if (t === '') moiV = '';
       else { var g = Number(t.replace(',', '.')); if (isNaN(g) || g < 0 || g > 24) { toastLoi('Số giờ "' + t + '" chưa đúng, gõ số từ 0 đến 24.'); return false; } moiV = g; }
     }
+    if (moiV === 0 && P.gc && [0, 1, 2, 3].some(function (z) { return /^(vt|sale)$/.test(P.gc[z + '_' + j] || ''); })) moiV = '';   // b503: ngày thiếu vân tay gõ 0 = xóa giờ, ô về ?
     if (String(moiV) === String(P.o[k][j])) return true;
     var lyMo = document.querySelector('.mt2B .mt3Ly:not(.hidden)');
     if (lyMo) { toast('Ghi xong lý do đang hỏi ở trên đã, rồi sửa tiếp.'); var lyI = lyMo.querySelector('input'); if (lyI) setTimeout(function () { lyI.focus(); }, 0); return false; }
     var cty = S.cty, s = L.ngay[j], cu = P.o.map(function (r) { return r[j]; }), moi = cu.slice(), key = k + '_' + j, b39Bo = B39.bo;
     moi[k] = moiV; P.o[k][j] = moiV; P.dang = P.dang || {}; P.dang[key] = 1; MT3.cho++;
+    tienVe(cty, P.r); tienVeHoi(L, P, k, j);   // b503
     try { mt3TinhNgay(cty, L, P, j); } catch (eT) { }   // b435: Tổng / HC, TC tính ngay trên máy, máy chủ trả số thì thay
     var gk = P.r + '_' + k + '_' + j; if ((MT3.giu[cty] || {})[gk]) clearTimeout(MT3.giu[cty][gk].hen); (MT3.giu[cty] = MT3.giu[cty] || {})[gk] = { r: P.r, k: k, j: j, s: s, v: moiV, st: 'cho', t: Date.now(), ly: '' };   // b430: số vừa gõ luôn hiện, máy chủ ghi ngầm
     var nhan = ddmm(serialDate(s)) + ' của ' + hoaDau(P.ten);
     function xong(ok) {
-      delete P.dang[key]; MT3.cho--; var eG = (MT3.giu[cty] || {})[gk], Pn = mt3PNay(cty, P.r); if (Pn && Pn.dang) delete Pn.dang[key];
+      delete P.dang[key]; MT3.cho--; setTimeout(function () { tienVe(cty, P.r); }, 0); var eG = (MT3.giu[cty] || {})[gk], Pn = mt3PNay(cty, P.r); if (Pn && Pn.dang) delete Pn.dang[key];
       if (ok) { if (eG) { eG.st = 'ok'; eG.t = Date.now(); } if (P.loi) delete P.loi[key]; if (Pn && Pn.loi) delete Pn.loi[key]; }
       if (ok) { CT.luu = Date.now(); CT.luuTxt = (cu[k] === '' || cu[k] == null ? 'trống' : cu[k]) + ' → ' + (moiV === '' ? 'trống' : moiV); if (!b39Bo) { B39.h.push({ cty: cty, r: P.r, k: k, j: j, truoc: cu[k], moi: moiV, nhan: nhan }); if (B39.h.length > 30) B39.h.shift(); } } try { ctOcLuu(); } catch (e0) { }   // b401 / b439
       var td = document.querySelector('.ctS tr[data-i="' + L.ds.indexOf(P) + '"] td.o[data-k="' + k + '"][data-j="' + j + '"], .mt3T tr[data-i="' + L.ds.indexOf(P) + '"] td.o[data-k="' + k + '"][data-j="' + j + '"]');
       if (td && !td.querySelector('input')) { td.classList.remove('dang'); if (ok) { td.classList.remove('loi'); td.removeAttribute('title'); td.classList.add('vua'); setTimeout(function () { td.classList.remove('vua'); }, 1600); } }
-      clearTimeout(MT3.hen); MT3.hen = setTimeout(function () { if (!MT3.cho && MT3.luoi[cty] === L) mt3Tai(cty, 1); }, 30000);   // b435: 30 giây sau ô cuối mới tải lại ngầm (cột tiền, màu ô); số đang hiện không đổi
+      clearTimeout(MT3.hen); MT3.hen = setTimeout(function () { if (MT3.cho || MT3.luoi[cty] !== L) return; mt3Tai(cty, 1); if (L.kt) MT3.hen = setTimeout(function () { if (!MT3.cho && S.cty === cty) mt3Tai(cty, 1); }, 90000); }, 30000);   // b435: 30 giây sau ô cuối mới tải lại ngầm (cột tiền, màu ô); số đang hiện không đổi
     }
     function loi(tb, dinh) {   // b430: không trả lại số cũ; giữ số vừa gõ, tô đỏ + ghi chú, máy tự thử lại ngầm
       var e = (MT3.giu[cty] || {})[gk]; if (!e) return;
@@ -26694,6 +26708,91 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       return hoi.then(function (ly) { if (ly) { gui(ly); return; } if (MT3.giu[cty]) delete MT3.giu[cty][gk]; xong(0); mt3Hong(cty, 'Chưa lưu ngày ' + nhan + ' vì chưa có lý do. Đã trả lại số cũ.'); });
     });
     return canLy ? 'ly' : true;
+  }
+  // ---------- b503 (25/12/2026, anh Mạnh: ca Bá 14/12 "xóa 8 giờ mà tiền vẫn 530k – tiền phải nhảy luôn") ----------
+  //  Mọi lệnh sửa giờ (suaNgay, suaNhieu) đi qua api(): đang gửi -> cột tiền của người đó ghi "Đang tính lại"; máy chủ lưu xong trả luôn số mới (o.tien, PB388) -> đổi ngay.
+  //  Máy chủ chưa có PB388 hoặc ô công thức đang lỗi thì tự tải lại số tiền của công ty đó. Bản tải về mang số cũ không được đè số vừa nhận (tienPhu).
+  var TIEN = { dang: {}, so: {}, hen: {} };
+  function tienDs(q) { return q.v === 'suaNhieu' ? (q.ds || []).map(function (x) { return x.r; }) : [q.r]; }
+  function tienGui(q) { tienDs(q).forEach(function (r) { var k = q.cty + '|' + r; TIEN.dang[k] = (TIEN.dang[k] || 0) + 1; delete TIEN.so[k]; tienVe(q.cty, r); }); return 1; }
+  function tienVeKq(q, o) {
+    var thieu = 0;
+    tienDs(q).forEach(function (r, i) {
+      var k = q.cty + '|' + r, x = q.v === 'suaNhieu' ? (o && o.kq && o.kq[i]) : o;
+      TIEN.dang[k] = Math.max(0, (TIEN.dang[k] || 0) - 1);
+      if (x && x.tien) { TIEN.so[k] = { t: x.tien, luc: Date.now() }; tienDat(q.cty, r, x.tien); }
+      else if (x && x.ok) { thieu = 1; if (!TIEN.dang[k]) TIEN.dang[k + '|tai'] = 1; }
+      tienVe(q.cty, r);
+    });
+    if (thieu) { clearTimeout(TIEN.hen[q.cty]); TIEN.hen[q.cty] = setTimeout(function () { tienTai(q.cty); }, 1200); }
+  }
+  function tienDat(cty, r, t) {   // đặt số tiền mới vào danh sách đang giữ + bảng công đang mở
+    var d = S.data[cty], P = mt3PNay(cty, r);
+    ((d && d.ds) || []).concat(S.hs && S.cty === cty && S.hs.p ? [S.hs.p] : []).forEach(function (p) { if (p.r === r) { p.ung = t.ung; p.tra = t.tra; p.con = t.con; p.kt = t.kt; p.cb = t.cb; } });
+    if (P) { if (t.t7 && P.t7) P.t7 = t.t7; if (t.l && P.kt) for (var x in t.l) P.kt[x] = t.l[x]; if (t.l && P.kt) { P.kt.no = Math.round(t.kt); P.kt.cb = t.cb; } }
+    clearTimeout(TIEN.luu); TIEN.luu = setTimeout(luuDs, 500);
+  }
+  function tienPhu(cty) {   // danh sách vừa tải về: còn mang số cũ hơn số máy chủ vừa trả thì giữ số vừa trả (tối đa 3 phút; ứng / trả đã khác thì theo bản mới)
+    var d = S.data[cty], nay = Date.now();
+    ((d && d.ds) || []).forEach(function (p) {
+      var k = cty + '|' + p.r, x = TIEN.so[k]; if (!x) return;
+      if (nay - x.luc > 180000 || x.t.ung !== p.ung || x.t.tra !== p.tra || x.t.con === p.con) { delete TIEN.so[k]; return; }
+      p.con = x.t.con; p.kt = x.t.kt; p.cb = x.t.cb;
+    });
+  }
+  function tienPhuL(cty, tu) { Object.keys(TIEN.so).forEach(function (k) { var x = TIEN.so[k], i = k.lastIndexOf('|'), P = k.slice(0, i) === cty ? mt3PNay(cty, Number(k.slice(i + 1))) : null; if (P && x.luc >= tu && x.t.l && P.kt) for (var y in x.t.l) P.kt[y] = x.t.l[y]; }); }
+  function tienBo(cty) { Object.keys(TIEN.so).forEach(function (k) { if (k.indexOf(cty + '|') === 0) delete TIEN.so[k]; }); }
+  function tienTai(cty, moi) {   // đọc lại số tiền của MỘT công ty (nút Làm mới của bảng công, máy chủ bản cũ)
+    var xong = function () { Object.keys(TIEN.dang).forEach(function (k) { if (k.indexOf(cty + '|') === 0 && /\|tai$/.test(k)) { delete TIEN.dang[k]; tienVe(cty, Number(k.split('|')[1])); } }); };
+    if (moi) tienBo(cty);
+    return apiT({ v: 'ds', cty: cty, moi: moi ? 1 : 0, im: 1 }).then(function (o) {
+      ((o && o.cty) || []).forEach(function (c) { if (c.cty === cty && c.ds) { c.luc = o.luc; S.data[cty] = c; tienPhu(cty); } }); luuDs();
+      xong(); if (S.cty === cty) document.querySelectorAll('.ctS tbody tr.p1').forEach(function (tr) { var L = MT3.luoi[cty], P = L && L.ds && L.ds[Number(tr.getAttribute('data-i'))]; if (P) tienVe(cty, P.r); });
+    }, xong);
+  }
+  function tienCho(cty, r, P) { return !!(TIEN.dang[cty + '|' + r] || TIEN.dang[cty + '|' + r + '|tai'] || (P && P.dang && Object.keys(P.dang).length)); }
+  function tienVe(cty, r) {   // sửa tại chỗ các ô tiền của một người, không vẽ lại bảng (không mất ô đang gõ, chỗ đang cuộn)
+    if (S.cty !== cty) return;
+    var T = document.querySelector('.ctW table.ctS'), L = MT3.luoi[cty], P = T && L && L.ds ? mt3PNay(cty, r) : null; if (!P) return;
+    var tr = T.querySelector('tbody tr.p1[data-i="' + L.ds.indexOf(P) + '"]'), p = ((S.data[cty] || {}).ds || []).filter(function (y) { return y.r === r; })[0]; if (!tr || !p) return;
+    var cho = tienCho(cty, r, P), z = P.kt || {};
+    function dat(ten, chu, dai) {
+      var td = tr.querySelector('td[data-n="' + ten + '"]'); if (!td) return;
+      var t = cho && dai ? 'Đang tính lại' : chu, n = td.firstChild;
+      if (n && n.nodeType === 3) { if (n.nodeValue !== t) n.nodeValue = t; } else if (t) td.insertBefore(document.createTextNode(t), n);
+      td.classList.toggle('tienCho', !!(cho && dai));
+    }
+    dat('Còn phải trả', p.con ? vnd0(p.con) : '', 1); dat('Đã ứng', ctTienS(p.ung)); dat('Đã trả lương', ctTienS(p.tra));
+    if (L.kt) { dat('Lương theo cơ chế', z.luong ? vnd0(z.luong) : '', 1); dat('Giờ tính cho sale', ctSo(z.gio)); }
+    if (!cho) cptCap();   // chữ Chờ thanh toán theo số còn phải trả mới
+  }
+  function tienVeHoi(L, P, k, j) {   // ngày thiếu vân tay vừa bị xóa hết giờ: ô về dấu ? và ghi chú thiếu giờ ngay, không chờ bảng tải lại
+    if (L.best || !P.gc) return;
+    var q, coGio = 0, nguon = -1, i = L.ds.indexOf(P);
+    for (q = 0; q < 4; q++) { if (ctCo(P.o[q][j])) coGio = 1; if (nguon < 0 && /^(vt|sale)$/.test(P.gc[q + '_' + j] || '')) nguon = q; }
+    if (coGio || nguon < 0) return;
+    P.gn = P.gn || {};
+    for (q = 0; q < 4; q++) if (/^(vt|sale)$/.test(P.gc[q + '_' + j] || '')) {
+      if (q !== nguon) { delete P.gc[q + '_' + j]; delete P.gn[q + '_' + j]; continue; }
+      var d = String(P.gn[q + '_' + j] || '').split('\n'), m = /^Máy chấm chỉ có giờ (vào|ra) /.exec(d[1] || '');
+      if (/^SALE ĐÃ ĐIỀN GIỜ/.test(d[0])) P.gn[q + '_' + j] = [(m ? 'THIẾU GIỜ ' + (m[1] === 'ra' ? 'VÀO' : 'RA') : 'CHƯA TÍNH ĐƯỢC GIỜ') + ' – CHƯA TÍNH CÔNG', d[1] || '', 'Công nhân quên chấm thì sale gõ số giờ vào ô.'].join('\n');
+      P.gc[q + '_' + j] = 'vt';
+    }
+    setTimeout(function () {   // sau khi ô gõ đóng lại
+      if (MT3.luoi[S.cty] !== L || [0, 1, 2, 3].some(function (z) { return ctCo(P.o[z][j]); })) return;
+      var o = function (z) { return document.querySelector('.ctW .ctS tbody tr[data-i="' + i + '"] td.o[data-k="' + z + '"][data-j="' + j + '"]'); };
+      [0, 1, 2, 3].forEach(function (z) { var c = o(z); if (c) { c.classList.remove('g-sale', 'g-vt', 'vtq'); c.removeAttribute('title'); } });
+      var td = o((nguon >> 1) * 2) || o((k >> 1) * 2); if (!td || td.querySelector('input')) return;
+      td.textContent = '?'; td.classList.add('g-vt', 'vtq'); td.title = P.gn[nguon + '_' + j] + '\nBấm chuột phải để xác nhận có đi làm.';
+    }, 0);
+  }
+  function tienOngay(cty, r, s, moi) {   // sửa trong hộp Chi tiết: ô giờ trên bảng công đổi cùng lúc
+    var L = MT3.luoi[cty], P = L && L.ds ? mt3PNay(cty, r) : null, j = P && L.ngay ? L.ngay.indexOf(s) : -1; if (j < 0 || S.cty !== cty) return;
+    for (var k = 0; k < L.n; k++) {
+      var x = moi[k]; P.o[k][j] = L.best ? String(x || '') : (x === '' || x === null || x === undefined ? '' : Number(String(x).replace(',', '.')) || 0);
+      var td = document.querySelector('.ctW .ctS tbody tr[data-i="' + L.ds.indexOf(P) + '"] td.o[data-k="' + k + '"][data-j="' + j + '"]'); if (td && !td.querySelector('input')) td.textContent = mt3Hien(L, P, k, j);
+    }
+    tienVeHoi(L, P, 0, j); try { mt3TinhNgay(cty, L, P, j); } catch (e) { }
   }
   var MT3_DINH = /Chỉ người phụ trách|Không tìm thấy người này|không nằm trong kỳ|Bảng công vừa đổi|không còn là công lẻ|Giờ "|Số giờ "/;   // b430: lỗi chắc chắn, thử lại cũng không được
   function mt3Chuan(x) { return String(x === null || x === undefined ? '' : x).replace(/^0(\d:)/, '$1'); }
