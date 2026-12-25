@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 520, luc: "25/12 22:15" };</script>
+<script>window.PB = { so: 520, luc: "25/12 22:25" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -18833,7 +18833,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   }
   var BAN_MOI = [
     { so: 520, ds: [
-      { i: '🪪', t: 'Tạo PDF CCCD ngay trên máy', m: 'Xuất file CCCD giờ chạy ngay trên máy đang mở app, giữ app mở tới khi xong là gửi được luôn.' }
+      { i: '📄', t: 'Tạo PDF CCCD ngay trên máy', m: 'Xuất file CCCD giờ chạy ngay trên máy đang mở app, giữ app mở tới khi xong là gửi được luôn.' }
     ] },
     { so: 519, ds: [
       { i: '↩️', t: 'Nút quay lại Bảng công', m: 'Trên máy tính, trang Cập nhật vân tay, Cập nhật ảnh tăng ca và Xuất file có thêm nút quay lại ở đầu trang.' }
@@ -28670,7 +28670,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       if (!o.ds.length) throw new Error('Kho chưa có ảnh CCCD của ai trong danh sách này.');
       var ds = o.ds.slice().sort(function (a, b) { return a.stt - b.stt; }), kq = new Array(ds.length), ke = 0, xong = 0, nac = ds.length > 130 ? [900, 0.6] : [1000, 0.65];   // danh sách rất dài thì thu nhỏ thêm cho PDF dễ gửi
       ckxBuoc(cty, 'Đang tải ảnh CCCD 0/' + ds.length);
-      function tho() {   // 2 luồng tải, mỗi lượt 4 ảnh
+      function tho() {   // 3 luồng tải, mỗi lượt 4 ảnh
         if (ke >= ds.length) return Promise.resolve();
         var tu = ke, lo = ds.slice(tu, tu + 4); ke += 4;
         return ckxGoi({ v: 'ckxMayAnh', cty: cty, ids: lo.map(function (x) { return x.id; }) }).then(function (a) {
@@ -28680,12 +28680,12 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
           }, Promise.resolve());
         }).then(tho);
       }
-      return Promise.all([tho(), tho()]).then(function () {
+      return Promise.all([tho(), tho(), tho()]).then(function () {
         if (kq.filter(Boolean).length !== ds.length) throw new Error('Tải thiếu ảnh, chưa tạo PDF.');
         pdf = ckxPdf(kq); ckxBuoc(cty, 'Đang gửi PDF lên Drive'); return ckxGuiPdf(cty, pdf, thieu.length);
       });
     }).then(function (ten) {
-      return ckxGoi({ v: 'ckxMayXong', cty: cty, co: R.ds.length, moi: moi, thieu: thieu.map(function (x) { return { stt: x.stt, ten: x.ten, ly: x.ly }; }) }).then(function (o) {
+      ckxBuoc(cty, 'Đang hoàn tất'); return ckxGoi({ v: 'ckxMayXong', cty: cty, co: R.ds.length, moi: moi, thieu: thieu.map(function (x) { return { stt: x.stt, ten: x.ten, ly: x.ly }; }) }).then(function (o) {
         var f; try { f = new File([pdf], ten, { type: 'application/pdf' }); } catch (e) { f = pdf; f.name = ten; }
         (CKX.tt[cty] = CKX.tt[cty] || {}).kq = o.kq; CKX.file[cty] = { id: o.kq.id, f: f }; CKX.tao[cty] = null;
         toast('Đã tạo xong PDF CCCD ' + cty + (thieu.length ? ', còn thiếu ảnh ' + thieu.length + ' người.' : ', đủ ' + R.ds.length + ' người.'));
