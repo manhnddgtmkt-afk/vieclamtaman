@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 518, luc: "25/12 18:30" };</script>
+<script>window.PB = { so: 519, luc: "25/12 19:44" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -4627,6 +4627,11 @@ body.mtb #thKho{display:none!important}
 #vtPg{position:fixed;left:0;right:0;bottom:0;z-index:29;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);border-top:1px solid var(--line)}
 #vtPg .vtpT{display:flex;align-items:center;gap:12px;padding:10px 16px 0;flex:none}
 #vtPg .vtpT>b{font-size:17px;white-space:nowrap}
+/* b519 (anh Mạnh 25/12): trang mở từ hàng nút nào cũng có nút quay lại ở đầu trang, cùng kiểu với In thẻ */
+#vtPg .qlBc,#xfPg .qlBc{flex:none;display:inline-flex;align-items:center;gap:3px;width:auto;height:32px;min-height:0;margin:0;padding:0 12px 0 8px;border:0;border-radius:8px;background:var(--card);color:#007AFF;font:inherit;font-size:13.5px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:0 0 0 1px rgba(127,127,127,.25)}
+#vtPg .qlBc:hover,#xfPg .qlBc:hover{box-shadow:0 0 0 1px #007AFF}
+#vtPg .qlBc i,#xfPg .qlBc i{font-style:normal;font-size:19px;line-height:1;margin-top:-2px}
+body.mtb #xfPg .xfNvT,body.mtb #xfPg .xfTcT{align-items:center;gap:12px}
 #vtPg .vtpT>span{flex:1;min-width:0;font-size:12.5px;color:var(--muted);white-space:normal;line-height:1.35}
 #vtPg #vtpQ{width:210px;flex:0 1 210px;min-width:150px;height:32px;margin:0;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font-size:13px}
 #vtPg .vtpN{display:flex;gap:8px}
@@ -10674,6 +10679,11 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (a) a.classList.toggle('on', !!XF.pg && XF.muc !== 'tc');
     if (b) b.classList.toggle('on', !!XF.pg && XF.muc === 'tc');
   }
+  function qlNut(qp) { return '<button type="button" class="qlBc" title="Đóng trang này (phím Esc)"><i>‹</i> ' + (qp ? 'Quay lại' : 'Bảng công') + '</button>'; }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.qlBc'); if (!b) return;
+    if (b.closest('#vtPg')) vtpDong(); else xfDong();
+  });
   function xfMo(muc) {
     var tc = muc === 'tc', ds = tc ? [] : xfDs(S.cty); if (tc ? !xfTcCo() : !ds.length) return;
     if (XF.pg) xfDong();
@@ -10681,7 +10691,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var bar = document.querySelector(XF.qp ? '#qpPg>.qpBar' : '.top'), top = bar ? Math.round(bar.getBoundingClientRect().bottom) : 52;
     var pg = document.createElement('div'); pg.id = 'xfPg'; pg.style.top = top + 'px'; if (XF.qp) pg.style.zIndex = 46;
     var ng = new Date().getDate();
-    pg.innerHTML = (tc ? '' : '<aside class="xfNv"><div class="xfNvT"><b>Xuất file</b><span>' + esc(ctyTen(S.cty)) + '</span></div>' +
+    pg.innerHTML = (tc ? '' : '<aside class="xfNv"><div class="xfNvT">' + qlNut(XF.qp) + '<b>Xuất file</b><span>' + esc(ctyTen(S.cty)) + '</span></div>' +
       ds.map(function (x) { return '<button type="button" class="xfMuc" data-muc="' + x[0] + '"><i>' + x[3] + '</i><span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></span></button>'; }).join('') +
       (ng > 5 && ng < 25 ? '<div class="xfNvG">Chưa tới đợt chốt.<br>File xuất bây giờ là số tạm tính đến hôm nay.</div>' : '') +
       '</aside>') + '<main class="xfMain' + (tc ? ' xfTc' : '') + '"><div class="xfBody" id="xfBody"></div></main>';
@@ -10692,7 +10702,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     xfNut();
   }
   function xfTcVe(nd) {   // tăng ca 30 phút trưa: dùng lại đúng màn của tab cũ (tc24Mo / tctVe)
-    nd.innerHTML = '<div class="tc24" id="tc24Sh"><div class="tc24In"><div class="xfTcT"><b>Cập nhật ảnh tăng ca</b><span>Tăng ca 30 phút trưa · HOJEONG</span></div><div id="tctNd"></div></div></div>';
+    nd.innerHTML = '<div class="tc24" id="tc24Sh"><div class="tc24In"><div class="xfTcT">' + qlNut() + '<b>Cập nhật ảnh tăng ca</b><span>Tăng ca 30 phút trưa · HOJEONG</span></div><div id="tctNd"></div></div></div>';
     TCT.sh = nd.firstChild; tc24Mo();
   }
   var xfTct = tctVe;
@@ -10926,7 +10936,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   }
   function hnSang() {
     var dai = document.querySelector('.ctW .dai.hn'); if (!dai) return;
-    var muc = XF.pg ? XF.muc : '', on = muc === 'tc' ? 'tc' : muc === 'bx' && dai.querySelector('[data-f="xfAnh"]') ? 'xfAnh' : muc ? 'xf' : CT.tab === 'in' ? 'in' : '';
+    var muc = XF.pg ? XF.muc : '', on = muc === 'tc' ? 'tc' : muc === 'bx' && dai.querySelector('[data-f="xfAnh"]') ? 'xfAnh' : muc ? 'xf' : CT.tab === 'in' ? 'in' : VTP.pg ? 'vt' : '';   // b519: trước đây thiếu 'vt' nên trang vẽ lại là nút vân tay tắt sáng
     dai.querySelectorAll('.hnR>button').forEach(function (b) { b.classList.toggle('on', (b.getAttribute('data-f') || b.getAttribute('data-hn')) === on); });
   }
   var xfNut470 = xfNut;
@@ -11107,7 +11117,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     hnDong(); vtpDong();
     S.vtMo = 1; S.vtQ = ''; S.vtCa = ''; S.vtUp = null; VTP.cty = S.cty;
     var pg = document.createElement('div'); pg.id = 'vtPg'; pg.style.top = Math.round(dai.getBoundingClientRect().bottom) + 'px';
-    pg.innerHTML = '<div class="vtpT"><b>Cập nhật vân tay</b><span></span><input type="search" id="vtpQ" placeholder="Tìm tên hoặc mã NV" autocomplete="off"><div class="vtpN"></div></div><div id="vtM"></div>';
+    pg.innerHTML = '<div class="vtpT">' + qlNut() + '<b>Cập nhật vân tay</b><span></span><input type="search" id="vtpQ" placeholder="Tìm tên hoặc mã NV" autocomplete="off"><div class="vtpN"></div></div><div id="vtM"></div>';
     document.body.appendChild(pg); VTP.pg = pg;
     pg.querySelector('#vtpQ').oninput = function () { S.vtQ = this.value; veVTThan(); };
     pg.addEventListener('dragover', function (e) { e.preventDefault(); var t = pg.querySelector('.vtpTha'); if (t) t.classList.add('keo'); });
@@ -18822,6 +18832,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 519, ds: [
+      { i: '↩️', t: 'Nút quay lại Bảng công', m: 'Trên máy tính, trang Cập nhật vân tay, Cập nhật ảnh tăng ca và Xuất file có thêm nút quay lại ở đầu trang.' }
+    ] },
     { so: 518, ds: [
       { v: 'chu,ketoan', i: '🎁', t: 'Cột xác nhận CHUNQIU', m: 'Danh sách người chính thức CHUNQIU ghi đúng mốc thưởng 15 ngày.' }
     ] },
