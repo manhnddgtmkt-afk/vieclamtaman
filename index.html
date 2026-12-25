@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 507, luc: "25/12 12:01" };</script>
+<script>window.PB = { so: 508, luc: "25/12 12:59" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -18800,6 +18800,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 508, ds: [
+      { i: '✍️', t: 'Dòng chưa có họ tên', m: 'Trên máy tính, bấm vào dòng đỏ của bảng công để điền họ tên ngay tại chỗ.' }
+    ] },
     { so: 507, ds: [
       { i: '🎯', t: 'Thưởng mốc giờ', m: 'Từ kỳ 26/11 – 25/12, mốc giờ đạt lần đầu hưởng đủ 100%, mốc đã đạt ở các kỳ trước hưởng 50%.' }
     ] },
@@ -31671,6 +31674,130 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       '@media (min-width:900px) and (max-width:1180px){' + Q + 'col.cNg{width:88px!important}' + Q + 'col.cVao,' + Q + 'col.cRa{width:104px!important}' + Q + 'col.cDt{width:118px!important}' + Q + 'col.cTh{width:88px!important}' + Q + 'col.cNc{width:84px!important}' + Q + 'col.cNut{width:84px!important}' + T + 'td:first-child i{display:none}' + T + 'td{padding:4px 6px}}' +
       '@media (min-width:900px) and (max-width:1020px){' + Q + '#qso{width:190px!important}' + Q + 'col.cVao,' + Q + 'col.cRa{width:96px!important}' + Q + 'col.cDt{width:104px!important}' + Q + '.rsLoc button{padding:0 9px}}');
   })();
+  /* b508 (25/12/2026, anh Mạnh "cồng kềnh nhỉ, không có cách nào nhanh hơn à"): BỔ SUNG HỌ TÊN NGAY TRÊN DÒNG ĐỎ của bảng công bản máy tính.
+     Bấm (hoặc chuột phải) vào dòng "(chưa có họ tên)": ô nhỏ tại chỗ, gợi ý người trong kho CCCD, chọn sale, Lưu là tên hiện ngay (nhanh()).
+     Hiện nhà thầu file vân tay ghi cho mã đó; không phải người của Tâm An thì bỏ khỏi bảng công (hỏi lại 1 lần). Máy chủ: bcTenXem, bcTenGhi, bcTenBo. */
+  var TND = { cho: {}, nha: {} };
+  tkCss('#tndH{position:fixed;z-index:72;width:400px;box-sizing:border-box;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow-y:auto;padding:14px 16px 16px;border-radius:12px;background:var(--card);color:var(--fg);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.28);font-size:14px;line-height:1.45}' +
+    '#tndH .tdT{display:flex;align-items:flex-start;gap:10px}#tndH .tdT>div{flex:1;min-width:0}#tndH .tdT b{display:block;font-size:16px}#tndH .tdT>div>span{color:var(--muted);font-size:13px}' +
+    '#tndH .tdX{flex:none;width:28px;height:28px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--fg);font-size:17px;line-height:28px;cursor:pointer}' +
+    '#tndH .tdN{margin:12px 0 0;padding:9px 11px;border-radius:8px;background:var(--soft);font-size:13px}#tndH .tdN.xau{background:var(--g-ngB);color:var(--g-ngT)}#tndH .tdN p{margin:0}#tndH .tdN .d{display:flex;justify-content:space-between;gap:12px;margin-top:3px}#tndH .tdN .d span{white-space:nowrap}#tndH .tdN p.c{margin-top:6px;font-weight:600}' +
+    '#tndH label{display:block;margin:12px 0 4px;font-size:13px;font-weight:600}#tndH input,#tndH select{display:block;width:100%;height:38px;box-sizing:border-box;margin:0;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:14.5px}#tndH input:focus,#tndH select:focus{outline:2px solid #007AFF;outline-offset:-1px}' +
+    '#tndH .tdG{margin-top:4px;border:1px solid var(--line);border-radius:8px;overflow:hidden}#tndH .tdG:empty{display:none}#tndH .tdG button{display:block;width:100%;min-height:0;padding:7px 11px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--fg);font:inherit;text-align:left;white-space:normal;cursor:pointer}#tndH .tdG button:first-child{border-top:0}#tndH .tdG button.on,#tndH .tdG button:not(:disabled):hover{background:rgba(0,122,255,.1)}#tndH .tdG button:disabled{opacity:.6;cursor:default}#tndH .tdG b{display:block;font-weight:600}#tndH .tdG span{display:block;font-size:12.5px;color:var(--muted)}' +
+    '#tndH .tdC{margin-top:5px;font-size:12.5px;color:var(--muted)}#tndH .tdL{margin-top:8px;text-align:left;color:var(--bad);font-size:13px}#tndH .tdL:empty{display:none}' +
+    '#tndH .tdB{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}#tndH .tdB button{min-height:0;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}#tndH .tdB .chinh{border-color:#007AFF;background:#007AFF;color:#fff;margin-left:auto;padding:0 22px}#tndH .tdB .do{color:var(--bad)}#tndH .tdB .chinh.do{border-color:#D92D20;background:#D92D20;color:#fff}' +
+    '@media (min-width:900px){.ctW .s tr.ctt td.ten{cursor:pointer}}');
+  function tndDong() { var h = document.getElementById('tndH'); if (h) h.remove(); }
+  function tndGio(P) {   // -> [tổng giờ đang tính, số ngày công lẻ chưa tính, ngày đầu]
+    var t = 0, le = {}; P.o.forEach(function (h) { h.forEach(function (v) { if (typeof v === 'number') t += v; }); });
+    Object.keys(P.gc || {}).forEach(function (k) { var p = k.split('_'); if (P.gc[k] === 'le' && !Number((P.o[p[0]] || [])[p[1]])) le[p[1]] = 1; });
+    return [Math.round(t * 100) / 100, Object.keys(le).length];
+  }
+  function tndAp(cty, L) {   // bảng vừa tải về: giữ tên vừa điền / mã vừa bỏ tới khi máy chủ có
+    var g = TND.cho[cty]; if (!g || !L || !L.ds) return;
+    Object.keys(g).forEach(function (r) {
+      var e = g[r], P = L.ds.filter(function (x) { return String(x.r) === r && String(x.ma) === e.ma; })[0];
+      if (e.xong && (!P || !P.ctt || Date.now() - e.xong > 600000)) { delete g[r]; return; }
+      if (!P || !P.ctt) return;
+      if (e.bo) L.ds.splice(L.ds.indexOf(P), 1); else { P.ten = e.ten; P.cc = e.so; P.ctt = 0; }
+    });
+  }
+  var tndPhu0 = mt3Phu; mt3Phu = function (cty, L) { L = tndPhu0(cty, L); tndAp(cty, L); return L; };
+  function tndGui(cty, P, e, q, o) {   // đổi màn hình ngay, gửi ngầm; máy chủ không nhận thì trả lại như cũ
+    var r = String(P.r), g = TND.cho[cty] || (TND.cho[cty] = {});
+    o.dat = function () {
+      var L = MT3.luoi[cty], d = S.data[cty], cu = { ten: P.ten, cc: P.cc, ctt: P.ctt }, i = L.ds.indexOf(P), tam = null;
+      g[r] = e; tndAp(cty, L);
+      if (!e.bo && d && d.ds && !d.ds.some(function (y) { return y.r === P.r; })) { tam = { r: P.r, ten: e.ten, ma: P.ma, ng: e.ng, sale: e.ng, cccd: e.so, nvao: '', ung: 0, tra: 0, con: 0, ca: '', cb: '' }; d.ds.push(tam); }
+      mt2Ve();
+      return function () {
+        delete g[r]; var L2 = MT3.luoi[cty], d2 = S.data[cty];
+        if (L2 && L2.ds) { var P2 = L2.ds.filter(function (x) { return x.r === P.r; })[0]; if (P2) { P2.ten = cu.ten; P2.cc = cu.cc; P2.ctt = cu.ctt; } else L2.ds.splice(Math.max(0, i), 0, P); }
+        if (tam && d2 && d2.ds && d2.ds.indexOf(tam) >= 0) d2.ds.splice(d2.ds.indexOf(tam), 1);
+        if (S.cty === cty) mt2Ve();
+      };
+    };
+    o.xong = function () { e.xong = Date.now(); if (S.cty === cty) taiDs(false, 1); mt3Tai(cty, 1, 1); };
+    q.cty = cty; q.r = P.r; q.ma = P.ma; nhanh(q, o);
+  }
+  function tndMo(P, neo) {
+    tndDong(); b42Dong();
+    var cty = S.cty, L = MT3.luoi[cty], d = S.data[cty] || {}, laSale = S.toi.vai === 'sale', chon = null, vt = 0, gy = [], gi = tndGio(P);
+    var h = document.createElement('div'); h.id = 'tndH'; h.setAttribute('role', 'dialog');
+    var dau = '<div class="tdT"><div><b>Bổ sung họ tên mã ' + esc(P.ma) + '</b><span>' + esc(soVN(String(gi[0]))) + ' giờ công' + (gi[1] ? ' · ' + gi[1] + ' ngày công lẻ chưa tính' : '') + '</span></div><button type="button" class="tdX" aria-label="Đóng">×</button></div>';
+    h.innerHTML = dau + '<div class="tdN" id="tndN"><p>Đang đọc nhà thầu của mã này trong file vân tay…</p></div>' +
+      '<div id="tndF"><label for="tndT">Họ và tên</label><input id="tndT" autocomplete="off" placeholder="Gõ tên, số CCCD hoặc năm sinh"><div class="tdG" id="tndG"></div><div class="tdC" id="tndC"></div>' +
+      '<label for="tndS">Sale tuyển</label>' + (laSale ? '<input id="tndS" value="' + esc(S.toi.ten || '') + '" disabled>' : '<select id="tndS"><option value="">Chọn sale hoặc vendor</option></select>') +
+      '<div class="tdL msg" id="tndL"></div><div class="tdB">' + (L.sua ? '<button type="button" class="do" id="tndB">Không phải người của Tâm An</button>' : '') + '<button type="button" class="chinh" id="tndO">Lưu</button></div></div>';
+    document.body.appendChild(h);
+    var $t = function (id) { return h.querySelector('#' + id); }, ip = $t('tndT'), G = $t('tndG'), loi = function (s) { $t('tndL').textContent = s || ''; };
+    var rc = neo.getBoundingClientRect(), dat = function () { h.style.left = Math.max(8, Math.min(rc.left + 24, innerWidth - h.offsetWidth - 8)) + 'px'; h.style.top = Math.max(8, Math.min(rc.bottom + 4, innerHeight - h.offsetHeight - 8)) + 'px'; };
+    dat(); h.querySelector('.tdX').onclick = tndDong;
+    h.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') tndDong(); });
+    // nhà thầu theo file vân tay
+    var veNha = function (o) {
+      var N = $t('tndN'); if (!N) return; if (!o || o.loi || !o.nha || !o.nha.length) { N.innerHTML = '<p>Chưa đọc được nhà thầu của mã này trong file vân tay.</p>'; dat(); return; }
+      var ta = o.nha.some(function (x) { return x[0] === o.ta; });
+      N.className = 'tdN' + (ta ? '' : ' xau');
+      N.innerHTML = '<p>Nhà thầu ghi trong file vân tay</p>' + o.nha.map(function (x) { return '<div class="d"><b>' + esc(x[0] === o.ta ? hoaDau(x[0]) + ' (Tâm An)' : x[0]) + '</b><span>' + (x[1] === x[2] ? tndNg(x[1]) : tndNg(x[1]) + ' – ' + tndNg(x[2])) + ' · ' + x[3] + ' ngày</span></div>'; }).join('') +
+        (ta ? '' : '<p class="c">Không có ngày nào thuộc Tâm An. Cần kiểm tra trước khi điền tên.</p>');
+      dat();
+    };
+    var kN = cty + '|' + P.ma; if (TND.nha[kN] && Date.now() - TND.nha[kN].luc < 600000) veNha(TND.nha[kN].o);
+    else apiT({ v: 'bcTenXem', cty: cty, ma: P.ma, im: 1 }).then(function (o) { if (o && !o.loi) TND.nha[kN] = { o: o, luc: Date.now() }; if (document.body.contains(h)) veNha(o); }, function () { if (document.body.contains(h)) veNha(null); });
+    // nguồn tuyển
+    if (!laSale) {
+      var veS = function () { var s = $t('tndS'), cu = s.value; s.innerHTML = '<option value="">Chọn sale hoặc vendor</option>' + ntChon({}).map(function (t) { return '<option value="' + esc(t) + '">' + esc(hoaDau(t)) + '</option>'; }).join(''); s.value = cu; };
+      if (d.nguon && d.nguon.length) veS(); else apiT({ v: 'ntDs', cty: cty, im: 1 }).then(function (o) { if (o && !o.loi) { d.nguon = o.ds || []; if (document.body.contains(h)) veS(); } else loi('Chưa tải được danh sách sale. Đóng ô này rồi mở lại.'); }, function () { loi('Chưa tải được danh sách sale. Đóng ô này rồi mở lại.'); });
+    }
+    // gợi ý từ kho CCCD
+    var co = {}; (d.ds || []).forEach(function (p) { var c = String(p.cccd || '').replace(/\D/g, ''); if (c.length === 12) co[c] = p.ma || '?'; });
+    var ngs = function (s) { var m = /^(\d{2})(\d{2})(\d{4})$/.exec(String(s || '')); return m ? m[1] + '/' + m[2] + '/' + m[3] : ''; };
+    var ghiChu = function () { $t('tndC').textContent = chon ? 'CCCD ' + chon.so + (ngs(chon.ngs) ? ' · Sinh ' + ngs(chon.ngs) : '') : (ip.value.trim().length >= 4 && !gy.length ? 'Không có trong kho CCCD. Vẫn lưu được họ tên, bổ sung CCCD sau.' : ''); };
+    var veG = function () {
+      G.innerHTML = gy.map(function (x, i) { var m = co[x.so]; return '<button type="button" data-i="' + i + '"' + (m ? ' disabled' : '') + (i === vt && !m ? ' class="on"' : '') + '><b>' + esc(hoaDau(x.ten)) + '</b><span>' + (m ? 'Đã có trong danh sách, mã ' + esc(m) : 'CCCD ' + esc(x.so) + (ngs(x.ngs) ? ' · Sinh ' + ngs(x.ngs) : '')) + '</span></button>'; }).join('');
+      G.querySelectorAll('button').forEach(function (b) { b.onmousedown = function (e) { e.preventDefault(); }; b.onclick = function () { lay(gy[Number(b.getAttribute('data-i'))]); }; }); ghiChu(); dat();
+    };
+    var dau1 = function () { vt = 0; while (vt < gy.length && co[gy[vt].so]) vt++; };
+    var tim = function () { var q = ip.value.trim(); gy = q.length >= 2 ? dbLoc(q).filter(function (x) { return x.ten; }).slice(0, 5) : []; dau1(); veG(); };
+    var lay = function (x) { if (!x || co[x.so]) return; chon = x; ip.value = hoaDau(x.ten); gy = []; veG(); loi(''); var s = $t('tndS'); if (!laSale && !s.value) s.focus(); else $t('tndO').focus(); };
+    dbNap(function () { if (document.body.contains(h) && !chon) tim(); });
+    ip.oninput = function () { chon = null; loi(''); tim(); };
+    ip.onkeydown = function (e) {
+      if (e.isComposing) return;
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && gy.length) { e.preventDefault(); var b = e.key === 'ArrowDown' ? 1 : -1, i = vt + b; while (gy[i] && co[gy[i].so]) i += b; if (gy[i]) { vt = i; veG(); } }
+      else if (e.key === 'Enter') { e.preventDefault(); if (gy[vt] && !co[gy[vt].so]) lay(gy[vt]); else luu1(); }
+    };
+    var luu1 = function () {
+      var ten = ip.value.trim().replace(/\s+/g, ' '), sale = laSale ? '' : $t('tndS').value;
+      if (ten.length < 4 || ten.indexOf(' ') < 0 || /\d/.test(ten)) { loi('Nhập đủ họ và tên.'); ip.focus(); return; }
+      if (!laSale && !sale) { loi('Chọn sale tuyển người này.'); $t('tndS').focus(); return; }
+      if (gy.length && !chon) { loi('Chọn đúng người trong gợi ý bên trên, hoặc bấm Lưu lần nữa để chỉ lưu họ tên.'); gy = []; G.innerHTML = ''; return; }
+      var so = chon ? chon.so : '', T = ten.toUpperCase();
+      tndGui(cty, P, { ma: String(P.ma), ten: T, so: so, ng: laSale ? (S.toi.ten || '') : hoaDau(sale) }, { v: 'bcTenGhi', ten: T, so: so, ngs: chon ? chon.ngs : '', sale: sale },
+        { viec: 'bổ sung họ tên mã ' + P.ma, ng: hoaDau(T), bao: 'Đã bổ sung ' + hoaDau(T) + ' cho mã ' + P.ma + '.', sh: h });
+    };
+    $t('tndS').onchange = function () { loi(''); };
+    $t('tndO').onclick = luu1;
+    if ($t('tndB')) $t('tndB').onclick = function () {
+      var F = $t('tndF'), H = document.createElement('div'); F.style.display = 'none';
+      H.innerHTML = '<div class="tdN xau"><p class="c" style="margin:0">Bỏ mã ' + esc(P.ma) + ' và ' + esc(soVN(String(gi[0]))) + ' giờ công khỏi bảng công kỳ này.</p><p>Các lần cập nhật vân tay sau không lấy lại mã này. Cần tính lại thì xoá dòng Ra của mã này ở mục Chuyển nhà.</p></div><div class="tdB"><button type="button" class="lui">Quay lại</button><button type="button" class="chinh do">Bỏ khỏi bảng công</button></div>';
+      h.appendChild(H); dat();
+      H.querySelector('.lui').onclick = function () { H.remove(); F.style.display = ''; dat(); };
+      H.querySelector('.chinh').onclick = function () { tndGui(cty, P, { ma: String(P.ma), bo: 1 }, { v: 'bcTenBo' }, { viec: 'bỏ mã ' + P.ma + ' khỏi bảng công', ng: 'Mã ' + P.ma, bao: 'Đã bỏ mã ' + P.ma + ' khỏi bảng công.', sh: h }); };
+    };
+    ip.focus();
+  }
+  function tndNg(s) { return ddmm(serialDate(s)); }
+  ['click', 'contextmenu'].forEach(function (loai) {
+    window.addEventListener(loai, function (e) {
+      var td = e.target && e.target.closest ? e.target.closest('.ctW table.ctS tbody tr.ctt td') : null; if (!td || !mtbLa()) return;
+      if (loai === 'click' ? !td.matches('.ten,.s0,.s2,.ccC,.ngu') : false) return;
+      var L = MT3.luoi[S.cty], P = L && L.ds && L.ds[Number(td.parentNode.getAttribute('data-i'))]; if (!P || !P.ctt || !P.ma || L.best) return;
+      e.preventDefault(); e.stopPropagation(); tndMo(P, td.parentNode);
+    }, true);
+  });
+  window.addEventListener('mousedown', function (e) { var h = document.getElementById('tndH'); if (h && !h.contains(e.target) && !h.querySelector('#tndT').value.trim()) tndDong(); }, true);   // đã gõ dở thì bấm ra ngoài không mất
 })();
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });</script>
