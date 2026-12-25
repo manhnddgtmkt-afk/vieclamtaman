@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 508, luc: "25/12 12:59" };</script>
+<script>window.PB = { so: 509, luc: "25/12 13:09" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -6872,9 +6872,14 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   };
   // ---------- b406: trang công ty – thẻ "Phiếu chưa ghi chuyển" + khung nổi danh sách (bảng mẫu 18) ----------
   function hfChoCty() { return choCanLam().filter(function (x) { return x.cty === S.cty; }).sort(function (a, b) { return a.luc - b.luc; }); }
+  // b509: phiếu mới tới / vừa ghi trả / quá 2 tiếng thì ô "Phiếu chưa ghi chuyển" đổi theo, không chờ vẽ lại bảng
+  function hfKy() { return S.cty + '|' + hfChoCty().map(function (x) { return x.ma + (laQua(x) ? '!' : ''); }).join(); }
+  function hfCap() { try { if (S.tab === 'ld' && mtbLa() && document.querySelector('.ctW .dai') && HFC.ky !== hfKy() && !document.getElementById('hfPo') && !document.querySelector('.sheet')) mt2Ve(); } catch (e) { } }
+  setInterval(function () { if (document.visibilityState === 'visible' && S.toi) hfCap(); }, 30000);
   var hfThe0 = ctThe; ctThe = function (d, L, X) {
     var r = hfThe0.apply(this, arguments);
     try {
+      HFC.ky = hfKy();
       var n = hfChoCty().length;
       if (mtbLa() && n) {
         var qua = hfChoCty().some(laQua), the = '<button class="th ' + (qua ? 'do' : 'cam') + (HFC.mo ? ' on' : '') + '" data-f="cho"><small>Phiếu chưa ghi chuyển</small><b>' + n + ' người</b></button>', i = r.html.indexOf('data-f="ds"');
@@ -12800,7 +12805,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   function truoc(ms) { var p = Math.max(0, Math.round((Date.now() - ms) / 60000)); return p < 1 ? 'vừa xong' : p < 60 ? p + ' phút trước' : p < 1440 ? Math.floor(p / 60) + ' giờ ' + (p % 60 ? p % 60 + ' phút ' : '') + 'trước' : Math.floor(p / 1440) + ' ngày trước'; }
   function gioPhut(ms) { var d = new Date(ms); function p(x) { return (x < 10 ? '0' : '') + x; } var h = new Date(); return p(d.getHours()) + ':' + p(d.getMinutes()) + (d.toDateString() === h.toDateString() ? '' : ' ' + p(d.getDate()) + '/' + p(d.getMonth() + 1)); }
   function choDs() { return (S.cho && S.cho.ds) || []; }
-  function choCanLam() { return choDs().filter(function (x) { return x.toi || laQua(x); }); }   // việc của tôi: phiếu tôi gửi + (chủ/kế toán) phiếu người khác quá 2 tiếng
+  function choCanLam() { var kt = !!S.toi && S.toi.vai === 'ketoan'; return choDs().filter(function (x) { return x.toi || kt || laQua(x); }); }   // việc của tôi: phiếu tôi gửi + kế toán: mọi phiếu ngay khi gửi (b509, anh Mạnh 25/12/2026: kế toán là người thanh toán) + chủ: phiếu người khác quá 2 tiếng
   // b494: 2 người trùng tên (CHUNQIU có 2 Nguyễn Thu Hằng) -> phiếu chờ so theo mã NV; thiếu mã một bên mới so theo tên
   function cungNg(ten1, ma1, ten2, ma2) { var a = String(ma1 || '').trim().toUpperCase(), b = String(ma2 || '').trim().toUpperCase(); return kd(ten1) === kd(ten2) && (!a || !b || a === b); }
   function choCuaNg(x, cty, p) { return x.cty === cty && cungNg(x.ten, x.maNV, p.ten, p.ma); }
@@ -12829,7 +12834,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (!c || c.loi) return;
     if (c.ds) c.ds = c.ds.filter(function (y) { var a = CHO_AN[y.ma]; return !(a && a.het > Date.now()); });   // b495
     if (c.bc) c.bc = c.bc.filter(function (y) { var a = CHO_AN[y.ma]; return !(a && a.het > Date.now()); });
-    S.cho = c; capBadge(); cptCap();
+    S.cho = c; capBadge(); cptCap(); hfCap();
     if (S.tab === 'ld' && !S.hs && !S.utMo && !S.vtMo) veCho();
     if (S.utMo) veUT();
     if (S.hs) veHsCho();
@@ -18800,6 +18805,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 509, ds: [
+      { v: 'chu,ketoan', i: '🧾', t: 'Phiếu chờ thanh toán', m: 'Sale vừa gửi phiếu lương là kế toán thấy ngay để xác nhận đã chuyển khoản, không phải chờ 2 tiếng.' }
+    ] },
     { so: 508, ds: [
       { i: '✍️', t: 'Dòng chưa có họ tên', m: 'Trên máy tính, bấm vào dòng đỏ của bảng công để điền họ tên ngay tại chỗ.' }
     ] },
