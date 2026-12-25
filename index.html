@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 511, luc: "25/12 14:18" };</script>
+<script>window.PB = { so: 513, luc: "25/12 16:02" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -18821,6 +18821,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 513, ds: [
+      { v: 'chu', i: '💵', t: 'Đơn giá giờ lương sale', m: 'Từ kỳ 26/12: 2.000 giờ đầu 2.500 đ, đến 5.000 giờ 1.500 đ, đến 10.000 giờ 1.700 đ, trên 10.000 giờ 2.000 đ. Kỳ 26/11 – 25/12 giữ cách tính cũ.' }
+    ] },
     { so: 511, ds: [
       { i: '🎯', t: 'Thưởng hạng Lục bảo', m: 'Mốc thưởng 1.000.000 đ chuyển từ 7.000 giờ lên 8.000 giờ. Từ hạng Bạc trở lên, lên hạng nào cũng có tiền thưởng.' }
     ] },
@@ -25095,9 +25098,12 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
 
   // ---------- 24/11: trang lương sale cơ chế mới (kỳ 26 tháng trước – 25 tháng này) ----------
   // Số giờ chỉ theo dữ liệu công ty gửi (bảng TONG_HOP tính); phụ cấp truyền thông đếm thẳng video được duyệt nên tiền nhảy ngay.
-  var TN_CFG0 = { b1: 2000, g1: 2500, b2: 3000, g2: 1500, g3: 2000, moc: [[1000, 100000], [2000, 200000], [3000, 200000], [4000, 300000], [5000, 500000], [8000, 1000000], [10000, 2000000], [16000, 3000000], [32000, 8000000]], pcChinh: 500000, pcDong: 200000 };
+  var TN_CFG0 = { b1: 2000, g1: 2500, b2: 5000, g2: 1500, g3: 1700, nac: [[2000, 2500], [5000, 1500], [10000, 1700], [0, 2000]], moc: [[1000, 100000], [2000, 200000], [3000, 200000], [4000, 300000], [5000, 500000], [8000, 1000000], [10000, 2000000], [16000, 3000000], [32000, 8000000]], pcChinh: 500000, pcDong: 200000 };
   function tnLaGiu(c, m) { return !!(c.giu && c.giu.indexOf(m) >= 0); }   // b505: mốc đã đạt ở kỳ trước -> kỳ này hưởng c.giuPt %
-  function tnLuongGio(c, g) { return Math.round(Math.min(g, c.b1) * c.g1 + Math.max(0, Math.min(g, c.b2) - c.b1) * c.g2 + Math.max(0, g - c.b2) * c.g3); }
+  function tnNac(c) {   // b513: các nấc đơn giá giờ [[từ, đến, giá]] (kỳ cũ không có c.nac -> 3 nấc cũ). Chỗ nào cần nấc thì gọi hàm này, không đọc thẳng b1, b2, g3
+    var tu = 0; return (c.nac && c.nac.length ? c.nac : [[c.b1, c.g1], [c.b2, c.g2], [0, c.g3]]).map(function (n) { var k = [tu, n[0] || Infinity, n[1]]; tu = n[0]; return k; });
+  }
+  function tnLuongGio(c, g) { return Math.round(tnNac(c).reduce(function (a, n) { return a + Math.max(0, Math.min(g, n[1]) - n[0]) * n[2]; }, 0)); }
   function tnMoc(c, g) { var s = 0; c.moc.forEach(function (m) { if (g >= m[0]) s += m[1]; }); return s; }
   // b239: ảnh đại diện bản nét (640 px) – tải riêng, giữ trên máy theo ký hiệu, chỉ tải lại khi ảnh đổi
   function anhNetDoc(sdt, k) { if (!sdt || !k) return ''; try { var c = JSON.parse(localStorage.getItem('vlta_al_' + sdt) || 'null'); return c && c.k === k ? c.a : ''; } catch (e) { return ''; } }
@@ -25491,8 +25497,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       '</div>';
     sauHtml += '</div>';
     // chi tiết cách tính (gập lại) – b239: chia 3 nhóm, bậc lương đang ở được tô, mốc đã đạt có dấu ✓
-    var bac = g > c.b2 ? 2 : g > c.b1 ? 1 : 0;
-    var dg = [['1 – ' + tnGio(c.b1) + ' giờ', c.g1], [tnGio(c.b1 + 1) + ' – ' + tnGio(c.b2) + ' giờ', c.g2], ['Từ ' + tnGio(c.b2 + 1) + ' giờ', c.g3]].map(function (r, i) { return '<div class="t9xR' + (i === bac ? ' on' : '') + '"><span>' + r[0] + (i === bac ? '<em>bậc hiện tại</em>' : '') + '</span><b class="num">' + vnd(r[1]) + '<small>/giờ</small></b></div>'; }).join('');
+    var nacD = tnNac(c), bac = Math.max(0, nacD.filter(function (n) { return g > n[0]; }).length - 1);
+    var dg = nacD.map(function (n) { return [n[1] === Infinity ? 'Từ ' + tnGio(n[0] + 1) + ' giờ' : tnGio(n[0] + 1) + ' – ' + tnGio(n[1]) + ' giờ', n[2]]; }).map(function (r, i) { return '<div class="t9xR' + (i === bac ? ' on' : '') + '"><span>' + r[0] + (i === bac ? '<em>bậc hiện tại</em>' : '') + '</span><b class="num">' + vnd(r[1]) + '<small>/giờ</small></b></div>'; }).join('');
     var ctHtml = '<details class="card tn-dt"><summary>Cách tính lương kỳ này</summary>' +
       '<div class="t9xH">Lương theo giờ quản lý</div><div class="t9xB">' + dg + '</div>' +
       '<div class="t9xH">Thưởng khi đạt mốc giờ</div><div class="t9xG">' + c.moc.map(function (m) { var da = g >= m[0]; return '<div class="t9xM' + (da ? ' da' : '') + '"><span>' + (da ? '✓ ' : '') + tnGio(m[0]) + ' giờ</span><b class="num">+' + tnD(m[1]) + '</b><i>Đạt khi có ' + tnNguoiDeu(m[0], tnNgLamKy(ct.kyTu, ct.kyDen)) + ' người đi làm đều/tháng</i>' + (c.giu && c.giuPt < 100 ? '<i>' + (tnLaGiu(c, m[0]) ? 'Giữ mốc: hưởng ' + c.giuPt + '%' : 'Lần đầu: đủ 100%') + '</i>' : '') + '</div>'; }).join('') + '</div>' +
@@ -29476,10 +29482,15 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var z = v9Giu(ghi, ten); return v9Moc(ghi).map(function (m) { return m[0] <= z.g ? [m[0], Math.round(m[1] * z.pt / 100), 1] : [m[0], m[1], 0]; });
   }
   function v9MocToi(ghi, ten, gio) { return v9MocCua(ghi, ten).filter(function (m) { return m[0] > gio; })[0]; }
+  function v9Nac(ghi) {   // b513: "2,500 đ/giờ đến giờ 2,000, … , 2,000 đ/giờ từ giờ 10,001" -> [[từ, đến, giá]], đủ mọi nấc
+    var t = String(ghi || '').split('; thưởng mốc')[0], re = /([\d,]+) đ\/giờ (đến|từ) giờ ([\d,]+)/g, k, kq = [], tu = 0, S1 = function (v) { return q2So(String(v).replace(/,/g, '')); };
+    while ((k = re.exec(t))) { var den = k[2] === 'từ' ? Infinity : S1(k[3]); kq.push([tu, den, S1(k[1])]); tu = den; }
+    return kq.length > 1 && tu === Infinity ? kq : [];
+  }
   function v9CachTinh(ghi, nv) {   // b508: bảng cách tính lương sale; nv: [{ten, gio, luong}]. Không đọc được hoặc cộng không khớp thì trả '' (hiện câu chữ như cũ)
-    var n = /([\d,]+) đ\/giờ đến giờ ([\d,]+), ([\d,]+) đ\/giờ đến giờ ([\d,]+), ([\d,]+) đ\/giờ từ giờ/.exec(ghi || ''), moc = v9Moc(ghi), S1 = function (t) { return q2So(String(t || '').replace(/,/g, '')); };
-    if (!n || !moc.length || !nv.length) return '';
-    var nac = [[0, S1(n[2]), S1(n[1])], [S1(n[2]), S1(n[4]), S1(n[3])], [S1(n[4]), Infinity, S1(n[5])]], so = function (re) { var m = re.exec(ghi); return m ? S1(m[1]) : 0; };
+    var nac = v9Nac(ghi), moc = v9Moc(ghi), S1 = function (t) { return q2So(String(t || '').replace(/,/g, '')); };
+    if (!nac.length || !moc.length || !nv.length) return '';
+    var so = function (re) { var m = re.exec(ghi); return m ? S1(m[1]) : 0; };
     var vtu = so(/vượt kỳ trước \(kỳ trước từ ([\d,]+) giờ\)/), vt = so(/kỳ trước từ [\d,]+ giờ\) thưởng ([\d,]+)/), pc = so(/phụ trách chính ([\d,]+)/), pd = so(/đồng phụ trách ([\d,]+)/), vd = so(/truyền thông ([\d,]+) mỗi video/), vm = so(/tối đa ([\d,]+)/);
     var cot = nv.map(function (x) {
       var i = ghi.indexOf(x.ten + ': giờ '); if (i < 0) return null;
@@ -29511,7 +29522,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var o = function (a, b, c) { return '<div class="v9Mo"><span>' + a + '</span><b>' + b + '</b>' + (c ? '<small>' + c + '</small>' : '') + '</div>'; };
     h += '<div class="v9M"><h4 style="--k:#E8A32A">Thưởng mốc giờ<small>' + 'Các mốc cộng dồn' + (pt ? ', giữ mốc đã đạt hưởng ' + pt + '%' : '') + '</small></h4><div class="v9Mg v9Mm" style="grid-template-columns:repeat(' + moc.length + ',minmax(0,1fr));--n:' + moc.length + '">' + moc.map(function (m) {
       return '<div class="v9Mo">' + (VM_H[vmCap(m[0])].g === m[0] ? '<img src="' + VM_IMG + 'km_' + VM_H[vmCap(m[0])].im + '.webp" alt="">' : '<i class="v9Mc"></i>') + '<span>' + vnd0(m[0]) + ' giờ</span><b>' + vnd0(m[1]) + '</b>' + (pt ? '<small>Giữ ' + vnd0(Math.round(m[1] * pt / 100)) + '</small>' : '') + '</div>';
-    }).join('') + '</div><div class="v9Mg v9Mh"><h4 style="--k:#2F6EBA;grid-column:span 3">Lương theo giờ công</h4><h4 style="--k:#2BA59A;grid-column:span 4">Các khoản cộng thêm</h4>' +
+    }).join('') + '</div><div class="v9Mg v9Mh" style="grid-template-columns:repeat(' + (nac.length + 4) + ',minmax(0,1fr))"><h4 style="--k:#2F6EBA;grid-column:span ' + nac.length + '">Lương theo giờ công</h4><h4 style="--k:#2BA59A;grid-column:span 4">Các khoản cộng thêm</h4>' +
       nac.map(function (k) { return o(k[1] === Infinity ? 'Từ giờ ' + vnd0(k[0] + 1) : 'Giờ ' + vnd0(k[0] + 1) + ' – ' + vnd0(k[1]), vnd0(k[2]), 'mỗi giờ'); }).join('') +
       o('Phụ trách chính', vnd0(pc), 'mỗi công ty') + o('Đồng phụ trách', vnd0(pd), 'mỗi công ty') + o('Video được duyệt', vnd0(vd), 'tối đa ' + vnd0(vm)) + o('Vượt kỳ trước', vnd0(vt), 'kỳ trước từ ' + vnd0(vtu) + ' giờ') + '</div></div>';
     return h;
@@ -29809,13 +29820,13 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       { k: 'cnd11', t: 'Chủ nhật ca đêm 11 tiếng', g: '×2,3', hs: 25.3, gio: 11, cn: 1 }];
     var LMAC = { n8: 240000, n10: 360000, d8: 290000, d10: 420000, cn8: 420000, cn11: 580000, cnd11: 620000 };
     var cp = D.cp || { tb: 3000000, tam: 1, thangTinh: [] };
-    // cơ chế lương sale: đọc từ ghi chú bảng lương sale của Tổng quan (đổi cơ chế thì Giả lập tự theo); chưa có thì dùng mức áp dụng từ 26/11/2026
+    // cơ chế lương sale: đọc từ ghi chú bảng lương sale của Tổng quan (đổi cơ chế thì Giả lập tự theo); chưa có thì dùng mức áp dụng từ 26/12/2026
     var glLuong = (function () {
-      var x = { nac: [[2000, 2500], [3000, 1500], [Infinity, 2000]], moc: [[1000, 1e5], [2000, 2e5], [3000, 2e5], [4000, 3e5], [5000, 5e5], [8000, 1e6], [10000, 2e6], [16000, 3e6], [32000, 8e6]], pc: 1200000 };
+      var x = { nac: [[2000, 2500], [5000, 1500], [10000, 1700], [Infinity, 2000]], moc: [[1000, 1e5], [2000, 2e5], [3000, 2e5], [4000, 3e5], [5000, 5e5], [8000, 1e6], [10000, 2e6], [16000, 3e6], [32000, 8e6]], pc: 1200000 };
       try {
-        var m3 = tqMuc(TQ, '3.'), ghi = v9Ghi(m3), mc = v9Moc(ghi), n = /([\d,]+) đ\/giờ đến giờ ([\d,]+), ([\d,]+) đ\/giờ đến giờ ([\d,]+), ([\d,]+) đ\/giờ từ giờ/.exec(ghi);
+        var m3 = tqMuc(TQ, '3.'), ghi = v9Ghi(m3), mc = v9Moc(ghi), n = v9Nac(ghi);
         if (mc.length) x.moc = mc;
-        if (n) x.nac = [[q2So(n[2]), q2So(n[1])], [q2So(n[4]), q2So(n[3])], [Infinity, q2So(n[5])]];
+        if (n.length) x.nac = n.map(function (k) { return [k[1], k[2]]; });
         var pc = []; ghi.replace(/ \+ phụ cấp ([\d,]+)/g, function (_, v) { pc.push(q2So(v)); });
         if (pc.length) x.pc = Math.round(pc.reduce(function (a, v) { return a + v; }, 0) / pc.length);
       } catch (e) { }
