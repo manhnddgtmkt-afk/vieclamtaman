@@ -9252,6 +9252,45 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (e) { traLai(e.message); });
   }
   /* b436 */
+  // ---------- b523 (26/12/2026, anh Mạnh: "bấm chuột phải xác nhận trả lương là được"; ca Hoàng Văn Chiến 25/12) ----------
+  //  Ô đi muộn quá 1 tiếng (máy chưa tính lương): chuột phải -> Xác nhận trả lương. Máy chủ tự tính tiền, ghi khoản cộng đúng ngày ở Phạt / ĐC (PB419). Bấm nhầm thì Bỏ xác nhận.
+  function b523Tt(L, P, j) {   // null = không phải ngày đi muộn quá 1 tiếng
+    if (!L || L.best || !P || !(P.r > 0) || !L.ngay[j] || P.ctt) return null;
+    for (var q = 0; q < L.n; q += 2) {
+      var t = (P.gn && P.gn[q + '_' + j]) || '', h = Number(P.o[q][j]) || 0; if (!(h > 0 && h < 8)) continue;
+      if (/^MUỘN QUÁ 1 TIẾNG/.test(t)) return { tt: 'cho', k: q };
+      if (/^ĐI MUỘN – ĐÃ XÁC NHẬN TRẢ LƯƠNG/.test(t)) return { tt: 'tra', k: q };
+    }
+    return null;
+  }
+  function b523Html(L, mu) {
+    var h = [];
+    if (mu.tt === 'cho') h.push(L.sua ? '<button type="button" data-a="muTra"><b>Xác nhận trả lương</b></button>' : '<div class="ctHMs">Ngày đi muộn chưa tính lương. Chỉ người phụ trách công ty này được xác nhận.</div>');
+    else { h.push('<div class="ctHMs">✓ Đã xác nhận trả lương ngày này.</div>'); if (L.sua) h.push('<button type="button" data-a="muBo">Bỏ xác nhận trả lương</button>'); }
+    h.push('<div class="ctHMl"></div>');
+    return h.join('');
+  }
+  function b523Lam(a, L, P, j, mu) {
+    var cty = S.cty, s = L.ngay[j], nhan = ctNgayTen(s) + ' của ' + hoaDau(P.ten), kh = mu.k + '_' + j, tra = a === 'muTra';
+    if (!L.sua) { toast('Chỉ người phụ trách công ty này được xác nhận trả lương.'); return; }
+    if (L.cu41 === 2) { toast('Chưa cập nhật được số mới, kiểm tra mạng rồi bấm Làm mới.'); return; }
+    var i = L.ds.indexOf(P), cu = P.o.map(function (r) { return r[j]; }), cuN = P.gn[kh], cuC = P.gc[kh], vao = (/\n(Vào muộn [^\n]*)/.exec('\n' + cuN) || [])[1];
+    function veO() {
+      var td = document.querySelector('.ctS tr[data-i="' + i + '"] td.o[data-k="' + mu.k + '"][data-j="' + j + '"]'); if (!td) return;
+      td.classList.remove('g-som', 'g-tim'); td.classList.add('g-' + P.gc[kh]); td.title = P.gn[kh];
+      td.classList.add('vua'); setTimeout(function () { td.classList.remove('vua'); }, 1600);
+    }
+    function traLai(t) { P.gn[kh] = cuN; P.gc[kh] = cuC; if (MT3.luoi[cty] === L) veO(); toastLoi('Chưa lưu được ngày ' + nhan + ': ' + t); }
+    P.gn[kh] = [tra ? 'ĐI MUỘN – ĐÃ XÁC NHẬN TRẢ LƯƠNG' : 'MUỘN QUÁ 1 TIẾNG – CHƯA TÍNH LƯƠNG'].concat(vao ? [vao] : []).join('\n'); P.gc[kh] = tra ? 'tim' : 'som';
+    veO(); toast(tra ? 'Đã xác nhận trả lương ngày ' + nhan + '.' : 'Đã bỏ xác nhận trả lương ngày ' + nhan + '.');
+    apiT({ v: 'suaNgay', cty: cty, r: P.r, s: s, cu: cu, moi: cu, kieu: tra ? 'muonTra' : 'muonBo' }).then(function (o) {
+      if (!o || o.loi) { traLai((o && o.loi) || 'máy chủ không trả lời.'); return; }
+      if (o.muon === undefined) { traLai('máy chủ chưa có bản mới, thử lại sau khoảng 10 phút.'); return; }
+      if (tra && o.muon) toast('Đã cộng ' + vnd0(o.muon) + '\u00a0đ tiền lương ngày ' + nhan + '.');
+      CT.luu = Date.now(); clearTimeout(MT3.hen); MT3.hen = setTimeout(function () { if (!MT3.cho && MT3.luoi[cty] === L) mt3Tai(cty, 1); }, 3000);
+    }, function (e) { traLai(e.message); });
+  }
+  /* b523 */
   function b42O(e, td) {   // menu ô ngày công
     if (td.classList.contains('vtq') && b408O(e, td)) return;
     var L = MT3.luoi[S.cty], tr = td.parentNode, P = L && L.ds[Number(tr.getAttribute('data-i'))]; if (!P) return;
@@ -9259,6 +9298,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var O = { cty: S.cty, L: L, P: P, k: k, j: j, td: td }; B42.O = O;
     var mk = b42Doc(O.cty)[b42Khoa(L, P, k, j)] || {}, sys = P.gn && P.gn[k + '_' + j], it = [b42Tieu(O)];
     var cl36 = b436Tt(L, P, j); if (cl36) it.push(b436Html(L, P, cl36));   /* b436 */
+    var mu23 = cl36 ? null : b523Tt(L, P, j); if (mu23) it.push(b523Html(L, mu23));
     if (sys) it.push('<div class="ctHMs">' + esc(sys) + '</div>');
     var gp46 = b46Html(P); if (gp46) it.push(gp46);   // b446
     it.push('<button type="button" data-a="gc">✎ ' + (mk.n ? 'Sửa ghi chú…' : 'Ghi chú…') + '</button>');
@@ -9275,6 +9315,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         if (a === 'clTra' && i36 && ly36.length < 5) { toast('Ghi lý do cụ thể: ai bên ' + S.cty + ' đồng ý, vì sao.'); i36.focus(); return; }
         b42Dong(); b436Lam(a, L, P, j, cl36, ly36); return;
       }
+      if (mu23 && /^mu(Tra|Bo)$/.test(a)) { b42Dong(); b523Lam(a, L, P, j, mu23); return; }   // b523
       if (a === 'ngSel' || a === 'ngMenu') { b42Dong(); var T43 = td.closest('table'); if (a === 'ngSel') { var I43 = b43Tin(T43), st43 = b43Doc(); b43Cot(j).forEach(function (c) { var k = I43.L && I43.L.ngay ? I43.L.ngay[c] : c; if (st43.d.indexOf(k) < 0) st43.d.push(k); }); b43Luu(st43); b43Hien(); } else b43Hop(e, T43, j); return; }   // b443
       if (a === 'gc') { b42Soan(m); b42Vi(m, e); return; }
       if (a === 'mau') { var c = Number(b.getAttribute('data-c')); b42Sua(function (x) { if (c && x.c !== c) x.c = c; else delete x.c; }); b42Dong(); return; }
@@ -18836,6 +18877,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 523, ds: [
+      { i: '✅', t: 'Trả lương ngày đi muộn', m: 'Trên máy tính, bấm chuột phải vào ô giờ đi muộn quá 1 tiếng, chọn Xác nhận trả lương. Máy tự tính tiền.' }
+    ] },
     { so: 522, ds: [
       { i: '📄', t: 'Tạo PDF CCCD ngay trên máy', m: 'Xuất file CCCD giờ chạy ngay trên máy đang mở app, giữ app mở tới khi xong là gửi được luôn.' }
     ] },
