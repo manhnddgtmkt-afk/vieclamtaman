@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.KY_THU = 1; window.PB = { so: 521, luc: "26/12 08:33" };</script>
+<script>window.KY_THU = 1; window.PB = { so: 521, luc: "26/12 08:36" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -31046,7 +31046,13 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function kyChuNg(t) { return /^\d+$/.test(String(t).slice(1)) ? 'Tháng ' + String(t).slice(1) : t; }
   function kyTai(cty) {
     if (KYT.ds[cty] || KYT.tai[cty] || laCQ(cty)) return; KYT.tai[cty] = 1;
-    apiT({ v: 'kyDs', cty: cty, im: 1, kyThu: KY_TC ? 1 : undefined }).then(function (o) { delete KYT.tai[cty]; if (o && o.ds) { KYT.ds[cty] = o; kyO(); } }, function () { delete KYT.tai[cty]; });
+    apiT({ v: 'kyDs', cty: cty, im: 1, kyThu: KY_TC ? 1 : undefined }).then(function (o) { delete KYT.tai[cty]; if (KY_TC && o && o.thieuThu) { kyTaoThu(cty, 0); return; } if (o && o.ds) { KYT.ds[cty] = o; kyO(); } }, function () { delete KYT.tai[cty]; });
+  }
+  function kyTaoThu(cty, lan) {   // chỉ trang thử: lần đầu mở 1 công ty thì máy chủ chép bảng công 3 kỳ ra bản sao
+    if (KYT.tai[cty]) return; KYT.tai[cty] = 1; toast('Đang tạo bản sao bảng công ' + cty + ' để thử, khoảng 1 phút.');
+    var hoi = function (n) { apiT({ v: 'kyDs', cty: cty, im: 1, kyThu: 1 }).then(function (o) { if (o && o.ds && o.ds.length) { delete KYT.tai[cty]; KYT.ds[cty] = o; kyO(); toast('Đã có bản sao ' + cty + '. Chọn tháng ở đầu bảng công.'); } else lai(n); }, function () { lai(n); }); };
+    var lai = function (n) { if (n >= 12) { toast('Chưa tạo được bản sao ' + cty + '. Tải lại trang rồi mở lại.'); return; } setTimeout(function () { hoi(n + 1); }, 10000); };
+    apiT({ v: 'kyThuTao', cty: cty, im: 1 }).then(function (o) { if (o && o.loi) { toast(o.loi); return; } hoi(0); }, function () { lai(0); });   // hết giờ chờ: máy chủ vẫn đang chép, hỏi lại chứ không tạo lần 2
   }
   function kyChonHtml(cty, dang) {
     var o = KYT.ds[cty]; if (!o || o.ds.length < 2) return '';
