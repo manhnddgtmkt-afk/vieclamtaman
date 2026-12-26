@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.KY_THU = 1; window.PB = { so: 521, luc: "26/12 10:27" };</script>
+<script>window.KY_THU = 1; window.PB = { so: 521, luc: "26/12 10:37" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -31107,10 +31107,18 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var f = KYT.khung; if (!f) return;
     var b = document.querySelector('#than>.mtbCR>.mt2B.ctW'), cty = kyKhungCty(), r = b && b.getBoundingClientRect();
     var hien = !!(b && r.width > 300 && S.tab === 'ld' && S.cty === cty && CT.cty === cty && CT.tab === 'bc' && !S.hs && !S.utMo && !S.vtMo && KYT.lui[cty] && mtbLa());
-    f.style.display = hien ? 'block' : 'none'; document.documentElement.classList.toggle('kyXem', hien); if (!hien) return;
+    f.style.display = hien ? 'block' : 'none'; var truocHien = document.documentElement.classList.contains('kyXem'); document.documentElement.classList.toggle('kyXem', hien); if (!hien) { if (truocHien) window.focus(); return; }
+    if (!truocHien) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); try { f.contentWindow.focus(); } catch (e) { } }
     f.style.left = r.left + 'px'; f.style.top = r.top + 'px'; f.style.width = r.width + 'px'; f.style.height = Math.max(200, innerHeight - r.top) + 'px';
   }
   if (!KYC) {
+    // đang mở kỳ cũ: phím gõ, dán không bao giờ tới bảng kỳ này đang nằm bên dưới
+    ['keydown', 'keypress', 'keyup', 'paste', 'cut'].forEach(function (t) { window.addEventListener(t, function (e) {
+      if (!document.documentElement.classList.contains('kyXem')) return; var x = e.target;
+      if (x && x.closest && (x.closest('.sheet,[role="dialog"]') || (/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName) && !x.closest('.ctW')))) return;
+      if (t === 'keydown' && (e.key === 'F5' || e.ctrlKey && /^[rR]$/.test(e.key))) return;
+      e.stopImmediatePropagation(); e.preventDefault(); try { KYT.khung.contentWindow.focus(); } catch (x2) { }
+    }, true); });
     setInterval(kySat, 400); window.addEventListener('resize', kySat);
     window.addEventListener('message', function (e) {
       if (e.origin !== location.origin || !KYT.khung || e.source !== KYT.khung.contentWindow || !e.data) return;
@@ -31153,6 +31161,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   }
   if (KYC) {
     KYT.ds[KYC.cty] = window.KYDS;
+    window.addEventListener('pointerdown', function () { if (!document.hasFocus()) window.focus(); }, true);   // bảng chặn mousedown nên trình duyệt không tự chuyển bàn phím vào khung
     window.kyBan = function () { return !!(MT3.cho || API_GHI > 0 || KYB.chuyen || UTCHO.some(function (x) { return !x.hong; })); };
     window.kyVeLai = function () { if (window.KYDS) KYT.ds[S.cty] = window.KYDS; kyO(); var b = document.querySelector('#than>.mtbCR>.mt2B.ctW'); if (b) { kyDai(b); tzTim(); } };
     CT_TAB = CT_TAB.filter(function (x) { return x[0] === 'bc' || x[0] === 'ung'; });
