@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 519, luc: "25/12 19:44" };</script>
+<script>window.PB = { so: 520, luc: "26/12 10:12" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -18832,6 +18832,10 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 520, ds: [
+      { i: '📅', t: 'Bảng công MINGJIE 36 ngày', m: 'Trên máy tính, bảng công MINGJIE nối liền từ 26/11 đến 31/12. Phần trước ngày 26/12 chỉ xem.' },
+      { v: 'chu,ketoan', i: '📤', t: 'File gửi MINGJIE đủ 36 ngày', m: 'Bảng kê và file gửi MINGJIE tính từ 26/11 đến 31/12.' }
+    ] },
     { so: 519, ds: [
       { i: '↩️', t: 'Nút quay lại Bảng công', m: 'Trên máy tính, trang Cập nhật vân tay, Cập nhật ảnh tăng ca và Xuất file có thêm nút quay lại ở đầu trang.' }
     ] },
@@ -26740,12 +26744,17 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     });
     T.addEventListener('click', function (e) { var td = e.target.closest('td.o'); if (td && !td.querySelector('input')) mt3Mo(L, td); });
   }
+  function nkKhoa(L, P, j) {   // b520 (PB408): bảng nối 2 kỳ (MINGJIE 26/11 – 31/12): phần kỳ trước và người đã nghỉ chỉ xem
+    if (!L || !L.noi || !P || !(P.cu || L.ngay[j] < L.noi.d1)) return false;
+    toast(P.cu ? hoaDau(P.ten) + ' đã nghỉ trước ngày ' + ddmm(serialDate(L.noi.d1)) + ', dòng này chỉ xem.' : 'Phần ' + ddmm(serialDate(L.noi.tu)) + ' – ' + ddmm(serialDate(L.noi.d1 - 1)) + ' đã khóa, chỉ xem. Sửa được từ ngày ' + ddmm(serialDate(L.noi.d1)) + '.'); return true;
+  }
   function mt3Mo(L, td) {
     try { b33Dat(td); } catch (e0) { }   // b433
     var tr = td.parentNode, P = L.ds[Number(tr.getAttribute('data-i'))], k = Number(td.getAttribute('data-k')), j = Number(td.getAttribute('data-j'));
     var T = td.closest('table'); T.querySelectorAll('td.chon').forEach(function (x) { x.classList.remove('chon'); }); td.classList.add('chon'); try { ctChon(L, td); } catch (e0) { }   // b401
     if (P && P.ctt) { toast('Dòng này chưa có họ tên (mã ' + (P.ma || '?') + '). Cần bổ sung họ tên vào danh sách nhân viên, sau đó mới sửa giờ được.'); return; }   // PB330
     if (!L.sua) return;
+    if (nkKhoa(L, P, j)) return;   // b520
     if (L.cu41 === 2) { toast('Chưa cập nhật được số mới, kiểm tra mạng rồi bấm Làm mới.'); return; }   // b441
     if (P.gc[k + '_' + j] === 'le') { toast('Ô công lẻ: bấm chuột phải vào ô để chọn Trả công lẻ hoặc Không trả.'); return; }
     var cu = mt3Hien(L, P, k, j), inp = document.createElement('input'), xong = 0;
@@ -26775,6 +26784,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (dich) { dich.scrollIntoView({ block: 'nearest', inline: 'nearest' }); mt3Mo(L, dich); }
   }
   function mt3Ghi(L, P, k, j, txt, lySan) {
+    if (nkKhoa(L, P, j)) return false;   // b520
     if (P && P.ctt) { toast('Dòng này chưa có họ tên nên chưa sửa giờ được. Bổ sung họ tên vào danh sách nhân viên trước.'); return false; }   // PB330
     if (L.cu41 === 2) { toast('Chưa cập nhật được số mới, kiểm tra mạng rồi bấm Làm mới.'); return false; }   // b441 / b430: đang tải số mới (cu41 = 1) vẫn gõ được, máy chủ kiểm lại từng ô
     var t = String(txt).trim(), moiV;
@@ -27157,6 +27167,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (CT.tab === 'bc') { b41Tuoi(cty); L = MT3.luoi[cty]; }   // b441
     var X = ctDl(d), the = ctThe(d, L, X), k0 = kd(MT2.q).trim(), nay = mt3Nay(), thu = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
     var pm = {}; d.ds.forEach(function (p) { pm[p.r] = p; });
+    if (L && L.noi) L.ds.forEach(function (P) { if (P.cu && P.pc) pm[P.r] = P.pc; });   // b520 (PB408): người đã nghỉ trước kỳ đang chạy, nằm trong bảng nối 36 ngày
     var loc = function (p) {
       if (CT.loc === 'kt') return !!p && X.canKt(p);
       if (CT.loc === 'chua') return !!p && the.cn.indexOf(p.r) >= 0;
