@@ -6815,6 +6815,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (sm && !cu) sm.textContent = [p.ma ? maChu(p.ma).replace(/^Mã /, 'Mã NV ') : '', ten, p.sale ? 'sale tuyển ' + tenSale(p.sale) : '', p.ca ? 'ca ' + String(p.ca).toLowerCase() : '', p.nvao ? 'vào làm ' + p.nvao : ''].filter(String).map(function (x) { return String(x).replace(/ /g, '\u00a0'); }).join('\u00a0· ');   // app 480: chỉ xuống dòng giữa 2 ý
     var bar = document.createElement('div'); bar.className = 'hsBar';
     var tt = document.createElement('div'); tt.className = 'hsTt'; tt.appendChild(h2); if (sm) tt.appendChild(sm);
+    if (KYC) { bk.className = 'kyBkN'; bk.innerHTML = '<i>‹</i> Bảng công'; bk.title = 'Quay lại bảng công kỳ đang xem'; }   // b524: khung kỳ trước
     bar.appendChild(bk); bar.appendChild(tt);
     var sp = document.createElement('span'); sp.className = 'hsSp'; bar.appendChild(sp);
     tim.classList.remove('hidden'); tim.classList.add('hsPill');
@@ -6823,8 +6824,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     bar.appendChild(tim);
     if (rowI) [].slice.call(rowI.querySelectorAll('a.icb')).forEach(function (a) { bar.appendChild(a); });
     bar.insertAdjacentHTML('beforeend', '<button class="icb chuong" id="chuong" aria-label="Thông báo">' + ICON_CHUONG + '<span class="chuong-s"></span></button>');
-    bar.querySelector('#chuong').onclick = chuongMo;
-    try { chuongCap(); } catch (e) { }
+    if (KYC) bar.querySelector('#chuong').remove(); else { bar.querySelector('#chuong').onclick = chuongMo; try { chuongCap(); } catch (e) { } }
     var ghiChu = document.createElement('div'); ghiChu.className = 'hsGhi';   // các dòng báo cũ nằm trên thanh (thiếu CCCD, vào / ra Tâm An, chọn chuyển nhà) chuyển xuống cột trái
     [].slice.call(top.children).forEach(function (el) { if (el !== bar && !el.matches('.row.sp') && el.id !== 'hsTim') ghiChu.appendChild(el); });
     var r0 = top.querySelector(':scope>.row.sp'); if (r0) r0.remove();
@@ -11542,7 +11542,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     S.lui = fn; S.luiNode = top;
     document.getElementById('dtLui').onclick = luiMan;
   }
-  function luiMan() { var f = S.lui; if (!f || !S.luiNode || !document.body.contains(S.luiNode) || MAN_DANG) return; chuyenMan(-1, f); }
+  function luiMan() { if (kyLuiKhung()) return; var f = S.lui; if (!f || !S.luiNode || !document.body.contains(S.luiNode) || MAN_DANG) return; chuyenMan(-1, f); }
   // vuốt từ mép trái màn hình để lùi (theo ngón tay, thả quá 1/3 màn hoặc hất nhanh thì lùi)
   var VU = null;
   document.addEventListener('touchstart', function (e) {
@@ -11846,7 +11846,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var u = document.getElementById('gUng'), t = document.getElementById('gTra'), x = document.getElementById('hsUT');
     if (u) u.onclick = function () { moGhiUT(p, 'ung'); };
     if (t) t.onclick = function () { moGhiUT(p, 'tra'); };
-    if (x) x.onclick = function () { S.utQ = p.ten; S.utHet = 0; S.hs = null; moUT(); };
+    if (x) x.onclick = function () { if (KYC) { S.hs = null; CT.cty = S.cty; CT.loc = ''; CT.tab = 'ung'; MT2.q = p.ten; KYB.qUt = 1; ctUtTai(S.cty); veDs(); return; } S.utQ = p.ten; S.utHet = 0; S.hs = null; moUT(); };
   }
   function hsLenh(h) {   // khoản ứng / trả của người đang xem còn chờ máy chủ
     var toi = String((S.toi || {}).sdt || '');
@@ -18877,6 +18877,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 524, ds: [
+      { i: '↩️', t: 'Quay lại bảng công', m: 'Trên máy tính, xem phiếu lương ở kỳ trước xong, bấm Quay lại là về đúng bảng công kỳ đó.' }
+    ] },
     { so: 523, ds: [
       { i: '✅', t: 'Trả lương ngày đi muộn', m: 'Trên máy tính, bấm chuột phải vào ô giờ đi muộn quá 1 tiếng, chọn Xác nhận trả lương. Máy tự tính tiền.' }
     ] },
@@ -27419,7 +27422,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var cty = S.cty;
     box.querySelectorAll('.dday a').forEach(function (a) {
       a.onclick = function (e) {
-        e.preventDefault(); var t = a.getAttribute('data-t'); CT.tab = t; CT.loc = ''; MT3.xem = t === 'ds' ? 'ds' : 'bc';
+        e.preventDefault(); var t = a.getAttribute('data-t'); if (KYC && KYB.qUt) { KYB.qUt = 0; MT2.q = ''; } CT.tab = t; CT.loc = ''; MT3.xem = t === 'ds' ? 'ds' : 'bc';
         CT.dr = (t === 'in' || t === 'tc') ? 1 : 0; ctDr();
         if (t === 'ung') ctUtTai(S.cty);
         if (t === 'in') setTimeout(function () { try { dlvDen(1); } catch (e0) { } }, 50);
@@ -31265,6 +31268,9 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     }
     KYT.lui[cty] = ngam ? 0 : lui; kySat();
   }
+  function kyLuiKhung() {   // b524 (anh Mạnh 26/12): kỳ trước đang mở phiếu / trang một người thì ‹ của trang ngoài về bảng công kỳ đó, không ra Đối tác
+    try { if (KYC || !KYT.khung || !document.documentElement.classList.contains('kyXem')) return false; var W = KYT.khung.contentWindow; return !!(W.kyLui && W.kyLui()); } catch (e) { return false; }
+  }
   function kySat() {   // đặt khung đè đúng phần bảng công; đổi màn, đổi công ty, đổi tab thì cất đi (khung vẫn sống, đang gửi vẫn gửi tiếp)
     var f = KYT.khung; if (!f) return;
     var b = document.querySelector('#than>.mtbCR>.mt2B.ctW'), cty = kyKhungCty(), r = b && b.getBoundingClientRect();
@@ -31325,6 +31331,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     KYT.ds[KYC.cty] = window.KYDS;
     window.addEventListener('pointerdown', function () { if (!document.hasFocus()) window.focus(); }, true);   // bảng chặn mousedown nên trình duyệt không tự chuyển bàn phím vào khung
     window.kyBan = function () { return !!(MT3.cho || API_GHI > 0 || KYB.chuyen || UTCHO.some(function (x) { return !x.hong; })); };
+    window.kyLui = function () { if (!S.hs) return false; luiMan(); return true; };   // b524: Sửa ứng / trả trong khung thì mở tab Ứng / trả của khung (màn điện thoại không có lối về)
     window.kyVeLai = function () { if (window.KYDS) KYT.ds[S.cty] = window.KYDS; kyO(); var b = document.querySelector('#than>.mtbCR>.mt2B.ctW'); if (b) { kyDai(b); tzTim(); } };
     CT_TAB = CT_TAB.filter(function (x) { return x[0] === 'bc' || x[0] === 'ung'; });
     dangXuat = function () { parent.postMessage({ kyHet: 1 }, location.origin); };
@@ -31338,7 +31345,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     '.kyDai{flex:none;display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;min-height:40px;padding:5px 16px;box-sizing:border-box;background:#FFE3BF;color:#5C3300;font-size:13.5px;border-bottom:1px solid #F0B46A}' +
     '.kyDai.xem{background:#E8ECF2;color:#2C3A52;border-color:#C9D3E0}.kyDai b{font-size:14.5px}.kyDai .kyTin{flex:1 1 320px;min-width:0}.kyDai .kyBk{color:#B42318;font-weight:600}.kyDai .kyTh{padding:2px 9px;border-radius:6px;background:rgba(0,0,0,.1);font-weight:600}' +
     '.kyDai button{flex:none;height:28px;padding:0 14px;border:0;border-radius:7px;background:#fff;color:#1F3864;font:inherit;font-weight:600;cursor:pointer}' +
-    'html.kyMo .nav,html.kyMo .top,html.kyMo .ctW>.dai,html.kyMo #ctUG,html.kyMo .oc.ut .chu{display:none!important}html.kyMo{--topH:0px!important}html.kyMo body.mtb.ctOn #than:has(>.mtbCL){margin-top:0!important;height:100vh}');
+    'html.kyMo .nav,html.kyMo .top:not(:has(.hsBar)),html.kyMo .ctW>.dai,html.kyMo #ctUG,html.kyMo .oc.ut .chu{display:none!important}html.kyMo{--topH:0px!important}html.kyMo:has(.hsBar){--topH:52px!important}html.kyMo body.mtb:not(#a):not(#b) .top:has(.hsBar){padding-right:16px!important}html.kyMo .hsBar .kyBkN{flex:none;display:inline-flex;align-items:center;gap:3px;width:auto;height:32px;min-height:0;margin:0;padding:0 12px 0 8px;border:0;border-radius:8px;background:var(--card);color:#007AFF;font:inherit;font-size:13.5px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:0 0 0 1px rgba(127,127,127,.25)}html.kyMo .hsBar .kyBkN i{font-style:normal;font-size:19px;line-height:1;margin-top:-2px}html.kyMo .hsBar .kyBkN:hover{box-shadow:0 0 0 1px #007AFF}html.kyMo body.mtb.ctOn #than:has(>.mtbCL){margin-top:0!important;height:100vh}');
   // ---------- khởi động ----------
   S.tqNhom = doc('vlta_tqn') || 'ln';
   S.t = doc('vlta_t');
