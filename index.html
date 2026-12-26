@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 520, luc: "26/12 10:12" };</script>
+<script>window.PB = { so: 521, luc: "26/12 10:59" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -5419,7 +5419,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   // b219: chủ xem app như sale (chỉ xem). Yêu cầu nằm ở sessionStorage (đóng app là hết); dữ liệu lúc xem chỉ để trong bộ nhớ tạm,
   //   không đọc / ghi localStorage của chủ. Phiên gửi máy chủ = "<phiên chủ>.xn.<SĐT sale>", máy chủ chỉ cho lệnh đọc (PB120).
   var XNHU = null, XNHU_MEM = null;
-  var XNHU_DOC = { bccLuoi: 1, gcDoc: 1, thuNhapKy: 1, cccdTrung: 1, aiGoc: 1, bmLay: 1, bxTT: 1, csDs: 1, dkChoNhap: 1, dkNhapXem: 1, dkSo: 1, donDs: 1, tctTimNguoi: 1, tctCan: 1, tctAnh: 1, tctLs: 1, tctKq: 1, dlvNgay: 1, bxh: 1, dkAnhLay: 1, gvDs: 1, toi: 1, quy: 1, ccChayTT: 1, ds: 1, phieu: 1, phieuTuan: 1, cho: 1, tb: 1, thuNhap: 1, kbDs: 1, vdoDs: 1, vdoKhuc: 1, bangLuong: 1,
+  var XNHU_DOC = { kyDs: 1, bccLuoi: 1, gcDoc: 1, thuNhapKy: 1, cccdTrung: 1, aiGoc: 1, bmLay: 1, bxTT: 1, csDs: 1, dkChoNhap: 1, dkNhapXem: 1, dkSo: 1, donDs: 1, tctTimNguoi: 1, tctCan: 1, tctAnh: 1, tctLs: 1, tctKq: 1, dlvNgay: 1, bxh: 1, dkAnhLay: 1, gvDs: 1, toi: 1, quy: 1, ccChayTT: 1, ds: 1, phieu: 1, phieuTuan: 1, cho: 1, tb: 1, thuNhap: 1, kbDs: 1, vdoDs: 1, vdoKhuc: 1, bangLuong: 1,
     dslCty: 1, dslCu: 1, dslGan: 1, dslDoc: 1, cccdTamDs: 1, cccdDanhBa: 1, cccdTim: 1, cccdAnh: 1, theDs: 1, theMa: 1, theAnh: 1,
     ctDs: 1, nhaTk: 1, ntDs: 1, cnDs: 1, utGan: 1, utThieu: 1, lkTT: 1, vtTep: 1, vtXem: 1, timCu: 1, visionTT: 1, ghTT: 1, aiTT: 1, wpKhoa: 1, dkDs: 1, utSo: 1, saleHang: 1, anhLon: 1, thoiTiet: 1 };
   try {
@@ -5430,6 +5430,19 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       document.documentElement.classList.add('xnMo');
     } else if (xn0) sessionStorage.removeItem('vlta_xn');
   } catch (e) { }
+  // [KY] khung xem / sửa bảng công kỳ cũ: bộ nhớ riêng, chỉ mượn phiên đăng nhập và giao diện của trang ngoài
+  var KYC = null, KY_CHUNG = { vlta_t: 1, vlta_sdt: 1, vlta_ten: 1, vlta_toi: 1, vlta_theme: 1 }, KY_MEM = {};
+  (function () { var m = /[?&]kylui=([12])/.exec(location.search), c = /[?&]cty=([A-Za-z0-9_]+)/.exec(location.search); if (!m || !c || window.parent === window) return; KYC = { lui: Number(m[1]), cty: c[1].toUpperCase() }; document.documentElement.classList.add('kyMo'); })();
+  // lệnh thuộc bảng công kỳ cũ (gửi kèm lui) và lệnh chung chỉ đọc; còn lại chặn ngay trên máy
+  var KY_LENH = { ds: 1, bccLuoi: 1, phieu: 1, phieuTuan: 1, dcXem: 1, utGan: 1, kyChuyen: 1, suaNgay: 1, suaNhieu: 1, dcGhi: 1, dcXoa: 1, dcSuaKhoan: 1, suaUT: 1 }, KY_DOC = { toi: 1, anhLon: 1, saleHang: 1, cccdAnh: 1 };
+  function kyGan(q) {   // -> câu từ chối | ''
+    if (window.KY_THU && KY_LENH[q.v] && KYC) q.kyThu = 1;
+    if (KYC && (q.v === 'suaNgay' || q.v === 'suaNhieu')) KYB.gio = 1;
+    if (!KYC || KY_DOC[q.v]) return '';
+    if (!KY_LENH[q.v]) return 'Việc này chỉ làm ở kỳ này. Bấm Về kỳ này rồi làm tiếp.';
+    if (q.cty && q.cty !== KYC.cty) return 'Khung này chỉ mở ' + KYC.cty + '.';   // tải sẵn công ty khác: bỏ
+    q.lui = KYC.lui; if (!q.cty) q.cty = KYC.cty; return '';
+  }
   function xnhuThoat() { try { sessionStorage.removeItem('vlta_xn'); } catch (e) { } location.reload(); }
   function xnhuVao(sdt, ten) { try { sessionStorage.setItem('vlta_xn', JSON.stringify({ sdt: sdt, ten: ten })); } catch (e) { toast('Máy này không mở được chế độ xem như.'); return; } location.reload(); }
   function xnhuThanh() {
@@ -5675,8 +5688,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   function gioVN(n) { n = Math.round((Number(n) || 0) * 10) / 10; var p = String(Math.abs(n)).split('.'); return (n < 0 ? '−' : '') + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (p[1] ? ',' + p[1] : ''); }   // giờ công: 1.373,5
   function kd(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase(); }
   function chu(ten) { var p = String(ten || '?').trim().split(/\s+/); return p[p.length - 1].charAt(0).toUpperCase(); }
-  function luu(k, v) { if (XNHU_MEM) { if (v === null) delete XNHU_MEM[k]; else XNHU_MEM[k] = String(v); return; } try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
-  function doc(k) { if (XNHU_MEM) return Object.prototype.hasOwnProperty.call(XNHU_MEM, k) ? XNHU_MEM[k] : null; try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function luu(k, v) { if (KYC) { if (k === 'vlta_utcho') { try { var ku = 'vlta_ky' + KYC.lui + '_utcho'; if (v === null) localStorage.removeItem(ku); else localStorage.setItem(ku, v); } catch (e) { } return; } KY_MEM[k] = v === null ? null : String(v); return; } if (XNHU_MEM) { if (v === null) delete XNHU_MEM[k]; else XNHU_MEM[k] = String(v); return; } try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
+  function doc(k) { if (KYC) { if (k === 'vlta_utcho') { try { return localStorage.getItem('vlta_ky' + KYC.lui + '_utcho'); } catch (e) { return null; } } if (Object.prototype.hasOwnProperty.call(KY_MEM, k)) return KY_MEM[k]; if (!KY_CHUNG[k]) return null; } if (XNHU_MEM) return Object.prototype.hasOwnProperty.call(XNHU_MEM, k) ? XNHU_MEM[k] : null; try { return localStorage.getItem(k); } catch (e) { return null; } }
 
   // ---------- b445 [VK]: kho số cũ bằng IndexedDB ----------
   // localStorage chỉ ~5 MB, đồng bộ, lưu hỏng thì im lặng -> bảng công / danh sách lớn mở lại app là trắng.
@@ -5686,7 +5699,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   var VK = (function () {
     var HAN = 30 * 86400000, TEN = 'vlta_kho', db = null, mo = null, hang = {}, hen = 0;
     function ok() { return !XNHU_MEM && !!window.indexedDB && !!doc('vlta_sdt'); }
-    function khoa(k) { return doc('vlta_sdt') + '|' + k; }
+    function khoa(k) { return doc('vlta_sdt') + (KYC ? '|ky' + KYC.lui + (window.KY_THU ? 't' : '') : '') + '|' + k; }
     function mo0() {
       if (mo) return mo;
       return mo = new Promise(function (xong) {
@@ -5837,7 +5850,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function () { });
   }
   function api0(q) {
-    return new Promise(function (ok, hong) {
+    var kyLy = kyGan(q); if (kyLy) return Promise.resolve({ loi: kyLy });
+    return new Promise(function (ok0, hong) {
+      var ok = function (o) { if (KYC && o && o._ky) kyChuyen(); ok0(o); };
       if (!(window.google && google.script && google.script.run)) {   // trang ngoài Google (GitHub Pages): gọi cổng POST của ứng dụng web
         if (!window.VLTA_API) { hong(new Error('Chưa cài địa chỉ máy chủ.')); return; }
         fetch(window.VLTA_API, { method: 'POST', body: JSON.stringify(q), redirect: 'follow' }).then(function (r) { return r.text(); }).then(function (s) {
@@ -8947,7 +8962,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
 
   // ---------- b441 ----------
   var B41 = { hl: [], pre: 0 };
-  function b41Key(cty) { var t = S.toi || {}; return 'vlta_bl2_' + cty + '_' + (t.vai || '') + '_' + (t.saleTen || t.ten || ''); }
+  function b41Key(cty) { var t = S.toi || {}; return 'vlta_bl2_' + (KYC ? 'ky' + KYC.lui + (window.KY_THU ? 't' : '') + '_' : '') + cty + '_' + (t.vai || '') + '_' + (t.saleTen || t.ten || ''); }
   function b41Luu(cty, o) {   // b445: bảng công lớn -> kho IndexedDB (localStorage ~5 MB không đủ cho nhiều công ty, trước đây phải xoá công ty khác mới lưu được)
     var k = b41Key(cty);
     if (VK.ok()) { VK.luu(k, { t: Date.now(), o: o }); try { localStorage.removeItem(k); } catch (e0) { } return; }
@@ -18832,6 +18847,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 521, ds: [
+      { i: '🗓️', t: 'Xem và sửa kỳ trước', m: 'Trên máy tính, đầu bảng công có ô chọn tháng để xem và sửa 2 kỳ trước. Nợ kỳ trước tự đổi theo.' }
+    ] },
     { so: 520, ds: [
       { i: '📅', t: 'Bảng công MINGJIE 36 ngày', m: 'Trên máy tính, bảng công MINGJIE nối liền từ 26/11 đến 31/12. Phần trước ngày 26/12 chỉ xem.' },
       { v: 'chu,ketoan', i: '📤', t: 'File gửi MINGJIE đủ 36 ngày', m: 'Bảng kê và file gửi MINGJIE tính từ 26/11 đến 31/12.' }
@@ -26746,7 +26764,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   }
   function nkKhoa(L, P, j) {   // b520 (PB408): bảng nối 2 kỳ (MINGJIE 26/11 – 31/12): phần kỳ trước và người đã nghỉ chỉ xem
     if (!L || !L.noi || !P || !(P.cu || L.ngay[j] < L.noi.d1)) return false;
-    toast(P.cu ? hoaDau(P.ten) + ' đã nghỉ trước ngày ' + ddmm(serialDate(L.noi.d1)) + ', dòng này chỉ xem.' : 'Phần ' + ddmm(serialDate(L.noi.tu)) + ' – ' + ddmm(serialDate(L.noi.d1 - 1)) + ' đã khóa, chỉ xem. Sửa được từ ngày ' + ddmm(serialDate(L.noi.d1)) + '.'); return true;
+    toast(P.cu ? hoaDau(P.ten) + ' đã nghỉ trước ngày ' + ddmm(serialDate(L.noi.d1)) + ', dòng này chỉ xem.' : 'Phần ' + ddmm(serialDate(L.noi.tu)) + ' – ' + ddmm(serialDate(L.noi.d1 - 1)) + ' chỉ xem ở bảng này. Muốn sửa thì chọn Tháng ' + (serialDate(L.noi.d1 - 1).getMonth() + 1) + ' ở đầu bảng công.'); return true;
   }
   function mt3Mo(L, td) {
     try { b33Dat(td); } catch (e0) { }   // b433
@@ -31036,6 +31054,132 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       'body>.ctTim.tzTim:focus-within{box-shadow:0 0 0 3px rgba(0,122,255,.25),0 0 0 1px #007AFF}';
     document.head.appendChild(s);
   })();
+  // ===== [KY] bảng công kỳ trước, trước nữa (26/12/2026, máy chủ PB404) =====
+  //   Kỳ cũ chạy trong một KHUNG RIÊNG (iframe cùng trang, ?kylui=1): bộ nhớ, hàng gửi, kho trên máy đều tách khỏi kỳ này nên số hai kỳ không lẫn nhau.
+  //   Trang ngoài giữ kỳ này; ô chọn kỳ có ở cả hai bên. Mọi lệnh khung gửi đi đều kèm lui; lệnh không thuộc bảng công kỳ cũ bị chặn ngay trên máy.
+  var KYT = { ds: {}, tai: {}, lui: {}, khung: null, hen: 0 }, KY_TC = !!window.KY_THU;
+  function kyChuNg(t) { return /^\d+$/.test(String(t).slice(1)) ? 'Tháng ' + String(t).slice(1) : t; }
+  function kyTai(cty) {
+    if (KYT.ds[cty] || KYT.tai[cty] || laCQ(cty)) return; KYT.tai[cty] = 1;
+    apiT({ v: 'kyDs', cty: cty, im: 1, kyThu: KY_TC ? 1 : undefined }).then(function (o) { delete KYT.tai[cty]; if (KY_TC && o && o.thieuThu) { kyTaoThu(cty, 0); return; } if (o && o.ds) { KYT.ds[cty] = o; kyO(); } }, function () { delete KYT.tai[cty]; });
+  }
+  function kyTaoThu(cty, lan) {   // chỉ trang thử: lần đầu mở 1 công ty thì máy chủ chép bảng công 3 kỳ ra bản sao
+    if (KYT.tai[cty]) return; KYT.tai[cty] = 1; toast('Đang tạo bản sao bảng công ' + cty + ' để thử, khoảng 1 phút.');
+    var hoi = function (n) { apiT({ v: 'kyDs', cty: cty, im: 1, kyThu: 1 }).then(function (o) { if (o && o.ds && o.ds.length) { delete KYT.tai[cty]; KYT.ds[cty] = o; kyO(); toast('Đã có bản sao ' + cty + '. Chọn tháng ở đầu bảng công.'); } else lai(n); }, function () { lai(n); }); };
+    var lai = function (n) { if (n >= 12) { toast('Chưa tạo được bản sao ' + cty + '. Tải lại trang rồi mở lại.'); return; } setTimeout(function () { hoi(n + 1); }, 10000); };
+    apiT({ v: 'kyThuTao', cty: cty, im: 1 }).then(function (o) { if (o && o.loi) { toast(o.loi); return; } hoi(0); }, function () { lai(0); });   // hết giờ chờ: máy chủ vẫn đang chép, hỏi lại chứ không tạo lần 2
+  }
+  function kyChonHtml(cty, dang) {
+    var o = KYT.ds[cty]; if (!o || o.ds.length < 2) return '';
+    return '<div class="kyC" role="group" aria-label="Chọn kỳ">' + o.ds.map(function (x) {
+      return '<button type="button" data-ky="' + x.lui + '"' + (x.lui === dang ? ' class="on"' : '') + ' title="' + esc('Từ ' + x.tu + ' đến ' + x.den) + '">' + (x.lui ? '' : 'Kỳ này · ') + esc(kyChuNg(x.ten)) + '</button>'; }).join('') + '</div>';
+  }
+  function kyO() {   // gắn ô chọn kỳ vào đầu dòng trên bảng
+    if (!mtbLa() || laCQ(S.cty)) return;
+    var oc = document.querySelector('#than>.mtbCR>.mt2B>.oc'); if (!oc) return;
+    var cu = oc.querySelector('.kyC'); if (cu) cu.remove();
+    if (CT.tab !== 'bc' && !(KYC && CT.tab === 'ung')) return;
+    if (KYC && window.KYDS) KYT.ds[S.cty] = window.KYDS;
+    var h = kyChonHtml(S.cty, KYC ? KYC.lui : 0); if (!h) { if (!KYC) kyTai(S.cty); return; }
+    oc.insertAdjacentHTML('afterbegin', h);
+    oc.querySelectorAll('.kyC button').forEach(function (b) { b.onclick = function () { var l = Number(b.getAttribute('data-ky')); if (KYC) parent.postMessage({ kyDi: l, cty: S.cty }, location.origin); else kyMo(S.cty, l); }; });
+  }
+  var kyVe0 = ctVe; ctVe = function (box) {
+    var r = kyVe0.apply(this, arguments);
+    try { kyO(); if (KYC) { kyDai(box); if (tzTim) tzTim(); } else kySat(); } catch (e) { console.error(e); }
+    return r;
+  };
+  // ---- trang ngoài: mở / cất khung ----
+  function kyKhungCty() { return KYT.khung && KYT.khung.getAttribute('data-cty'); }
+  function kyMo(cty, lui, ngam) {
+    if (!lui) { if (KYT.khung) KYT.lui[kyKhungCty()] = 0; kySat(); return; }
+    if (MT3.cho && !ngam) { toast('Đang lưu ô vừa gõ, chờ vài giây rồi chọn lại kỳ.'); return; }
+    var k = cty + '|' + lui;
+    if (KYT.khung && KYT.khung.getAttribute('data-k') !== k) {
+      var W = KYT.khung.contentWindow; if (W && W.kyBan && W.kyBan()) { toast('Kỳ đang xem còn ô chưa lưu xong, chờ vài giây rồi chọn lại.'); return; }
+      KYT.khung.remove(); KYT.khung = null;
+    }
+    if (!KYT.khung) {
+      var f = document.createElement('iframe'); f.className = 'kyKh'; f.title = 'Bảng công kỳ trước'; f.setAttribute('data-k', k); f.setAttribute('data-cty', cty);
+      f.src = location.pathname + '?kylui=' + lui + '&cty=' + cty + '&tab=ld'; document.body.appendChild(f); KYT.khung = f;
+      f.addEventListener('load', function () { try { f.contentWindow.KYDS = KYT.ds[cty]; f.contentWindow.kyVeLai && f.contentWindow.kyVeLai(); } catch (e) { } });
+    }
+    KYT.lui[cty] = ngam ? 0 : lui; kySat();
+  }
+  function kySat() {   // đặt khung đè đúng phần bảng công; đổi màn, đổi công ty, đổi tab thì cất đi (khung vẫn sống, đang gửi vẫn gửi tiếp)
+    var f = KYT.khung; if (!f) return;
+    var b = document.querySelector('#than>.mtbCR>.mt2B.ctW'), cty = kyKhungCty(), r = b && b.getBoundingClientRect();
+    var hien = !!(b && r.width > 300 && S.tab === 'ld' && S.cty === cty && CT.cty === cty && CT.tab === 'bc' && !S.hs && !S.utMo && !S.vtMo && KYT.lui[cty] && mtbLa());
+    f.style.display = hien ? 'block' : 'none'; var truocHien = document.documentElement.classList.contains('kyXem'); document.documentElement.classList.toggle('kyXem', hien); if (!hien) { if (truocHien) window.focus(); return; }
+    if (!truocHien) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); try { f.contentWindow.focus(); } catch (e) { } }
+    f.style.left = r.left + 'px'; f.style.top = r.top + 'px'; f.style.width = r.width + 'px'; f.style.height = Math.max(200, innerHeight - r.top) + 'px';
+  }
+  if (!KYC) {
+    // đang mở kỳ cũ: phím gõ, dán không bao giờ tới bảng kỳ này đang nằm bên dưới
+    ['keydown', 'keypress', 'keyup', 'paste', 'cut'].forEach(function (t) { window.addEventListener(t, function (e) {
+      if (!document.documentElement.classList.contains('kyXem')) return; var x = e.target;
+      if (x && x.closest && (x.closest('.sheet,[role="dialog"]') || (/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName) && !x.closest('.ctW')))) return;
+      if (t === 'keydown' && (e.key === 'F5' || e.ctrlKey && /^[rR]$/.test(e.key))) return;
+      e.stopImmediatePropagation(); e.preventDefault(); try { KYT.khung.contentWindow.focus(); } catch (x2) { }
+    }, true); });
+    setInterval(kySat, 400); window.addEventListener('resize', kySat);
+    window.addEventListener('message', function (e) {
+      if (e.origin !== location.origin || !KYT.khung || e.source !== KYT.khung.contentWindow || !e.data) return;
+      var d = e.data;
+      if (d.kyDi !== undefined) { kyMo(d.cty, Number(d.kyDi)); return; }
+      if (d.kyHet) { dangXuat(true); return; }
+      if (d.kyXong) { if (!KY_TC) { mt3Tai(d.cty, 1, 1); tienTai(d.cty, 1); } }   // nợ kỳ trước đã đổi: kỳ này đọc lại ngầm
+    });
+    window.addEventListener('beforeunload', function (e) { var W = KYT.khung && KYT.khung.contentWindow; try { if (W && W.kyBan && W.kyBan()) { e.preventDefault(); e.returnValue = ''; } } catch (x) { } });
+    setTimeout(function () {   // lần trước tắt app khi kỳ cũ còn lệnh chưa gửi -> mở khung ngầm để gửi nốt
+      if (!S.t || !mtbLa() || XNHU) return;
+      [1, 2].some(function (l) { try { var u = JSON.parse(localStorage.getItem('vlta_ky' + l + '_utcho') || '[]').filter(function (x) { return !x.hong; }); if (u.length && u[0].q.cty) { kyMo(u[0].q.cty, l, 1); return true; } } catch (e) { } return false; });
+    }, 9000);
+  }
+  // ---- trong khung kỳ cũ ----
+  var KYB = { doi: null, chuyen: 0, tin: '', hen: 0 };
+  function kyDai(box) {   // dải báo đang ở kỳ cũ
+    var L = MT3.luoi[S.cty], k = L && L.ky, o = (KYT.ds[S.cty] || { ds: [] }).ds.filter(function (x) { return x.lui === KYC.lui; })[0] || {}, ten = kyChuNg((k && k.ten) || o.ten || ''), ly = (L && L.kyLy) || o.ly || '', sua = L && L.sua && !ly;
+    var d = box.querySelector('.kyDai'); if (!d) { d = document.createElement('div'); box.insertBefore(d, box.firstChild); }
+    d.className = 'kyDai' + (sua ? '' : ' xem');
+    d.innerHTML = '<b>' + (sua ? 'Đang sửa bảng công ' : 'Đang xem bảng công ') + esc(ten) + '</b><span>' + esc(o.tu ? 'Từ ' + o.tu + ' đến ' + o.den : '') + '</span>' +
+      (KY_TC ? '<span class="kyTh">Bản sao để thử</span>' : '') +
+      '<span class="kyTin">' + esc(KYB.tin || ly || (sua ? (k && k.han && S.toi.vai === 'sale' ? 'Sửa được đến hết ngày ' + k.han + '. ' : '') + 'Tiền thay đổi tự chuyển vào Nợ kỳ trước của kỳ sau.' : '')) + '</span>' + (KYB.bk ? '<span class="kyBk">' + esc(KYB.bk) + '</span>' : '') + '<button type="button">Về kỳ này</button>';
+    d.querySelector('button').onclick = function () { parent.postMessage({ kyDi: 0, cty: S.cty }, location.origin); };
+  }
+  function kyTinDat(t, bk) { KYB.tin = t; if (bk !== undefined) KYB.bk = bk; var b = document.querySelector('#than>.mtbCR>.mt2B.ctW'); if (b) { kyDai(b); tzTim(); } }
+  function kyChuyen() {   // gọi sau khi máy chủ báo đã ghi: gom 2,5 giây rồi chuyển nợ sang kỳ sau, không ai phải chờ
+    clearTimeout(KYB.hen); KYB.hen = setTimeout(function () {
+      if (KYB.chuyen) { KYB.lai = 1; return; }
+      if (API_GHI > 0) { kyChuyen(); return; }
+      KYB.chuyen = 1; kyTinDat('Đang chuyển số tiền thay đổi sang kỳ sau…');
+      var gio = KYB.gio ? 1 : 0; api0({ v: 'kyChuyen', cty: S.cty, t: S.t, im: 1, gio: gio }).then(function (o) {
+        KYB.chuyen = 0; if (KYB.lai) { KYB.lai = 0; kyChuyen(); return; }
+        if (o && o.hoan) { kyTinDat('Kỳ sau đang có lượt cập nhật khác. Máy tự chuyển tiếp sau ít giây.'); KYB.hen = setTimeout(kyChuyen, 20000); return; }
+        if (!o || o.loi) { kyTinDat((o && o.loi) || 'Chưa chuyển được sang kỳ sau. Máy chủ tự làm lại trong 10 phút.'); return; }
+        var n = (o.doi || []).length; kyTinDat(!n ? 'Đã lưu. Nợ kỳ trước của kỳ này không thay đổi.' : 'Đã chuyển sang kỳ này: ' + o.doi.slice(0, 2).map(function (x) { return hoaDau(x.ten) + ', nợ kỳ trước từ ' + vnd(x.truoc) + ' thành ' + vnd(x.sau); }).join('; ') + (n > 2 ? ' và ' + (n - 2) + ' người khác' : '') + '.', o.bk || ''); KYB.gio = 0;
+        parent.postMessage({ kyXong: 1, cty: S.cty, doi: o.doi }, location.origin);
+      }, function () { KYB.chuyen = 0; kyTinDat('Mất kết nối khi chuyển sang kỳ sau. Máy tự làm lại.'); KYB.hen = setTimeout(kyChuyen, 20000); });
+    }, 2500);
+  }
+  if (KYC) {
+    KYT.ds[KYC.cty] = window.KYDS;
+    window.addEventListener('pointerdown', function () { if (!document.hasFocus()) window.focus(); }, true);   // bảng chặn mousedown nên trình duyệt không tự chuyển bàn phím vào khung
+    window.kyBan = function () { return !!(MT3.cho || API_GHI > 0 || KYB.chuyen || UTCHO.some(function (x) { return !x.hong; })); };
+    window.kyVeLai = function () { if (window.KYDS) KYT.ds[S.cty] = window.KYDS; kyO(); var b = document.querySelector('#than>.mtbCR>.mt2B.ctW'); if (b) { kyDai(b); tzTim(); } };
+    CT_TAB = CT_TAB.filter(function (x) { return x[0] === 'bc' || x[0] === 'ung'; });
+    dangXuat = function () { parent.postMessage({ kyHet: 1 }, location.origin); };
+    bbKiem = xemMoi = wpTuDong = tthTai = taiHang = taiVTTep = taiTB = taiTruoc = kiemBanMoi = cqTai = function () { };
+  }
+  tkCss('.kyKh{position:fixed;z-index:12;border:0;background:var(--card);display:none}' +
+    'html.kyXem #ctPhu,html.kyXem body>.ctTim.tzTim{visibility:hidden!important}@media (max-width:1500px){.ctW .oc:has(.kyC)>.kyC+span{display:none}.ctW .oc .kyC button{padding:0 9px}}' +
+    '.ctW .oc .kyC{flex:none;display:inline-flex;gap:2px;padding:2px;margin-right:4px;border-radius:8px;background:rgba(118,118,128,.14)}' +
+    '.ctW .oc .kyC button{height:26px;padding:0 12px;border:0;border-radius:6px;background:none;color:var(--fg);font:inherit;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}' +
+    '.ctW .oc .kyC button.on{background:var(--card);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.16)}' +
+    '.kyDai{flex:none;display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;min-height:40px;padding:5px 16px;box-sizing:border-box;background:#FFE3BF;color:#5C3300;font-size:13.5px;border-bottom:1px solid #F0B46A}' +
+    '.kyDai.xem{background:#E8ECF2;color:#2C3A52;border-color:#C9D3E0}.kyDai b{font-size:14.5px}.kyDai .kyTin{flex:1 1 320px;min-width:0}.kyDai .kyBk{color:#B42318;font-weight:600}.kyDai .kyTh{padding:2px 9px;border-radius:6px;background:rgba(0,0,0,.1);font-weight:600}' +
+    '.kyDai button{flex:none;height:28px;padding:0 14px;border:0;border-radius:7px;background:#fff;color:#1F3864;font:inherit;font-weight:600;cursor:pointer}' +
+    'html.kyMo .nav,html.kyMo .top,html.kyMo .ctW>.dai,html.kyMo #ctUG,html.kyMo .oc.ut .chu{display:none!important}html.kyMo{--topH:0px!important}html.kyMo body.mtb.ctOn #than:has(>.mtbCL){margin-top:0!important;height:100vh}');
   // ---------- khởi động ----------
   S.tqNhom = doc('vlta_tqn') || 'ln';
   S.t = doc('vlta_t');
