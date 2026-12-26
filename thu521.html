@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.KY_THU = 1; window.PB = { so: 521, luc: "26/12 08:36" };</script>
+<script>window.KY_THU = 1; window.PB = { so: 521, luc: "26/12 09:55" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -5437,6 +5437,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   var KY_LENH = { ds: 1, bccLuoi: 1, phieu: 1, phieuTuan: 1, dcXem: 1, utGan: 1, kyChuyen: 1, suaNgay: 1, suaNhieu: 1, dcGhi: 1, dcXoa: 1, dcSuaKhoan: 1, suaUT: 1 }, KY_DOC = { toi: 1, anhLon: 1, saleHang: 1, cccdAnh: 1 };
   function kyGan(q) {   // -> câu từ chối | ''
     if (window.KY_THU && KY_LENH[q.v] && KYC) q.kyThu = 1;
+    if (KYC && (q.v === 'suaNgay' || q.v === 'suaNhieu')) KYB.gio = 1;
     if (!KYC || KY_DOC[q.v]) return '';
     if (!KY_LENH[q.v]) return 'Việc này chỉ làm ở kỳ này. Bấm Về kỳ này rồi làm tiếp.';
     if (q.cty && q.cty !== KYC.cty) return 'Khung này chỉ mở ' + KYC.cty + '.';   // tải sẵn công ty khác: bỏ
@@ -31121,20 +31122,20 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     d.className = 'kyDai' + (sua ? '' : ' xem');
     d.innerHTML = '<b>' + (sua ? 'Đang sửa bảng công ' : 'Đang xem bảng công ') + esc(ten) + '</b><span>' + esc(o.tu ? 'Từ ' + o.tu + ' đến ' + o.den : '') + '</span>' +
       (KY_TC ? '<span class="kyTh">Bản sao để thử</span>' : '') +
-      '<span class="kyTin">' + esc(KYB.tin || ly || (sua ? (k && k.han && S.toi.vai === 'sale' ? 'Sửa được đến hết ngày ' + k.han + '. ' : '') + 'Tiền thay đổi tự chuyển vào Nợ kỳ trước của kỳ sau.' : '')) + '</span><button type="button">Về kỳ này</button>';
+      '<span class="kyTin">' + esc(KYB.tin || ly || (sua ? (k && k.han && S.toi.vai === 'sale' ? 'Sửa được đến hết ngày ' + k.han + '. ' : '') + 'Tiền thay đổi tự chuyển vào Nợ kỳ trước của kỳ sau.' : '')) + '</span>' + (KYB.bk ? '<span class="kyBk">' + esc(KYB.bk) + '</span>' : '') + '<button type="button">Về kỳ này</button>';
     d.querySelector('button').onclick = function () { parent.postMessage({ kyDi: 0, cty: S.cty }, location.origin); };
   }
-  function kyTinDat(t) { KYB.tin = t; var b = document.querySelector('#than>.mtbCR>.mt2B.ctW'); if (b) { kyDai(b); tzTim(); } }
+  function kyTinDat(t, bk) { KYB.tin = t; if (bk !== undefined) KYB.bk = bk; var b = document.querySelector('#than>.mtbCR>.mt2B.ctW'); if (b) { kyDai(b); tzTim(); } }
   function kyChuyen() {   // gọi sau khi máy chủ báo đã ghi: gom 2,5 giây rồi chuyển nợ sang kỳ sau, không ai phải chờ
     clearTimeout(KYB.hen); KYB.hen = setTimeout(function () {
       if (KYB.chuyen) { KYB.lai = 1; return; }
       if (API_GHI > 0) { kyChuyen(); return; }
       KYB.chuyen = 1; kyTinDat('Đang chuyển số tiền thay đổi sang kỳ sau…');
-      api0({ v: 'kyChuyen', cty: S.cty, t: S.t, im: 1 }).then(function (o) {
+      var gio = KYB.gio ? 1 : 0; api0({ v: 'kyChuyen', cty: S.cty, t: S.t, im: 1, gio: gio }).then(function (o) {
         KYB.chuyen = 0; if (KYB.lai) { KYB.lai = 0; kyChuyen(); return; }
         if (o && o.hoan) { kyTinDat('Kỳ sau đang có lượt cập nhật khác. Máy tự chuyển tiếp sau ít giây.'); KYB.hen = setTimeout(kyChuyen, 20000); return; }
         if (!o || o.loi) { kyTinDat((o && o.loi) || 'Chưa chuyển được sang kỳ sau. Máy chủ tự làm lại trong 10 phút.'); return; }
-        var n = (o.doi || []).length; kyTinDat(!n ? 'Đã lưu. Nợ kỳ trước của kỳ này không thay đổi.' : 'Đã chuyển sang kỳ này: ' + o.doi.slice(0, 2).map(function (x) { return hoaDau(x.ten) + ', nợ kỳ trước từ ' + vnd(x.truoc) + ' thành ' + vnd(x.sau); }).join('; ') + (n > 2 ? ' và ' + (n - 2) + ' người khác' : '') + '.');
+        var n = (o.doi || []).length; kyTinDat(!n ? 'Đã lưu. Nợ kỳ trước của kỳ này không thay đổi.' : 'Đã chuyển sang kỳ này: ' + o.doi.slice(0, 2).map(function (x) { return hoaDau(x.ten) + ', nợ kỳ trước từ ' + vnd(x.truoc) + ' thành ' + vnd(x.sau); }).join('; ') + (n > 2 ? ' và ' + (n - 2) + ' người khác' : '') + '.', o.bk || ''); KYB.gio = 0;
         parent.postMessage({ kyXong: 1, cty: S.cty, doi: o.doi }, location.origin);
       }, function () { KYB.chuyen = 0; kyTinDat('Mất kết nối khi chuyển sang kỳ sau. Máy tự làm lại.'); KYB.hen = setTimeout(kyChuyen, 20000); });
     }, 2500);
@@ -31153,7 +31154,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     '.ctW .oc .kyC button{height:26px;padding:0 12px;border:0;border-radius:6px;background:none;color:var(--fg);font:inherit;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}' +
     '.ctW .oc .kyC button.on{background:var(--card);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.16)}' +
     '.kyDai{flex:none;display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;min-height:40px;padding:5px 16px;box-sizing:border-box;background:#FFE3BF;color:#5C3300;font-size:13.5px;border-bottom:1px solid #F0B46A}' +
-    '.kyDai.xem{background:#E8ECF2;color:#2C3A52;border-color:#C9D3E0}.kyDai b{font-size:14.5px}.kyDai .kyTin{flex:1 1 320px;min-width:0}.kyDai .kyTh{padding:2px 9px;border-radius:6px;background:rgba(0,0,0,.1);font-weight:600}' +
+    '.kyDai.xem{background:#E8ECF2;color:#2C3A52;border-color:#C9D3E0}.kyDai b{font-size:14.5px}.kyDai .kyTin{flex:1 1 320px;min-width:0}.kyDai .kyBk{color:#B42318;font-weight:600}.kyDai .kyTh{padding:2px 9px;border-radius:6px;background:rgba(0,0,0,.1);font-weight:600}' +
     '.kyDai button{flex:none;height:28px;padding:0 14px;border:0;border-radius:7px;background:#fff;color:#1F3864;font:inherit;font-weight:600;cursor:pointer}' +
     'html.kyMo .nav,html.kyMo .top,html.kyMo .ctW>.dai,html.kyMo #ctUG,html.kyMo .oc.ut .chu{display:none!important}html.kyMo{--topH:0px!important}html.kyMo body.mtb.ctOn #than:has(>.mtbCL){margin-top:0!important;height:100vh}');
   // ---------- khởi động ----------
