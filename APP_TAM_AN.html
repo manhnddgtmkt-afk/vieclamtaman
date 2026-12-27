@@ -5528,7 +5528,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     try { if (!/[?&]kylui=/.test(q) && window.frameElement && window.frameElement.classList.contains('kyKh')) q = new URL(window.frameElement.src).search; } catch (e) { }   // b539: khung tự tải lại làm rơi kylui thì lấy lại từ thẻ khung – khung kỳ cũ không bao giờ được thành bảng kỳ này
     var m = /[?&]kylui=([12])/.exec(q), c = /[?&]cty=([A-Za-z0-9_]+)/.exec(q); if (!m || !c) return; KYC = { lui: Number(m[1]), cty: c[1].toUpperCase() }; document.documentElement.classList.add('kyMo'); })();
   // lệnh thuộc bảng công kỳ cũ (gửi kèm lui) và lệnh chung chỉ đọc; còn lại chặn ngay trên máy
-  var KY_LENH = { bcTenXem: 1, bcTenBo: 1, ds: 1, bccLuoi: 1, phieu: 1, phieuTuan: 1, dcXem: 1, utGan: 1, kyChuyen: 1, suaNgay: 1, suaNhieu: 1, dcGhi: 1, dcXoa: 1, dcSuaKhoan: 1, suaUT: 1, ntDoi: 1 }, KY_DOC = { toi: 1, anhLon: 1, saleHang: 1, cccdAnh: 1 },
+  var KY_LENH = { bcTenXem: 1, bcTenBo: 1, ds: 1, bccLuoi: 1, phieu: 1, phieuTuan: 1, dcXem: 1, utGan: 1, kyChuyen: 1, suaNgay: 1, suaNhieu: 1, dcGhi: 1, dcXoa: 1, dcSuaKhoan: 1, suaUT: 1, ntDoi: 1, ngDs: 1, ngTinh: 1, ngGhi: 1, ngHuy: 1, ngCapMa: 1 }, KY_DOC = { toi: 1, anhLon: 1, saleHang: 1, cccdAnh: 1 },
     KY_CD = { cccdDoiXem: 1, cccdDoi: 1, cccdDoiHoan: 1, cccdDanhBa: 1, cccdDocNhieu: 1, cccdDoc: 1, cccdLuu: 1 };   // b545: hộp Đổi CCCD mở trong khung kỳ trước: máy chủ tự sửa cả kỳ này và kỳ trước nên không gửi lui
   function kyGan(q) {   // -> câu từ chối | ''
     if (window.KY_THU && KY_LENH[q.v] && KYC) q.kyThu = 1;
@@ -5536,7 +5536,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (!KYC || KY_DOC[q.v] || (KYC.cd && KY_CD[q.v])) return '';
     if (!KY_LENH[q.v]) return 'Việc này chỉ làm ở kỳ này. Bấm Về kỳ này rồi làm tiếp.';
     if (q.cty && q.cty !== KYC.cty) return 'Khung này chỉ mở ' + KYC.cty + '.';   // tải sẵn công ty khác: bỏ
-    if (/^(sua|ntDoi|bcTenBo|dc(Ghi|Xoa|Sua))/.test(q.v)) KYB.dung = 1;   // b538: khung này đã có người sửa
+    if (/^(sua|ntDoi|ngGhi|ngHuy|ngCapMa|bcTenBo|dc(Ghi|Xoa|Sua))/.test(q.v)) KYB.dung = 1;   // b538: khung này đã có người sửa
     q.lui = KYC.lui; if (!q.cty) q.cty = KYC.cty; return '';
   }
   function xnhuThoat() { try { sessionStorage.removeItem('vlta_xn'); } catch (e) { } location.reload(); }
@@ -12269,7 +12269,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (!p.r) return;
     if (cu) { ganSeg(); taiPhieu(); return; }
     ganHero(p);
-    ndGan(p); if (S.toi && S.toi.vai === 'chu') chNgHien(p);
+    ndGan(p); chNgHien(p);
     ganSeg();
     taiPhieu();
   }
@@ -12788,12 +12788,10 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   function ndDong(p) { return '<div class="row" style="margin-top:6px;gap:12px;flex-wrap:wrap;align-items:baseline"><span class="meta">Nguồn tuyển: <b>' + esc(p.ng ? hoaDau(p.ng) : 'Chưa có') + '</b></span><button class="link" id="hsNgD" style="padding:0;font-size:14px">Đổi nguồn tuyển</button></div>'; }
   function ndGan(p) { var b = document.getElementById('hsNgD'); if (b) b.onclick = function () { ndMo(p); }; }
   function ndMo(p) {
-    var c = S.cty, d = S.data[c] || {}, cu = p.ng || '';
+    var c = S.cty, d = S.data[c] || {}, cu = p.ng || '', tuNgay = c !== 'BEST' && chNgVen(d, cu);   // b549: người của ven sang sale thì hỏi từ ngày nào
     var sh = moSheet('<h3>Đổi nguồn tuyển</h3><div class="meta">' + esc(hoaDau(p.ten)) + (p.ma ? ' · ' + esc(maChu(p.ma).replace(/^Mã /, 'mã ')) : '') + '</div>' +
-      '<div class="meta cau" style="margin:8px 0 10px">Nguồn mới tính cho cả kỳ, gồm cả những ngày đã làm.</div><div id="ndL"><div class="meta">Đang tải danh sách nguồn tuyển…</div></div><div class="msg" id="ndM"></div>' +
-      (S.toi && S.toi.vai === 'chu' && c !== 'BEST' && !KYC && chNgVen(d, cu) ? '<button class="btn ghost" id="ndTu">Chuyển nguồn từ một ngày trong kỳ</button>' : ''));
+      '<div class="meta cau" style="margin:8px 0 10px">' + (tuNgay ? 'Chuyển sang sale: chọn sale rồi chọn ngày bắt đầu tính.' : 'Nguồn mới tính cho cả kỳ, gồm cả những ngày đã làm.') + '</div><div id="ndL"><div class="meta">Đang tải danh sách nguồn tuyển…</div></div><div class="msg" id="ndM"></div>');
     var $n = function (id) { return sh.querySelector('#' + id); };
-    if ($n('ndTu')) $n('ndTu').onclick = function () { sh.remove(); chNgMo(p); };
     function doi(v) { p.ng = v; if (typeof chNgHien === 'function') chNgHien.c = null; ((S.data[c] || {}).ds || []).forEach(function (x) { if (x.r === p.r && kd(x.ten) === kd(p.ten)) x.ng = v; }); luuDs(); if (S.hs && S.hs.p && S.hs.p.r === p.r && document.getElementById('hsNgD')) moHs(S.hs.p); else if (document.querySelector('.ctW')) mt2Ve(); }
     function ve(ds) {
       var l = $n('ndL'); if (!l) return;
@@ -12801,11 +12799,15 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       l.innerHTML = nhom('Sale', ds.filter(function (x) { return !x.ven; })) + nhom('Vendor', ds.filter(function (x) { return x.ven; })) || '<div class="note bad">' + esc(c) + ' chưa có danh sách nguồn tuyển.</div>';
       l.querySelectorAll('.ndB:not(.on)').forEach(function (b) {
         b.onclick = function () {
-          var t = b.getAttribute('data-t');
-          nhanh({ v: 'ntDoi', cty: c, r: p.r, ten: p.ten, ma: p.ma || '', cu: cu, nguon: t }, { sh: sh, viec: 'đổi nguồn tuyển sang ' + hoaDau(t), ng: hoaDau(p.ten), bao: 'Đã đổi nguồn tuyển của ' + hoaDau(p.ten) + ' sang ' + hoaDau(t) + '.',
-            dat: function () { doi(t); return function () { doi(cu); }; }, xong: function (k) { if (k.nguon && kd(k.nguon) !== kd(p.ng)) doi(k.nguon); } });
+          var t = b.getAttribute('data-t'), sale = !ds.some(function (y) { return y.ven && kd(y.t) === kd(t); });
+          if (tuNgay && sale) { sh.remove(); chNgMo(p, t, function (t2, sh2) { caKy(t2, sh2); }); return; }
+          caKy(t, sh);
         };
       });
+    }
+    function caKy(t, sh) {
+          nhanh({ v: 'ntDoi', cty: c, r: p.r, ten: p.ten, ma: p.ma || '', cu: cu, nguon: t }, { sh: sh, viec: 'đổi nguồn tuyển sang ' + hoaDau(t), ng: hoaDau(p.ten), bao: 'Đã đổi nguồn tuyển của ' + hoaDau(p.ten) + ' sang ' + hoaDau(t) + '.',
+            dat: function () { doi(t); return function () { doi(cu); }; }, xong: function (k) { if (k.nguon && kd(k.nguon) !== kd(p.ng)) doi(k.nguon); } });
     }
     if (d.nguon && d.nguon.length) ve(d.nguon);
     else apiT({ v: 'ntDs', cty: c }).then(function (o) { if (o.loi) { $n('ndL').innerHTML = '<div class="note bad">' + esc(o.loi) + '</div>'; return; } d.nguon = o.ds || []; ve(d.nguon); }, function (e) { $n('ndL').innerHTML = '<div class="note bad">' + esc(e.message) + '</div>'; });
@@ -12817,15 +12819,15 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   function chNgDoi(p, nguon) {   // đổi nguồn ở bản nhớ trong máy để hồ sơ và danh sách hiện đúng ngay
     p.ng = nguon; chNgHien.c = null;
     ((S.data[S.cty] || {}).ds || []).forEach(function (x) { if (x.r === p.r && kd(x.ten) === kd(p.ten)) x.ng = nguon; });
-    luuDs();
+    luuDs(); if (!S.hs && document.querySelector('.ctW')) mt2Ve();
   }
   function chNgVen(d, ng) { var x = ((d && d.nguon) || []).filter(function (y) { return kd(y.t) === kd(ng); })[0]; return !!(x && x.ven); }
-  function chNgHien(p) {   // 10/12: nút Chuyển nguồn chỉ hiện với người của ven (hoặc người đã chuyển trong kỳ, để còn Hủy)
+  function chNgHien(p) {   // b549: chỉ hiện với người đã chuyển nguồn từ một ngày trong kỳ (xem lại, hủy); còn lại dùng Đổi nguồn tuyển
     var c = S.cty, d = S.data[c] || {}, h = chNgHien;
     function ve(daCo) {
       var r = document.getElementById('hsChRow'); if (!r || !S.hs || S.hs.p !== p) return;
-      if (!daCo && !chNgVen(d, p.ng)) return;
-if (document.getElementById('hsChNg')) return; r.firstElementChild.insertAdjacentHTML('beforeend', '<button class="link" id="hsChNg" style="padding:0;font-size:14px">Chuyển nguồn</button>');
+      var bC = document.getElementById('hsChNg'); if (!daCo) { if (bC) bC.remove(); return; } if (bC) return;
+      r.firstElementChild.insertAdjacentHTML('beforeend', '<button class="link" id="hsChNg" style="padding:0;font-size:14px">Xem lần chuyển nguồn</button>');
       document.getElementById('hsChNg').onclick = function () { chNgMo(p); };
     }
     var cu = h.c && h.c.cty === c && Date.now() - h.c.at < 60000 ? h.c : null;
@@ -12835,7 +12837,7 @@ if (document.getElementById('hsChNg')) return; r.firstElementChild.insertAdjacen
       ve(!r[1].loi && (r[1].ds || []).some(function (x) { return String(x.ma) === String(p.ma); }));
     }, function () { });
   }
-  function chNgMo(p) {
+  function chNgMo(p, nguonChon, caKy) {
     var c = S.cty, d = S.data[c] || {}, cu = p.ng || '', B = function () { return document.getElementById('chB'); };
     var sh = moSheet('<h3>Chuyển nguồn</h3><div class="meta ell">' + esc(hoaDau(p.ten)) + (p.ma ? ' · ' + esc(maChu(p.ma).replace(/^Mã /, 'mã ')) : '') + '</div><div id="chB"><div class="meta" style="margin-top:12px">Đang tải…</div></div>');
     function thoi() { var t = document.getElementById('chThoi'); if (t) t.onclick = function () { sh.remove(); }; }
@@ -12849,7 +12851,7 @@ if (document.getElementById('hsChNg')) return; r.firstElementChild.insertAdjacen
       document.getElementById('chHuy').onclick = function () {
         var btn = this; if (!confirmLan(btn, 'Hủy chuyển nguồn của ' + p.ten + ' – bấm lần nữa để hủy')) return;
         nhanh({ v: 'ngHuy', cty: c, ma: p.ma }, { sh: sh, viec: 'hủy chuyển nguồn', ng: hoaDau(p.ten), bao: 'Đã hủy. ' + hoaDau(p.ten) + ' tính lại cho ' + hoaDau(x.cu) + ' cả kỳ.',
-          dat: function () { chNgDoi(p, x.cu); if (S.hs && S.hs.p === p) moHs(p); return function () { chNgDoi(p, x.moi); }; }, xong: function (k) { chNgDoi(p, k.cu); } });
+          dat: function () { chNgDoi(p, x.cu); if (S.hs && S.hs.p === p) moHs(p); return function () { chNgDoi(p, x.moi); }; }, xong: function (k) { chNgDoi(p, k.cu); if (S.hs && S.hs.p === p) chNgHien(p); } });
       };
     }
     function veForm(ds, tuCu, nguonCu) {
@@ -12859,9 +12861,9 @@ if (document.getElementById('hsChNg')) return; r.firstElementChild.insertAdjacen
       B().innerHTML = '<div class="meta cau" style="margin-top:8px">Hiện đang là nguồn ' + esc(hoaDau(cu)) + (ven ? ' (Vendor)' : '') + '. Trước ngày chuyển vẫn tính cho nguồn này, từ ngày chuyển tính cho nguồn mới.</div>' +
         '<div class="meta" style="margin-top:12px">Chuyển sang</div><select class="inp" id="chNg">' + sale.map(function (x) { return '<option value="' + esc(x.t) + '"' + (nguonCu && kd(nguonCu) === kd(x.t) ? ' selected' : '') + '>' + esc(hoaDau(x.t)) + '</option>'; }).join('') + '</select>' +
         '<div class="meta" style="margin-top:12px">Từ ngày</div><input class="inp" type="date" id="chNgay" value="' + esc(tuCu || '') + '">' +
-        '<div class="meta cau" style="margin-top:6px">Chọn ngày đầu tiên tính cho nguồn mới, trong kỳ công hiện tại.</div>' +
-        '<div class="msg" id="chM"></div><button class="btn" id="chXem">Xem trước</button><button class="btn ghost" id="chThoi">Thôi</button>';
-      thoi();
+        '<div class="meta cau" style="margin-top:6px">Chọn ngày đầu tiên tính cho nguồn mới, trong kỳ đang xem.</div>' +
+        '<div class="msg" id="chM"></div><button class="btn" id="chXem">Xem trước</button>' + (caKy ? '<button class="btn ghost" id="chCa" style="margin-top:8px">Đổi cho cả kỳ</button>' : '');
+      if (caKy) document.getElementById('chCa').onclick = function () { caKy(document.getElementById('chNg').value, sh); };
       document.getElementById('chXem').onclick = function () {
         var btn = this, tu = document.getElementById('chNgay').value, ng = document.getElementById('chNg').value, m = document.getElementById('chM');
         if (!ng) { m.textContent = 'Chưa có sale nào trong bảng nguồn tuyển để chuyển sang.'; return; }
@@ -12876,16 +12878,16 @@ if (document.getElementById('hsChNg')) return; r.firstElementChild.insertAdjacen
     function veKq(k, ds, tu) {
       var dmy = chNgDMY(tu), ven = k.loaiCu === 'Vendor';
       B().innerHTML = '<div class="meta cau" style="margin-top:8px">Từ ' + dmy + ' tính cho <b>' + esc(hoaDau(k.moi)) + '</b>. Trước ngày đó vẫn tính cho ' + esc(hoaDau(k.cu)) + '.</div>' +
-        (ven ? '<div class="meta" style="margin-top:12px">Tâm An bù cho ' + esc(hoaDau(k.cu)) + ' (các ngày trước ' + dmy + ')</div><div class="big num" style="margin:2px 0 8px">' + vnd(k.bu) + '</div>' : '') +
+        (ven && k.bu !== undefined ? '<div class="meta" style="margin-top:12px">Tâm An bù cho ' + esc(hoaDau(k.cu)) + ' (các ngày trước ' + dmy + ')</div><div class="big num" style="margin:2px 0 8px">' + vnd(k.bu) + '</div>' : '') +
         '<div class="kv"><span>Giờ trước ngày chuyển</span><b>' + chNgSo(k.gio) + ' giờ</b><span>Lương công nhân</span><b>Không đổi</b></div>' +
         (ven ? '<div class="meta cau" style="margin-top:8px">Chuyên cần của các ngày trước khi chuyển tính cho ' + esc(hoaDau(k.cu)) + '. Phạt và điều chỉnh không chia theo ngày.</div>' : '<div class="meta cau" style="margin-top:8px">Cả hai đều là sale nên không có tiền bù, chỉ chuyển giờ tính lương sale từ ' + dmy + '.</div>') +
         (k.canh || []).map(function (t) { return '<div class="note warn" style="margin-top:8px">' + esc(t) + '</div>'; }).join('') +
-        '<div class="msg" id="chM"></div><button class="btn" id="chOk">Xác nhận chuyển</button><button class="btn ghost" id="chSua">Sửa ngày</button>';
+        '<div class="msg" id="chM"></div><button class="btn" id="chOk">Xác nhận chuyển</button><button class="btn ghost" id="chSua" style="margin-top:8px">Sửa ngày</button>';
       document.getElementById('chSua').onclick = function () { veForm(ds, tu, k.moi); };
       document.getElementById('chOk').onclick = function () {
         nhanh({ v: 'ngGhi', cty: c, ma: p.ma, tu: tu, nguon: k.moi }, { sh: sh, viec: 'chuyển nguồn sang ' + hoaDau(k.moi), ng: hoaDau(p.ten),
-          bao: 'Đã chuyển ' + hoaDau(p.ten) + ' sang ' + hoaDau(k.moi) + ' từ ' + dmy + (ven ? '. Bù cho ' + hoaDau(k.cu) + ' ' + vnd(k.bu) + '.' : '.'),
-          dat: function () { chNgDoi(p, k.moi); if (S.hs && S.hs.p === p) moHs(p); return function () { chNgDoi(p, k.cu); }; }, xong: function (o) { chNgDoi(p, o.moi); } });
+          bao: 'Đã chuyển ' + hoaDau(p.ten) + ' sang ' + hoaDau(k.moi) + ' từ ' + dmy + (ven && k.bu !== undefined ? '. Bù cho ' + hoaDau(k.cu) + ' ' + vnd(k.bu) + '.' : '.'),
+          dat: function () { chNgDoi(p, k.moi); if (S.hs && S.hs.p === p) moHs(p); return function () { chNgDoi(p, k.cu); }; }, xong: function (o) { chNgDoi(p, o.moi); if (S.hs && S.hs.p === p) chNgHien(p); } });
       };
     }
     function batDau() {
@@ -12894,7 +12896,7 @@ if (document.getElementById('hsChNg')) return; r.firstElementChild.insertAdjacen
       if (r[1].loi) { B().innerHTML = '<div class="note bad" style="margin-top:12px">' + esc(r[1].loi) + '</div><button class="btn ghost" id="chThoi">Thôi</button>'; thoi(); return; }
       d.nguon = r[1].ds || [];
       var da = (r[0].ds || []).filter(function (x) { return String(x.ma) === String(p.ma); })[0];
-      if (da) veDa(da); else veForm(d.nguon);
+      if (da) veDa(da); else veForm(d.nguon, '', nguonChon);
     }, function (e) { var b = B(); if (b) b.innerHTML = '<div class="note bad" style="margin-top:12px">' + esc(e.message) + '</div><button class="btn ghost" id="chThoi">Thôi</button>'; thoi(); });
     }
     if (p.ma) { batDau(); return; }
@@ -19247,6 +19249,9 @@ if (document.getElementById('hsChNg')) return; r.firstElementChild.insertAdjacen
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 549, ds: [
+      { i: '📅', t: 'Đổi từ ven sang sale', m: 'Đổi người của ven sang sale thì chọn ngày bắt đầu tính cho sale. Những ngày trước đó vẫn tính cho ven.' }
+    ] },
     { so: 547, ds: [
       { i: '🔁', t: 'Đổi nguồn tuyển', m: 'Chọn nhầm nguồn tuyển thì đổi lại được: mở hồ sơ người đó, bấm Đổi nguồn tuyển. Trên máy tính bấm thẳng vào ô Nguồn tuyển.' }
     ] },
