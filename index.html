@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 542, luc: "27/12 20:23" };</script>
+<script>window.PB = { so: 543, luc: "27/12 20:36" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -12252,6 +12252,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       '<h2 style="margin-top:4px;font-size:24px">' + esc(hoaDau(p.ten)) + '</h2><small>' + esc([p.ma, S.cty, p.sale ? tenSale(p.sale) : '', cu ? 'tháng ' + String(p.thang).replace(/^T/, '') : ''].filter(String).join(' · ')) + '</small>' +
       (thieuCccd(S.data[S.cty], p) ? '<div style="margin:10px 0 4px"><div class="meta" style="color:var(--bad);font-weight:600;margin-bottom:6px">Người này chưa có CCCD đủ 12 số.</div><button class="btn" id="hsBsCc" style="width:100%;background:var(--bad);color:#fff">🪪 Bổ sung CCCD</button></div>' : '') +
       (p.r && !cu && S.toi && S.toi.vai === 'chu' ? '<div id="hsChRow"></div>' : '') +
+      (cdDuoc(p) ? '<div class="row" style="margin-top:6px;gap:12px;flex-wrap:wrap;align-items:baseline"><span class="meta">CCCD: <b class="num">' + esc(p.cccd) + '</b></span><button class="link" id="hsCdB" style="padding:0;font-size:14px">Đổi CCCD</button></div>' : '') +
       (S.cn && S.cn.cty === S.cty ? S.cn.ds.filter(function (x) { return x.ma && x.ma === p.ma; }).map(function (x) { return '<div class="meta"' + (String(x.tt).charAt(0) === '✔' ? '' : ' style="color:var(--warn)"') + '>' + (x.loai === 'Vào' ? 'Vào Tâm An' : 'Ra khỏi Tâm An') + ' từ ' + esc(ngayCN(x.ngay)) + '</div>'; }).join('') : '') + '</div>' +
       '<main>' + (cu ? heroCu(p, nay) : !p.r && !p.con && !p.ung && !p.tra ? '<div class="card hero"><div class="meta">Tình trạng</div><div style="font-size:20px;font-weight:700;margin:2px 0 4px">Chưa có bảng công</div><div class="meta cau">Lần cập nhật chấm công tới sẽ có bảng công và phiếu lương.</div></div>' : heroNay(p, cu)) +
       '<div id="hsCho"></div>' +
@@ -12271,6 +12272,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     document.getElementById('bk').onclick = luiMan;
     ganTimHs();
     var bBsCc = document.getElementById('hsBsCc'); if (bBsCc) bBsCc.onclick = function () { ccBsMo(p); };
+    var bCd = document.getElementById('hsCdB'); if (bCd) bCd.onclick = function () { cdMo(p); };
     var bNay = document.getElementById('hsNay'); if (bNay) bNay.onclick = function () { moHs(nay); };
     if (!cu) veHsCho();
     if (!p.r) return;
@@ -19217,6 +19219,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 543, ds: [
+      { i: '🪪', t: 'Đổi CCCD, giữ mã', m: 'Lấy nhầm ảnh CCCD của người HOJEONG: mở hồ sơ người đó, bấm Đổi CCCD rồi chọn thẻ đúng. Mã nhân viên, giờ công và tiền giữ nguyên.' }
+    ] },
     { so: 542, ds: [
       { i: '🏭', t: 'Bảng công theo file mới nhất', m: 'File vân tay mới đổi người sang nhà thầu khác thì app tự gỡ giờ của mã chưa có tên, người đã có tên thì tô đỏ và đưa vào Cần kiểm tra.' }
     ] },
@@ -25164,6 +25169,96 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
           taiDs(true, 1);
         } });
     }
+  }
+  // ---- b543 / PB432 (27/12/2026, anh Mạnh "làm đi"): ĐỔI CCCD, GIỮ NGUYÊN MÃ NHÂN VIÊN khi sale lấy nhầm ảnh CCCD. Chủ, kế toán, sale đều dùng được.
+  //   Chọn thẻ đúng (kho hoặc ảnh mới) -> xem cũ / mới -> xác nhận. Số đang ở mã khác thì đổi chéo giấy tờ 2 người. Có khôi phục lần đổi gần nhất. Máy chủ: cccdDoiXem, cccdDoi, cccdDoiHoan. ----
+  function cdDuoc(p) { return !!(p && p.ma && !p.fid && !KYC && !XNHU && S.cty === 'HOJEONG' && /^\d{12}$/.test(String(p.cccd || '').replace(/\s/g, ''))); }
+  tkCss('.cdSs{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:0 12px;margin-top:10px;font-size:14px;line-height:1.4}.cdSs>*{padding:7px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.cdSs>.d{border-top:0;color:var(--muted);font-size:13px}.cdSs>span{color:var(--muted)}.cdSs>b{font-weight:600}.cdSs>b.m{color:var(--blue)}');
+  function cdBang(cu, moi) {   // bảng so thông tin cũ / mới
+    var o = function (x, m) { return '<b' + (m ? ' class="m"' : '') + '>' + esc(x || 'Chưa có') + '</b>'; };
+    return '<div class="cdSs"><div class="d"></div><div class="d">Đang ghi</div><div class="d">Đổi thành</div>' + [['Họ tên', hoaDau(cu.ten), hoaDau(moi.ten)], ['Ngày sinh', cu.ns, moi.ns], ['Giới tính', inHoaThuong(cu.gt), inHoaThuong(moi.gt)], ['CCCD', cu.so, moi.so], ['Địa chỉ', inHoaThuong(cu.dc), inHoaThuong(moi.dc)]]
+      .map(function (x) { return '<span>' + x[0] + '</span>' + o(x[1]) + o(x[2], x[1] !== x[2]); }).join('') + '</div>';
+  }
+  function cdDat(cty, ds) {   // ds = [{ ma, moi }]: đổi ngay trên màn hình; trả về hàm khôi phục
+    var luu0 = [], ap = function (ds2) {
+      ds2.forEach(function (x) {
+        ((S.data[cty] || {}).ds || []).forEach(function (y) { if (String(y.ma) === String(x.ma)) { ['ten', 'ns', 'gt', 'cccd', 'dc'].forEach(function (k, i) { y[k] = x.moi[['ten', 'ns', 'gt', 'so', 'dc'][i]]; }); } });
+        ((MT3.luoi[cty] || {}).ds || []).forEach(function (P) { if (String(P.ma) === String(x.ma)) { P.ten = x.moi.ten; P.cc = x.moi.so; } });
+      });
+      PC = {}; luuDs(); var h = S.hs; if (h && S.cty === cty && !h.p.fid) { var np = ((S.data[cty] || {}).ds || []).filter(function (y) { return String(y.ma) === String(h.p.ma); })[0]; if (np) moHs(np, { kieu: h.kieu, mon: h.monChon }); }
+    };
+    ds.forEach(function (x) { var y = ((S.data[cty] || {}).ds || []).filter(function (z) { return String(z.ma) === String(x.ma); })[0]; if (y) luu0.push({ ma: x.ma, moi: { ten: y.ten, ns: y.ns, gt: y.gt, so: y.cccd, dc: y.dc } }); });
+    ap(ds); return function () { ap(luu0); };
+  }
+  function cdXong(cty, k, tieu) {   // máy chủ đã ghi: lấy số mới, nhắc 2 việc app không làm thay được
+    if (k.ds && k.ds.length) cdDat(cty, k.ds);
+    taiDs(false, 1); if (mtbLa()) mt3Tai(cty, 1, 1);
+    if (k.daCo) return;
+    var sh = moSheet('<h3>' + tieu + '</h3>' + (k.ds || []).map(function (x) { return '<div class="note" style="margin-top:10px"><b>Mã ' + esc(x.ma) + '</b><br>' + esc(hoaDau(x.moi.ten)) + '<br><span class="num">CCCD ' + esc(x.moi.so) + '</span></div>'; }).join('') +
+      (k.canh ? '<div class="note warn" style="margin-top:10px">' + esc(k.canh) + '</div>' : '') +
+      '<div class="meta" style="margin-top:12px">' + yDong(['Mã nhân viên, giờ công, ứng, trả và nợ giữ nguyên.', 'Cần in lại thẻ ra vào và chọn đúng ảnh chân dung.', 'Danh sách đã gửi HOJEONG vẫn mang thông tin cũ, cần báo HOJEONG sửa theo mã.']) + '</div><button class="btn" id="cdX">Xong</button>');
+    sh.querySelector('#cdX').onclick = function () { sh.remove(); };
+  }
+  function cdMo(p) {
+    var cty = S.cty, x = { ns: '', nsSo: '', anh: null }, lan = 0;
+    var sh = moSheet('<h3>Đổi CCCD</h3><div class="meta">' + esc(hoaDau(p.ten)) + ' · mã ' + esc(p.ma) + ' giữ nguyên</div><div id="cdGan"></div>' +
+      '<div id="cdTim"><div class="sec" style="margin:14px 0 4px">Tìm thẻ đúng trong kho CCCD</div><input class="search" id="cdQ" type="search" placeholder="Họ tên, năm sinh hoặc số CCCD" autocomplete="off"><div id="cdKq" style="max-height:34vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:6px"></div>' +
+      '<div class="sec" style="margin:14px 0 4px">Thẻ chưa có trong kho</div><button class="btn ghost" id="cdAnh">Chọn ảnh CCCD 2 mặt</button><div class="meta cau" id="cdTt" style="margin-top:6px"></div><input type="hidden" id="cdTen"><input type="hidden" id="cdCc"></div>' +
+      '<div id="cdSo"></div><div class="msg" id="cdM"></div>');
+    var $c = function (id) { return sh.querySelector('#' + id); }, loi = function (t) { $c('cdM').textContent = t || ''; };
+    apiT({ v: 'cccdDoiXem', cty: cty, ma: p.ma, im: 1 }).then(function (o) {   // lần đổi gần nhất còn khôi phục được
+      if (!o || !o.gan || !document.body.contains(sh)) return; var g = o.gan;
+      $c('cdGan').innerHTML = '<div class="note" style="margin-top:10px">' + yDong(['Đã đổi lúc ' + esc(g.luc) + ', người đổi: ' + esc(g.nguoi) + '.', 'Trước đó: ' + esc(hoaDau(g.ten)) + ', CCCD ' + esc(g.so) + '.'].concat(g.trao ? ['Lần đó đổi chéo 2 người, khôi phục cũng áp dụng cho cả 2.'] : [])) + '<button class="btn ghost" id="cdLui" style="margin-top:8px">Khôi phục thông tin trước</button></div>';
+      $c('cdLui').onclick = function () {
+        if (!confirmLan(this, 'Bấm lần nữa để khôi phục')) return;
+        cdGui({ v: 'cccdDoiHoan', id: g.id }, 'khôi phục CCCD', 'Đã khôi phục thông tin');
+      };
+    }, function () { });
+    function cdGui(q, viec, tieu, xong) {
+      q.cty = cty; q.lang = 1; var nut = [].slice.call(sh.querySelectorAll('.btn')); nut.forEach(function (b) { b.disabled = true; }); loi('');
+      $c('cdSo').insertAdjacentHTML('beforeend', '<div class="meta" id="cdDang" style="margin-top:8px">Đang đổi và đối chiếu số liệu…</div>');
+      // không báo xong trước: máy chủ phải so lại giờ, tiền rồi mới nhận
+      var het = function (l) { var d = $c('cdDang'); if (d) d.remove(); nut.forEach(function (b) { b.disabled = false; }); loi(l); };
+      apiT(q).then(function (k) { if (!k || k.loi) { het((k && k.loi) || 'Máy chủ không nhận.'); return; } sh.remove(); if (xong) xong(); cdXong(cty, k, tieu); }, function (e) { het('Chưa rõ đã ' + viec + ' hay chưa: ' + e.message + ' Đóng ô này, mở lại hồ sơ để xem.'); });
+    }
+    function chon(y) {   // y = { so, ten, ngs, anh? }
+      var l = ++lan; loi(''); $c('cdTim').hidden = true; $c('cdGan').hidden = true; $c('cdSo').innerHTML = '<div class="meta" style="margin-top:12px">Đang kiểm tra thẻ…</div>';
+      var lui = function () { lan++; $c('cdTim').hidden = false; $c('cdGan').hidden = false; $c('cdSo').innerHTML = ''; loi(''); };
+      apiT({ v: 'cccdDoiXem', cty: cty, ma: p.ma, so: y.so, ten: y.ten, ngs: y.ngs, im: 1 }).then(function (o) {
+        if (l !== lan) return; if (o.loi) { lui(); loi(o.loi); return; }
+        var t = o.trung;
+        $c('cdSo').innerHTML = (t ? '<div class="note warn" style="margin-top:12px">' + yDong(['CCCD này đang ghi cho mã ' + esc(t.ma) + ', ' + esc(hoaDau(t.ten)) + '.', 'Nếu hai người bị lấy nhầm ảnh của nhau, bấm Đổi chéo 2 người.', 'Mã ' + esc(t.ma) + ' sẽ nhận lại giấy tờ đang ghi cho mã ' + esc(p.ma) + '.']) + '</div>' : '') +
+          '<div class="sec" style="margin:14px 0 0">Mã ' + esc(p.ma) + '</div>' + cdBang(o.cu, o.moi) + (t ? '<div class="sec" style="margin:16px 0 0">Mã ' + esc(t.ma) + '</div>' + cdBang(o.moi, o.cu) : '') +
+          '<div class="meta" style="margin-top:12px">' + yDong(['Áp dụng cho bảng công ' + (o.ky || []).map(function (z) { return 'tháng ' + z.replace(/^T/, ''); }).join(' và ') + '.', 'Giờ công, ứng, trả và nợ của mã giữ nguyên.']) + '</div>' +
+          '<button class="btn" id="cdOk" style="margin-top:12px">' + (t ? 'Đổi chéo 2 người' : 'Xác nhận đổi') + '</button><button class="btn ghost" id="cdKhac" style="margin-top:8px">Chọn thẻ khác</button>';
+        $c('cdKhac').onclick = lui;
+        $c('cdOk').onclick = function () {
+          cdGui({ v: 'cccdDoi', ma: p.ma, soCu: o.cu.so, so: y.so, ten: y.ten, ngs: y.ngs, trao: t ? 1 : 0 }, 'đổi CCCD', t ? 'Đã đổi chéo 2 người' : 'Đã đổi CCCD', function () {
+            if (y.anh) try { nhanh({ v: 'cccdLuu', anh: ccJpgTu(CC.ghep(y.anh.truoc, y.anh.sau, CCS.chinh)), so: y.so, ten: String(o.moi.ten).toUpperCase(), ngs: y.ngs || '', nguon: 'đổi CCCD', lang: 1 }, { ram: 1, viec: 'lưu ảnh CCCD vào kho', ng: hoaDau(o.moi.ten) }); } catch (e) { }
+          });
+        };
+      }, function (e) { if (l !== lan) return; lui(); loi(e.message); });
+    }
+    function tim() {
+      var q = $c('cdQ').value.trim(), el = $c('cdKq'); if (q.length < 2) { el.innerHTML = ''; return; }
+      if (!CCS.db || !CCS.db.ds.length) { el.innerHTML = '<div class="meta">Đang tải kho CCCD…</div>'; return; }
+      var ds = dbLoc(q, '').filter(function (y) { return y.ten && y.so !== String(p.cccd).replace(/\s/g, ''); }).slice(0, 8);
+      el.innerHTML = ds.length ? ds.map(function (y, i) { return '<button class="it" data-k="' + i + '"><div style="flex:1;min-width:0;text-align:left"><div class="nm">' + esc(hoaDau(y.ten)) + '</div><div class="sub num">CCCD ' + esc(y.so) + (ckNgay(y.ngs) ? '<br>Sinh ' + ckNgay(y.ngs) : '') + '</div></div></button>'; }).join('') : '<div class="meta">Không thấy trong kho. Kiểm tra lại chữ gõ hoặc chọn ảnh CCCD bên dưới.</div>';
+      el.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { var y = ds[Number(b.getAttribute('data-k'))]; if (y) chon({ so: y.so, ten: y.ten, ngs: y.ngs || '' }); }; });
+    }
+    $c('cdQ').oninput = tim; dbNap(function () { if (document.body.contains(sh)) tim(); });
+    $c('cdAnh').onclick = function () {
+      var fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.multiple = true;
+      fi.onchange = function () {
+        if (!(fi.files && fi.files.length)) return; loi(''); $c('cdTen').value = $c('cdCc').value = ''; x.anh = null; x.ns = '';
+        cqDocAnh([].slice.call(fi.files, 0, 4), x, sh, function () {
+          var so = $c('cdCc').value.replace(/\D/g, ''); $c('cdTt').textContent = '';
+          if (!/^\d{12}$/.test(so)) { loi('Chưa đọc được số CCCD trên ảnh. Chọn ảnh rõ hơn.'); return; }
+          chon({ so: so, ten: $c('cdTen').value, ngs: String(x.ns || '').replace(/\D/g, ''), anh: x.anh });
+        }, { ten: 'cdTen', cc: 'cdCc', tt: 'cdTt' });
+      };
+      fi.click();
+    };
   }
   function cqLuuKho(x, ten) {   // ảnh 2 mặt đạt chuẩn -> kho CCCD (kho đã có số này thì máy chủ giữ ảnh cũ)
     try {
