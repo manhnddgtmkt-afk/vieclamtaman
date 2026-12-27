@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 540, luc: "27/12 17:54" };</script>
+<script>window.PB = { so: 541, luc: "27/12 18:08" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -5457,6 +5457,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
 @media (max-width:380px){.hhCt{gap:8px}.hhTg>div{padding:10px 11px}.hhTg b{font-size:16px}}
 @media (min-width:900px){.sheet.hhPh>div{max-width:936px}.hhNt{grid-template-columns:repeat(3,1fr)}.hhNt>:first-child{grid-column:auto}}
 /* b540 (27/12/2026): tra cứu vân tay cả kỳ theo mã */
+.vtDR .vtSg button:not(.on){color:var(--muted)}
 .vtrS{display:flex;gap:2px;padding:2px;border-radius:9px;background:rgba(127,127,127,.16)}
 .vtrS button{border:0;border-radius:7px;height:26px;padding:0 13px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
 .vtrS button.on{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.18)}
@@ -11357,7 +11358,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   if (MTB_MQ && MTB_MQ.addEventListener) MTB_MQ.addEventListener('change', function () { if (!mtbLa()) vtpDong(); });
   /* b540 (27/12/2026, anh Mạnh "làm đi"): TRA CỨU VÂN TAY CẢ KỲ – gõ mã hoặc tên ở ô tìm màn vân tay (HOJEONG).
      Máy chủ (vtTra, PB430) tổng hợp và kết luận; ở đây chỉ vẽ. Chỉ xem, không ghi gì. Xoá ô tìm = về xem theo ngày như cũ. */
-  var TRA_CTY = { HOJEONG: 1 }, TRA = { ky: null, m: {}, hen: 0, can: 0, goc: 0 };
+  var TRA_CTY = { HOJEONG: 1 }, TRA = { ky: null, m: {}, su: {}, hen: 0, can: 0, goc: 0 };
   function traCo() { return !!TRA_CTY[S.cty]; }
   function traQ() { return String(S.vtQ || '').trim(); }
   function traDoiQ(q) {   // đổi chữ trong ô tìm từ nút bấm
@@ -11373,13 +11374,22 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       o.lan++;
       apiT({ v: 'vtTra', cty: cty, ky: TRA.ky === null ? undefined : TRA.ky, q: can ? undefined : q, can: can ? 1 : undefined, im: 1 }).then(function (r) {
         o.dang = 0; if (r.loi) { o.loi = r.loi; } else { o.loi = ''; o.r = r; }
-        traVe(); if (!r.loi && r.con > 0 && o.lan < 40 && S.cty === cty && (VTP.pg || S.vtMo)) setTimeout(goi, 250);
+        traVe(); if (!r.loi && (r.cho || r.con > 0)) traNho(cty, r, goi, o);
       }, function (e) { o.dang = 0; o.loi = 'Chưa lấy được dữ liệu (' + e.message + ').'; traVe(); });
     };
     if (can) { goi(); return o; }
     clearTimeout(TRA.hen); if (TRA.cho && TRA.cho !== k && TRA.m[TRA.cho] && !TRA.m[TRA.cho].lan) delete TRA.m[TRA.cho];   // chữ gõ dở chưa hỏi máy chủ thì bỏ, lần sau gõ lại mới hỏi
     TRA.cho = k; TRA.hen = setTimeout(function () { TRA.cho = ''; if (traQ().toLowerCase() === q.toLowerCase()) goi(); else delete TRA.m[k]; }, 280);
     return o;
+  }
+  function traNho(cty, r, goi, o) {   // còn file Excel chưa đọc: nhờ máy chủ đọc và cất sẵn (mỗi lượt vài file), xong lượt nào hỏi lại lượt đó. Nhiều chỗ cùng cần thì dùng chung 1 lượt
+    var k = cty + '|' + r.ky, x = TRA.su[k];
+    if (x) { if (x.xong.indexOf(goi) < 0) x.xong.push(goi); return; }
+    x = TRA.su[k] = { xong: [goi] };
+    apiT({ v: 'vtTraSu', cty: cty, ky: r.ky, im: 1 }).then(function (z) {
+      delete TRA.su[k]; if (z.loi) throw new Error(z.loi);
+      if (S.cty === cty && (VTP.pg || S.vtMo) && o.lan < 60) x.xong.forEach(function (f) { f(); });
+    }).catch(function (e) { delete TRA.su[k]; if (o.r && o.r.cho) { o.r = null; o.loi = 'Chưa đọc được file vân tay (' + e.message + ').'; traVe(); } });
   }
   function traNg(d) { return ddmm(serialDate(d)); }
   function traNgs(a) { var o = [], i, j; a = a.slice().sort(function (x, y) { return x - y; }); for (i = 0; i < a.length; i = j + 1) { j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++; if (j - i < 2) j = i; o.push(a[i] === a[j] ? traNg(a[i]) : traNg(a[i]) + ' – ' + traNg(a[j])); } return o.join(', '); }
@@ -11463,9 +11473,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var m = document.getElementById('vtM'); if (!m || !traCo() || !(VTP.pg || S.vtMo)) return;
     var may = !!m.querySelector('.vtD'), q = traQ(), f0 = m.querySelector(may ? '.vtDL' : '.vtFile'); if (!f0) return;
     // nút Cần đối chiếu
-    var C = traLay('', 1), b = m.querySelector('.vtrCan'), n = C.r ? traCanSo(C.r) : 0;
+    var C = traLay('', 1), b = m.querySelector('.vtrCan'), cr = C.r && !C.r.cho ? C.r : null, n = cr ? traCanSo(cr) : 0;
     if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'vtrCan'; if (may) { var ng = f0.querySelector('.vtDNg'); f0.insertBefore(b, ng); } else f0.parentNode.insertBefore(b, f0.nextSibling); b.onclick = function () { TRA.can = TRA.can && !traQ() ? 0 : 1; traDoiQ(''); }; }
-    b.innerHTML = '<b>Cần đối chiếu</b>' + (C.r ? '<span class="pill ' + (n ? 'warn' : 'good') + '">' + (n ? n + ' người' : 'Không có') + '</span>' : '<span class="vtrF">' + (C.loi ? 'Chưa lấy được' : 'Đang soát…') + '</span>') + '<i>›</i>';
+    b.innerHTML = '<b>Cần đối chiếu</b>' + (cr ? '<span class="pill ' + (n ? 'warn' : 'good') + '">' + (n ? n + ' người' : 'Không có') + '</span>' : '<span class="vtrF">' + (C.loi ? 'Chưa lấy được' : 'Đang soát…') + '</span>') + '<i>›</i>';
     b.classList.toggle('on', !!TRA.can && !q);
     var xem = q || TRA.can, R, X = m.querySelector('.vtr');
     [].forEach.call(m.querySelectorAll('.vtDNs [data-ng]'), function (e) { e.classList.remove('vtrMo', 'vtrCo'); });
@@ -11480,6 +11490,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var T = { dau: '<b>' + (q ? 'Tra cứu “' + esc(q) + '”' : 'Cần đối chiếu') + '</b><small>' + esc(q ? kt : ['Người của Tâm An', kt].filter(String).join(' · ')) + '</small>', than: '' };
     if (o.loi && !r) T.than = '<div class="vtrX">' + esc(o.loi) + '</div>';
     else if (!r) T.than = '<div class="vtrX">Đang tra trong file vân tay…</div>';
+    else if (r.cho) T.than = '<div class="vtrX">Đang đọc file vân tay mới nhất, khoảng 10 giây…</div>';
     else if (r.trong) T.than = '<div class="vtrX">Kỳ này ' + esc(S.cty) + ' chưa gửi file vân tay.<br>Chọn tháng khác để xem.</div>';
     else if (!q) T.than = traCanH(r);
     else if (!r.ds.length) T.than = '<div class="vtrX">Không có “' + esc(q) + '” trong file vân tay và bảng công kỳ này.' + (r.an ? '<br>Mã này không thuộc phần bạn được xem.' : '') + '</div>';
@@ -11512,7 +11523,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   var vtMoNguoiGoc = vtMoNguoi;
   vtMoNguoi = function (ma) { if (!traCo()) return vtMoNguoiGoc.apply(this, arguments); TRA.can = 0; traDoiQ(String(ma)); };
   var moVTTra = moVT;
-  moVT = function () { TRA.can = 0; TRA.goc = 0; TRA.ky = null; return moVTTra.apply(this, arguments); };
+  moVT = function () { TRA.can = 0; TRA.goc = 0; TRA.ky = null; Object.keys(TRA.m).forEach(function (k) { var r = TRA.m[k].r; if (r && (r.cho || r.con > 0)) delete TRA.m[k]; }); return moVTTra.apply(this, arguments); };
 
   /* b450: cột Excel còn thiếu – chèn vào bảng công (tiêu đề + cột + ô gộp dòng). Gọi từ b41An, chạy 1 lần mỗi bảng. */
   function ct50Phu(box, T, h1, h2, cg) {
