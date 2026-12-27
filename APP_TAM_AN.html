@@ -18936,6 +18936,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 535, ds: [
+      { i: '🖥️', t: 'Nút trong hộp thẳng hàng', m: 'Trên máy tính, các nút trong hộp Bảng công Trend và những hộp cùng kiểu xếp thẳng hàng, đều nhau.' }
+    ] },
     { so: 532, ds: [
       { i: '🌗', t: 'Nút gạt sáng, tối', m: 'Trên máy tính, gạt nút mặt trời / mặt trăng cạnh chuông để đổi giao diện ngay, bảng công kỳ trước cũng đổi theo.' }
     ] },
@@ -31675,7 +31678,20 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   document.addEventListener('contextmenu', function (e) { PC9.x = e.clientX; PC9.y = e.clientY; }, true);
 
   var pc9Sh = moSheet;
-  moSheet = function (html) { var sh = pc9Sh.apply(this, arguments); if (mtbLa()) sh.classList.add('pc9'); return sh; };
+  moSheet = function (html) { var sh = pc9Sh.apply(this, arguments); if (mtbLa()) { sh.classList.add('pc9'); pc9Nut(sh); } return sh; };
+  // b533 (anh Mạnh 27/12): hộp nhiều nút, một hàng không đủ chỗ thì xếp lưới 2 cột rộng bằng nhau (trước đây nút rớt dòng so le)
+  function pc9Nut(sh) {
+    var cho = 0, xep = function () {
+      cho = 0; if (!sh.isConnected) return;
+      var ds = []; sh.querySelectorAll('.btn').forEach(function (b) { if (ds.indexOf(b.parentNode) < 0) ds.push(b.parentNode); });
+      ds.forEach(function (k) {
+        k.classList.remove('pcNut2');
+        var nut = [].filter.call(k.children, function (b) { return b.classList.contains('btn') && !b.classList.contains('lk') && b.offsetWidth; });
+        if (nut.length > 1 && getComputedStyle(nut[0]).order >= 20 && nut.some(function (b) { return Math.abs(b.offsetTop - nut[0].offsetTop) > 20; })) k.classList.add('pcNut2');
+      });
+    }, hen = function () { if (!cho) cho = requestAnimationFrame(xep); };
+    xep(); hen(); try { new MutationObserver(hen).observe(sh, { childList: true, subtree: true }); } catch (e) { }
+  }
 
   // Chuột phải = giữ chuột (mở menu sửa / xoá). Trước đây trên Windows bấm chuột phải lại chạy như bấm trái.
   var pc9Giu = giuNgon;
@@ -31902,8 +31918,9 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       K + '{display:flex;gap:10px}' +
       A + '{flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:flex-end}' +
       A + '>*{flex:1 1 100%;min-width:0}' +
-      A + '>.btn:not(.lk){flex:0 0 auto;width:auto;min-width:150px;order:20;margin:6px 0 0;height:38px;min-height:38px;padding:0 18px;font-size:14px;border-radius:9px}' +
-      A + '>.btn:not(.ghost):not(.lk){order:22;margin-left:auto}' +
+      A + '>.btn:not(.lk){flex:0 0 auto;width:auto;min-width:150px;order:20;margin:6px 0 0!important;height:38px;min-height:38px;padding:0 18px;font-size:14px;border-radius:9px}' +
+      A + '>.btn:not(.ghost):not(.lk){order:22;margin-left:auto!important}' +   // b533: lề ghi sẵn trong từng nút là lề của điện thoại, trên máy tính làm nút lệch cao thấp nên bỏ
+      A + '.pcNut2{justify-content:flex-start}' + A + '.pcNut2>.btn:not(.lk){flex:0 0 calc(50% - 5px);min-width:0;margin-top:0!important;height:auto;min-height:40px;padding:6px 12px;white-space:normal}' +
       A + '>.dkxHai{order:21;flex:1 1 100%;display:flex;justify-content:flex-start;gap:8px;margin-top:6px}' +
       A + '>.dkxHai>.btn{width:auto;min-width:150px;height:38px;min-height:38px;padding:0 18px;font-size:14px;margin:0}' +
       A + '>.dkxHai>.btn:not(.ghost){order:2;margin-left:auto}' +
