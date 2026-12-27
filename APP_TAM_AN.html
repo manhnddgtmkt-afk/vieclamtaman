@@ -4878,7 +4878,8 @@ body .cvPg .cvBar{background:var(--cvTh)!important;border-bottom-color:var(--cvK
 .cvT .p::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
 .cvT .p.la{background:#E4EDFB;color:#235BB0}.cvT .p.xanh{background:#DFF3E7;color:#17713F}.cvT .p.do{background:#FCE5E5;color:#C22B2B}.cvT .p.cam{background:#FFEFD3;color:#935600}
 .cvI{position:absolute;z-index:6;box-sizing:border-box;margin:0;padding:4px 8px;border:2px solid #007AFF;border-radius:0;background:var(--card);color:var(--fg);font:400 13.5px/20px inherit;font-family:inherit;outline:none;box-shadow:0 3px 12px rgba(0,0,0,.2)}
-.cvI.an{opacity:0;pointer-events:none;box-shadow:none}
+.cvI.an{border-color:transparent;background:transparent;color:transparent;caret-color:transparent;pointer-events:none;box-shadow:none}
+.cvI.an.nhay{caret-color:#2F6FD1}
 .cvDs{position:fixed;z-index:60;min-width:200px;max-height:290px;overflow:auto;padding:5px;border-radius:10px;background:var(--card);box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 10px 30px rgba(0,0,0,.24);font-size:13.5px}
 .cvDs div{display:flex;justify-content:space-between;gap:22px;padding:6px 10px;border-radius:6px;white-space:nowrap;cursor:pointer}
 .cvDs div.on{background:#007AFF;color:#fff}.cvDs small{font-size:12.5px;color:var(--muted)}.cvDs div.on small{color:#fff}
@@ -19333,6 +19334,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 555, ds: [
+      { i: '✍️', v: 'chu,ketoan', t: 'Con trỏ ở bảng Cấp ven', m: 'Bấm một lần vào ô trống hoặc ô Ghi chú là thấy con trỏ nhấp nháy, gõ được ngay.' }
+    ] },
     { so: 554, ds: [
       { i: '✍️', v: 'chu,ketoan', t: 'Gõ trong bảng Cấp ven', m: 'Bấm đúp vào ô, kể cả ô Ghi chú, là sửa được chữ ngay trong ô.' }
     ] },
@@ -32553,7 +32557,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var i = document.getElementById('cvI'), td = cvTd(CVS.o.r, CVS.o.c), kh = document.getElementById('cvKh'); if (!i || !td) return;
     var x = td.offsetLeft, y = td.offsetTop, w = td.offsetWidth, h = td.offsetHeight, k = cvCols()[CVS.o.c];
     if (keo) { var dau = kh.querySelector('thead').offsetHeight, l = 42; if (y - dau < kh.scrollTop) kh.scrollTop = y - dau; else if (y + h > kh.scrollTop + kh.clientHeight) kh.scrollTop = y + h - kh.clientHeight + 4; if (x - l < kh.scrollLeft) kh.scrollLeft = x - l; else if (x + w > kh.scrollLeft + kh.clientWidth) kh.scrollLeft = x + w - kh.clientWidth + 4; }
-    i.style.left = x + 'px'; i.style.top = y + 'px'; i.style.height = h + 'px'; i.style.width = Math.max(w, CVS.sua && k.k === 'chu' ? 260 : w) + 'px'; i.style.textAlign = k.s ? 'right' : k.l ? 'left' : 'center'; i.classList.toggle('an', !CVS.sua);
+    i.style.left = x + 'px'; i.style.top = y + 'px'; i.style.height = h + 'px'; i.style.width = Math.max(w, CVS.sua && k.k === 'chu' ? 260 : w) + 'px'; i.style.textAlign = k.s ? 'right' : k.l ? 'left' : 'center'; i.classList.toggle('an', !CVS.sua); i.classList.toggle('nhay', !CVS.sua && !XNHU && cvGoDuoc(CVS.o.c) && !CVS.r[CVS.tab][CVS.o.r].v[k.c] && !CVS.r[CVS.tab][CVS.o.r].goi[k.c]);   // ô trống đang chọn: con trỏ nhấp nháy ngay để biết là gõ được
     if (!CVS.sua) i.value = ''; if (document.activeElement !== i && !document.querySelector('body>.sheet') && (CVS.ep || !(document.activeElement && document.activeElement.id === 'cvTim'))) i.focus({ preventScroll: true });   // ep: vừa bấm vào ô thì luôn lấy con trỏ, kể cả từ ô tìm
   }
   function cvChon(r, c, giu) {   // đổi ô đang chọn
@@ -32566,7 +32570,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function cvMoSua(chu) {   // chu: undefined = sửa chữ đang có
     var k = cvCols()[CVS.o.c], y = CVS.r[CVS.tab][CVS.o.r], i = document.getElementById('cvI'); if (!i) return false;
     if (XNHU || !cvGoDuoc(CVS.o.c)) { i.value = ''; toast(k.x ? 'Ô xám tự tính, không nhập được.' : 'Ô này chỉ chủ được sửa.'); return false; }
-    CVS.sua = chu === undefined ? 2 : 1; CVS.o2 = null; if (chu === undefined) { i.value = cvHien(k, y.v[k.c], y); }
+    CVS.sua = chu === undefined ? 2 : 1; CVS.moLuc = Date.now(); CVS.o2 = null; if (chu === undefined) { i.value = cvHien(k, y.v[k.c], y); }
     CVS.ep = 1; try { cvDatI(1); } finally { CVS.ep = 0; } cvGoi(); if (chu === undefined) { if (cvBat(k)) i.select(); else i.setSelectionRange(i.value.length, i.value.length); } return true;   // con trỏ ở cuối chữ để gõ thêm, như Google Sheet
   }
   function cvTuDs(k, q) {   // danh sách chọn theo chữ đang gõ
@@ -32658,7 +32662,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (loi.length) toastLoi(loi.length + ' ô chưa nhận được. ' + loi[0] + '.'); else if (H > 1) toast('Đã dán ' + H + ' dòng.');
   }
   function cvGanI() {
-    var i = document.getElementById('cvI'); if (!i || i._cv) return; i._cv = 1; i.onkeydown = cvPhim;
+    var i = document.getElementById('cvI'); if (!i || i._cv) return; i._cv = 1; i.onkeydown = cvPhim; i.onmousedown = function (e) { if (e.detail > 1 && Date.now() - CVS.moLuc < 700) { e.preventDefault(); i.setSelectionRange(i.value.length, i.value.length); } };   // bấm đúp để mở ô: đừng bôi đen chữ cuối
     i.addEventListener('compositionstart', function () { if (!CVS.sua) { if (!cvMoSua('')) i.blur(); } });
     i.oninput = function () { if (!CVS.sua && !cvMoSua(i.value)) return; if (CVS.sua === 2) CVS.sua = 3; cvGoi(); };
     i.addEventListener('copy', function (e) { cvChep(e); }); i.addEventListener('cut', function (e) { cvChep(e, 1); }); i.addEventListener('paste', cvDan);
@@ -32669,17 +32673,19 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   }
   function cvMenuDong() { var m = document.getElementById('cvMn'); if (m) m.remove(); }
   function cvGanBang(kh) {
-    var keo = 0, vt = function (e) { var td = e.target.closest && e.target.closest('td'), tr = td && td.closest('tr[data-r]'); return tr ? { r: Number(tr.getAttribute('data-r')), c: td.hasAttribute('data-c') ? Number(td.getAttribute('data-c')) : -1 } : null; };
+    var keo = 0, bam = 0, vt = function (e) { var td = e.target.closest && e.target.closest('td'), tr = td && td.closest('tr[data-r]'); return tr ? { r: Number(tr.getAttribute('data-r')), c: td.hasAttribute('data-c') ? Number(td.getAttribute('data-c')) : -1 } : null; };
     kh.addEventListener('mousedown', function (e) {
       if (e.target.id === 'cvI') return; var p = vt(e); cvMenuDong(); if (!p) { if (e.target === kh) return; e.preventDefault(); return; } e.preventDefault();
       var id = CVS.r[CVS.tab][p.r].id; if (CVS.sua) { if (!cvChot()) return; for (var i = 0; i < CVS.r[CVS.tab].length; i++) if (CVS.r[CVS.tab][i].id === id) p.r = i; } CVS.cotTab = null; var V = cvVung(), trong = p.r >= V.r1 && p.r <= V.r2;
       if (e.button === 2) { if (!trong) cvChon(p.r, Math.max(0, p.c)); return; } if (e.button) return;
       if (p.c < 0) { if (e.shiftKey) { CVS.o2 = { r: p.r, c: cvCols().length - 1 }; cvVe(); } else { cvChon(p.r, 0); CVS.o2 = { r: p.r, c: cvCols().length - 1 }; cvVe(); } keo = 2; return; }
       if (e.detail > 1 && !e.shiftKey && p.r === CVS.o.r && p.c === CVS.o.c) { cvMoSua(); return; }   // bấm đúp: vẽ lại bảng giữa 2 lần bấm nên trình duyệt không gửi dblclick về đúng ô
-      cvChon(p.r, p.c, e.shiftKey); keo = 1;
+      cvChon(p.r, p.c, e.shiftKey); keo = bam = 1;
     });
     kh.addEventListener('mouseover', function (e) { if (!keo || !(e.buttons & 1)) { keo = 0; return; } var p = vt(e); if (!p) return; var c = keo === 2 ? cvCols().length - 1 : Math.max(0, p.c), a = CVS.o2 || CVS.o; if (a.r !== p.r || a.c !== c) { CVS.o2 = { r: p.r, c: c }; cvVe(); } });
-    kh.addEventListener('mouseup', function () { keo = 0; });
+    kh.addEventListener('mouseup', function (e) {   // ô Ghi chú có sẵn chữ: bấm 1 lần là đặt con trỏ ở cuối để viết tiếp
+      var p = vt(e), k = cvCols()[CVS.o.c]; if (bam && !e.shiftKey && !CVS.o2 && !CVS.sua && p && p.r === CVS.o.r && p.c === CVS.o.c && CVS.tab === 'so' && k.c === 'k' && CVS.r.so[p.r].v.k && !XNHU) cvMoSua(); keo = bam = 0;
+    });
     kh.addEventListener('contextmenu', function (e) { var p = vt(e); if (!p) return; e.preventDefault(); var V = cvVung(); cvMenu(e.clientX, e.clientY, cvLoc().filter(function (r) { return r >= V.r1 && r <= V.r2; }).map(function (r) { return CVS.r[CVS.tab][r]; })); });
     kh.addEventListener('scroll', function () { if (CVS.ds) cvGoi(); cvMenuDong(); });
   }
