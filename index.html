@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 545, luc: "27/12 21:01" };</script>
+<script>window.PB = { so: 546, luc: "27/12 22:22" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -15255,7 +15255,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         else if (p.doc) ln = '<div class="cct">Đang đọc số để ghép đúng người…</div>';
         else if (st.dang) ln = '<div class="cct">Đang lưu Drive…</div>';
         else if (st.ok) ln = '<div class="cct ok">✓ Đã lưu · ' + esc(st.duong) + '</div>';
-        else if (st.co || p.co) ln = '<div class="cct ok">Đã có trong kho · ' + esc(st.duong || p.co) + '</div>' + (laChu() && du && (p.so || st.so) ? '<div class="row"><button class="btn sm" data-thay="' + esc(p.k) + '">Thay ảnh cũ bằng ảnh này</button></div>' : '');
+        else if (st.thay === 'dang') ln = '<div class="cct">Đang thay ảnh trong kho…</div>';
+        else if (st.thay === 'ok') ln = '<div class="cct ok">✓ Đã thay ảnh trong kho</div>';
+        else if (st.co || p.co) ln = '<div class="cct">Kho đã có người này và đang giữ ảnh cũ.</div>' + (st.loiThay ? '<div class="cct bad">Chưa thay được: ' + esc(st.loiThay) + '</div>' : '') + (laChu() && du && (p.so || st.so) ? '<div class="cct">Ảnh vừa chọn chưa lưu vào kho.</div><div class="row"><button class="btn sm" data-thay="' + esc(p.k) + '">Thay ảnh cũ bằng ảnh này</button></div>' : '');
         else if (st.chuaSo) ln = '<div class="cct warn">Drive chưa đọc được số CCCD. Gõ số để lưu:</div><div class="row ccso"><input class="inp" inputmode="numeric" maxlength="12" placeholder="12 chữ số" data-k="' + esc(p.k) + '"><button class="btn sm" data-luu="' + esc(p.k) + '">Lưu</button></div>';
         else if (st.loi) ln = '<div class="cct bad">' + esc(st.loi) + ' <a href="#" data-thu="' + esc(p.k) + '">Thử lại</a></div>';
         else if (p.kem) ln = '<div class="cct warn">Ảnh cắt chưa chuẩn (' + esc(p.kem) + ') – chưa lưu kho. Chạm ảnh → Chỉnh khung cắt, kéo 4 góc sát thẻ. Ảnh đã thẳng, sát thẻ thì bấm Ảnh ổn.</div><div class="row"><button class="btn sm" data-kemok="' + esc(p.k) + '">Ảnh ổn</button></div>';
@@ -15417,8 +15419,15 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     ccJpgA(p).then(function (u) { moi = u; imM.src = u; bLuu.disabled = false; }, function (e) { toastLoi('Không dựng được ảnh mới: ' + e.message); });
     bLuu.onclick = function () {
       if (!moi) return;
-      nhanh({ v: 'cccdThay', anh: moi, so: so, lang: 1 }, { ram: 1, sh: sh, viec: 'thay ảnh CCCD trong kho', ng: 'số ' + so, bao: 'Đã thay ảnh trong kho. Bản cũ cất ở thư mục sao lưu.',
-        xong: function (o) { delete CCS.anh[o.id]; delete CCS.anh[so]; if (p.coId) delete CCS.anh[p.coId]; if (S.tab === 'cc') ccVe(); } });
+      nhanh({ v: 'cccdThay', anh: moi, so: so, lang: 1 }, { ram: 1, sh: sh, viec: 'thay ảnh CCCD trong kho', ng: 'số ' + so, bao: 'Đang thay ảnh trong kho.',   // b546: chỉ báo Đã thay khi máy chủ ghi xong và đọc lại đúng ảnh mới
+        dat: function () { CCS.tt[p.k] = { thay: 'dang', so: so, ten: ten }; ccVe(); return null; },
+        loi: function (ly) { CCS.tt[p.k] = { co: 1, so: so, ten: ten, duong: p.co, loiThay: ly }; ccVe(); },
+        xong: function (o) {
+          [o.id, so, p.coId].forEach(function (z) { if (z) { delete CCS.anh[z]; if (CCS.dbNho) delete CCS.dbNho[z]; } });
+          if (CCS.db && CCS.db.ds) CCS.db.ds.forEach(function (x) { if (x.so === so) x.nho = ''; });
+          if (p.t) ccGanThem({ so: so, ten: ten, duong: o.duong, id: o.id }, p);
+          CCS.tt[p.k] = { thay: 'ok', so: so, ten: ten }; ccVe(); toast('Đã thay ảnh trong kho. Bản cũ cất ở thư mục sao lưu.');
+        } });
     };
   }
   function ccXemTo(u) { var sh = moSheet('<div class="row sp"><h3>Xem trước bản in</h3><button class="link" id="ccXtD">Đóng</button></div><img src="' + u + '" alt="" style="width:100%;border-radius:8px;border:1px solid var(--line)">'); sh.querySelector('#ccXtD').onclick = function () { sh.remove(); }; }
@@ -15522,7 +15531,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         var st = CCS.tt[p.k] || {};
         if (!p.t || !p.s || st.ok || st.co || st.dang) return;
         if (p.kem) return;   // 04/11: ảnh cắt chưa chuẩn: vẫn in, không lưu kho
-        if (p.co) { CCS.tt[p.k] = { co: 1, so: p.so, ten: p.ten, duong: p.co }; ccGanThem({ so: p.so, ten: p.ten, duong: p.co, id: p.coId }, p); ccTamXong(p, p.so); return; }   // kho đã có: không lưu lại
+        if (p.co) { CCS.tt[p.k] = { co: 1, so: p.so, ten: p.ten, duong: p.co }; ccGanThem({ so: p.so, ten: p.ten, duong: p.co, id: p.coId, co: 1 }, p); ccTamXong(p, p.so); return; }   // kho đã có: không lưu lại
         ccXep(p.k, p.so, p.so ? 'đọc từ ảnh' : '');
       });
       ccVe();
@@ -15652,12 +15661,12 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       if (st.ok || st.co || st.dang) return;
       if (!p.chac) { xem++; return; }
       if (p.kem) { kem++; return; }
-      if (p.co) { CCS.tt[p.k] = { co: 1, so: p.so, ten: p.ten, duong: p.co }; ccGanThem({ so: p.so, ten: p.ten, duong: p.co, id: p.coId }, p); ccTamXong(p, p.so, true); co++; return; }
+      if (p.co) { CCS.tt[p.k] = { co: 1, so: p.so, ten: p.ten, duong: p.co }; ccGanThem({ so: p.so, ten: p.ten, duong: p.co, id: p.coId, co: 1 }, p); ccTamXong(p, p.so, true); co++; return; }
       ccXep(p.k, p.so, p.so ? 'đọc từ ảnh' : ''); luu++;
     });
     ccVe();
     var m = [];
-    if (luu) m.push('Đang lưu ' + luu + ' người'); if (co) m.push(co + ' người kho đã có');
+    if (luu) m.push('Đang lưu ' + luu + ' người'); if (co) m.push(co + ' người kho đã có, giữ ảnh cũ');
     if (xem) m.push(xem + ' người cần bấm Đúng người'); if (kem) m.push(kem + ' người ảnh cắt chưa chuẩn – chỉnh khung hoặc bấm Ảnh ổn'); if (le) m.push(le + ' ảnh lẻ chưa có cặp');
     toast(m.length ? m.join(' · ') : 'Không còn người nào cần lưu.');
   }
@@ -15958,7 +15967,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   }
   function ccGanThem(o, p) {   // p: cặp vừa in -> giữ ảnh nhỏ mặt trước để nhận mặt
     var g = ccGan().filter(function (x) { return x.so !== o.so; }), d = new Date();
-    g.unshift({ so: o.so, ten: o.ten, duong: o.duong, id: o.id || '', nho: p && p.t ? ccNho(p.t.the, 192) : '', luc: ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) });
+    if (o.co) CCS.ganNap = 0;   // b546: kho giữ ảnh cũ thì ảnh nhỏ phải là ảnh đang nằm trong kho (lấy lại từ kho), không phải ảnh vừa chọn
+    g.unshift({ so: o.so, ten: o.ten, duong: o.duong, id: o.id || '', nho: p && p.t && !o.co ? ccNho(p.t.the, 192) : '', luc: ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) });
     luu('vlta_cccd', JSON.stringify(g.slice(0, 30)));
   }
   // ---- 22/10: thanh nút cố định trên thanh tab; xem ảnh lớn; tìm ảnh trong kho rồi chọn in ----
@@ -17445,7 +17455,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var p = e.p; if (!p || e.nguon !== 'luot') return;
     var lu = dslLuu(p), st = CCS.tt[p.k] || {}, so0 = e.so || p.so; CCS.khoTT = CCS.khoTT || {};
     CCS.khoTT[so0] = lu === 'co' ? { ok: 1, luc: 0 } : lu === 'luu' ? { dang: 1 } : { loi: lu };   // b284: trạng thái lưu kho trên máy này (tin hơn kết quả cũ của máy chủ)
-    if (lu === 'co') { if (p.co && !st.co && !st.ok) { CCS.tt[p.k] = { co: 1, so: p.so, ten: p.ten, duong: p.co }; ccGanThem({ so: p.so, ten: p.ten, duong: p.co, id: p.coId }, p); ccTamXong(p, p.so, true); } return; }
+    if (lu === 'co') { if (p.co && !st.co && !st.ok) { CCS.tt[p.k] = { co: 1, so: p.so, ten: p.ten, duong: p.co }; ccGanThem({ so: p.so, ten: p.ten, duong: p.co, id: p.coId, co: 1 }, p); ccTamXong(p, p.so, true); } return; }
     if (lu === 'luu' && !st.dang) { ccXep(p.k, p.so, 'đọc từ ảnh'); return; }
     if (lu !== 'luu') { CCS.khoLy = CCS.khoLy || {}; CCS.khoLy[e.so || p.so] = lu; }   // b282: lý do ghi luôn ở dòng người đó
     if (lu !== 'luu') toastLoi('Chưa lưu được CCCD ' + hoaDau(e.ten || p.ten || p.so || '') + ' vào kho: ' + lu.toLowerCase() + '. Bấm Bổ sung ảnh CCCD ở dòng người đó để làm thủ công.');   // b268
@@ -18999,7 +19009,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       ds.forEach(function (e) {   // người mới trong lượt ảnh: lưu kho như khi xuất
         var p = e.p; if (!p || e.nguon !== 'luot') return;
         var lu = dslLuu(p), st = CCS.tt[p.k] || {};
-        if (lu === 'co') { if (p.co && !st.co && !st.ok) { CCS.tt[p.k] = { co: 1, so: p.so, ten: p.ten, duong: p.co }; ccGanThem({ so: p.so, ten: p.ten, duong: p.co, id: p.coId }, p); ccTamXong(p, p.so, true); } return; }
+        if (lu === 'co') { if (p.co && !st.co && !st.ok) { CCS.tt[p.k] = { co: 1, so: p.so, ten: p.ten, duong: p.co }; ccGanThem({ so: p.so, ten: p.ten, duong: p.co, id: p.coId, co: 1 }, p); ccTamXong(p, p.so, true); } return; }
         if (lu === 'luu') { if (!st.dang) { ccXep(p.k, p.so, 'đọc từ ảnh'); nLuu++; } return; }
         chua++;
       });
@@ -19115,7 +19125,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (!che) ds.forEach(function (e) {
       var p = e.p; if (!p || e.nguon !== 'luot') return;
       var lu = dslLuu(p), st = CCS.tt[p.k] || {};
-      if (lu === 'co') { if (p.co && !st.co && !st.ok) { CCS.tt[p.k] = { co: 1, so: p.so, ten: p.ten, duong: p.co }; ccGanThem({ so: p.so, ten: p.ten, duong: p.co, id: p.coId }, p); ccTamXong(p, p.so, true); } return; }
+      if (lu === 'co') { if (p.co && !st.co && !st.ok) { CCS.tt[p.k] = { co: 1, so: p.so, ten: p.ten, duong: p.co }; ccGanThem({ so: p.so, ten: p.ten, duong: p.co, id: p.coId, co: 1 }, p); ccTamXong(p, p.so, true); } return; }
       if (lu === 'luu') { if (!st.dang) { ccXep(p.k, p.so, 'đọc từ ảnh'); nLuu++; } return; }
       chua++;
     });
@@ -19220,6 +19230,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 546, ds: [
+      { i: '🪪', v: 'chu', t: 'Thay ảnh CCCD', m: 'App chỉ báo Đã thay khi ảnh mới đã nằm trong kho. Người kho đã có thì ghi rõ kho đang giữ ảnh cũ.' }
+    ] },
     { so: 545, ds: [
       { i: '🪪', t: 'Đổi CCCD ở tháng trước', m: 'Người HOJEONG chỉ có ở bảng công tháng trước cũng có nút Đổi CCCD trong hồ sơ.' }
     ] },
