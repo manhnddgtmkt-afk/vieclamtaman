@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 553, luc: "27/12 23:37" };</script>
+<script>window.PB = { so: 554, luc: "27/12 23:50" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -19344,6 +19344,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 554, ds: [
+      { i: '✍️', v: 'chu,ketoan', t: 'Gõ trong bảng Cấp ven', m: 'Bấm đúp vào ô, kể cả ô Ghi chú, là sửa được chữ ngay trong ô.' }
+    ] },
     { so: 553, ds: [
       { i: '🔔', t: 'Thanh trên CHUNQIU', m: 'Trên máy tính, nút Thời vụ | Chính thức không còn bị nút Sáng / Tối đè lên, chuông thông báo hiện lại.' }
     ] },
@@ -32562,12 +32565,12 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var x = td.offsetLeft, y = td.offsetTop, w = td.offsetWidth, h = td.offsetHeight, k = cvCols()[CVS.o.c];
     if (keo) { var dau = kh.querySelector('thead').offsetHeight, l = 42; if (y - dau < kh.scrollTop) kh.scrollTop = y - dau; else if (y + h > kh.scrollTop + kh.clientHeight) kh.scrollTop = y + h - kh.clientHeight + 4; if (x - l < kh.scrollLeft) kh.scrollLeft = x - l; else if (x + w > kh.scrollLeft + kh.clientWidth) kh.scrollLeft = x + w - kh.clientWidth + 4; }
     i.style.left = x + 'px'; i.style.top = y + 'px'; i.style.height = h + 'px'; i.style.width = Math.max(w, CVS.sua && k.k === 'chu' ? 260 : w) + 'px'; i.style.textAlign = k.s ? 'right' : k.l ? 'left' : 'center'; i.classList.toggle('an', !CVS.sua);
-    if (!CVS.sua) i.value = ''; if (document.activeElement !== i && !document.querySelector('body>.sheet') && !(document.activeElement && document.activeElement.id === 'cvTim')) i.focus({ preventScroll: true });
+    if (!CVS.sua) i.value = ''; if (document.activeElement !== i && !document.querySelector('body>.sheet') && (CVS.ep || !(document.activeElement && document.activeElement.id === 'cvTim'))) i.focus({ preventScroll: true });   // ep: vừa bấm vào ô thì luôn lấy con trỏ, kể cả từ ô tìm
   }
   function cvChon(r, c, giu) {   // đổi ô đang chọn
     var T = cvCols(), R = CVS.r[CVS.tab], y0 = R[CVS.o.r]; r = Math.max(0, Math.min(R.length - 1, r)); c = Math.max(0, Math.min(T.length - 1, c));
     if (giu) CVS.o2 = { r: r, c: c }; else { CVS.o2 = null; CVS.o = { r: r, c: c }; }
-    cvVe(!giu); if (R[r] !== y0) cvGui();
+    CVS.ep = 1; try { cvVe(!giu); } finally { CVS.ep = 0; } if (R[r] !== y0) cvGui();
   }
   function cvDi(d) { var loc = cvLoc(), k = loc.indexOf(CVS.o.r); return loc[Math.max(0, Math.min(loc.length - 1, (k < 0 ? 0 : k) + d))]; }
   function cvGoDuoc(j) { var k = cvCols()[j]; return !!k && !!k.c && !(CVS.tab === 'noi' && !CVS.d.chu && CVS.r.noi[CVS.o.r].r); }
@@ -32575,7 +32578,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var k = cvCols()[CVS.o.c], y = CVS.r[CVS.tab][CVS.o.r], i = document.getElementById('cvI'); if (!i) return false;
     if (XNHU || !cvGoDuoc(CVS.o.c)) { i.value = ''; toast(k.x ? 'Ô xám tự tính, không nhập được.' : 'Ô này chỉ chủ được sửa.'); return false; }
     CVS.sua = chu === undefined ? 2 : 1; CVS.o2 = null; if (chu === undefined) { i.value = cvHien(k, y.v[k.c], y); }
-    cvDatI(1); cvGoi(); if (chu === undefined) i.select(); return true;
+    CVS.ep = 1; try { cvDatI(1); } finally { CVS.ep = 0; } cvGoi(); if (chu === undefined) { if (cvBat(k)) i.select(); else i.setSelectionRange(i.value.length, i.value.length); } return true;   // con trỏ ở cuối chữ để gõ thêm, như Google Sheet
   }
   function cvTuDs(k, q) {   // danh sách chọn theo chữ đang gõ
     var tk = cvKd(q).split(' ').filter(String), hop = function (t) { var w = cvKd(t).split(/[^a-z0-9]+/); return tk.every(function (x) { x = x.replace(/[^a-z0-9]/g, ''); return w.some(function (z) { return z.indexOf(x) === 0; }); }); }, y = CVS.r[CVS.tab][CVS.o.r];
@@ -32683,10 +32686,11 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var id = CVS.r[CVS.tab][p.r].id; if (CVS.sua) { if (!cvChot()) return; for (var i = 0; i < CVS.r[CVS.tab].length; i++) if (CVS.r[CVS.tab][i].id === id) p.r = i; } CVS.cotTab = null; var V = cvVung(), trong = p.r >= V.r1 && p.r <= V.r2;
       if (e.button === 2) { if (!trong) cvChon(p.r, Math.max(0, p.c)); return; } if (e.button) return;
       if (p.c < 0) { if (e.shiftKey) { CVS.o2 = { r: p.r, c: cvCols().length - 1 }; cvVe(); } else { cvChon(p.r, 0); CVS.o2 = { r: p.r, c: cvCols().length - 1 }; cvVe(); } keo = 2; return; }
+      if (e.detail > 1 && !e.shiftKey && p.r === CVS.o.r && p.c === CVS.o.c) { cvMoSua(); return; }   // bấm đúp: vẽ lại bảng giữa 2 lần bấm nên trình duyệt không gửi dblclick về đúng ô
       cvChon(p.r, p.c, e.shiftKey); keo = 1;
     });
     kh.addEventListener('mouseover', function (e) { if (!keo || !(e.buttons & 1)) { keo = 0; return; } var p = vt(e); if (!p) return; var c = keo === 2 ? cvCols().length - 1 : Math.max(0, p.c), a = CVS.o2 || CVS.o; if (a.r !== p.r || a.c !== c) { CVS.o2 = { r: p.r, c: c }; cvVe(); } });
-    kh.addEventListener('mouseup', function () { keo = 0; }); kh.addEventListener('dblclick', function (e) { var p = vt(e); if (p && p.c >= 0) cvMoSua(); });
+    kh.addEventListener('mouseup', function () { keo = 0; });
     kh.addEventListener('contextmenu', function (e) { var p = vt(e); if (!p) return; e.preventDefault(); var V = cvVung(); cvMenu(e.clientX, e.clientY, cvLoc().filter(function (r) { return r >= V.r1 && r <= V.r2; }).map(function (r) { return CVS.r[CVS.tab][r]; })); });
     kh.addEventListener('scroll', function () { if (CVS.ds) cvGoi(); cvMenuDong(); });
   }
@@ -32698,13 +32702,17 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     document.body.appendChild(pg); pg.querySelector('#cvBk').onclick = cvDong; pg.querySelector('#cvChuong').onclick = chuongMo; try { chuongCap(); } catch (e) { }
     pg.querySelectorAll('.cvSeg button').forEach(function (b) { b.onclick = function () { if (CVS.sua && !cvChot()) return; CVS.roi = 1; cvGui(); CVS.roi = 0; CVS.tab = b.getAttribute('data-b'); CVS.cotTab = null; if (CVS.d) cvVeCuoi(); }; });
     var q = pg.querySelector('#cvTim'); q.oninput = function () { if (CVS.sua) cvThoi(1); CVS.q = q.value; CVS.o2 = null; var l = cvLoc(); if (l.length) CVS.o.r = l[0]; cvVe(); }; q.onkeydown = function (e) { if (e.key === 'Escape') { q.value = ''; q.oninput(); } if (e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); q.blur(); cvVe(1); } };
-    pg.addEventListener('mousedown', function (e) { var x = e.target.closest('#cvDs div'); if (x) { e.preventDefault(); if (cvChot(Number(x.getAttribute('data-n')))) cvTabDi(1); } else if (!e.target.closest('#cvMn')) cvMenuDong(); });
+    pg.addEventListener('mousedown', function (e) { var x = e.target.closest('#cvDs div'); if (x) { e.preventDefault(); if (cvChot(Number(x.getAttribute('data-n')))) cvTabDi(1); } else if (!e.target.closest('#cvMn')) cvMenuDong(); if (CVS.sua && !e.target.closest('#cvKh,#cvDs')) { if (cvChot()) cvVe(); } });
     cvGanBang(pg.querySelector('#cvKh')); CVS.gio = setInterval(function () { if (!document.hidden && !CVS.sua && !CVS.gui && !Object.keys(CVS.cho).length) cvTai(1); }, 60000);
     if (CVS.d) { cvLai(); cvXep(); cvVeCuoi(); } cvTai(!!CVS.d); try { dbNap(); } catch (e) { }
   }
   window.addEventListener('resize', function () { if (cvO() && CVS.d && !CVS.sua) cvVe(); });
   function cvDong() { var o = cvO(); if (!o) return; if (CVS.sua) cvChot(); CVS.sua = 0; o.remove(); CVS.o2 = null; clearInterval(CVS.gio); CVS.roi = 1; cvGui(); CVS.roi = 0; cvLuuMay(); }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && cvO() && !CVS.sua) { if (CVS.gui) cvGuiDi(); else cvTai(1); } });
+  document.addEventListener('keydown', function (e) {   // con trỏ rơi ra ngoài (bấm vào thẻ số, chỗ trống): gõ là vào lại ô đang chọn
+    var i = document.getElementById('cvI'), a = document.activeElement; if (!i || !cvO() || CVS.sua || (a && a !== document.body && !(a.tagName === 'BUTTON' && cvO().contains(a) && e.key.length === 1 && e.key !== ' ')) || document.querySelector('body>.sheet,body>.bmoi')) return;
+    i.focus({ preventScroll: true }); if (e.key.length > 1 || e.ctrlKey || e.metaKey) cvPhim(e);
+  }, true);
   window.addEventListener('beforeunload', function (e) { if (CVS.gui || Object.keys(CVS.cho).length) { cvLuuMay(); e.preventDefault(); e.returnValue = ''; } });
   var cvDnVe0 = dnVe; dnVe = function (box) {
     var r = cvDnVe0.apply(this, arguments), c = box.querySelector('.dnChao'); if (c && (S.toi || {}).cv && !box.querySelector('.dnCv')) { var b = document.createElement('button'); b.className = 'dnCv'; b.type = 'button'; b.textContent = 'Cấp ven ›'; b.onclick = function () { cvMo(); }; var nh = box.querySelectorAll('.dnNh'), sec = box.querySelector('.dnSec') || nh[nh.length - 1]; (sec || c).appendChild(b); } return r;   // b552: nằm cuối dòng tiêu đề, ngay trên hàng thẻ công ty (chủ: dòng Công ty; sale: nhóm cuối)
