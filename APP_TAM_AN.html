@@ -19334,6 +19334,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 556, ds: [
+      { i: '🧾', v: 'chu', t: 'Phiếu vendor CHUNQIU', m: 'Phiếu in đủ đơn giá và giờ theo từng khung giờ hợp đồng, vendor tự nhân ra đúng tiền. Không còn dòng Điều chỉnh khác.' }
+    ] },
     { so: 555, ds: [
       { i: '✍️', v: 'chu,ketoan', t: 'Con trỏ ở bảng Cấp ven', m: 'Bấm một lần vào ô trống hoặc ô Ghi chú là thấy con trỏ nhấp nháy, gõ được ngay.' }
     ] },
@@ -29776,7 +29779,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var x2 = vdXMoi(x, k);   // PB304: còn phải trả theo bảng công mới
       var o = { css: VD_CSS, html: vdHtml(k, x2, [x2]), tenFile: 'Phieu vendor - ' + kd(x.ten).toUpperCase() + ' - ' + x.kh + ' ' + vdKy(x) + '.png' };
       vePhieu(document.getElementById('vdSlip'), o.css, o.html);
-      var lc = vdLech(k, x2), tq = vdTQCu(x2);
+      var lc = [vdKhoanLech(k), vdLech(k, x2)].filter(Boolean).join(' '), tq = vdTQCu(x2);
       document.getElementById('vdCanh').innerHTML = (lc ? '<div class="note warn">' + esc(lc) + ' Kiểm tra trước khi gửi.</div>' : '') + (tq ? '<div class="note">' + esc(tq) + '</div>' : '');
       vdGan(o);
       pdfNut(document.getElementById('vdPdf'), function (tt) { return vdPdfTao([{ x: x2, k: k }], tt); }, 'Phieu vendor - ' + kd(x.ten).toUpperCase() + ' - ' + x.kh + ' ' + vdKy(x) + '.pdf');
@@ -29785,6 +29788,9 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   }
   // PB288: số máy chủ tính (theo bảng công) so với số còn phải trả ở Tổng quan -> '' nếu khớp, ngược lại câu giải thích
   function vdDaTra(k, x) { return k && !k.khong && k.tong ? (x && x.daTra !== undefined ? x.daTra : Math.round(k.tong.vd - q2So(x.so))) : 0; }
+  function vdKhoanLech(k) {   // PB440: tiền trên bảng công khác giờ × đơn giá in trên phiếu -> báo cho chủ trên màn hình, không in vào phiếu gửi vendor
+    return k && k.lech && k.lech.length ? 'Tiền công trên bảng công khác giờ × đơn giá: ' + k.lech.map(function (y) { return hoaDau(y.ten) + ' ' + (y.so < 0 ? 'thiếu ' : 'dư ') + vnd(Math.abs(y.so)); }).join('; ') + '.' : '';
+  }
   function vdLech(k, x) {
     if (!k || k.khong || !k.tong) return '';
     var da = vdDaTra(k, x);
@@ -29848,7 +29854,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
           if (lv && it.x !== it.y) lv.textContent = soVN(it.x.so);
         });
         capT();
-        var lech = items.map(function (it) { var m = it.k.loi || (it.k.khong ? it.k.ly : vdLech(it.k, it.x)); return m ? esc(it.x.kh) + ' ' + esc(vdKy(it.x)) + ': ' + esc(m) : ''; }).filter(String);
+        var lech = items.map(function (it) { var m = it.k.loi || (it.k.khong ? it.k.ly : [vdKhoanLech(it.k), vdLech(it.k, it.x)].filter(Boolean).join(' ')); return m ? esc(it.x.kh) + ' ' + esc(vdKy(it.x)) + ': ' + esc(m) : ''; }).filter(String);
         var cu = items.map(function (it) { var m = vdTQCu(it.x); return m ? esc(it.x.kh) + ' ' + esc(vdKy(it.x)) + ': ' + esc(m) : ''; }).filter(String);
         document.getElementById('vcC').innerHTML = (lech.length ? '<div class="note warn">Có ' + lech.length + ' khoản chưa khớp / chưa có bảng công (phiếu đã ghi dấu đỏ):<br>' + lech.join('<br>') + '</div>' : '') + (cu.length ? '<div class="note">' + cu.join('<br>') + '</div>' : '');
         return items;
@@ -30149,7 +30155,9 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var coCN = k.ds.some(function (p) { return p.gio[4] + p.gio[5] > 0; });
     var coDem = k.ds.some(function (p) { return p.gio[2] + p.gio[3] > 0; });   // không ai làm đêm thì bỏ cột giờ ca đêm
     var ten6 = ['Ngày thường', 'Tăng ca ngày', 'Ca đêm', 'Tăng ca đêm', 'Chủ nhật', 'Đêm chủ nhật'];
-    if (pdf) {
+    if (k.hl) {
+      out.push(vdHlBang(k, kyT));
+    } else if (pdf) {
       out.push(vdDgGon(k, x));
     } else if (k.tr) {
       out.push('<div class="bx"><div class="bt">ĐƠN GIÁ VENDOR NHẬN · ' + kyT + '<span>' + esc(k.ky) + '</span></div><table class="dg"><tr><th style="text-align:left">Áp dụng</th><th>Mọi loại giờ</th></tr><tr><td>' + esc(k.ky) + '</td><td class="r"><b>' + vnd0(k.gia) + ' đ/giờ</b></td></tr></table>' +
@@ -30172,7 +30180,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       '<table class="cn"><tr><th class="c">#</th><th class="l">Công nhân · mã</th><th>Ngày</th><th>Giờ ca ngày</th>' + (coDem ? '<th>Giờ ca đêm</th>' : '') + (coCN ? '<th>Giờ chủ nhật</th>' : '') + (k.tr ? '' : '<th>Tiền công</th><th>Lương công nhân</th>') + '<th>Vendor nhận</th></tr>' + rows +
       '<tr class="tt"><td></td><td>Tổng · vendor nhận' + (x.han ? ' dự kiến ' + esc(x.han) : '') + '</td><td class="r">' + (coLich ? k.tong.ngay : '') + '</td><td class="r" colspan="' + (1 + (coDem ? 1 : 0) + (coCN ? 1 : 0)) + '">' + gS(k.tong.gio) + ' giờ</td>' + (k.tr ? '' : '<td class="r">' + vnd0(k.tong.tien) + '</td><td class="r">' + vnd0(k.tong.luong) + '</td>') + '<td class="r">' + vnd0(k.tong.vd) + '</td></tr></table>' +
       (ghi.length ? '<div class="ghi"><sup>*</sup> ' + ghi.join('<br><sup>*</sup> ') + '</div>' : '') +
-      '<div class="note">Giờ ghi dạng <b>16<small>+5</small></b> = 16 giờ hành chính + 5 giờ tăng ca. ' + (k.tr ? 'Vendor nhận = giờ công × đơn giá vendor.' : 'Tiền công tính theo đơn giá của từng ngày làm. Vendor nhận = Tiền công − Lương công nhân.') + '</div></div>');
+      '<div class="note">Giờ ghi dạng <b>16<small>+5</small></b> = 16 giờ hành chính + 5 giờ tăng ca. ' + (k.tr ? 'Vendor nhận = giờ công × đơn giá vendor.' : (k.hl ? 'Tiền công lấy từ bảng khung giờ ở trên.' : 'Tiền công tính theo đơn giá của từng ngày làm.') + ' Vendor nhận = Tiền công − Lương công nhân.') + '</div></div>');
     if (k.tr) {   // đối soát: thưởng Tâm An đã ứng cho người của ven được trừ vào tiền ven
       var da = vdDaTra(k, x), ung = k.ung || [];
       out.push('<div class="bx"><div class="bt">ĐỐI SOÁT THANH TOÁN · ' + kyT + '<span>Vendor nhận trừ khoản Tâm An đã ứng trước</span></div><table class="han"><tr><td>Vendor nhận theo bảng công</td><td class="r"><b>' + vnd0(k.tong.vd) + '</b></td></tr>' +
@@ -30210,6 +30218,14 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function vdKh(k, x) { return vdKhoi(k, x).join(''); }
   // PDF A4 ngang: trang 1 tổng hợp các khoản, mỗi khoản bắt đầu 1 trang mới
   function vdMau(kh) { var m = { HOJEONG: '#1F4E9C', BEST: '#B8541A', CHUNQIU: '#1E7F48', MINGJIE: '#7B3FA0', TREND: '#9A2F3A' }; return m[String(kd(kh)).toUpperCase()] || '#1F3864'; }
+  // PB440: công ty tính theo khung giờ hợp đồng (CHUNQIU) – 1 bảng: đơn giá từng khung, giờ từng người, tiền công; vendor tự nhân lại ra đúng số
+  function vdHlBang(k, kyT) {
+    var gS = function (n) { return String(Math.round(n * 100) / 100).replace('.', ','); }, hai = k.hl.gia.length > 1;
+    return '<div class="bx"><div class="bt">ĐƠN GIÁ VENDOR NHẬN VÀ GIỜ LÀM THEO KHUNG GIỜ · ' + kyT + '<span>' + esc(k.ky) + '</span></div><table class="dg hl"><tr><th>Khung giờ</th>' + k.hl.ten.map(function (t) { return '<th>' + esc(t).replace(/ (?=ca (?:ngày|đêm)$|\d\S*$)/, '<br>') + '</th>'; }).join('') + '<th>Tiền công</th></tr>' +
+      k.hl.gia.map(function (r) { return '<tr class="gia"><td>Đơn giá (đ/giờ)' + (hai ? '<br><small>' + esc(r.tu) + ' – ' + esc(r.den) + '</small>' : '') + '</td>' + r.dg.map(function (n) { return '<td class="r"><b>' + vnd0(n) + '</b></td>'; }).join('') + '<td></td></tr>'; }).join('') +
+      k.ds.map(function (p, i) { return '<tr><td class="ng">' + (i + 1) + '. ' + esc(hoaDau(p.ten)) + '</td>' + (p.g8 || []).map(function (g) { return '<td class="r">' + (g ? gS(g) + ' giờ' : '<span class="o">–</span>') + '</td>'; }).join('') + '<td class="r"><b>' + vnd0(p.tien) + '</b></td></tr>'; }).join('') + '</table>' +
+      '<div class="note">Tiền công = giờ từng khung × đơn giá của khung đó, cộng lại.' + (hai ? ' Giờ làm từ ngày ' + esc(k.hl.gia[1].tu) + ' tính theo đơn giá mới.' : '') + '</div></div>';
+  }
   function vdDgGon(k, x) {   // bảng đơn giá gọn (bản PDF): 1 khối thấp, không tiêu đề riêng
     var ten6 = ['Ngày thường', 'Tăng ca ngày', 'Ca đêm', 'Tăng ca đêm', 'Chủ nhật', 'Đêm chủ nhật'];
     if (k.tr) return '<div class="bx dgc"><table class="dg"><tr><th style="text-align:left">Đơn giá vendor nhận</th><th>Mọi loại giờ</th></tr><tr><td>' + esc(k.ky) + '</td><td class="r"><b>' + vnd0(k.gia) + ' đ/giờ</b></td></tr></table>' +
@@ -30351,6 +30367,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     '#phieu .r{text-align:right}#phieu .c{text-align:center;color:#5E6B80}#phieu .v{font-weight:800;color:#1E8A4C}#phieu .v.am{color:#C0392B}#phieu tr.tt td{background:#DDEBF7;font-weight:800;border-top:2px solid #1F3864}#phieu .big{font-size:19px}' +
     '#phieu .han td{padding:9px 14px}#phieu .tag{display:inline-block;border-radius:7px;padding:2px 9px;font-weight:700;font-size:12.5px;background:#FFF1D6;color:#9A5B00}' +
     '#phieu .dg th{text-align:center}#phieu .dg th:first-child{text-align:left}#phieu .dg td:first-child{text-align:left;color:#5E6B80;font-size:13px}#phieu .dg td.r{text-align:center;font-size:16px}' +
+    '#phieu .hl th{padding:7px 4px;font-size:11.5px;line-height:1.35}#phieu .hl td.r{font-size:14px;padding:7px 4px;white-space:nowrap}#phieu .hl tr.gia td{background:#DDEBF7;color:#16233A}#phieu .hl td.ng{font-weight:600;color:#16233A}#phieu .hl td:first-child{min-width:150px}' +
     '#phieu .note{font-size:12px;color:#5E6B80;padding:7px 14px 9px;line-height:1.5;white-space:normal}#phieu .note b{color:#16233A}#phieu .ghi{font-size:12.5px;color:#7A4A00;padding:8px 14px;background:#FFF8E8;border-top:1px solid #F0E2BF;line-height:1.55}' +
     '#phieu .mat th{padding:5px 0;text-align:center;font-size:11px}#phieu .mat th.l{text-align:left;padding-left:8px}#phieu .mat th.cn{background:#8B2E2E}' +
     '#phieu .mat td.m{padding:0;text-align:center;font-size:11px;font-weight:700;height:22px;width:21px;border-left:1px solid #EEF1F5}#phieu .mat td.n{background:#FFE9A8!important;color:#6B4700}#phieu .mat td.d{background:#C9D6F2!important;color:#1F3864}#phieu .mat td.cn:not(.n):not(.d){background:#F6E9E9!important}#phieu .mat i{font-style:normal;font-size:9px;vertical-align:top}' +
