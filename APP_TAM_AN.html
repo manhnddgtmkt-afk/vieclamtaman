@@ -4889,8 +4889,11 @@ body .cvPg .cvBar{background:var(--cvTh)!important;border-bottom-color:var(--cvK
 .cvMn button{display:block;width:100%;padding:7px 14px;border:0;border-radius:6px;background:none;color:var(--fg);font:400 13.5px/18px inherit;font-family:inherit;text-align:left;white-space:nowrap;cursor:pointer}
 .cvMn button:hover{background:rgba(127,127,127,.15)}.cvMn button.do{color:#C62828}
 .cvMt{padding:60px 20px;text-align:center;color:var(--muted)}
-.dnCv{flex:none;align-self:center;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:10px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.05),0 0 0 1px rgba(0,0,0,.08);color:var(--blue);font:600 14px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}
-.dnCv:hover{background:rgba(0,122,255,.07)}
+.dnCv{flex:none;align-self:center;display:inline-flex;align-items:center;height:24px!important;min-height:0!important;margin:-5px 0 -5px auto;padding:0 12px;border:0;border-radius:12px;background:rgba(0,122,255,.12);color:#0A62D0;font:600 13px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}
+.dnW .dnNh:has(.dnCv){overflow:visible}
+.dnCv:hover{background:rgba(0,122,255,.2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .dnCv{background:rgba(10,132,255,.24);color:#7DB6FF}}
+:root[data-theme=dark] .dnCv{background:rgba(10,132,255,.24);color:#7DB6FF}
 @media (max-width:1250px){.cvThe{gap:9px;padding:12px 14px 0}.cvO{padding:9px 10px 10px 14px}.cvO small{font-size:12px}.cvO strong{font-size:17px}.cvCu{padding:12px 14px 0}.cvKh{margin:10px 14px 14px}.cvT{font-size:13.5px}.cvT th,.cvT td{padding-left:9px;padding-right:9px}}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cvPg{--cvNen:#0F1624;--cvTh:#182236;--cvK:#26334B;--cvH:#22427A;--cvHx:#20345A;--cvSoc:#1B263C;--cvX:#9FB0C9;--cvMo:#5E708D;--cvG1:#2B5BA6;--cvG2:#1F6B45;--cvVi:#33435F}
 :root:not([data-theme=light]) .cvO.d strong{color:#FF8080}:root:not([data-theme=light]) .cvO.c strong{color:#FFBE5C}:root:not([data-theme=light]) .cvO.l strong{color:#5CD693}:root:not([data-theme=light]) .cvTt.loi,:root:not([data-theme=light]) .cvMn button.do{color:#FF8A80}
@@ -19329,6 +19332,10 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 552, ds: [
+      { i: '📒', v: 'chu,ketoan', t: 'Nút Cấp ven', m: 'Nút Cấp ven chuyển về cuối dòng tiêu đề, ngay trên các thẻ công ty.' },
+      { i: '📒', v: 'chu,ketoan', t: 'Người chính thức', m: 'Cấp ven: người chính thức được tính chung tiến độ 3 tháng, không báo trùng.' }
+    ] },
     { so: 550, ds: [
       { i: '📒', v: 'chu,ketoan', t: 'Cấp ven', m: 'Nhập cấp ven ngay trên app bản máy tính: vào Đối tác, bấm Cấp ven. Không nhập trên file cũ nữa.' }
     ] },
@@ -32332,6 +32339,10 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       w.luong += v.e || 0; w.ung += (v.d || 0) - (v.f || 0); w.lai += v.i || 0; w.gio += v.j || 0; w.thuong += v.g || 0;
       if (v.i) { w.soLan++; if (v.a > w.cuoi) w.cuoi = v.a; } if (cvLoiSo(v, w)) w.loi++;
     });
+    var ctG = {}; Object.keys(ng).forEach(function (r) {   // người chính thức được trả 3 tháng: nhiều dòng ở cùng một nơi là cùng một đợt làm, đếm chung số tháng đã xác nhận (anh Mạnh 27/12)
+      var w = ng[r]; if (w.hinh !== 'Chính thức') return; var k = cvKd(w.y.v.c) + '|' + w.noi.r, g = ctG[k] || (ctG[k] = { n: 0, cuoi: '', gio: 0 }); g.n += w.soLan; g.gio += w.gio; if (w.cuoi > g.cuoi) g.cuoi = w.cuoi; w.nhom = g;
+    });
+    Object.keys(ng).forEach(function (r) { var w = ng[r]; if (w.nhom) { w.soLan = w.nhom.n; w.cuoi = w.nhom.cuoi; w.phu = w.lan > 1; } });
     Object.keys(ng).forEach(function (r) {
       var w = ng[r], v = w.y.v, ct = w.hinh === 'Chính thức', moc = w.cuoi > v.a ? w.cuoi : v.a, N = Math.max(0, cvCach(moc, nay)), T;
       if (w.loi) T = ['Sổ tiền có dòng lỗi', 'do']; else if (w.ung < -0.5) T = ['Khấu trừ vượt tạm ứng', 'do']; else if (thieu && thieu[r]) T = ['Nhà thầu xác nhận thiếu ' + vnd0(thieu[r]), 'do'];
@@ -32339,15 +32350,11 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       else if (N > 70) T = ['Quá hạn xác nhận (' + N + ' ngày)', 'do'];
       else if (w.soLan) T = ct ? ['Đã xác nhận ' + w.soLan + '/3 tháng (đến ' + cvNgayV(w.cuoi).slice(0, 5) + ')', ''] : ['Đã xác nhận đến ' + cvNgayV(w.cuoi).slice(0, 5) + ', chờ ' + N + ' ngày', ''];
       else T = ['Chờ xác nhận (' + N + ' ngày)', ''];
-      w.tt = T[0]; w.mau = T[1]; w.xong = T[0] === 'Hoàn tất'; w.qua = /^Quá hạn/.test(T[0]);
+      w.tt = T[0]; w.mau = T[1]; w.xong = T[0] === 'Hoàn tất'; w.qua = !w.phu && /^Quá hạn/.test(T[0]);
       var o = noi[w.noi.r] || (noi[w.noi.r] = { nguoi: 0, cho: 0, luong: 0, lai: 0, gio: 0, thuong: 0 });
-      if (w.lan === 1) o.nguoi++; if (!w.xong) o.cho++; o.luong += w.luong; o.lai += w.lai; o.gio += w.gio; o.thuong += w.thuong;
+      if (w.lan === 1) o.nguoi++; if (!w.xong && !w.phu) o.cho++; o.luong += w.luong; o.lai += w.lai; o.gio += w.gio; o.thuong += w.thuong;
     });
     return { ng: ng, noi: noi };
-  }
-  function cvTrungNguoi(R, T, y) {   // người chính thức có 2 dòng ở cùng một nơi mà dòng trước chưa ghi nghỉ: thường là nhập thừa
-    var w = T.ng[y.r]; if (!w || w.hinh !== 'Chính thức' || w.lan < 2) return '';
-    var t = R.nl.filter(function (z) { return z !== y && z.r && z.r < y.r && z.v.n === y.v.n && cvKd(z.v.c) === cvKd(y.v.c) && !z.v.f; })[0]; return t ? cvNgayV(t.v.a) : '';
   }
   // [/CV-TINH]
   function cvO() { return document.getElementById('cvPg'); }
@@ -32377,7 +32384,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   }
   function cvHoi(b, y) {   // dòng mới giống dòng đã có -> câu hỏi; '' = không trùng
     if (y.r || y.chac) return ''; var v = y.v, t;
-    if (b === 'nl') { t = CVS.r.nl.filter(function (z) { var w = CVS.t.ng[z.r]; return z !== y && z.r && w && !w.xong && !z.v.f && z.v.n === v.n && (cvKd(z.v.c) === cvKd(v.c) || (v.d && z.v.d === v.d)); })[0]; return t ? t.v.c + ' đang có dòng ở ' + cvNoiTen(cvTim(CVS.r.noi, t.v.n)) + ' từ ngày ' + cvNgayV(t.v.a) + ', chưa ghi nghỉ việc.' : ''; }
+    if (b === 'nl') { t = CVS.r.nl.filter(function (z) { var w = CVS.t.ng[z.r]; return z !== y && z.r && w && !w.xong && !z.v.f && z.v.n === v.n && (cvKd(z.v.c) === cvKd(v.c) || (v.d && z.v.d === v.d)); })[0]; return t ? t.v.c + ' đang có dòng ở ' + cvNoiTen(cvTim(CVS.r.noi, t.v.n)) + ' từ ngày ' + cvNgayV(t.v.a) + (CVS.t.ng[t.r].hinh === 'Chính thức' ? ', ' + CVS.t.ng[t.r].tt.toLowerCase() + '. Tháng tiếp theo chỉ cần ghi ở Sổ tiền.' : ', chưa ghi nghỉ việc.') : ''; }
     if (b === 'so') { t = CVS.r.so.filter(function (z) { return z !== y && (z.r || CVS.r.so.indexOf(z) < CVS.r.so.indexOf(y)) && z.v.p === v.p && z.v.a === v.a && ['d', 'e', 'f', 'g', 'i', 'j'].every(function (c) { return (z.v[c] || 0) === (v[c] || 0); }); })[0]; return t ? CVS.t.ng[v.p].nhan + ' ngày ' + cvNgayV(v.a) + ' đã có một dòng đúng các số tiền này.' : ''; }
     return '';
   }
@@ -32485,7 +32492,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     }
     if (b === 'nl') {
       w = CVS.t.ng[y.r]; if (!w) return { t: '' }; if (k.x === 'gio') return { t: w.gio ? String(Math.round(w.gio * 100) / 100).replace('.', ',') : '' }; if (k.x !== 'tt') return { t: k.x === 'ung' && w.ung < 0.5 ? '' : s(w[k.x]) };
-      var tr = cvTrungNguoi(CVS.r, CVS.t, y); return tr ? { t: 'Trùng người, dòng ' + tr, m: 'cam' } : { t: w.tt, m: w.mau || (w.soLan ? 'la' : 'nh') };
+      return { t: w.tt, m: w.mau || (w.soLan ? 'la' : 'nh') };
     }
     if (b === 'so') { w = CVS.t.ng[v.p]; if (k.x === 'ung') return { t: w && w.ung > 0.5 ? s(w.ung) : '' }; if (k.x === 'chi') return { t: v.d || v.e || v.g ? vnd0((v.d || 0) + (v.e || 0) - (v.f || 0) + (v.g || 0)) : '' }; var l = cvLoiSo(v, w); return { t: l, m: 'do' }; }
     w = CVS.t.noi[y.r]; if (k.x === 'tt') return { t: CVS.d.chu && v.a && !(v.c === 'Chính thức' ? v.d : v.e) ? 'Chưa nhập đơn giá' : '', m: 'cam' }; if (!w) return { t: '' };
@@ -32499,7 +32506,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   var CV_NHAC = { nl: { a: 'Hôm nay', n: 'Nơi làm việc', c: 'Họ tên người mới', d: 'Số CCCD', e: 'Sale' }, so: { a: 'Hôm nay', p: 'Chọn người lao động', k: 'Ghi chú' }, noi: { a: 'Công ty mới', b: 'Nhà thầu', c: 'Loại hình' } };
   function cvThe() {   // 4–5 thẻ số: giống nhau ở cả ba bảng
     var e = document.getElementById('cvThe'), T = CVS.t, ks = Object.keys(T.ng), s = function (f) { return ks.reduce(function (a, k) { return a + f(T.ng[k]); }, 0); }; if (!e) return;
-    var cho = s(function (w) { return w.xong ? 0 : 1; }), qua = s(function (w) { return w.qua ? 1 : 0; }), ung = s(function (w) { return w.ung; }), gio = s(function (w) { return w.gio; });
+    var cho = s(function (w) { return w.xong || w.phu ? 0 : 1; }), qua = s(function (w) { return w.qua ? 1 : 0; }), ung = s(function (w) { return w.ung; }), gio = s(function (w) { return w.gio; });
     var h = [['Chờ nhà thầu xác nhận', cho + ' lượt', 'x'], ['Quá hạn trên 70 ngày', qua + ' lượt', qua ? 'd' : 'g'], ['Tạm ứng chưa thu hồi', vnd(ung), ung > 0.5 ? 'c' : 'g'], ['Giờ đã xác nhận, lũy kế', String(Math.round(gio * 10) / 10).replace('.', ',') + ' giờ', 'x']];
     if (CVS.d.chu) h.push(['Lợi nhuận ròng, lũy kế', vnd(s(function (w) { return w.lai - w.thuong; }) - gio * 1000), 'l']);
     e.innerHTML = h.map(function (x) { return '<div class="cvO ' + x[2] + '"><small>' + x[0] + '</small><strong>' + x[1] + '</strong></div>'; }).join('');
@@ -32684,7 +32691,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   document.addEventListener('visibilitychange', function () { if (!document.hidden && cvO() && !CVS.sua) { if (CVS.gui) cvGuiDi(); else cvTai(1); } });
   window.addEventListener('beforeunload', function (e) { if (CVS.gui || Object.keys(CVS.cho).length) { cvLuuMay(); e.preventDefault(); e.returnValue = ''; } });
   var cvDnVe0 = dnVe; dnVe = function (box) {
-    var r = cvDnVe0.apply(this, arguments), c = box.querySelector('.dnChao'); if (c && (S.toi || {}).cv && !box.querySelector('.dnCv')) { var b = document.createElement('button'); b.className = 'dnCv'; b.type = 'button'; b.textContent = 'Cấp ven ›'; b.onclick = function () { cvMo(); }; c.insertBefore(b, c.children[1] || null); } return r;
+    var r = cvDnVe0.apply(this, arguments), c = box.querySelector('.dnChao'); if (c && (S.toi || {}).cv && !box.querySelector('.dnCv')) { var b = document.createElement('button'); b.className = 'dnCv'; b.type = 'button'; b.textContent = 'Cấp ven ›'; b.onclick = function () { cvMo(); }; var nh = box.querySelectorAll('.dnNh'), sec = box.querySelector('.dnSec') || nh[nh.length - 1]; (sec || c).appendChild(b); } return r;   // b552: nằm cuối dòng tiêu đề, ngay trên hàng thẻ công ty (chủ: dòng Công ty; sale: nhóm cuối)
   };
 
   // ---------- PC9 (22/12): bản máy tính – hộp và màn còn kiểu điện thoại được xếp lại (chỉ khi mtbLa(); điện thoại không đổi) ----------
