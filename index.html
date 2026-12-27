@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 543, luc: "27/12 20:36" };</script>
+<script>window.PB = { so: 545, luc: "27/12 21:01" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -2897,7 +2897,7 @@ html body.mtb:not(#a):not(#b) .top .hsBar .hsTt h2+small{font-size:12px!importan
 .hsSp{flex:1}
 .hsPill{position:relative;flex:0 1 270px;min-width:170px;height:30px;border-radius:8px;background:rgba(0,0,0,.055);display:flex;align-items:center;gap:6px;padding:0 10px;color:var(--muted)}
 .hsPill>svg{flex:none}
-.hsPill #hsQ{flex:1;min-width:0;height:28px;border:0!important;background:transparent!important;box-shadow:none!important;outline:none;padding:0!important;font-size:13px;color:var(--fg);border-radius:0}
+.hsPill #hsQ{flex:1;min-width:0;height:28px;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;outline:none;padding:0!important;font-size:13px;color:var(--fg);border-radius:0}
 .hsPill #hsKq{position:absolute;left:0;right:0;top:36px;z-index:40;max-height:60vh;margin:0!important;overflow-y:auto;background:var(--card);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.1)}
 .hsPill #hsKq:empty{display:none}
 .hsBar a.icb{flex:none;width:30px;height:28px;border-radius:6px;background:transparent;color:var(--muted)}
@@ -5538,11 +5538,12 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     try { if (!/[?&]kylui=/.test(q) && window.frameElement && window.frameElement.classList.contains('kyKh')) q = new URL(window.frameElement.src).search; } catch (e) { }   // b539: khung tự tải lại làm rơi kylui thì lấy lại từ thẻ khung – khung kỳ cũ không bao giờ được thành bảng kỳ này
     var m = /[?&]kylui=([12])/.exec(q), c = /[?&]cty=([A-Za-z0-9_]+)/.exec(q); if (!m || !c) return; KYC = { lui: Number(m[1]), cty: c[1].toUpperCase() }; document.documentElement.classList.add('kyMo'); })();
   // lệnh thuộc bảng công kỳ cũ (gửi kèm lui) và lệnh chung chỉ đọc; còn lại chặn ngay trên máy
-  var KY_LENH = { bcTenXem: 1, bcTenBo: 1, ds: 1, bccLuoi: 1, phieu: 1, phieuTuan: 1, dcXem: 1, utGan: 1, kyChuyen: 1, suaNgay: 1, suaNhieu: 1, dcGhi: 1, dcXoa: 1, dcSuaKhoan: 1, suaUT: 1 }, KY_DOC = { toi: 1, anhLon: 1, saleHang: 1, cccdAnh: 1 };
+  var KY_LENH = { bcTenXem: 1, bcTenBo: 1, ds: 1, bccLuoi: 1, phieu: 1, phieuTuan: 1, dcXem: 1, utGan: 1, kyChuyen: 1, suaNgay: 1, suaNhieu: 1, dcGhi: 1, dcXoa: 1, dcSuaKhoan: 1, suaUT: 1 }, KY_DOC = { toi: 1, anhLon: 1, saleHang: 1, cccdAnh: 1 },
+    KY_CD = { cccdDoiXem: 1, cccdDoi: 1, cccdDoiHoan: 1, cccdDanhBa: 1, cccdDocNhieu: 1, cccdDoc: 1, cccdLuu: 1 };   // b545: hộp Đổi CCCD mở trong khung kỳ trước: máy chủ tự sửa cả kỳ này và kỳ trước nên không gửi lui
   function kyGan(q) {   // -> câu từ chối | ''
     if (window.KY_THU && KY_LENH[q.v] && KYC) q.kyThu = 1;
     if (KYC && (q.v === 'suaNgay' || q.v === 'suaNhieu' || q.v === 'bcTenBo')) KYB.gio = 1;
-    if (!KYC || KY_DOC[q.v]) return '';
+    if (!KYC || KY_DOC[q.v] || (KYC.cd && KY_CD[q.v])) return '';
     if (!KY_LENH[q.v]) return 'Việc này chỉ làm ở kỳ này. Bấm Về kỳ này rồi làm tiếp.';
     if (q.cty && q.cty !== KYC.cty) return 'Khung này chỉ mở ' + KYC.cty + '.';   // tải sẵn công ty khác: bỏ
     if (/^(sua|bcTenBo|dc(Ghi|Xoa|Sua))/.test(q.v)) KYB.dung = 1;   // b538: khung này đã có người sửa
@@ -19219,6 +19220,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 545, ds: [
+      { i: '🪪', t: 'Đổi CCCD ở tháng trước', m: 'Người HOJEONG chỉ có ở bảng công tháng trước cũng có nút Đổi CCCD trong hồ sơ.' }
+    ] },
     { so: 543, ds: [
       { i: '🪪', t: 'Đổi CCCD, giữ mã', m: 'Lấy nhầm ảnh CCCD của người HOJEONG: mở hồ sơ người đó, bấm Đổi CCCD rồi chọn thẻ đúng. Mã nhân viên, giờ công và tiền giữ nguyên.' }
     ] },
@@ -25172,7 +25176,11 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   }
   // ---- b543 / PB432 (27/12/2026, anh Mạnh "làm đi"): ĐỔI CCCD, GIỮ NGUYÊN MÃ NHÂN VIÊN khi sale lấy nhầm ảnh CCCD. Chủ, kế toán, sale đều dùng được.
   //   Chọn thẻ đúng (kho hoặc ảnh mới) -> xem cũ / mới -> xác nhận. Số đang ở mã khác thì đổi chéo giấy tờ 2 người. Có khôi phục lần đổi gần nhất. Máy chủ: cccdDoiXem, cccdDoi, cccdDoiHoan. ----
-  function cdDuoc(p) { return !!(p && p.ma && !p.fid && !KYC && !XNHU && S.cty === 'HOJEONG' && /^\d{12}$/.test(String(p.cccd || '').replace(/\s/g, ''))); }
+  function cdKyTruoc(p) {   // hồ sơ tháng cũ (điện thoại): đúng kỳ liền trước kỳ đang chạy mới đổi được
+    var m = /(\d{2})\/(\d{2})\/(\d{4})\s*$/.exec(String(p.ky || '')), n = /^\s*(\d{2})\/(\d{2})\/(\d{4})/.exec(String((S.data[S.cty] || {}).ky || ''));
+    return !!(m && n && Date.UTC(+m[3], +m[2] - 1, +m[1] + 1) === Date.UTC(+n[3], +n[2] - 1, +n[1]));
+  }
+  function cdDuoc(p) { return !!(p && p.ma && (!p.fid || cdKyTruoc(p)) && !(KYC && KYC.lui !== 1) && !XNHU && S.cty === 'HOJEONG' && /^\d{12}$/.test(String(p.cccd || '').replace(/\s/g, ''))); }
   tkCss('.cdSs{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:0 12px;margin-top:10px;font-size:14px;line-height:1.4}.cdSs>*{padding:7px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.cdSs>.d{border-top:0;color:var(--muted);font-size:13px}.cdSs>span{color:var(--muted)}.cdSs>b{font-weight:600}.cdSs>b.m{color:var(--blue)}');
   function cdBang(cu, moi) {   // bảng so thông tin cũ / mới
     var o = function (x, m) { return '<b' + (m ? ' class="m"' : '') + '>' + esc(x || 'Chưa có') + '</b>'; };
@@ -25185,7 +25193,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         ((S.data[cty] || {}).ds || []).forEach(function (y) { if (String(y.ma) === String(x.ma)) { ['ten', 'ns', 'gt', 'cccd', 'dc'].forEach(function (k, i) { y[k] = x.moi[['ten', 'ns', 'gt', 'so', 'dc'][i]]; }); } });
         ((MT3.luoi[cty] || {}).ds || []).forEach(function (P) { if (String(P.ma) === String(x.ma)) { P.ten = x.moi.ten; P.cc = x.moi.so; } });
       });
-      PC = {}; luuDs(); var h = S.hs; if (h && S.cty === cty && !h.p.fid) { var np = ((S.data[cty] || {}).ds || []).filter(function (y) { return String(y.ma) === String(h.p.ma); })[0]; if (np) moHs(np, { kieu: h.kieu, mon: h.monChon }); }
+      PC = {}; luuDs(); var h = S.hs; if (h && S.cty === cty && h.p.fid) { ds2.forEach(function (x) { if (String(h.p.ma) === String(x.ma)) ['ten', 'ns', 'gt', 'cccd', 'dc'].forEach(function (k, i) { h.p[k] = x.moi[['ten', 'ns', 'gt', 'so', 'dc'][i]]; }); }); moHs(h.p); }
+      else if (h && S.cty === cty) { var np = ((S.data[cty] || {}).ds || []).filter(function (y) { return String(y.ma) === String(h.p.ma); })[0]; if (np) moHs(np, { kieu: h.kieu, mon: h.monChon }); }
     };
     ds.forEach(function (x) { var y = ((S.data[cty] || {}).ds || []).filter(function (z) { return String(z.ma) === String(x.ma); })[0]; if (y) luu0.push({ ma: x.ma, moi: { ten: y.ten, ns: y.ns, gt: y.gt, so: y.cccd, dc: y.dc } }); });
     ap(ds); return function () { ap(luu0); };
@@ -25193,6 +25202,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   function cdXong(cty, k, tieu) {   // máy chủ đã ghi: lấy số mới, nhắc 2 việc app không làm thay được
     if (k.ds && k.ds.length) cdDat(cty, k.ds);
     taiDs(false, 1); if (mtbLa()) mt3Tai(cty, 1, 1);
+    if (KYC) parent.postMessage({ kyXong: 1, cty: cty }, location.origin);   // bảng công kỳ này ở trang ngoài đọc lại tên mới
     if (k.daCo) return;
     var sh = moSheet('<h3>' + tieu + '</h3>' + (k.ds || []).map(function (x) { return '<div class="note" style="margin-top:10px"><b>Mã ' + esc(x.ma) + '</b><br>' + esc(hoaDau(x.moi.ten)) + '<br><span class="num">CCCD ' + esc(x.moi.so) + '</span></div>'; }).join('') +
       (k.canh ? '<div class="note warn" style="margin-top:10px">' + esc(k.canh) + '</div>' : '') +
@@ -25200,6 +25210,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     sh.querySelector('#cdX').onclick = function () { sh.remove(); };
   }
   function cdMo(p) {
+    if (KYC) KYC.cd = 1;
     var cty = S.cty, x = { ns: '', nsSo: '', anh: null }, lan = 0;
     var sh = moSheet('<h3>Đổi CCCD</h3><div class="meta">' + esc(hoaDau(p.ten)) + ' · mã ' + esc(p.ma) + ' giữ nguyên</div><div id="cdGan"></div>' +
       '<div id="cdTim"><div class="sec" style="margin:14px 0 4px">Tìm thẻ đúng trong kho CCCD</div><input class="search" id="cdQ" type="search" placeholder="Họ tên, năm sinh hoặc số CCCD" autocomplete="off"><div id="cdKq" style="max-height:34vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:6px"></div>' +
