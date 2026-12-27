@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 537, luc: "27/12 12:33" };</script>
+<script>window.PB = { so: 538, luc: "27/12 13:07" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -5489,6 +5489,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (!KYC || KY_DOC[q.v]) return '';
     if (!KY_LENH[q.v]) return 'Việc này chỉ làm ở kỳ này. Bấm Về kỳ này rồi làm tiếp.';
     if (q.cty && q.cty !== KYC.cty) return 'Khung này chỉ mở ' + KYC.cty + '.';   // tải sẵn công ty khác: bỏ
+    if (/^(sua|dc(Ghi|Xoa|Sua))/.test(q.v)) KYB.dung = 1;   // b538: khung này đã có người sửa
     q.lui = KYC.lui; if (!q.cty) q.cty = KYC.cty; return '';
   }
   function xnhuThoat() { try { sessionStorage.removeItem('vlta_xn'); } catch (e) { } location.reload(); }
@@ -5584,7 +5585,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     tn.parentNode.replaceChild(f, tn);
   }
   function tachCauNode(tn) {
-    var p = tn.parentElement; if (!p || !tn.nodeValue || !tn.nodeValue.trim() || p.closest(CAU_BO) || p.classList.contains('yCl')) return;
+    var p = tn.parentElement; if (!p || !tn.nodeValue || !tn.nodeValue.trim() || p.closest(CAU_BO) || p.classList.contains('yCl') || p.closest('tr.lx')) return;   // b538: dòng chưa hiện thì lúc hiện mới soát chữ
     if (tn.nodeValue.indexOf(' · ') >= 0 && p.textContent.length <= 160) { phMot(p); if (!tn.isConnected) return; }   // b213: dòng có dấu · -> tách cụm
     var st = getComputedStyle(p); if (st.whiteSpace === 'nowrap' || st.textOverflow === 'ellipsis') return;   // tên, nhãn 1 hàng giữ nguyên
     var flex = /flex|grid/.test(st.display), v = tn.nodeValue, m = flex ? null : CAU_RE.exec(v);   // cha flex/grid: chỉ giữ liền từ, không chèn xuống dòng
@@ -8949,6 +8950,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       if (!t43) return; p.c = c43; td = t43;
     }
     if (ext) { B33.f = p; b33Nho(); b33Ve(); } else b33Chon(td);
+    if (td.parentNode.classList.contains('lx')) lxHien(T, td.parentNode);   // b538
     td.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   document.addEventListener('mousedown', function (e) {
@@ -9067,7 +9069,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (!L.cu41 && !MT3.cho && Date.now() - (L.nap || 0) > 45000) mt3Tai(cty, 1);
   }
   function b41Tai() {   // mở app xong tự tải sẵn bảng công các công ty (chỉ bản máy tính)
-    if (B41.pre || window.innerWidth < 900) return;
+    if (B41.pre || KYC || window.innerWidth < 900) return;   // b538: khung kỳ trước chỉ có 1 công ty
+   
     var cs = S.toi && S.toi.cty; if (!cs || !cs.length) return;
     B41.pre = 1; var i = 0, ds = cs.slice().sort(function (a, b) { return (b.ma === S.cty) - (a.ma === S.cty); });
     (function buoc() {   // PB374: từng công ty một (trước: 4 lệnh chạy chen nhau, mỗi lệnh chậm gấp đôi); 25 giây chưa về thì sang công ty sau
@@ -9798,7 +9801,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   function dcoTd() {
     var L = DCO && MT3.luoi[DCO.cty]; if (!L || S.cty !== DCO.cty) return null;
     var trs = document.querySelectorAll('.ctW table.ctS tbody tr.p1');
-    for (var i = 0; i < trs.length; i++) { var P = L.ds[Number(trs[i].getAttribute('data-i'))]; if (P && P.r === DCO.P.r) return trs[i].querySelector('td[data-n="Phạt / ĐC"]'); }
+    for (var i = 0; i < trs.length; i++) { var P = L.ds[Number(trs[i].getAttribute('data-i'))]; if (P && P.r === DCO.P.r) { if (trs[i].classList.contains('lx')) lxHien(trs[i].closest('table'), trs[i]); return trs[i].querySelector('td[data-n="Phạt / ĐC"]'); }; }
     return null;
   }
   function dcoDat() {   // đặt ô nhập đè lên đúng ô trên bảng
@@ -10200,14 +10203,17 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   function mtbBangCong(box) {
     var T = box && box.querySelector ? box.querySelector('table.ctS') : null; if (!T) return;
     var wv = box.querySelector('.bc'), thN = T.querySelector('th.nay'), thay = !!(thN && wv && thN.offsetLeft + thN.offsetWidth <= wv.scrollLeft + wv.clientWidth + 2);
-    if (!mtbBang(T, { dinh: true, toiThieuCodinh: 30, codinh: function (th) { return th.classList.contains('so') || th.classList.contains('ngan'); }, tran: function (th) { return th.classList.contains('s1') ? 480 : 720; } })) return;
-    [].forEach.call(T.querySelectorAll('td.ten b'), function (b) { if (b.scrollWidth > b.clientWidth + 1) b.parentNode.title = b.parentNode.title || (b.textContent || '').trim(); else if (b.parentNode.title === (b.textContent || '').trim()) b.parentNode.removeAttribute('title'); });   // b424: tên dài bị cắt "…" thì rê chuột thấy đủ
+    var dai = lxDai(T), duoc; dai.forEach(function (tr) { tr.classList.remove('lx'); });   // b538
+    duoc = mtbBang(T, { dinh: true, toiThieuCodinh: 30, codinh: function (th) { return th.classList.contains('so') || th.classList.contains('ngan'); }, tran: function (th) { return th.classList.contains('s1') ? 480 : 720; } });
+    dai.forEach(function (tr) { if (T.__lx.indexOf(tr) >= 0) tr.classList.add('lx'); });
+    if (!duoc) return;
+    [].forEach.call(T.querySelectorAll('tr:not(.lx)>td.ten b'), function (b) { if (b.scrollWidth > b.clientWidth + 1) b.parentNode.title = b.parentNode.title || (b.textContent || '').trim(); else if (b.parentNode.title === (b.textContent || '').trim()) b.parentNode.removeAttribute('title'); });   // b424: tên dài bị cắt "…" thì rê chuột thấy đủ
     if (wv && thay && thN.offsetLeft + thN.offsetWidth > wv.scrollLeft + wv.clientWidth + 2) wv.scrollLeft = Math.max(0, thN.offsetLeft + thN.offsetWidth + 24 - wv.clientWidth);   // cột "Nay" đang thấy thì vẫn thấy sau khi đổi độ rộng
     if (wv && wv.onscroll) wv.onscroll();
   }
   var b41An422 = b41An;
   b41An = function (box) {
-    var r = b41An422.apply(this, arguments);
+    var r = b41An422.apply(this, arguments); if (CT.dangVe) return r;   // b538: đang vẽ cả bảng thì cuối lượt ctVe421 đo 1 lần, không đo 2 lần
     try { mtbBangCong(box); } catch (e) { window.__b422E = String(e && e.stack || e); }
     return r;
   };
@@ -10266,7 +10272,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   })();
   var ctVe421 = ctVe;
   ctVe = function (box, d) {
-    var r = ctVe421.apply(this, arguments);
+    var r; CT.dangVe = 1; try { r = ctVe421.apply(this, arguments); } finally { CT.dangVe = 0; }
     try {
       if (CT.tab === 'bc') {
         mtbBangCong(box);
@@ -18968,6 +18974,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 538, ds: [
+      { i: '⚡', t: 'Bảng công mở nhanh hơn', m: 'Trên máy tính, bấm tháng trước là bảng công hiện ngay vì app đã tải sẵn.' }
+    ] },
     { so: 537, ds: [
       { i: '📊', t: 'Tổng quan cửa sổ hẹp', m: 'Trên máy tính, khi thu nhỏ cửa sổ, các nút đầu trang Tổng quan xuống hàng riêng, không còn đè lên chuông.', v: 'chu' }
     ] },
@@ -26901,10 +26910,14 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   // ---------- b399 thử (Đợt B): Bảng công dạng lưới như file nhập liệu, gõ thẳng vào ô (ghi bằng suaNgay như điện thoại) ----------
   var MT3 = { the: 0, xem: 'ds', luoi: {}, tai: {}, hang: Promise.resolve(), cho: 0, hen: 0, cuonNay: {}, giu: {}, lo: {}, loCu: 0 };   // b430: giu = ô vừa gõ (đang chờ / chưa lưu / vừa lưu), luôn phủ lên bảng tải về
   function mt3Nay() { var n = new Date(); return Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(1899, 11, 30)) / 864e5); }
-  function mt3Tai(cty, lang, thang) {   // thang = người bấm Làm mới: đọc thẳng, không dùng bản đọc sẵn
+  function mt3Tai(cty, lang, thang, giong) {   // giong = số trả về y như lần trước thì không vẽ lại (b538, khung kỳ trước)
+      // thang = người bấm Làm mới: đọc thẳng, không dùng bản đọc sẵn
     if (MT3.tai[cty]) return MT3.tai[cty];
     var tu = Date.now(), qL = { v: 'bccLuoi', cty: cty }; if (thang) qL.khongDem = 1;
     return MT3.tai[cty] = apiT(qL).then(function (o) {
+      var chu = KYC && cty === KYC.cty && o && !o.loi ? JSON.stringify(o) : '', cu0 = MT3.luoi[cty];
+      if (giong && chu && MT3.chu === chu && !KYB.dung && cu0 && !cu0.loi && !cu0.cu41) { delete MT3.tai[cty]; cu0.nap = Date.now(); return; }
+      if (chu) MT3.chu = chu;
       delete MT3.tai[cty]; if (MT3.cho && lang) return;   // đang có ô chờ lưu thì giữ số đang hiện
       MT3.luoi[cty] = (o && !o.loi) ? mt3Phu(cty, o) : (o || { loi: 'Máy chủ chưa trả bảng công.' }); MT3.luoi[cty].nap = Date.now(); if (o && !o.loi) { dcApCho(cty, tu); tienPhuL(cty, tu); b41Luu(cty, o); } if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); try { if (KT_VE && KT_CTY === cty) KT_VE(); } catch (eKt) { }   // b441
     }, function (e) { delete MT3.tai[cty]; if (lang) return; var cu = MT3.luoi[cty]; if (cu && cu.cu41) { cu.cu41 = 2; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); return; } MT3.luoi[cty] = { loi: e.message, nap: Date.now() }; if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); });
@@ -27451,9 +27464,10 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     }
     var tabs = CT_TAB.filter(function (x) { return (x[0] !== 'in' && x[0] !== 'tc') || cty === 'HOJEONG'; });
     day = '<div class="dday"><div class="seg">' + tabs.map(function (x) { return '<a href="#" data-t="' + x[0] + '" class="' + (CT.tab === x[0] ? 'on' : (/^(kt|cc|cn)$/.test(x[0]) ? 'an' : '')) + '">' + x[1] + '</a>'; }).join('') + '</div><span class="cuon" id="ctCuon" style="visibility:hidden">Kéo ngang<i style="--l:0%;--w:100%"></i></span></div>';
-    var w0 = box.querySelector('.bc'), cuon = w0 && box.querySelector('.ctS') ? [w0.scrollTop, w0.scrollLeft] : null;
+    var w0 = box.querySelector('.bc'), cuon = w0 && box.querySelector('.ctS') ? [w0.scrollTop, w0.scrollLeft] : null, T0x = cuon && box.querySelector('.ctS'), giuX = cuon && cuon[0] > 0 && T0x.__lx && T0x.tBodies[0] ? T0x.tBodies[0].rows.length - T0x.__lx.length : 0;   // b538
     box.innerHTML = '<div class="dai">' + the.html + '</div>' + oc + '<div class="mt3Ly hidden"></div><div class="bc">' + giua + '</div>' + day;
     box.classList.add('ctW');
+    var Tx = box.querySelector('.ctS'); if (Tx) lxAn(Tx, box.querySelector('.bc'), giuX);   // b538
     ctGan(box, L, d, X, the);
     if (CT.tab === 'ung') ctUtGan(box, d);
     var w = box.querySelector('.bc'), T = box.querySelector('.ctS');
@@ -27463,9 +27477,56 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var cu = document.getElementById('ctCuon'), cap = function () { if (!cu) return; if (w.offsetHeight - w.clientHeight > 2) { cu.style.visibility = 'hidden'; return; } var tot = w.scrollWidth, ra = w.clientWidth; if (tot <= ra + 2) { cu.style.visibility = 'hidden'; return; } cu.style.visibility = 'visible'; var i = cu.querySelector('i'); i.style.setProperty('--w', Math.max(8, ra / tot * 100) + '%'); i.style.setProperty('--l', (w.scrollLeft / tot * 100) + '%'); };
       w.onscroll = cap; cap();
     }
+    if (T && w) lxDu(T, w);   // b538
     ctOcLuu();
     try { b33Khoi(); } catch (e0) { }   // b433
   }
+  /* b538 (anh Mạnh 27/12/2026, bảng tháng 12 mở chậm): đủ mọi dòng vẫn nằm trong bảng (mọi chỗ tìm ô, tô màu, cộng tổng chạy như cũ),
+     nhưng người chưa cuộn tới mang class lx (display:none) nên trình duyệt chưa phải dàn trang. Cuộn tới đâu bỏ lx tới đó, đã hiện thì không ẩn lại.
+     T.__lx = các dòng còn ẩn theo thứ tự; T.__lxD = ô đệm dưới bảng giữ chiều cao thanh cuộn. Ctrl+F, in: hiện hết. */
+  var LX_PX = 24;   // chiều cao 1 dòng (ước tính trước khi đo)
+  function lxDong(T) { var n = T.tBodies[0].rows.length - T.__lx.length; return n > 0 ? T.getBoundingClientRect().height / n : LX_PX; }
+  function lxAn(T, w, giu) {   // gọi ngay sau khi dựng bảng, trước khi trình duyệt dàn trang; giu = số dòng lần vẽ trước đang hiện
+    T.__lx = []; if (!mtbLa() || !T.tBodies[0]) return;
+    var rs = T.tBodies[0].rows, can = Math.max(giu || 0, Math.ceil(innerHeight / (18 * ctZmV() / 100))), an = 0, i;
+    for (i = 0; i < rs.length; i++) { if (i >= can && rs[i].classList.contains('p1')) an = 1; if (an) { rs[i].classList.add('lx'); T.__lx.push(rs[i]); } }
+    if (!an) return;
+    var D = T.__lxD = document.createElement('div'); D.className = 'lxD'; D.style.height = Math.round(T.__lx.length * LX_PX * ctZmV() / 100) + 'px'; w.appendChild(D);
+    w.addEventListener('scroll', function () { lxDu(T, w); }, { passive: true });
+  }
+  function lxDu(T, w) {   // hiện thêm cho đủ phần đang thấy + một màn nữa
+    for (var lan = 0; lan < 6 && T.__lx && T.__lx.length && T.isConnected; lan++) {
+      var thieu = w.getBoundingClientRect().bottom + 300 - T.getBoundingClientRect().bottom; if (thieu <= 0) return;
+      lxHien(T, Math.ceil((thieu + w.clientHeight * 0.6) / Math.max(10, lxDong(T))));
+    }
+  }
+  function lxHien(T, n) {   // n = số dòng hiện thêm (luôn trọn người) | một dòng cần thấy | bỏ trống = hiện hết
+    var a = T && T.__lx; if (!a || !a.length) return;
+    if (n && n.nodeType) { n = a.indexOf(n) + 1; if (!n) return; }
+    n = n ? Math.min(n, a.length) : a.length; while (n < a.length && !a[n].classList.contains('p1')) n++;
+    var ra = a.splice(0, n), tran = 0; ra.forEach(function (tr) { tr.classList.remove('lx'); });
+    ra.forEach(function (tr) { if (tr.classList.contains('p1')) tachCau(tr); });
+    ra.forEach(function (tr) { var b = tr.classList.contains('p1') && tr.querySelector('td.ten b'); if (b && b.scrollWidth > b.clientWidth + 1) tran = 1; });
+    var D = T.__lxD, cha = D && D.parentNode; if (D) { D.style.height = Math.round(a.length * lxDong(T)) + 'px'; if (cha) { cha.removeChild(D); if (a.length) cha.appendChild(D); else cha.appendChild(document.createComment('')); } }   // gắn lại để các bộ soát chữ biết có dòng mới hiện
+    if (tran) { var bx = T.closest('.ctW'); if (bx) mtbBangCong(bx); }
+  }
+  function lxHet() { lxHien(document.querySelector('.ctW .ctS')); }
+  function lxDai(T) {   // các dòng còn ẩn có chữ dài nhất mỗi cột: cho góp mặt lúc đo để độ rộng cột đúng như khi hiện đủ
+    if (!T.__lx || !T.__lx.length) return [];
+    var c = lxDai.c || (lxDai.c = document.createElement('canvas').getContext('2d')), nhat = {}, f = getComputedStyle(T); c.font = '600 ' + f.fontSize + ' ' + f.fontFamily;
+    function xet(k, t, tr) { t = (t || '').trim(); if (!t) return; var d = c.measureText(t).width, x = nhat[k] || (nhat[k] = []); if (x.length < 3 || d > x[x.length - 1][0]) { x.push([d, tr]); x.sort(function (p, q) { return q[0] - p[0]; }); if (x.length > 3) x.pop(); } }
+    T.__lx.forEach(function (tr) {
+      if (!tr.classList.contains('p1')) return;
+      [].forEach.call(tr.children, function (td, i) {
+        if (/(^|\s)(o|x|ngan|ca)(\s|$)/.test(td.className)) return;
+        xet(i, td.textContent, tr); if (td.children.length) [].forEach.call(td.querySelectorAll('b,span,i'), function (y) { xet(i + y.tagName + y.className, y.textContent, tr); });
+      });
+    });
+    var ra = []; Object.keys(nhat).forEach(function (k) { nhat[k].forEach(function (x) { if (ra.indexOf(x[1]) < 0) ra.push(x[1]); }); });
+    var du = []; ra.forEach(function (tr) { do { du.push(tr); tr = tr.nextElementSibling; } while (tr && !tr.classList.contains('p1')); }); return du;   // trọn các dòng của một người, nếu không ô gộp dòng (rowspan) đẩy lệch cột
+  }
+  document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && /^[fF]$/.test(e.key) || e.key === 'F3') lxHet(); }, true);
+  window.addEventListener('beforeprint', lxHet);
   function b37Th(cl, k, t) {   // b437: ô tiêu đề bấm để sắp xếp
     var on = CT.sx && CT.sx.c === k;
     return '<th class="' + cl + ' sx' + (on ? ' sxOn' : '') + '" data-sx="' + k + '" title="Bấm để sắp xếp, bấm lần nữa để đảo chiều, lần thứ ba để bỏ">' + t + '<i class="sxI">' + (on ? (CT.sx.d > 0 ? '▲' : '▼') : '') + '</i></th>';
@@ -31569,9 +31630,22 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var f = KYT.khung; if (!f) return;
     var b = document.querySelector('#than>.mtbCR>.mt2B.ctW'), cty = kyKhungCty(), r = b && b.getBoundingClientRect();
     var hien = !!(b && r.width > 300 && S.tab === 'ld' && S.cty === cty && CT.cty === cty && CT.tab === 'bc' && !S.hs && !S.utMo && !S.vtMo && KYT.lui[cty] && mtbLa());
-    f.style.display = hien ? 'block' : 'none'; var truocHien = document.documentElement.classList.contains('kyXem'); document.documentElement.classList.toggle('kyXem', hien); if (!hien) { if (truocHien) window.focus(); return; }
-    if (!truocHien) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); try { f.contentWindow.focus(); } catch (e) { } }
-    f.style.left = r.left + 'px'; f.style.top = r.top + 'px'; f.style.width = r.width + 'px'; f.style.height = Math.max(200, innerHeight - r.top) + 'px';
+    f.style.display = 'block'; f.style.visibility = hien ? 'visible' : 'hidden'; f.inert = !hien;   // b538: cất bằng visibility để bảng dàn trang sẵn, bấm là hiện; inert để khung ẩn không giành con trỏ
+    var truocHien = document.documentElement.classList.contains('kyXem'); document.documentElement.classList.toggle('kyXem', hien); if (!hien) { if (truocHien) window.focus(); if (r && r.width > 300) kyCho(f, r); else if (!f.style.width) kyCho(f, { left: 0, top: 0, width: innerWidth }); return; }
+    if (!truocHien) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); try { f.contentWindow.focus(); if (f.contentWindow.kyMoi) f.contentWindow.kyMoi(); } catch (e) { } }
+    kyCho(f, r);
+  }
+  function kyCho(f, r) { f.style.left = r.left + 'px'; f.style.top = r.top + 'px'; f.style.width = r.width + 'px'; f.style.height = Math.max(200, innerHeight - r.top) + 'px'; }
+  function kyBo() { if (KYT.khung) KYT.khung.remove(); KYT.khung = null; KYT.lui = {}; document.documentElement.classList.remove('kyXem'); }
+  // b538: nạp sẵn bảng kỳ trước của công ty đang mở, chỉ khi người dùng đã ngừng tay KY_YEN mili giây; mỗi lúc chỉ giữ 1 khung
+  var KY_YEN = 3000, KY_TAY = Date.now();
+  function kySan() {
+    if (KYC || KY_TC || !S.t || !mtbLa() || document.hidden || Date.now() - KY_TAY < KY_YEN) return;
+    if (S.tab !== 'ld' || CT.tab !== 'bc' || CT.cty !== S.cty || S.hs || S.utMo || S.vtMo || laCQ(S.cty) || document.documentElement.classList.contains('kyXem') || document.querySelector('.sheet')) return;
+    var L = MT3.luoi[S.cty], o = KYT.ds[S.cty], ae = document.activeElement;
+    if (!L || L.loi || MT3.tai[S.cty] || MT3.cho || API_GHI > 0 || !o || !o.ds.some(function (x) { return x.lui === 1; }) || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.value)) return;
+    if (KYT.khung) { if (kyKhungCty() === S.cty) return; try { if (KYT.khung.contentWindow.kyBan()) return; } catch (e) { return; } }
+    kyMo(S.cty, 1, 1);
   }
   if (!KYC) {
     // đang mở kỳ cũ: phím gõ, dán không bao giờ tới bảng kỳ này đang nằm bên dưới
@@ -31582,6 +31656,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       e.stopImmediatePropagation(); e.preventDefault(); try { KYT.khung.contentWindow.focus(); } catch (x2) { }
     }, true); });
     setInterval(kySat, 400); window.addEventListener('resize', kySat);
+    ['pointermove', 'pointerdown', 'keydown', 'wheel'].forEach(function (t) { window.addEventListener(t, function () { KY_TAY = Date.now(); }, { capture: true, passive: true }); }); setInterval(kySan, 700);   // b538
+    var kyRa0 = dangXuat; dangXuat = function () { kyBo(); return kyRa0.apply(this, arguments); };   // đăng xuất: bỏ luôn khung kỳ trước của người cũ
     window.addEventListener('message', function (e) {
       if (e.origin !== location.origin || !KYT.khung || e.source !== KYT.khung.contentWindow || !e.data) return;
       var d = e.data;
@@ -31625,13 +31701,17 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     KYT.ds[KYC.cty] = window.KYDS;
     window.addEventListener('pointerdown', function () { if (!document.hasFocus()) window.focus(); }, true);   // bảng chặn mousedown nên trình duyệt không tự chuyển bàn phím vào khung
     window.kyBan = function () { return !!(MT3.cho || API_GHI > 0 || KYB.chuyen || UTCHO.some(function (x) { return !x.hong; })); };
+    window.kyMoi = function () {   // b538: vừa bấm hiện khung đã nạp sẵn -> đọc lại ngầm, số không đổi thì không vẽ lại
+      var L = MT3.luoi[S.cty]; if (!L || MT3.tai[S.cty] || MT3.cho || API_GHI > 0 || KYB.chuyen) return;
+      if (!L.loi && Date.now() - (L.nap || 0) < 15000) return; taiDs(false, true); mt3Tai(S.cty, 1, 0, 1);
+    };
     window.kyLui = function () { if (!S.hs) return false; luiMan(); return true; };   // b524: Sửa ứng / trả trong khung thì mở tab Ứng / trả của khung (màn điện thoại không có lối về)
     window.kyVeLai = function () { if (window.KYDS) KYT.ds[S.cty] = window.KYDS; kyO(); var b = document.querySelector('#than>.mtbCR>.mt2B.ctW'); if (b) { kyDai(b); tzTim(); } };
     CT_TAB = CT_TAB.filter(function (x) { return x[0] === 'bc' || x[0] === 'ung'; });
     dangXuat = function () { parent.postMessage({ kyHet: 1 }, location.origin); };
     bbKiem = xemMoi = wpTuDong = tthTai = taiHang = taiVTTep = taiTB = taiTruoc = kiemBanMoi = cqTai = function () { };
   }
-  tkCss('.kyKh{position:fixed;z-index:12;border:0;background:var(--card);display:none}' +
+  tkCss('.ctS tbody tr.lx{display:none!important}.lxD{width:1px;pointer-events:none}.kyKh{position:fixed;z-index:12;border:0;background:var(--card);display:none}' +
     'html.kyXem #ctPhu,html.kyXem body>.ctTim.tzTim{visibility:hidden!important}@media (max-width:1500px){.ctW .oc:has(.kyC)>.kyC+span{display:none}.ctW .oc .kyC button{padding:0 9px}}' +
     '.ctW .oc .kyC{flex:none;display:inline-flex;gap:2px;padding:2px;margin-right:4px;border-radius:8px;background:rgba(118,118,128,.14)}' +
     '.ctW .oc .kyC button{height:26px;padding:0 12px;border:0;border-radius:6px;background:none;color:var(--fg);font:inherit;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}' +
