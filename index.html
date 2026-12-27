@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 530, luc: "26/12 22:31" };</script>
+<script>window.PB = { so: 531, luc: "27/12 08:45" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -5769,6 +5769,11 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   })();
   // b445: khung xương (vạch xám chạy) thay cho chữ "Đang tải…" trên nền trống: n dòng cao h px
   function skHang(n, h) { var o = ''; for (var i = 0; i < n; i++) o += '<div class="sk" style="height:' + (h || 34) + 'px;margin:' + (i ? 7 : 0) + 'px 0 0;border-radius:10px"></div>'; return o; }
+  // b530 (26/12/2026, anh Mạnh): MÁY TÍNH không mở bảng chia sẻ kiểu điện thoại – mọi nút gửi / lưu file tải thẳng về máy. Chỗ mới phải hỏi chiaDuoc(), không gọi thẳng navigator.canShare (tools/tai_file/thu.py bắt lỗi này)
+  var LA_PC = /Windows NT|Macintosh|CrOS|X11/.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   // iPad tự xưng Macintosh nhưng có cảm ứng
+  function chiaDuoc(d) { return !LA_PC && !!(navigator.canShare && navigator.share && navigator.canShare(d)); }
+  function nhanMay(pc, dt) { return LA_PC ? pc : dt; }   // nhãn nút theo loại máy
+  function baoTai(gi) { if (LA_PC) toast('Đã tải ' + (gi || 'file') + ' về thư mục Tải xuống.'); }
   function toast(m) { bnrDua({ m: m, ms: 3500 }); }   // b193: thông báo trượt từ trên xuống, vuốt lên để tắt (bnrDua)
   function serialDate(n) { return new Date(Math.round((n - 25569) * 864e5)); }
   function ddmm(d, nam) { function p(x) { return (x < 10 ? '0' : '') + x; } return p(d.getUTCDate()) + '/' + p(d.getUTCMonth() + 1) + (nam ? '/' + d.getUTCFullYear() : ''); }
@@ -10306,13 +10311,13 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       return xjNap().then(function (X) { return mjXlsxTao(X, D); }).then(function (buf) {
         var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), f = null;
         try { f = new File([blob], ten, { type: blob.type }); } catch (e) { f = null; }
-        var chia = !!(f && navigator.canShare && navigator.canShare({ files: [f] }));
+        var chia = !!(f && chiaDuoc({ files: [f] }));
         var sh = moSheet('<h3>Đã tạo file gửi MINGJIE</h3><div class="meta cau">' + yDong([esc(ten), D.ng.length + ' người · ' + D.ngay.length + ' ngày có công · kèm trang Bảng kê.']) +
           '<button class="btn" id="mjGui">' + (chia ? 'Gửi file (Zalo…)' : 'Tải file về máy') + '</button>' + (chia ? '<button class="btn ghost" id="mjLuu">Tải file về máy</button>' : '') + '<button class="btn lk" id="mjTh">Đóng</button>');
         sh.querySelector('#mjTh').onclick = function () { sh.remove(); };
         var bl = sh.querySelector('#mjLuu'); if (bl) bl.onclick = function () { xjTaiFile(blob, ten); };
         sh.querySelector('#mjGui').onclick = function () {
-          if (!chia) { xjTaiFile(blob, ten); return; }
+          if (!chia) { xjTaiFile(blob, ten); baoTai('file Excel'); return; }
           navigator.share({ files: [f], title: ten }).then(function () { sh.remove(); }, function (er) { if (er && er.name !== 'AbortError') toastLoi('Chưa gửi được: ' + (er.message || er.name) + '. Bấm Tải file về máy.'); });
         };
       });
@@ -11943,7 +11948,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         '<div id="lich" class="hidden"></div>' +
         '<div id="wk"><div class="sec hidden" id="wt" style="margin:0 4px 8px">Phiếu tuần</div><div class="tuans" id="tuans"><div class="sk" style="height:52px;flex:1"></div></div></div>' +
         '<div id="pcb"></div><div class="slip" id="slip"><div class="sk" style="height:300px;border-radius:0"></div></div>' +
-        (cu ? '' : '<div class="g2" id="xuat"><button class="btn lk" id="xCopy" disabled>Chép ảnh</button><button class="btn lk" id="xLuu" disabled>Lưu / Gửi</button></div>') +
+        (cu ? '' : '<div class="g2" id="xuat"><button class="btn lk" id="xCopy" disabled>Chép ảnh</button><button class="btn lk" id="xLuu" disabled>' + nhanMay('Tải ảnh phiếu', 'Lưu / Gửi') + '</button></div>') +
         '<div class="sec" style="margin:6px 4px -6px">Ứng / trả lương' + ((p.ky || (S.data[S.cty] || {}).ky) ? ' kỳ ' + esc(String(p.ky || S.data[S.cty].ky).replace(/\/\d{4}/g, '')) : ' trong kỳ') + '</div><div class="card" id="ut"><div class="meta">Đang tải…</div></div>'
         : (cu ? '<div class="note warn">Tháng này người này chưa có trên bảng công.</div>' : p.con || p.ung || p.tra ? '<div class="note warn">Người mới, chưa có trên bảng công. Lần cập nhật chấm công tới sẽ có bảng công và phiếu lương.</div>' : '')) +   // b216: người mới chưa có gì -> khung đầu đã ghi Chưa có bảng công
       '<div class="sec" style="margin:6px 4px -6px">Thông tin</div><div class="card"><div class="kv">' +
@@ -12347,7 +12352,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (!bc || !bl) return;
     var cu = hsPhieuCu(S.hs, o); hsKhoaPhieu(cu); if (cu) return;   // b470: phiếu chưa có khoản vừa ghi thì chưa cho gửi công nhân
     if (o.chan) { bc.disabled = bl.disabled = true; bl.textContent = (o.chanLe || []).length ? 'Còn công lẻ chưa xác nhận' : 'Phiếu lệch – chưa xuất'; return; }
-    bc.disabled = bl.disabled = false; bl.textContent = 'Lưu / Gửi';
+    bc.disabled = bl.disabled = false; bl.textContent = nhanMay('Tải ảnh phiếu', 'Lưu / Gửi');
     var pX = S.hs && S.hs.p;   // 04/11: chưa có nguồn tuyển -> bấm nút là mở hộp chọn nguồn, chọn xong bấm lại để xuất
     if (pX && pX.r > 0 && pX.ng === '') {
       bc.onclick = bl.onclick = function () { ntMo(pX, 'xuất phiếu lương', function () { ganXuat(o); }); };
@@ -12355,19 +12360,19 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }
     setTimeout(function () { chupPhieu(o).catch(function () { }); }, 400);   // chụp sẵn để bấm là gửi được ngay (iPhone đòi bấm trực tiếp)
     bc.onclick = function () {
-      if (!navigator.clipboard || !window.ClipboardItem) { toast('Máy này không cho sao chép ảnh, dùng nút Lưu / Gửi ảnh.'); return; }
+      if (!navigator.clipboard || !window.ClipboardItem) { toast('Máy này không cho sao chép ảnh, dùng nút ' + nhanMay('Tải ảnh phiếu', 'Lưu / Gửi ảnh') + '.'); return; }
       navigator.clipboard.write([new ClipboardItem({ 'image/png': chupPhieu(o) })]).then(function () { toast('Đã sao chép ảnh phiếu – mở Zalo và dán vào.'); choGuiApp(o); }, function (e) { toast('Không sao chép được: ' + (e && e.message ? e.message : e)); });
     };
     bl.onclick = function () {
       function gui(b) {
         var file = new File([b], tenAnh(o), { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).then(function () { choGuiApp(o); }, function () { }); return; }
+        if (chiaDuoc({ files: [file] })) { navigator.share({ files: [file] }).then(function () { choGuiApp(o); }, function () { }); return; }
         var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = tenAnh(o); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-        choGuiApp(o);
+        baoTai('ảnh phiếu'); choGuiApp(o);
       }
       if (o._blob) { gui(o._blob); return; }
       bl.disabled = true; bl.textContent = 'Đang tạo ảnh…';
-      chupPhieu(o).then(function () { bl.disabled = false; bl.textContent = 'Lưu / Gửi'; toast('Ảnh phiếu đã sẵn sàng – bấm lại nút Lưu / Gửi.'); }, function (e) { bl.disabled = false; bl.textContent = 'Lưu / Gửi phiếu'; toast(e.message); });
+      chupPhieu(o).then(function () { bl.disabled = false; bl.textContent = nhanMay('Tải ảnh phiếu', 'Lưu / Gửi'); if (LA_PC && o._blob) { gui(o._blob); return; } toast('Ảnh phiếu đã sẵn sàng – bấm lại nút Lưu / Gửi.'); }, function (e) { bl.disabled = false; bl.textContent = nhanMay('Tải ảnh phiếu', 'Lưu / Gửi phiếu'); toast(e.message); });
     };
   }
   function vePhieu(slip, css, html) {
@@ -14955,7 +14960,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
           (du ? '<button class="btn lk" data-tach="' + esc(p.k) + '">Tách 2 ảnh</button>' : '') + '</div></div>';
       }).join('');
       h += '<div class="meta" style="text-align:center">Chạm ảnh để xoay, đổi mặt, cắt lại. Ghép nhầm người: bấm “Tách 2 ảnh” rồi chạm ô trống để chọn đúng ảnh.</div>' +
-        '<div class="ccday">' + ccMay(0) + '<button class="btn ghost ccgui" id="ccThem" aria-label="Thêm ảnh"><span style="font-size:26px;font-weight:500;line-height:1">+</span></button><button class="btn ghost" id="ccMoi" aria-label="Xoá hết lượt này">Xoá hết</button><button class="btn ghost ccgui" id="ccGui" aria-label="Chia sẻ PDF"' + (dangDoc ? ' disabled' : '') + '>' + ICON_GUI + '</button><button class="btn ghost" id="ccLuu"' + (dangDoc ? ' disabled' : '') + '>Lưu kho</button><button class="btn" id="ccIn"' + (dangDoc ? ' disabled' : '') + '>' + (dangDoc ? 'Đọc… ' + dangDoc : 'In ' + cap.length + ' tờ') + '</button></div><div class="ccdem"></div>';
+        '<div class="ccday">' + ccMay(0) + '<button class="btn ghost ccgui" id="ccThem" aria-label="Thêm ảnh"><span style="font-size:26px;font-weight:500;line-height:1">+</span></button><button class="btn ghost" id="ccMoi" aria-label="Xoá hết lượt này">Xoá hết</button><button class="btn ghost ccgui" id="ccGui" aria-label="' + nhanMay('Tải PDF', 'Chia sẻ PDF') + '"' + (dangDoc ? ' disabled' : '') + '>' + ICON_GUI + '</button><button class="btn ghost" id="ccLuu"' + (dangDoc ? ' disabled' : '') + '>Lưu kho</button><button class="btn" id="ccIn"' + (dangDoc ? ' disabled' : '') + '>' + (dangDoc ? 'Đọc… ' + dangDoc : 'In ' + cap.length + ' tờ') + '</button></div><div class="ccdem"></div>';
     }
     if (!nha && CCS.ds.length && !CCS.dang) h += '<div class="grp v8nav">' +   // b222: 1 khung có biểu tượng như màn trống
       (CCS.tamN ? '<button class="it v8h1" id="ccTam"><span class="v7ti">' + V8_IC.cat + '</span><div style="min-width:0;flex:1"><div class="row sp" style="gap:8px"><span class="nm">Ảnh chờ trong CCCD TẠM</span><span class="v8n">' + CCS.tamN + ' ảnh</span></div><div class="sub">Lấy tối đa 16 ảnh mỗi lượt, cắt ghép rồi Lưu kho</div></div><i class="v7ch">›</i></button>' : '') +
@@ -15309,7 +15314,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     })).then(function (ds) {
       var bl = ccPdf(ds), ten = 'CCCD_' + new Date().toISOString().slice(0, 10) + '.pdf', f = null;
       try { f = new File([bl], ten, { type: 'application/pdf' }); } catch (e) { }
-      if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: ten }).catch(function () { }); return; }
+      if (f && chiaDuoc({ files: [f] })) { navigator.share({ files: [f], title: ten }).catch(function () { }); return; }
       var u = URL.createObjectURL(bl), a = document.createElement('a'); a.href = u; a.target = '_blank'; a.download = ten; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
     });
@@ -15732,15 +15737,15 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         moSheet('<h3>PDF sẵn sàng</h3><div class="meta">' + esc(ten) + ' · ' + cl + '</div>' +
         (mb > 20 ? '<div class="note warn">File lớn, gửi email có thể bị chặn (thường giới hạn 25 MB). Nên chia làm nhiều lượt ít người hơn.</div>' : '') +
         '<div class="meta">' + (bo ? (bo.kho === 'A5' ? 'Trang 5 × 7 inch, 4 thẻ một tờ, mỗi thẻ 8,0 × 5,5 cm. Dặn quán in màu trên giấy A5, in 100% (đúng kích thước), không chọn vừa trang.' : 'Khổ A4, 8 thẻ một tờ, mỗi thẻ 8,0 × 5,5 cm. Dặn quán in màu, in 100% (đúng kích thước), không chọn vừa trang.') : 'Mỗi người 1 trang A4, ảnh to gấp 1,5 lần thẻ thật. Ở quán in cứ in khổ A4 bình thường.') + '</div>' +
-                '<button class="btn" id="gP">Gửi PDF (Zalo, email…)</button><button class="btn lk" id="gK">Thôi</button>');
+                '<button class="btn" id="gP">' + nhanMay('Tải PDF về máy', 'Gửi PDF (Zalo, email…)') + '</button><button class="btn lk" id="gK">Thôi</button>');
       function mo() {   // máy không có bảng chia sẻ: mở PDF để dùng nút chia sẻ của trình xem
-        var u = URL.createObjectURL(o.bl), a = document.createElement('a'); a.href = u; a.target = '_blank'; a.download = ten; document.body.appendChild(a); a.click(); a.remove();
+        var u = URL.createObjectURL(o.bl), a = document.createElement('a'); a.href = u; if (!LA_PC) a.target = '_blank'; a.download = ten; document.body.appendChild(a); a.click(); a.remove(); baoTai('PDF');
         setTimeout(function () { URL.revokeObjectURL(u); }, 120000);
       }
       sh.querySelector('#gK').onclick = function () { sh.remove(); };
       sh.querySelector('#gP').onclick = function () {
         sh.remove();
-        if (f && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: ten }).catch(function (e) { if (!e || e.name !== 'AbortError') mo(); });
+        if (f && chiaDuoc({ files: [f] })) navigator.share({ files: [f], title: ten }).catch(function (e) { if (!e || e.name !== 'AbortError') mo(); });
         else mo();
       };
     }, function (e) { ccTd(''); toastLoi(e && e.message ? e.message : 'Không tạo được PDF.'); });
@@ -15770,11 +15775,11 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   }
   function ccAnhChiaSe(ds, us) {   // gọi NGAY trong cú chạm (iPhone chỉ mở bảng chia sẻ sau 1 lần bấm tay)
     var fs = us.map(function (u, i) { return ccAnhFile(u, ccTenAnh(ds[i])); });
-    if (navigator.canShare && navigator.canShare({ files: fs })) {
+    if (chiaDuoc({ files: fs })) {
       navigator.share({ files: fs }).then(function () { ccAnhNk(ds); }, function (e) { if (e && e.name !== 'AbortError') { ccAnhTai(fs); ccAnhNk(ds); } });
       return;
     }
-    ccAnhTai(fs); ccAnhNk(ds);
+    ccAnhTai(fs); ccAnhNk(ds); baoTai(fs.length > 1 ? fs.length + ' ảnh' : 'ảnh');
   }
   function ccAnhLuu(ds) {   // chọn nhiều người trong kho -> tải ảnh xong mới hiện nút Lưu (cú chạm mới)
     if (!ds.length) return;
@@ -15790,8 +15795,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       ccTd('');
       var kb = us.reduce(function (t, u) { return t + Math.round(String(u).length * 0.75); }, 0) / 1048576;
       var sh = moSheet('<h3>' + n + ' ảnh CCCD sẵn sàng</h3><div class="meta">Ảnh màu gốc trong kho, mỗi người 1 ảnh gồm 2 mặt · ' + (kb < 1 ? Math.max(1, Math.round(kb * 1024)) + ' KB' : kb.toFixed(1).replace('.', ',') + ' MB') + '</div>' +
-        '<div class="meta">' + (document.documentElement.classList.contains('ios') ? 'Bấm nút dưới, trong bảng hiện ra chọn <b>Lưu ' + (n > 1 ? n + ' hình ảnh' : 'hình ảnh') + '</b> để lưu vào Ảnh, hoặc chọn Zalo để gửi thẳng.' : 'Bấm nút dưới, trong bảng hiện ra chọn nơi lưu hoặc ứng dụng để gửi (Zalo…).') + '</div>' +
-        '<button class="btn" id="laL">Lưu / Gửi ' + (n > 1 ? n + ' ảnh' : 'ảnh') + '</button>' + (document.documentElement.classList.contains('ios') ? '' : '<button class="btn ghost" id="laT">Tải file về máy</button>') + '<button class="btn lk" id="laK">Thôi</button>');
+        '<div class="meta">' + (document.documentElement.classList.contains('ios') ? 'Bấm nút dưới, trong bảng hiện ra chọn <b>Lưu ' + (n > 1 ? n + ' hình ảnh' : 'hình ảnh') + '</b> để lưu vào Ảnh, hoặc chọn Zalo để gửi thẳng.' : nhanMay('Bấm nút dưới để tải ảnh về thư mục Tải xuống.', 'Bấm nút dưới, trong bảng hiện ra chọn nơi lưu hoặc ứng dụng để gửi (Zalo…).')) + '</div>' +
+        '<button class="btn" id="laL">' + nhanMay('Tải ', 'Lưu / Gửi ') + (n > 1 ? n + ' ảnh' : 'ảnh') + '</button>' + (LA_PC || document.documentElement.classList.contains('ios') ? '' : '<button class="btn ghost" id="laT">Tải file về máy</button>') + '<button class="btn lk" id="laK">Thôi</button>');
       sh.querySelector('#laL').onclick = function () { sh.remove(); ccAnhChiaSe(ds, us); };
       var bt = sh.querySelector('#laT'); if (bt) bt.onclick = function () { sh.remove(); ccAnhTai(us.map(function (u, k) { return ccAnhFile(u, ccTenAnh(ds[k])); })); ccAnhNk(ds); };
       sh.querySelector('#laK').onclick = function () { sh.remove(); };
@@ -15801,7 +15806,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var k = CCS.kho, chon = !!(kt && k && k.chon[g.so]);
     var sh = moSheet('<div class="row sp"><div style="min-width:0"><h3 class="ell">' + esc(g.ten ? hoaDau(g.ten) : g.so) + '</h3><div class="meta ell">' + esc((g.ten ? g.so + ' · ' : '') + (g.duong || '')) + '</div></div><button class="link" id="xlD">Đóng</button></div>' +
       '<div class="ccxl"><img id="xlA" alt=""' + (g.nho && kt ? ' src="' + g.nho + '"' : '') + '><span class="meta" id="xlT">Đang tải ảnh…</span></div>' + ccMay(0) +
-      '<button class="btn" id="xlIn" disabled>In tờ này</button><button class="btn ghost" id="xlG" disabled>Chia sẻ PDF</button><button class="btn ghost" id="xlAnh" disabled>Lưu ảnh về máy</button><button class="btn ghost" id="xlThe" disabled>Làm thẻ HOJEONG</button>' + (kt ? '<button class="btn ghost" id="xlC">' + (chon ? 'Bỏ chọn' : 'Chọn để in cùng người khác') + '</button>' : '') + (g.so ? '<button class="btn lk" id="xlSua">Sửa tên / ngày sinh</button>' : ''));
+      '<button class="btn" id="xlIn" disabled>In tờ này</button><button class="btn ghost" id="xlG" disabled>' + nhanMay('Tải PDF', 'Chia sẻ PDF') + '</button><button class="btn ghost" id="xlAnh" disabled>Lưu ảnh về máy</button><button class="btn ghost" id="xlThe" disabled>Làm thẻ HOJEONG</button>' + (kt ? '<button class="btn ghost" id="xlC">' + (chon ? 'Bỏ chọn' : 'Chọn để in cùng người khác') + '</button>' : '') + (g.so ? '<button class="btn lk" id="xlSua">Sửa tên / ngày sinh</button>' : ''));
     var img = sh.querySelector('#xlA'), tt = sh.querySelector('#xlT'), nIn = sh.querySelector('#xlIn');
     sh.querySelector('#xlD').onclick = function () { sh.remove(); };
     var nG = sh.querySelector('#xlG'), nT = sh.querySelector('#xlThe'), nA = sh.querySelector('#xlAnh'), aGoc = null;
@@ -15968,7 +15973,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       '<button class="btn" id="ckTim"' + (k.dang ? ' disabled' : '') + '>' + (k.dang === 1 ? 'Đang tìm…' : 'Tìm theo bộ lọc') + '</button></div></div>';
     h += '<div id="ckKq">' + ckKqHtml(k) + '</div>';
     if (S.dtGt || S.tab !== 'cc') h += '<div class="ccday ckCty"><button class="btn ghost" id="ckLai">Quay lại</button>' + (CCS.dslTuKho ? '<button class="btn ckA" id="ckDsl">Thêm vào danh sách</button>' : '<button class="btn ckA" id="ckThe">Làm thẻ</button>') + '</div><div class="ccdem"></div>';   // b289: mở kho từ trang công ty
-    else h += '<div class="ccday">' + ccMay(0) + '<button class="btn ghost" id="ckLai">Quay lại</button><button class="btn ghost ccgui ccg2" id="ckGui" aria-label="Chia sẻ PDF">' + ICON_GUI + '<small>PDF</small></button><button class="btn ghost ccgui ccg2" id="ckAnh" aria-label="Lưu ảnh về máy">' + ICON_ANH + '<small>Ảnh</small></button><button class="btn" id="ckIn"></button></div><div class="ccdem"></div>';
+    else h += '<div class="ccday">' + ccMay(0) + '<button class="btn ghost" id="ckLai">Quay lại</button><button class="btn ghost ccgui ccg2" id="ckGui" aria-label="' + nhanMay('Tải PDF', 'Chia sẻ PDF') + '">' + ICON_GUI + '<small>PDF</small></button><button class="btn ghost ccgui ccg2" id="ckAnh" aria-label="Lưu ảnh về máy">' + ICON_ANH + '<small>Ảnh</small></button><button class="btn" id="ckIn"></button></div><div class="ccdem"></div>';
     t.innerHTML = h;
     ccDayDat(t); ckBar(); ckPhuViTri();
     document.getElementById('ckLocB').onclick = function () { var p = document.getElementById('ckLocP'); k.locMo = p.hidden; p.hidden = !k.locMo; this.setAttribute('aria-expanded', k.locMo ? 'true' : 'false'); };
@@ -16470,7 +16475,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     theLsTai();
     h += caiDat + '<div class="grp v8nav">' + (n ? v8Hang('thDsl', 'ds', 'Đăng ký đi làm', n + ' người') : '') +
       '<button class="it v8h1" id="thLs"><span class="v7ti">' + V8_IC.the + '</span><div style="min-width:0;flex:1"><div class="row sp" style="gap:8px"><span class="nm">Thẻ đã in trước đây</span>' + (CCS.thLs ? '<span class="v8n">' + CCS.thLs.length + ' thẻ</span>' : '') + '</div><div class="sub">Tìm tên hoặc mã thẻ để in lại</div></div><i class="v7ch">›</i></button></div>';
-    h += '<div class="ccday">' + ccMay(1) + '<button class="btn ghost" id="thThem">Thêm người</button><button class="btn ghost ccgui" id="thGui" aria-label="Chia sẻ PDF"' + (n ? '' : ' disabled') + '>' + ICON_GUI + '</button><button class="btn" id="thIn"' + (n ? '' : ' disabled') + '>' + (n ? 'In ' + n + ' thẻ' : 'In thẻ') + '</button></div><div class="ccdem"></div>';
+    h += '<div class="ccday">' + ccMay(1) + '<button class="btn ghost" id="thThem">Thêm người</button><button class="btn ghost ccgui" id="thGui" aria-label="' + nhanMay('Tải PDF', 'Chia sẻ PDF') + '"' + (n ? '' : ' disabled') + '>' + ICON_GUI + '</button><button class="btn" id="thIn"' + (n ? '' : ' disabled') + '>' + (n ? 'In ' + n + ' thẻ' : 'In thẻ') + '</button></div><div class="ccdem"></div>';
     t.innerHTML = h; ccDayDat(t); ccCheNoi(t);
     var bLd = document.getElementById('thLuiDk'); if (bLd) bLd.onclick = function () { var o = CCS.theTuDk, L = CCS.dsl; CCS.theTuDk = null; CCS.theMo = false; CCS.dslMo = true; if (o) { L.cty = o.cty; L.ngay = o.ngay; L.ca = o.ca; L.dkChon = 1; } ccVe(); window.scrollTo(0, 0); };   // b268
     var sl = document.getElementById('thSang');
@@ -16631,12 +16636,12 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       var bl = new Blob([a], { type: 'application/pdf' }), f = null;
       try { f = new File([bl], r.ten, { type: 'application/pdf' }); } catch (e) { }
       var sh = moSheet('<h3>Tờ thông tin sẵn sàng</h3><div class="meta cau">' + r.n + ' tờ A4, mỗi người 1 tờ, đã điền sẵn họ tên, giới tính, ngày sinh, CCCD, quê quán, thường trú, SĐT.</div>' +
-        '<div class="meta cau">Bấm In rồi chọn In (Print) trong bảng chia sẻ, chọn máy in đen trắng.</div><button class="btn" id="tiI">In ' + r.n + ' tờ</button><button class="btn lk" id="tiK">Thôi</button>');
+        '<div class="meta cau">' + nhanMay('Bấm In để mở tờ thông tin, bấm biểu tượng máy in rồi chọn máy in đen trắng.', 'Bấm In rồi chọn In (Print) trong bảng chia sẻ, chọn máy in đen trắng.') + '</div><button class="btn" id="tiI">In ' + r.n + ' tờ</button><button class="btn lk" id="tiK">Thôi</button>');
       sh.querySelector('#tiK').onclick = function () { sh.remove(); };
       sh.querySelector('#tiI').onclick = function () {
         sh.remove();
-        if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: r.ten }).catch(function () { }); return; }
-        var u = URL.createObjectURL(bl), l = document.createElement('a'); l.href = u; l.target = '_blank'; l.download = r.ten; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+        if (f && chiaDuoc({ files: [f] })) { navigator.share({ files: [f], title: r.ten }).catch(function () { }); return; }
+        var u = URL.createObjectURL(bl), l = document.createElement('a'); l.href = u; l.target = '_blank'; if (!LA_PC) l.download = r.ten; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, LA_PC ? 600000 : 60000);
       };
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
@@ -17352,13 +17357,13 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), f = null;
         try { f = new File([blob], ten, { type: blob.type }); } catch (e) { f = null; }
         var thieu = ds.length - chup - cat, bao = 'Đã tạo ' + ten + (thieu ? ' · ' + thieu + ' người chưa có ảnh' : '');
-        var chia = !!(f && navigator.canShare && navigator.canShare({ files: [f] }));   // iPhone chỉ cho chia sẻ ngay sau khi bấm -> hộp có nút Gửi file
+        var chia = !!(f && chiaDuoc({ files: [f] }));   // iPhone chỉ cho chia sẻ ngay sau khi bấm -> hộp có nút Gửi file
         var sh = moSheet('<h3>Đã tạo file Excel</h3><div class="meta cau">' + yDong([esc(ten), ds.length + ' người · ' + chup + ' ảnh chụp · ' + cat + ' ảnh cắt từ CCCD' + (thieu ? ' · ' + thieu + ' người chưa có ảnh' : '') + '.']) + '</div>' +
           '<button class="btn" id="bxGui">' + (chia ? 'Gửi file (Zalo…)' : 'Tải file về máy') + '</button>' + (chia ? '<button class="btn ghost" id="bxLuu">Tải file về máy</button>' : '') + '<button class="btn lk" id="bxTh">Đóng</button>');
         sh.querySelector('#bxTh').onclick = function () { sh.remove(); };
         var bl = sh.querySelector('#bxLuu'); if (bl) bl.onclick = function () { xjTaiFile(blob, ten); };
         sh.querySelector('#bxGui').onclick = function () {
-          if (!chia) { xjTaiFile(blob, ten); return; }
+          if (!chia) { xjTaiFile(blob, ten); baoTai('file Excel'); return; }
           navigator.share({ files: [f], title: ten }).then(function () { sh.remove(); toast(bao); }, function (er) { if (er && er.name !== 'AbortError') toastLoi('Chưa gửi được: ' + (er.message || er.name) + '. Bấm Tải file về máy.'); });
         };
       });
@@ -17755,7 +17760,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
             var gh = dlvGhi(p, cty);
             return '<div class="it"><div style="min-width:0;flex:1"><div class="nm">' + esc(hoaDau(p.ten || p.so)) + '</div><div class="sub cau">' + esc([p.ma ? 'Mã ' + p.ma : '', p.sale].filter(String).join(' · ')) + (gh ? '<br>' + gh : '') + '</div></div>' + dlvTT(p, i, x.sua) + '</div>';
           }).join('') + '</div>') : '<div class="meta cau">Ca này không có người đăng ký.</div>') +
-        (laThe && x.n ? '<div class="dlvDuoi">' + (nIn ? '<button class="btn" id="dlvInN">In ' + nIn + ' thẻ</button><button class="btn ghost" id="dlvGuiN">Gửi ảnh ' + nIn + ' thẻ</button><button class="btn lk dlvBoX" id="dlvBo" aria-label="Bỏ chọn">Bỏ chọn</button>' : '<button class="btn ghost" id="dlvInCa">In thẻ cả ca · ' + x.n + ' người</button>') + '</div>' : '');
+        (laThe && x.n ? '<div class="dlvDuoi">' + (nIn ? '<button class="btn" id="dlvInN">In ' + nIn + ' thẻ</button><button class="btn ghost" id="dlvGuiN">' + nhanMay('Tải ảnh ', 'Gửi ảnh ') + '' + nIn + ' thẻ</button><button class="btn lk dlvBoX" id="dlvBo" aria-label="Bỏ chọn">Bỏ chọn</button>' : '<button class="btn ghost" id="dlvInCa">In thẻ cả ca · ' + x.n + ' người</button>') + '</div>' : '');
       box.parentNode.scrollTop = keo;
       box.querySelectorAll('[data-dlvc]').forEach(function (b) { b.onclick = function () { ca = b.getAttribute('data-dlvc'); chon = DLV.chonIn = {}; ve(); box.parentNode.scrollTop = 0; dlvAnhTai(o().ca[ca].ds, veHen); }; });
       box.querySelectorAll('[data-dlvp]').forEach(function (b) { b.onclick = function () { dlvTo(x.ds, Number(b.getAttribute('data-dlvp')), { cty: cty, ng: ng, ca: ca, sua: x.sua, xong: veHen }); }; });
@@ -17784,7 +17789,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         '<div class="meta cau">' + yDong([esc([cx.sua && p.tt !== 'den' && (DLV.m[cx.cty + '|' + cx.ng] || {}).the ? '' : p.ma ? 'Mã ' + p.ma : 'Chưa có mã thẻ', p.sale ? 'Sale ' + p.sale : ''].filter(String).join(' · ') + '.'),
           esc(p.inGan ? 'In gần nhất ' + p.inGan + (p.inBoi ? ' · ' + p.inBoi : '') + (p.inLan > 1 ? ' · ' + p.inLan + ' lần' : '') + '.' : 'Chưa in thẻ lần nào.')]) + '</div>' +
         '<div class="dlvToN"><button class="btn ghost" id="dtL"' + (i ? '' : ' disabled') + ' aria-label="Người trước">‹</button><button class="btn" id="dtI">In lại thẻ này</button><button class="btn ghost" id="dtR"' + (i < ds.length - 1 ? '' : ' disabled') + ' aria-label="Người sau">›</button></div>' +
-        '<div class="dlvToG"><button class="btn ghost" id="dtC">Sao chép ảnh</button><button class="btn ghost" id="dtG">Gửi ảnh</button></div>';
+        '<div class="dlvToG"><button class="btn ghost" id="dtC">Sao chép ảnh</button><button class="btn ghost" id="dtG">' + nhanMay('Tải ảnh', 'Gửi ảnh') + '</button></div>';
       box.querySelector('#dtL').onclick = function () { if (i) { i--; ve(); } };
       box.querySelector('#dtR').onclick = function () { if (i < ds.length - 1) { i++; ve(); } };
       box.querySelector('#dtI').onclick = function () { dlvIn([ds[i]]); };
@@ -17808,15 +17813,15 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   }
   function dlvChep(p) {   // b302 (anh Mạnh 30/11 10:35): sao chép ảnh thẻ để dán vào Zalo
     if (!theAnhNguon(dlvE(p))) { toast('Đang lấy ảnh chân dung, thử lại sau ít giây.'); return; }
-    if (!(navigator.clipboard && window.ClipboardItem)) { toast('Máy này không sao chép được ảnh, dùng nút Gửi ảnh.'); return; }
+    if (!(navigator.clipboard && window.ClipboardItem)) { toast('Máy này không sao chép được ảnh, dùng nút ' + nhanMay('Tải ảnh', 'Gửi ảnh') + '.'); return; }
     var png = new Promise(function (ok, hong) { theVe(dlvE(p), 1004).toBlob(function (b) { if (b) ok(b); else hong(new Error('Không dựng được ảnh.')); }, 'image/png'); });
-    navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]).then(function () { toast('Đã sao chép ảnh thẻ.\nMở Zalo, giữ ngón tay ở ô nhắn tin, chọn Dán.'); }, function (e) { toast('Không sao chép được ảnh, dùng nút Gửi ảnh.'); });
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]).then(function () { toast('Đã sao chép ảnh thẻ.\nMở Zalo, giữ ngón tay ở ô nhắn tin, chọn Dán.'); }, function (e) { toast('Không sao chép được ảnh, dùng nút ' + nhanMay('Tải ảnh', 'Gửi ảnh') + '.'); });
   }
   function dlvGui(ds) {   // mở bảng chia sẻ (Zalo…) với ảnh các thẻ đã chọn; máy tính không chia sẻ được thì tải ảnh về
     var thieu = ds.filter(function (p) { return !theAnhNguon(dlvE(p)); });
     if (thieu.length) { toast('Đang lấy ảnh cho ' + thieu.length + ' người, thử lại sau ít giây.'); dlvAnhTai(ds, function () { }); return; }
     var fs = ds.map(dlvFile);
-    if (navigator.canShare && navigator.canShare({ files: fs })) { navigator.share({ files: fs }).catch(function (e) { if (e && e.name !== 'AbortError') toast('Chưa gửi được ảnh thẻ.'); }); return; }
+    if (chiaDuoc({ files: fs })) { navigator.share({ files: fs }).catch(function (e) { if (e && e.name !== 'AbortError') toast('Chưa gửi được ảnh thẻ.'); }); return; }
     fs.forEach(function (f, i) { setTimeout(function () { var u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }, i * 350); });
     toast('Đã tải ' + fs.length + ' ảnh thẻ về máy.');
   }
@@ -18599,16 +18604,16 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         '<div class="meta cau">Ngày nhận việc ' + esc(o.ngay) + (o.ca ? ' · Phỏng vấn ca ' + esc(String(o.ca).toLowerCase()) : '') + ' · ' + o.ds.length + ' người</div>' +
         '<div class="meta cau">File ' + esc(o.file) + ', trang ' + esc(o.sh) + '.</div>' + (o.luuKho ? '<div class="meta cau">' + esc(o.luuKho) + '</div>' : '') +
         (thieu ? '<div class="sub cau dsdd">' + thieu + ' người còn thiếu quê quán hoặc thường trú. Bấm Sửa danh sách để điền trước khi gửi.</div>' : '') +
-        '<div class="meta cau">' + (o.daSua ? 'Nếu đã gửi bản trước, bấm Gửi qua Zalo để gửi lại bản mới. ' : '') + 'Gửi cho nhân sự ' + esc(o.cty) + (o.ca === 'Đêm' ? ' trước 15:00 ngày nhận việc.' : ' trước 08:00 sáng ngày nhận việc.') + '</div>' +
-        '<button class="btn" id="dkGui">Gửi qua Zalo</button><button class="btn ghost" id="dkTo">In tờ thông tin ứng tuyển · ' + o.ds.length + ' tờ</button>' +
+        '<div class="meta cau">' + (o.daSua ? 'Nếu đã gửi bản trước, bấm ' + nhanMay('Tải file Excel', 'Gửi qua Zalo') + ' để gửi lại bản mới. ' : '') + 'Gửi cho nhân sự ' + esc(o.cty) + (o.ca === 'Đêm' ? ' trước 15:00 ngày nhận việc.' : ' trước 08:00 sáng ngày nhận việc.') + '</div>' +
+        '<button class="btn" id="dkGui">' + nhanMay('Tải file Excel', 'Gửi qua Zalo') + '</button><button class="btn ghost" id="dkTo">In tờ thông tin ứng tuyển · ' + o.ds.length + ' tờ</button>' +
         '<div class="row" style="gap:8px"><button class="btn ghost" id="dkXem" style="flex:1">Xem file</button><button class="btn ghost" id="dkSua" style="flex:1">Sửa danh sách</button></div></div>';
     }
     var dem = {}; if (o.lv) o.ds.forEach(function (r) { dem[r.lv] = (dem[r.lv] || 0) + 1; });
     return '<div class="card dsdk"><div class="row sp"><b>✓ ' + (o.daSua ? 'Đã lưu danh sách ' : 'Đã tạo danh sách ') + esc(o.cty) + '</b><button class="link" id="dkDong">Đóng</button></div>' +
       '<div class="meta cau">Ngày ' + esc(o.ngay) + ' · Ca ' + esc(String(o.ca).toLowerCase()) + ' · ' + o.ds.length + ' người' + (o.lv ? ' (' + o.lv.map(function (v) { return v + ' ' + (dem[v] || 0); }).join(', ') + ')' : '') + '</div>' +
       '<div class="meta cau">File ' + esc(o.file) + ', trang ' + esc(o.sh) + '.</div>' + (o.luuKho ? '<div class="meta cau">' + esc(o.luuKho) + '</div>' : '') +
-      (o.daSua ? '<div class="meta cau">Nếu đã gửi bản trước cho công ty, bấm Gửi qua Zalo để gửi lại bản mới.</div>' : '') +
-      ccMay(0) + '<button class="btn" id="dkIn">In danh sách</button><div class="row" style="gap:8px"><button class="btn ghost" id="dkGui" style="flex:1">Gửi qua Zalo</button><button class="btn ghost" id="dkXem" style="flex:1">Xem file</button></div>' +
+      (o.daSua ? '<div class="meta cau">Nếu đã gửi bản trước cho công ty, bấm ' + nhanMay('Tải file Excel', 'Gửi qua Zalo') + ' để gửi lại bản mới.</div>' : '') +
+      ccMay(0) + '<button class="btn" id="dkIn">In danh sách</button><div class="row" style="gap:8px"><button class="btn ghost" id="dkGui" style="flex:1">' + nhanMay('Tải file Excel', 'Gửi qua Zalo') + '</button><button class="btn ghost" id="dkXem" style="flex:1">Xem file</button></div>' +
       '<button class="btn ghost" id="dkSua">Sửa danh sách</button></div>';
   }
   function dslKqNoi(t, o) {
@@ -18889,16 +18894,19 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       var b = atob(r.b64), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
       var ty = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', bl = new Blob([a], { type: ty }), f = null;
       try { f = new File([bl], r.ten, { type: ty }); } catch (e) { }
-      var sh = moSheet('<h3>File danh sách sẵn sàng</h3><div class="meta cau">' + esc(r.ten) + '</div><button class="btn" id="dgG">Gửi file (Zalo…)</button><button class="btn lk" id="dgK">Thôi</button>');
+      var sh = moSheet('<h3>File danh sách sẵn sàng</h3><div class="meta cau">' + esc(r.ten) + '</div><button class="btn" id="dgG">' + nhanMay('Tải file về máy', 'Gửi file (Zalo…)') + '</button><button class="btn lk" id="dgK">Thôi</button>');
       sh.querySelector('#dgK').onclick = function () { sh.remove(); };
       sh.querySelector('#dgG').onclick = function () {
         sh.remove();
-        if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: r.ten }).catch(function () { }); return; }
-        var u = URL.createObjectURL(bl), l = document.createElement('a'); l.href = u; l.download = r.ten; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+        if (f && chiaDuoc({ files: [f] })) { navigator.share({ files: [f], title: r.ten }).catch(function () { }); return; }
+        var u = URL.createObjectURL(bl), l = document.createElement('a'); l.href = u; l.download = r.ten; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); baoTai('file Excel');
       };
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 531, ds: [
+      { i: '💻', t: 'Máy tính tải file thẳng', m: 'Trên máy tính, bấm xuất PDF, Excel hoặc ảnh thì file tải ngay về thư mục Tải xuống, không còn hiện bảng chia sẻ.' }
+    ] },
     { so: 530, ds: [
       { i: '📅', t: 'Lương cần trả ngày 05', m: 'Đầu trang Thu chi hiện từng khoản lương còn phải trả. Trả xong bấm Đã trả, ghi sổ.', v: 'chu,ketoan' },
       { i: '💵', t: 'Ứng lương', m: 'Ở cùng khung đó, bấm Ứng lương để ghi, app tự trừ vào lần trả lương gần nhất.', v: 'chu,ketoan' },
@@ -20515,7 +20523,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       v.tai = (v.tai || []).concat([{ ten: S.toi.ten, luc: Date.now(), ban: 1 }]); if (v.tai.length === 1) v.het = Date.now() + VDO.giu[0] * 86400000;
       vdoVe(); vdoBadge(); toast('Đã lưu video vào máy.');
     }
-    if (navigator.canShare && navigator.share && navigator.canShare({ files: [f] })) {
+    if (chiaDuoc({ files: [f] })) {
       navigator.share({ files: [f] }).then(ghi, function (e) { if (e && e.name !== 'AbortError') { vdoTaiFile(f); ghi(); } });
       return;
     }
@@ -22585,7 +22593,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       LKtai = 0; if (o.loi || !o.b64) return;
       var b = atob(o.b64), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
       LKfile = { id: k.id, f: new File([u], o.ten, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }) };
-      var bG = document.getElementById('lkGui'); if (bG) { bG.disabled = false; bG.textContent = 'Gửi cho HOJEONG qua Zalo'; }
+      var bG = document.getElementById('lkGui'); if (bG) { bG.disabled = false; bG.textContent = nhanMay('Tải file gửi HOJEONG', 'Gửi cho HOJEONG qua Zalo'); }
     }, function () { LKtai = 0; });
   }
   function lkThe(pill, h) { return '<div class="tbk lkk"><div class="tbk-h"><b>Xuất file chốt công tháng ' + esc(String(LK.thang).replace(/^0/, '')) + '</b>' + pill + '</div>' + (h ? '<div class="lkB">' + h + '</div>' : '') + '</div>'; }
@@ -22620,7 +22628,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       h += '<button class="btn" id="lkXuat">Xuất BCC gửi HOJEONG</button>';
       var x1 = LK.x1;
       if (x1) h += '<div class="lkS">Bản đối chiếu (chưa có linh kiện) xuất lúc ' + gioPhut(x1.luc) + '.<br><small>' + esc(x1.ten) + '</small></div>' +
-        '<button class="btn ghost" id="lkGui1"' + (LKfile1 && LKfile1.id === x1.id ? '' : ' disabled') + '>' + (LKfile1 && LKfile1.id === x1.id ? 'Gửi bản đối chiếu qua Zalo' : 'Đang tải bản đối chiếu…') + '</button>' +
+        '<button class="btn ghost" id="lkGui1"' + (LKfile1 && LKfile1.id === x1.id ? '' : ' disabled') + '>' + (LKfile1 && LKfile1.id === x1.id ? nhanMay('Tải bản đối chiếu', 'Gửi bản đối chiếu qua Zalo') : 'Đang tải bản đối chiếu…') + '</button>' +
         '<div class="lkLinks"><button class="link lkLai" id="lkXem1">Xem bản đối chiếu</button></div>';
     }
     if (!k) h += chu ? '<div class="lkS">Lần 1: bấm Xuất BCC gửi HOJEONG, chọn Chưa có linh kiện để gửi bảng công và bảng kê cho HOJEONG đối chiếu.<br>Lần 2: HOJEONG chốt xong gửi danh sách linh kiện thì chọn Có linh kiện.</div>'
@@ -22637,9 +22645,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       if (LK.cho) h += '<div class="lkW">Có danh sách linh kiện mới hơn, máy sẽ làm lại trong vài phút.</div>';
       if (chu && k.ds && k.ds.length) h += '<details><summary>Xem ' + k.ds.length + ' điểm kiểm tra</summary>' + k.ds.map(function (d) { return '<div class="lkD' + (d[0] ? '' : ' sai') + '">' + (d[0] ? '✅ ' : '❌ ') + esc(d[1]) + (d[2] ? ' – ' + esc(d[2]) : '') + '</div>'; }).join('') + '</details>';
       if (chu) {
-        if (k.dat) h += '<button class="btn" id="lkGui"' + (LKfile && LKfile.id === k.id ? '' : ' disabled') + '>' + (LKfile && LKfile.id === k.id ? (daGui ? 'Gửi lại cho HOJEONG qua Zalo' : 'Gửi cho HOJEONG qua Zalo') : 'Đang tải file…') + '</button>';
+        if (k.dat) h += '<button class="btn" id="lkGui"' + (LKfile && LKfile.id === k.id ? '' : ' disabled') + '>' + (LKfile && LKfile.id === k.id ? (daGui ? nhanMay('Tải lại file gửi HOJEONG', 'Gửi lại cho HOJEONG qua Zalo') : nhanMay('Tải file gửi HOJEONG', 'Gửi cho HOJEONG qua Zalo')) : 'Đang tải file…') + '</button>';
         else h += '<div class="lkW">File chưa đạt nên không gửi được. Xem các điểm ❌ ở trên.</div>';
-        if (k.id && !daGui) h += '<button class="btn ghost" id="lkKhac">Đã gửi bằng cách khác</button>';
+        if (k.id && !daGui) h += '<button class="btn ghost" id="lkKhac">' + nhanMay('Xác nhận đã gửi HOJEONG', 'Đã gửi bằng cách khác') + '</button>';
       }
     }
     h += (chu ? '' : '<button class="btn ghost" id="lkNap">' + (k ? 'Gửi danh sách linh kiện mới' : 'Gửi danh sách linh kiện') + '</button>') +   // b293: chủ dùng lựa chọn Có linh kiện
@@ -22651,9 +22659,10 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (bG) bG.onclick = function () {
       if (!LKfile || LKfile.id !== k.id) { lkTaiSan(); toast('Đang tải file, chờ vài giây.'); return; }
       var f = LKfile.f, xong = function () { apiT({ v: 'lkDaGui', id: k.id, im: 1 }).then(function (o) { if (o.loi) { toast(o.loi); return; } LK.gui = o.gui; S.lkMo = 0; veLK(); toast('Đã ghi nhận: file đã gửi HOJEONG.'); }, function () { }); };
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: f.name }).then(xong, function () { }); return; }
+      if (chiaDuoc({ files: [f] })) { navigator.share({ files: [f], title: f.name }).then(xong, function () { }); return; }
       var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-      toast('Máy này không chia sẻ trực tiếp được – đã tải file về, anh gửi bằng Zalo trên máy.'); xong();
+      if (LA_PC) { toast(document.getElementById('lkKhac') ? 'Đã tải file về thư mục Tải xuống. Gửi xong, bấm Xác nhận đã gửi HOJEONG.' : 'Đã tải file về thư mục Tải xuống.'); return; }   // tải về chưa phải là đã gửi
+      toast('Đã tải file về máy, gửi qua Zalo.'); xong();
     };
     var bK = document.getElementById('lkKhac');
     if (bK) bK.onclick = function () {
@@ -22672,9 +22681,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (bG1) bG1.onclick = function () {
       if (!LKfile1 || LKfile1.id !== LK.x1.id) { lkTaiSan1(); toast('Đang tải file, chờ vài giây.'); return; }
       var f = LKfile1.f;
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: f.name }).then(function () { }, function () { }); return; }
+      if (chiaDuoc({ files: [f] })) { navigator.share({ files: [f], title: f.name }).then(function () { }, function () { }); return; }
       var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-      toast('Máy này không chia sẻ trực tiếp được – đã tải file về, anh gửi bằng Zalo trên máy.');
+      toast('Đã tải file về ' + nhanMay('thư mục Tải xuống', 'máy') + '.');
     };
     if (bG1) lkTaiSan1();
     fi.onchange = function () {
@@ -22695,7 +22704,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       LKtai1 = 0; if (o.loi || !o.b64) return;
       var b = atob(o.b64), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
       LKfile1 = { id: x.id, f: new File([u], o.ten, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }) };
-      var bG = document.getElementById('lkGui1'); if (bG) { bG.disabled = false; bG.textContent = 'Gửi bản đối chiếu qua Zalo'; }
+      var bG = document.getElementById('lkGui1'); if (bG) { bG.disabled = false; bG.textContent = nhanMay('Tải bản đối chiếu', 'Gửi bản đối chiếu qua Zalo'); }
     }, function () { LKtai1 = 0; });
   }
   function lkXuatHop(fi) {
@@ -22828,14 +22837,14 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         canh.length ? '<div class="note warn cau" style="margin-top:8px"><b>Khác với bảng công Tâm An</b>' + yDong(canh) + '<span class="yL">Bảng kê vẫn lấy theo số CHUNQIU.</span></div>' :
           '<div class="meta cau" style="margin-top:8px">' + yDong(['Đối chiếu ' + esc(o.chu) + ': khớp từng người.']) + '</div>') +
       (o.ghiChu ? '<div class="meta cau" style="margin-top:8px">' + yDong([esc(o.ghiChu)]) + '</div>' : '') +
-      '<button class="btn" id="bkG">Gửi file (Zalo…)</button><button class="btn ghost" id="bkX">Xem file</button>';
+      '<button class="btn" id="bkG">' + nhanMay('Tải file về máy', 'Gửi file (Zalo…)') + '</button><button class="btn ghost" id="bkX">Xem file</button>';
     var sh = moSheet(h);
     var b = atob(o.b64), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
     var ty = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', bl = new Blob([a], { type: ty }), f = null;
     try { f = new File([bl], o.ten, { type: ty }); } catch (e) { }
     sh.querySelector('#bkG').onclick = function () {
-      if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: o.ten }).catch(function () { }); return; }
-      var u = URL.createObjectURL(bl), l = document.createElement('a'); l.href = u; l.download = o.ten; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+      if (f && chiaDuoc({ files: [f] })) { navigator.share({ files: [f], title: o.ten }).catch(function () { }); return; }
+      var u = URL.createObjectURL(bl), l = document.createElement('a'); l.href = u; l.download = o.ten; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); baoTai('file Excel');
     };
     sh.querySelector('#bkX').onclick = function () { window.open(o.url, '_blank'); };
   }
@@ -24168,8 +24177,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       TBK.id = '';
       var fl = function (b64, ten, loai) { var b = atob(b64), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); var bl = new Blob([a], { type: loai }), f = null; try { f = new File([bl], ten, { type: loai }); } catch (e) { } return { bl: bl, f: f, ten: ten }; };
       var X = fl(r.xlsx, r.ten + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      var mayTinh = false; try { mayTinh = matchMedia('(pointer:fine)').matches && !matchMedia('(pointer:coarse)').matches; } catch (e) { }   // b278: máy tính tải thẳng về máy, điện thoại mở bảng chia sẻ
-      var gui = function (F) { if (!mayTinh && F.f && navigator.canShare && navigator.canShare({ files: [F.f] })) { navigator.share({ files: [F.f], title: F.ten }).catch(function () { }); return; } var u = URL.createObjectURL(F.bl), l = document.createElement('a'); l.href = u; l.download = F.ten; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); };
+      var mayTinh = LA_PC;   // b278: máy tính tải thẳng về máy, điện thoại mở bảng chia sẻ
+      var gui = function (F) { if (F.f && chiaDuoc({ files: [F.f] })) { navigator.share({ files: [F.f], title: F.ten }).catch(function () { }); return; } var u = URL.createObjectURL(F.bl), l = document.createElement('a'); l.href = u; l.download = F.ten; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); };
       var box = TBK.sh.querySelector('#tbkBox');
       box.innerHTML = '<h3 style="margin:0 40px 0 0">Bảng kê đã sẵn sàng</h3><div class="meta cau">' + yDong(['Bảng kê ' + esc(tbkTh(r.ky)) + ': ' + r.n + ' người · ' + esc(tbcG(r.gio)) + ' · tổng ' + vnd0(r.tien.tong) + ' đ gồm VAT.', 'Đã lưu vào thư mục Bảng kê Trend.']) + '</div>' +
         '<button class="btn" id="tbkE" style="margin-top:14px">' + (mayTinh ? 'Tải file Excel' : 'Gửi file Excel') + '</button><button class="btn ghost" id="tbkXong">Xong</button>';
@@ -28126,7 +28135,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
         h += q2H('Lần xuất gần nhất', esc(ngayGio(k.luc))) + '<div class="grp v8kq">' + d.map(function (r) { var th = r[0] === 'Thiếu ảnh lúc xuất' && (k.thieu || []).length; return '<div class="it"><span class="nm" style="flex:1;min-width:0">' + esc(r[0]) + '</span><b class="num' + (th ? ' v8cam' : '') + '">' + esc(r[1]) + '</b></div>'; }).join('') + '</div>' +
           '<div class="meta v7nt">' + yDong([esc(k.ten || ''), (k.mb ? esc(k.mb) + ' MB' : '') + (k.ai ? ' · do ' + esc(k.ai) + ' bấm' : '')]) + '</div>' +
           ((k.thieu || []).length ? '<div class="meta v7nt">' + yDong(['Đây là số lúc xuất, ảnh thêm vào kho sau đó chưa tính.', 'Ai còn thiếu hiện giờ xem ở mục Kiểm tra bên dưới.']) + '</div>' : '') +
-          (ckxCoFile(cty) ? '<button class="btn" id="ckxGui">Gửi file (Zalo, Mail)</button>' : '') +
+          (ckxCoFile(cty) ? '<button class="btn" id="ckxGui">' + nhanMay('Tải file về máy', 'Gửi file (Zalo, Mail)') + '</button>' : '') +
           '<a class="btn' + (ckxCoFile(cty) ? ' ghost' : '') + '" style="display:block;text-align:center;text-decoration:none" href="' + esc(k.link) + '" target="_blank" rel="noopener">Mở file PDF</a>' +
           (ckxCoFile(cty) ? '' : '<div class="meta v7nt">' + yDong(['PDF mở trong Google Drive.', 'Muốn gửi Zalo / Gmail: trong Drive bấm ⋯ → Gửi bản sao (hoặc Chia sẻ).']) + '</div>');
       }
@@ -28221,8 +28230,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (!k) return;
     if (!x || x.id !== k.id) { bxFileSan(viec); toast('Đang tải file về máy, chờ vài giây rồi bấm lại.'); return; }
     var f = x.f;
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: f.name }).catch(function () { }); return; }
-    var u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+    if (chiaDuoc({ files: [f] })) { navigator.share({ files: [f], title: f.name }).catch(function () { }); return; }
+    var u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); baoTai();
   }
   function bxKqHtml(viec) {   // khối "File vừa xuất" + 2 nút Gửi file / Mở file
     var k = bxKq(viec), dot = viec === 'DT' ? ckxDot() : bxKy(); if (!k || !dot || k.thang !== dot.thang || (k.nam && k.nam !== dot.nam)) return '';
@@ -28230,7 +28239,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (viec === 'DT') { d.push(['Cộng', vnd(k.cong)]); d.push(['Thuế GTGT', vnd(k.thue)]); d.push(['Tổng thanh toán', vnd(k.tong)]); }
     else if (k.canAnh) d.push(['Ảnh check in-out đã gắn', k.soAnh + '/' + k.canAnh + ' ảnh']);
     return q2H(BX.xuatDang === viec ? 'File xuất lần trước' : 'File xuất gần nhất', '') + '<div class="grp v8kq">' + d.map(function (r) { var th = r[0] === 'Ảnh check in-out đã gắn' && k.soAnh < k.canAnh; return '<div class="it"><span class="nm" style="flex:1;min-width:0">' + esc(r[0]) + '</span><b class="num' + (th ? ' v8cam' : '') + '">' + esc(r[1]) + '</b></div>'; }).join('') + '</div>' +
-      '<button class="btn" data-bxgui="' + viec + '">Gửi file (Zalo, Mail)</button>' +
+      '<button class="btn" data-bxgui="' + viec + '">' + nhanMay('Tải file về máy', 'Gửi file (Zalo, Mail)') + '</button>' +
       '<a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="' + esc(k.link) + '" target="_blank" rel="noopener">Mở file</a>';
   }
   function bxNoiNut(nd) { nd.querySelectorAll('[data-bxgui]').forEach(function (b) { b.onclick = function () { bxGui(b.getAttribute('data-bxgui')); }; }); }
@@ -28734,8 +28743,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function ckxCoFile(cty) { var f = CKX.file[cty], k = CKX.tt[cty] && CKX.tt[cty].kq; return !!(f && k && f.id === k.id); }
   function ckxGui(cty) {
     if (!ckxCoFile(cty)) return; var f = CKX.file[cty].f;
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: f.name }).catch(function () { }); return; }
-    var u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+    if (chiaDuoc({ files: [f] })) { navigator.share({ files: [f], title: f.name }).catch(function () { }); return; }
+    var u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); baoTai();
   }
   function ckxBuoc(cty, m) {
     var t = CKX.tao[cty]; if (!t) return; t.buoc = m;
@@ -29113,7 +29122,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (!x || !laChu()) return;
     var sh = moSheet('<h3>Phiếu đối chiếu vendor</h3><div class="meta ell">' + esc(x.ten) + ' · ' + esc(x.kh) + ' · kỳ ' + esc(vdKy(x)) + '</div>' +
       '<div class="slip" id="vdSlip"><div class="sk" style="height:300px;border-radius:0"></div></div><div id="vdCanh"></div>' +
-      '<div class="g2"><button class="btn lk" id="vdCopy" disabled>Chép ảnh phiếu</button><button class="btn lk" id="vdLuu" disabled>Lưu / Gửi ảnh</button></div>' +
+      '<div class="g2"><button class="btn lk" id="vdCopy" disabled>Chép ảnh phiếu</button><button class="btn lk" id="vdLuu" disabled>' + nhanMay('Tải ảnh phiếu', 'Lưu / Gửi ảnh') + '</button></div>' +
       '<button class="btn lk" id="vdPdf" disabled>Xuất PDF</button><button class="btn ghost" id="vdThoi">Đóng</button>');
     document.getElementById('vdThoi').onclick = function () { sh.remove(); };
     apiT({ v: 'vdPhieu', cty: x.kh, thang: x.th, nam: x.nam, vd: x.ten }).then(function (k) {
@@ -29150,18 +29159,18 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     bc.disabled = bl.disabled = false;
     setTimeout(function () { chupPhieu(o).catch(function () { }); }, 400);
     bc.onclick = function () {
-      if (!navigator.clipboard || !window.ClipboardItem) { toast('Máy này không cho sao chép ảnh, dùng nút Lưu / Gửi ảnh.'); return; }
+      if (!navigator.clipboard || !window.ClipboardItem) { toast('Máy này không cho sao chép ảnh, dùng nút ' + nhanMay('Tải ảnh phiếu', 'Lưu / Gửi ảnh') + '.'); return; }
       navigator.clipboard.write([new ClipboardItem({ 'image/png': chupPhieu(o) })]).then(function () { toast('Đã sao chép ảnh phiếu – mở Zalo và dán vào.'); }, function (e) { toast('Không sao chép được: ' + (e && e.message ? e.message : e)); });
     };
     bl.onclick = function () {
       function gui(b) {
         var file = new File([b], o.tenFile, { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(function () { }); return; }
-        var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = o.tenFile; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+        if (chiaDuoc({ files: [file] })) { navigator.share({ files: [file] }).catch(function () { }); return; }
+        var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = o.tenFile; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000); baoTai('ảnh phiếu');
       }
       if (o._blob) { gui(o._blob); return; }
       bl.disabled = true; bl.textContent = 'Đang tạo ảnh…';
-      chupPhieu(o).then(function () { bl.disabled = false; bl.textContent = 'Lưu / Gửi ảnh'; toast('Ảnh phiếu đã sẵn sàng – bấm lại nút Lưu / Gửi ảnh.'); }, function (e) { bl.disabled = false; bl.textContent = 'Lưu / Gửi ảnh'; toast(e.message); });
+      chupPhieu(o).then(function () { bl.disabled = false; bl.textContent = nhanMay('Tải ảnh phiếu', 'Lưu / Gửi ảnh'); if (LA_PC && o._blob) { gui(o._blob); return; } toast('Ảnh phiếu đã sẵn sàng – bấm lại nút Lưu / Gửi ảnh.'); }, function (e) { bl.disabled = false; bl.textContent = nhanMay('Tải ảnh phiếu', 'Lưu / Gửi ảnh'); toast(e.message); });
     };
   }
   // ---------- PB288: chọn nhiều khoản của 1 vendor -> 1 file PDF ----------
@@ -29237,8 +29246,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   }
   function pdfGui(b, ten) {
     var file = new File([b], ten, { type: 'application/pdf' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(function () { }); return; }
-    var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = ten; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    if (chiaDuoc({ files: [file] })) { navigator.share({ files: [file] }).catch(function () { }); return; }
+    var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = ten; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000); baoTai('PDF');
   }
   function pdfNut(bt, tao, ten) {   // bấm lần 1: tạo PDF; bấm lần 2: gửi / lưu (iPhone đòi bấm trực tiếp mới cho chia sẻ).
     var blob = null, dang = false, goc = bt.textContent, gen = 0;
@@ -29248,7 +29257,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       dang = true; bt.disabled = true; bt.textContent = 'Đang tạo PDF…'; var g = ++gen;
       tao(function (t) { if (g === gen) bt.textContent = t; }).then(function (b) {
         dang = false; if (g !== gen) return;   // lựa chọn đã đổi trong lúc tạo -> bỏ kết quả cũ
-        blob = b; bt.disabled = false; bt.textContent = 'Lưu / Gửi PDF';
+        blob = b; bt.disabled = false; bt.textContent = nhanMay('Tải lại PDF', 'Lưu / Gửi PDF');
+        if (LA_PC) { pdfGui(b, ten); return; }   // máy tính: tạo xong tải luôn, không bắt bấm lần 2
         toast('PDF đã sẵn sàng – bấm Lưu / Gửi PDF để gửi.');
       }, function (e) { dang = false; if (g !== gen) return; bt.disabled = false; bt.textContent = goc; toastLoi(e && e.message ? e.message : String(e)); });
     };
@@ -29477,7 +29487,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var sai = [], bao = [];
     ps.forEach(function (p, i) { var m = p.loi || p.lech; if (m) sai.push(hhKy(ds[i].k) + ': ' + m); else if (p.bao) bao.push(hhKy(ds[i].k) + ': ' + p.bao); });
     var tot = ps.filter(function (p) { return !p.loi; }), s2 = moSheet('<h3>Phiếu hoa hồng ' + esc(cty) + '</h3>' + (sai.length ? '<div class="note bad">Chưa xuất được vì số chưa khớp:<br>' + sai.map(esc).join('<br>') + '</div>' : '') + (bao.length ? '<div class="note">' + bao.map(esc).join('<br>') + '</div>' : '') +
-      (sai.length ? '' : '<div class="hhNt"><button class="btn" id="vdLuu">Lưu / Gửi ảnh</button><button class="btn lk" id="vdCopy">Chép ảnh phiếu</button><button class="btn lk" id="vdPdf">Xuất PDF</button></div>') + (tot.length ? '<div class="slip" id="vdSlip"></div>' : ''));
+      (sai.length ? '' : '<div class="hhNt"><button class="btn" id="vdLuu">' + nhanMay('Tải ảnh phiếu', 'Lưu / Gửi ảnh') + '</button><button class="btn lk" id="vdCopy">Chép ảnh phiếu</button><button class="btn lk" id="vdPdf">Xuất PDF</button></div>') + (tot.length ? '<div class="slip" id="vdSlip"></div>' : ''));
     s2.classList.add('hhSh', 'hhPh');
     if (!tot.length) return;
     var o = { css: HH_CSS, html: '<div id="phieu">' + hhPhieuHtml(cty, tot) + '</div>', tenFile: 'Phieu hoa hong ' + cty + ' ' + ds.map(function (p) { return hhKy(p.k).replace('/', '-'); }).join(' ') + '.png' };
@@ -30944,7 +30954,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   }
   function tzNutCa(o, x, nIn, nBo) {   // nút cho cả ca và cho những người đang tích
     var h = x && x.n && x.sua ? '<button type="button" class="tzQn" data-q="sua">Sửa cả ca</button>' : '';
-    if (o && o.the && nIn) h += '<button type="button" class="tzQn xanh" data-q="inn">In ' + nIn + ' thẻ đã chọn</button><button type="button" class="tzQn" data-q="gui">Gửi ảnh ' + nIn + ' thẻ</button>';
+    if (o && o.the && nIn) h += '<button type="button" class="tzQn xanh" data-q="inn">In ' + nIn + ' thẻ đã chọn</button><button type="button" class="tzQn" data-q="gui">' + nhanMay('Tải ảnh ', 'Gửi ảnh ') + '' + nIn + ' thẻ</button>';
     if (nBo) h += '<button type="button" class="tzQn" data-q="chuyen">Chuyển ' + nBo + ' người</button><button type="button" class="tzQn do" data-q="bo">Bỏ ' + nBo + ' người</button>';
     return h;
   }
