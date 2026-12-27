@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 535, luc: "27/12 11:53" };</script>
+<script>window.PB = { so: 536, luc: "27/12 12:12" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -1608,7 +1608,20 @@ html.xnMo #ptr{top:calc(var(--xnh,34px) + 8px)}
 .v8x[open] .v8xm,.v8x:not([open]) .v8xg{display:none}
 .v8vd .vdoC{border:0;border-radius:0;background:none;padding:12px 16px}
 .v8vd .vdoC+.vdoC{border-top:1px solid var(--line)}
-.v8vd .vdoS:not(.ok):not(.cu):not(.vlsChua){color:var(--fg)}
+.v8vd .vdoS:not(.ok):not(.cu):not(.vlsChua):not(.chua){color:var(--fg)}
+/* b536: Content – nhóm Chưa tải (đánh dấu đỏ) nằm trên, nhóm Đã tải (nhạt) nằm dưới */
+.vdoNh{display:flex;flex-direction:column;gap:12px}.vdoNh>.q2h{margin:0 6px}
+.vdoNh.chua>.q2h{color:var(--bad)}
+.vdoS.chua,body.mtb #ctPg .vdoC .vdoS.chua{align-self:flex-start;background:#C62828;color:#fff;font-size:12.5px;font-weight:700;line-height:1.5;padding:2px 10px;border-radius:999px}
+.vdoNh.chua .v8vd{overflow:hidden}
+#vdoThan .vdoNh.chua .vdoC{box-shadow:inset 4px 0 0 #C62828}
+.vdoNh.chua .btn.v8bt{background:var(--cta);color:#fff}
+.meta.vdoGap{color:var(--bad);font-weight:600}
+.vdoNh.da .vdoN{color:var(--muted);font-weight:600}.vdoNh.da .vdoA img{opacity:.6}
+.vdoHet{padding:14px 16px;border-radius:16px;background:var(--good-bg);color:var(--good);font-weight:600;text-align:center}
+body.mtb #ctPg #vdoThan .v8col>.vdoNh{order:3}
+.vdoNh+.vdoNh{margin-top:10px}body.mtb #ctPg .vdoNh.chua>.q2h{color:var(--bad)}
+body.mtb #ctPg #vdoThan .v8col:not(.ctCol2):has(>.vdoNh)>.v7nt{margin-top:0}
 .v8vd .vdoA{width:64px;height:96px}.v8vd .vlsA{width:48px;height:72px}
 .v8vd .vdoB .btn.sm{width:auto;min-width:120px;min-height:40px}
 .btn.v8bt{background:var(--tint);color:var(--blue);border:0}
@@ -7720,14 +7733,15 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (em && !em.classList.contains('ctEm')) { ct464Rong(col, em); return; }
     if (VDO.chu) return;
     var cards = [].slice.call(col.querySelectorAll('.vdoC[data-id]')); if (cards.length < 2 || col.querySelector(':scope>.ctLoc')) return;
-    var daTai = function (c) { var v = vdoTim(c.getAttribute('data-id')); return !!(v && v.tai && v.tai.length); };
+    var daTai = function (c) { var v = vdoTim(c.getAttribute('data-id')); return !!(v && vdoDa(v)); };
     var nChua = cards.filter(function (c) { return !daTai(c); }).length;
     var w = document.createElement('div'); w.className = 'ctLoc';
-    w.innerHTML = '<button type="button" data-ctl="tat">Tất cả <span class="ctN">' + cards.length + '</span></button><button type="button" data-ctl="chua">Chưa tải' + (nChua ? ' <span class="ctN">' + nChua + '</span>' : '') + '</button><button type="button" data-ctl="da">Đã tải</button>';
+    w.innerHTML = '<button type="button" data-ctl="tat">Tất cả <span class="ctN">' + cards.length + '</span></button><button type="button" data-ctl="chua">Chưa tải' + (nChua ? ' <span class="ctN">' + nChua + '</span>' : '') + '</button>' + (nChua < cards.length ? '<button type="button" data-ctl="da">Đã tải</button>' : '');
+    if (nChua === cards.length && CT464.loc === 'da') CT464.loc = 'tat';   // chưa tải video nào: không có nhóm Đã tải
     col.insertBefore(w, col.firstChild);
     var ap = function () {
       [].forEach.call(w.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.getAttribute('data-ctl') === CT464.loc); });
-      cards.forEach(function (c) { var d = daTai(c); c.style.display = CT464.loc === 'chua' && d ? 'none' : CT464.loc === 'da' && !d ? 'none' : ''; });
+      [].forEach.call(col.querySelectorAll('.vdoNh'), function (g) { g.style.display = CT464.loc === 'tat' || g.classList.contains(CT464.loc) ? '' : 'none'; });   // b536: ẩn cả nhóm
     };
     [].forEach.call(w.querySelectorAll('button'), function (b) { b.onclick = function () { CT464.loc = b.getAttribute('data-ctl'); ap(); }; });
     ap();
@@ -18947,6 +18961,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 536, ds: [
+      { i: '🎬', t: 'Video chưa tải lên đầu', m: 'Trong Content, video chưa tải nằm trên cùng và có nhãn đỏ, video đã tải chuyển xuống dưới.' }
+    ] },
     { so: 535, ds: [
       { i: '🖥️', t: 'Nút trong hộp thẳng hàng', m: 'Trên máy tính, các nút trong hộp Bảng công Trend và những hộp cùng kiểu xếp thẳng hàng, đều nhau.' }
     ] },
@@ -20226,14 +20243,18 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (v.cho) return '<div class="vdoS cu">' + (v.sua ? 'Bản sửa lại · chờ duyệt' : 'Chờ duyệt') + '</div>';
     if (!v.cua && v.ro !== 1) return '<div class="vdoS cu ell">' + (v.ro === 2 ? 'Thư mục chưa có tài khoản sale' : 'Nằm ngoài thư mục sale') + '</div><div class="meta ell">Chuyển vào thư mục của sale để duyệt</div>';
     var tt = v.tai || [];
-    if (tt.length) {
+    if (vdoDa(v)) {
       var ten = [], da = {};
       tt.forEach(function (x) { var t = (x.ban || (x.ban === undefined && x.ten === (S.toi && S.toi.ten))) ? 'Bạn' : x.ten; if (!da[t]) { da[t] = 1; ten.push(t); } });
       return '<div class="vdoS ok ell">✓ ' + esc(ten.join(', ')) + ' đã tải ' + vdoLuc(tt[tt.length - 1].luc) + '</div><div class="meta ell">Tự xoá ngày ' + vdoNgay(v.het) + '</div>';
     }
-    var cu = Date.now() - v.tao > 2 * 86400000;
-    var chua = VDO.chu ? 'chưa ai tải' : 'bạn chưa tải';
-    return '<div class="vdoS' + (cu ? ' cu' : '') + '">' + (cu ? chua.charAt(0).toUpperCase() + chua.slice(1) : 'Mới – ' + chua) + '</div>' + (v.het ? '<div class="meta ell">Tự xoá ngày ' + vdoNgay(v.het) + '</div>' : '');
+    return '<div class="vdoS chua">Chưa tải</div>' + (v.het ? '<div class="meta ell' + (v.het - Date.now() < 2 * 86400000 ? ' vdoGap' : '') + '">Tự xoá ngày ' + vdoNgay(v.het) + '</div>' : '');   // b536: còn dưới 2 ngày thì ghi đỏ
+  }
+  function vdoDa(v) { return v.cua ? !!v.toi : !!(v.tai && v.tai.length); }   // b536: video của chính mình thì chỉ tính lượt tự mình tải
+  function vdoChia(ds) {   // b536 (27/12): chưa tải lên đầu (sắp tự xoá trước), đã tải xuống dưới (vừa tải trước)
+    var luc = function (v) { var t = v.tai || []; return t.length ? t[t.length - 1].luc || 0 : 0; };
+    return { chua: ds.filter(function (v) { return !vdoDa(v); }).sort(function (a, b) { return (a.het || 9e15) - (b.het || 9e15) || (b.tao || 0) - (a.tao || 0); }),
+      da: ds.filter(vdoDa).sort(function (a, b) { return luc(b) - luc(a); }) };
   }
   function vdoNut(v) {
     var d = VDO.dang[v.id];
@@ -20242,7 +20263,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (!v.cua && v.ro !== 1) return '';
     if (lyCan(v)) return '<button class="btn sm v8bt" data-vdoxem="' + esc(v.id) + '">Xem để tải về</button>';   // bản 150: phải xem video + đọc lưu ý quay
     if (VDO.file[v.id]) return '<button class="btn sm v8bt" data-vdoluu="' + esc(v.id) + '">Lưu vào máy</button>';
-    return '<button class="btn sm' + ((v.tai && v.tai.length) ? ' ghost' : ' v8bt') + '" data-vdotai="' + esc(v.id) + '">' + ((v.tai && v.tai.length) ? 'Tải lại' : 'Tải về') + '</button>';
+    return '<button class="btn sm' + (vdoDa(v) ? ' ghost' : ' v8bt') + '" data-vdotai="' + esc(v.id) + '">' + (vdoDa(v) ? 'Tải lại' : 'Tải về') + '</button>';
   }
   function vdoTdChu(d) { return d.loi ? esc(d.loi) : (d.pct < 0.005 ? 'Đang bắt đầu tải…' : 'Đang tải ' + Math.round(d.pct * 100) + '% · ' + vdoMB(d.co) + ' / ' + vdoMB(d.tong)); }
   function vdoVe(loi) {
@@ -20253,17 +20274,22 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       var tabs = vdoTabs(), loc = vdoLocHt(tabs), tb = tabs.filter(function (t) { return t.k === loc; })[0];
       h += '<div id="vdoTabMoc"></div><div class="vdoTabW" id="vdoTabW"><div class="seg vdoTab">' + tabs.map(function (t) { var n = t.k === '_ca' || t.k === '_ro' ? 0 : t.ds.length; return '<button data-vdoloc="' + esc(t.k) + '"' + (t.k === loc ? ' class="on"' : '') + '>' + (t.k.charAt(0) !== '_' ? vmNho(t.k, 20) || vmNho(t.ten, 20) : '') + '<span class="ell">' + esc(t.ten) + '</span>' + (n ? '<span class="vdoSo">' + n + '</span>' : '') + '</button>'; }).join('') + '</div></div>';
       ds = tb.ds; h += '<div class="v8col">';   // b220: phần dưới thanh tab xếp đều như các màn khác
-      if (ds.length) h += q2H(tb.k === '_ca' ? 'Video của bạn · ' + ds.length : tb.k === '_ro' ? 'Chưa rõ sale · ' + ds.length + ' video' : 'Chờ duyệt · ' + ds.length + ' video', tb.k !== '_ca' && tb.k !== '_ro' && ds.length > 1 ? '<button class="v8lk" id="vdoDall">Duyệt tất cả</button>' : '');
+      if (ds.length && tb.k !== '_ca') h += q2H(tb.k === '_ro' ? 'Chưa rõ sale · ' + ds.length + ' video' : 'Chờ duyệt · ' + ds.length + ' video', tb.k !== '_ca' && tb.k !== '_ro' && ds.length > 1 ? '<button class="v8lk" id="vdoDall">Duyệt tất cả</button>' : '');
       if (!ds.length) h += '<div class="empty">' + (tb.k === '_ca' ? '<b class="yT">Chưa có video của bạn</b>Video dựng xong sẽ tự hiện ở đây.' : '<b class="yT">Không có video nào chờ duyệt</b>Video mới hoặc bản sửa lại sẽ tự hiện ở đây.') + '</div>';
-    } else { h += '<div class="v8col">'; if (!ds.length) h += '<div class="empty"><b class="yT">Chưa có video mới của bạn</b>Video dựng xong sẽ tự hiện ở đây.</div>'; else h += q2H('Video của bạn · ' + ds.length); }
-    if (ds.length) h += '<div class="grp v8vd">' + ds.map(function (v) {
+    } else { h += '<div class="v8col">'; if (!ds.length) h += '<div class="empty"><b class="yT">Chưa có video mới của bạn</b>Video dựng xong sẽ tự hiện ở đây.</div>'; }
+    var the = function (v) {
       var tt = vdoTrangThai(v), i = tt.indexOf('<div class="meta'), tt1 = i < 0 ? tt : tt.slice(0, i), tt2 = i < 0 ? '' : tt.slice(i);   // b220: tình trạng ngay dưới tên
       return '<div class="vdoC" data-id="' + esc(v.id) + '">' +
         '<button class="vdoA" data-vdoxem="' + esc(v.id) + '" aria-label="Xem trước">' + (v.anh ? '<img src="' + v.anh + '" alt="">' : '') +
         '<span class="vdoPl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>' + (v.dai ? '<span class="vdoG num">' + vdoGiay(v.dai) + '</span>' : '') + '</button>' +
         '<div class="vdoI"><div class="vdoN ell">' + esc(vdoTen(v)) + '</div>' + tt1 + lyDongThe(v) + '<div class="meta ell">' + vdoLucDong(v) + ' · ' + vdoMB(v.kb) + '</div>' + tt2 +
         '<div class="vdoB" id="vdoB_' + esc(v.id) + '">' + vdoNut(v) + '</div></div></div>';
-    }).join('') + '</div>';
+    }, khoi = function (d) { return '<div class="grp v8vd">' + d.map(the).join('') + '</div>'; };
+    if (ds.length && (!VDO.chu || tb.k === '_ca')) {
+      var ch = vdoChia(ds);
+      h += '<div class="vdoNh chua">' + (ch.chua.length ? q2H('Chưa tải · ' + ch.chua.length) + khoi(ch.chua) : '<div class="vdoHet">✓ Bạn đã tải hết video</div>') + '</div>' +
+        (ch.da.length ? '<div class="vdoNh da">' + q2H('Đã tải · ' + ch.da.length) + khoi(ch.da) + '</div>' : '');
+    } else if (ds.length) h += khoi(ds);
     if (ds.length) h += '<div class="meta v7nt">' + yDong(['Chạm ảnh để xem trước.', VDO.chu ? (tb && tb.k !== '_ca' ? 'Giữ ngón tay trên thẻ để Duyệt hoặc Xoá.' : '') :
       (ds.some(function (v) { return v.ly && v.ly.ds && v.ly.ds.length; }) ? 'Video có lưu ý quay: xem hết video và đọc lưu ý rồi mới tải được.' : '')]) + '</div>';
     if (VDO.chu && tb && tb.k !== '_ca' && tb.k !== '_ro') h += vlsHtml(tb.k);   // bản 188: lịch sử video đã duyệt 7 ngày của sale này
@@ -20569,7 +20595,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     function ghi() {
       delete VDO.file[v.id];   // giải phóng bộ nhớ (video nặng); cần lại thì bấm Tải lại
       apiT({ v: 'vdoTai', id: v.id, ten: v.ten, im: 1 }).then(function (o) { if (o && o.tai) { v.tai = o.tai; v.het = o.het; } luuSo('vlta_vdo2', { ds: VDO.ds, khoa: VDO.khoa, giu: VDO.giu, luc: VDO.luc, chu: VDO.chu, wp: VDO.wp, nhom: VDO.nhom, lyMau: VDO.lyMau, ls: VDO.ls }); vdoVe(); vdoBadge(); }, function () { vdoVe(); });
-      v.tai = (v.tai || []).concat([{ ten: S.toi.ten, luc: Date.now(), ban: 1 }]); if (v.tai.length === 1) v.het = Date.now() + VDO.giu[0] * 86400000;
+      v.tai = (v.tai || []).concat([{ ten: S.toi.ten, luc: Date.now(), ban: 1 }]); v.toi = 1; if (v.tai.length === 1) v.het = Date.now() + VDO.giu[0] * 86400000;
       vdoVe(); vdoBadge(); toast('Đã lưu video vào máy.');
     }
     if (chiaDuoc({ files: [f] })) {
