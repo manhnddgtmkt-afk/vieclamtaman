@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 538, luc: "27/12 13:07" };</script>
+<script>window.PB = { so: 539, luc: "27/12 13:23" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -5480,7 +5480,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   } catch (e) { }
   // [KY] khung xem / sửa bảng công kỳ cũ: bộ nhớ riêng, chỉ mượn phiên đăng nhập và giao diện của trang ngoài
   var KYC = null, KY_CHUNG = { vlta_t: 1, vlta_sdt: 1, vlta_ten: 1, vlta_toi: 1, vlta_theme: 1 }, KY_MEM = {};
-  (function () { var m = /[?&]kylui=([12])/.exec(location.search), c = /[?&]cty=([A-Za-z0-9_]+)/.exec(location.search); if (!m || !c || window.parent === window) return; KYC = { lui: Number(m[1]), cty: c[1].toUpperCase() }; document.documentElement.classList.add('kyMo'); })();
+  (function () { var q = location.search; if (window.parent === window) return;
+    try { if (!/[?&]kylui=/.test(q) && window.frameElement && window.frameElement.classList.contains('kyKh')) q = new URL(window.frameElement.src).search; } catch (e) { }   // b539: khung tự tải lại làm rơi kylui thì lấy lại từ thẻ khung – khung kỳ cũ không bao giờ được thành bảng kỳ này
+    var m = /[?&]kylui=([12])/.exec(q), c = /[?&]cty=([A-Za-z0-9_]+)/.exec(q); if (!m || !c) return; KYC = { lui: Number(m[1]), cty: c[1].toUpperCase() }; document.documentElement.classList.add('kyMo'); })();
   // lệnh thuộc bảng công kỳ cũ (gửi kèm lui) và lệnh chung chỉ đọc; còn lại chặn ngay trên máy
   var KY_LENH = { ds: 1, bccLuoi: 1, phieu: 1, phieuTuan: 1, dcXem: 1, utGan: 1, kyChuyen: 1, suaNgay: 1, suaNhieu: 1, dcGhi: 1, dcXoa: 1, dcSuaKhoan: 1, suaUT: 1 }, KY_DOC = { toi: 1, anhLon: 1, saleHang: 1, cccdAnh: 1 };
   function kyGan(q) {   // -> câu từ chối | ''
@@ -13014,6 +13016,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   // 21/10: có bản app mới -> hộp giữa màn hình, bắt buộc cập nhật (đang nhập dở thì chờ đóng màn nhập mới hiện)
   var BM = { mo: 0, cho: 0 };
   function kiemBanMoi() {
+    if (KYC) return;   // b539: khung kỳ trước không tự cập nhật (setTimeout, setInterval giữ hàm gốc nên phải chặn ngay trong hàm)
     if (!window.PB || BM.mo) return;
     if (/thumaytinh|\/thu\d+/.test(location.pathname)) return;   // b428: trang thử bản máy tính không tự hỏi cập nhật (bấm Cập nhật chỉ nạp lại chính trang này -> hiện hộp mãi); bản chính index.html vẫn hỏi như cũ
     fetch('sw.js?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
@@ -18974,6 +18977,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 539, ds: [
+      { i: '🛡️', t: 'Mở đúng tháng trước', m: 'Trên máy tính, bảng công tháng trước luôn mở đúng tháng, kể cả khi app vừa cập nhật.' }
+    ] },
     { so: 538, ds: [
       { i: '⚡', t: 'Bảng công mở nhanh hơn', m: 'Trên máy tính, bấm tháng trước là bảng công hiện ngay vì app đã tải sẵn.' }
     ] },
@@ -31618,7 +31624,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     }
     if (!KYT.khung) {
       var f = document.createElement('iframe'); f.className = 'kyKh'; f.title = 'Bảng công kỳ trước'; f.setAttribute('data-k', k); f.setAttribute('data-cty', cty);
-      f.src = location.pathname + '?kylui=' + lui + '&cty=' + cty + '&tab=ld'; document.body.appendChild(f); KYT.khung = f;
+      f.src = location.pathname + '?kylui=' + lui + '&cty=' + cty + '&tab=ld&b=' + (window.PB ? PB.so : 0) + (KYT.sai ? '.' + Date.now() : ''); document.body.appendChild(f); KYT.khung = f;
       f.addEventListener('load', function () { try { f.contentWindow.KYDS = KYT.ds[cty]; f.contentWindow.kyVeLai && f.contentWindow.kyVeLai(); } catch (e) { } });
     }
     KYT.lui[cty] = ngam ? 0 : lui; kySat();
@@ -31626,8 +31632,14 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function kyLuiKhung() {   // b524 (anh Mạnh 26/12): kỳ trước đang mở phiếu / trang một người thì ‹ của trang ngoài về bảng công kỳ đó, không ra Đối tác
     try { if (KYC || !KYT.khung || !document.documentElement.classList.contains('kyXem')) return false; var W = KYT.khung.contentWindow; return !!(W.kyLui && W.kyLui()); } catch (e) { return false; }
   }
+  function kyDung(f) {   // b539: khung đã tải xong mà không phải đúng kỳ, đúng công ty (vd bản app cũ còn lưu trên máy) -> bỏ, tạo lại; 3 lần vẫn sai thì báo
+    var W; try { W = f.contentWindow; if (!W || W.document.readyState !== 'complete' || W.location.href === 'about:blank') return true; if (W.kyLa === f.getAttribute('data-k')) { KYT.sai = 0; return true; } } catch (e) { }
+    var k = f.getAttribute('data-k').split('|'), dang = KYT.lui[k[0]]; f.remove(); KYT.khung = null; document.documentElement.classList.remove('kyXem'); KYT.sai = (KYT.sai || 0) + 1;
+    if (KYT.sai <= 3) kyMo(k[0], Number(k[1]), dang ? 0 : 1); else { KYT.lui[k[0]] = 0; KYT.sai = 0; KYT.nghi = Date.now(); if (dang) toastLoi('Chưa mở được bảng công kỳ trước. Tải lại trang rồi chọn lại tháng.'); }
+    return false;
+  }
   function kySat() {   // đặt khung đè đúng phần bảng công; đổi màn, đổi công ty, đổi tab thì cất đi (khung vẫn sống, đang gửi vẫn gửi tiếp)
-    var f = KYT.khung; if (!f) return;
+    var f = KYT.khung; if (!f || !kyDung(f)) return;
     var b = document.querySelector('#than>.mtbCR>.mt2B.ctW'), cty = kyKhungCty(), r = b && b.getBoundingClientRect();
     var hien = !!(b && r.width > 300 && S.tab === 'ld' && S.cty === cty && CT.cty === cty && CT.tab === 'bc' && !S.hs && !S.utMo && !S.vtMo && KYT.lui[cty] && mtbLa());
     f.style.display = 'block'; f.style.visibility = hien ? 'visible' : 'hidden'; f.inert = !hien;   // b538: cất bằng visibility để bảng dàn trang sẵn, bấm là hiện; inert để khung ẩn không giành con trỏ
@@ -31640,7 +31652,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   // b538: nạp sẵn bảng kỳ trước của công ty đang mở, chỉ khi người dùng đã ngừng tay KY_YEN mili giây; mỗi lúc chỉ giữ 1 khung
   var KY_YEN = 3000, KY_TAY = Date.now();
   function kySan() {
-    if (KYC || KY_TC || !S.t || !mtbLa() || document.hidden || Date.now() - KY_TAY < KY_YEN) return;
+    if (KYC || KY_TC || KYT.nghi && Date.now() - KYT.nghi < 600000 || !S.t || !mtbLa() || document.hidden || Date.now() - KY_TAY < KY_YEN) return;
     if (S.tab !== 'ld' || CT.tab !== 'bc' || CT.cty !== S.cty || S.hs || S.utMo || S.vtMo || laCQ(S.cty) || document.documentElement.classList.contains('kyXem') || document.querySelector('.sheet')) return;
     var L = MT3.luoi[S.cty], o = KYT.ds[S.cty], ae = document.activeElement;
     if (!L || L.loi || MT3.tai[S.cty] || MT3.cho || API_GHI > 0 || !o || !o.ds.some(function (x) { return x.lui === 1; }) || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.value)) return;
@@ -31701,6 +31713,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     KYT.ds[KYC.cty] = window.KYDS;
     window.addEventListener('pointerdown', function () { if (!document.hasFocus()) window.focus(); }, true);   // bảng chặn mousedown nên trình duyệt không tự chuyển bàn phím vào khung
     window.kyBan = function () { return !!(MT3.cho || API_GHI > 0 || KYB.chuyen || UTCHO.some(function (x) { return !x.hong; })); };
+    window.kyLa = KYC.cty + '|' + KYC.lui;   // b539: trang ngoài soát đúng khung kỳ cũ mới cho hiện
     window.kyMoi = function () {   // b538: vừa bấm hiện khung đã nạp sẵn -> đọc lại ngầm, số không đổi thì không vẽ lại
       var L = MT3.luoi[S.cty]; if (!L || MT3.tai[S.cty] || MT3.cho || API_GHI > 0 || KYB.chuyen) return;
       if (!L.loi && Date.now() - (L.nap || 0) < 15000) return; taiDs(false, true); mt3Tai(S.cty, 1, 0, 1);
