@@ -4886,7 +4886,10 @@ body .cvPg .cvBar{background:var(--cvTh)!important;border-bottom-color:var(--cvK
 .cvDs p{margin:0;padding:7px 10px;color:var(--muted)}
 .cvCh{display:none}
 .cvBt{height:36px;min-height:0;padding:0 15px;border:0;border-radius:10px;background:#1E9A57;color:#fff;font:600 14px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}
-.cvPg.tha::after{content:"Thả file Excel hoặc ảnh bảng kê vào đây";position:absolute;inset:12px;z-index:70;display:flex;align-items:center;justify-content:center;border:2px dashed #2F6FD1;border-radius:16px;background:rgba(47,111,209,.14);backdrop-filter:blur(3px);font-size:20px;font-weight:600;color:var(--fg);pointer-events:none}
+.cvbO{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;min-height:0;height:auto;box-sizing:border-box;padding:44px 24px;border:2px dashed var(--cvVi);border-radius:14px;background:var(--cvTh);color:var(--fg);font:400 14px/20px inherit;font-family:inherit;text-align:center;cursor:pointer;font-size:14px;line-height:20px;font-weight:400}
+.cvbO:hover{border-color:#2F6FD1}.cvbO b{font-size:18px;line-height:26px;font-weight:600}.cvbO span{color:var(--cvX)}.cvbO i{margin-top:10px;padding:10px 20px;border-radius:10px;background:#2F6FD1;color:#fff;font-style:normal;font-weight:600;font-size:14px;line-height:18px}
+.cvBke.rong .cvbH{width:min(600px,100%)}.cvBke.rong .cvbN{padding:20px}
+.cvPg.cvTha::after{content:"Thả file Excel hoặc ảnh bảng kê vào đây";position:absolute;inset:12px;z-index:70;display:flex;align-items:center;justify-content:center;border:2px dashed #2F6FD1;border-radius:16px;background:color-mix(in srgb,var(--cvNen) 90%,#2F6FD1);font-size:20px;font-weight:600;color:var(--fg);pointer-events:none}
 .cvBke{position:absolute;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;padding:62px 20px 20px;background:rgba(10,20,40,.45)}
 .cvbH{display:flex;flex-direction:column;width:min(1060px,100%);max-height:100%;border-radius:16px;background:var(--cvNen);color:var(--fg);box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
 .cvbD,.cvbC{flex:none;display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--cvTh)}
@@ -19369,6 +19372,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 559, ds: [
+      { i: '📥', v: 'chu,ketoan', t: 'Kéo thả bảng kê', m: 'Màn Cấp ven: kéo file Excel hoặc ảnh bảng kê từ thư mục thả thẳng vào màn hình, không cần bấm chọn file.' }
+    ] },
     { so: 558, ds: [
       { i: '📊', v: 'chu,ketoan', t: 'Trang Nhà thầu mới', m: 'Trên máy tính, bấm ô Đi làm ở HOJEONG để xem vị trí của Tâm An, số người từng ngày và bảng xếp hạng. Bấm một nhà thầu để xem riêng nhà đó.' }
     ] },
@@ -32790,10 +32796,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     pg.innerHTML = '<div class="gpBar cvBar"><button class="gpBk" id="cvBk" aria-label="Quay lại">‹</button><h2>Cấp ven</h2><button class="icb chuong" id="cvChuong" aria-label="Thông báo">' + ICON_CHUONG + '<span class="chuong-s"></span></button></div>' +
       '<div class="cvThe" id="cvThe"></div><div class="cvCu"><div class="cvSeg">' + ['nl', 'so', 'noi'].map(function (b) { return '<button data-b="' + b + '">' + CV_TAB[b] + '</button>'; }).join('') + '</div><input class="cvTim" id="cvTim" type="search" placeholder="Tìm trong bảng" autocomplete="off"><button class="cvBt" id="cvBt" type="button">Tải bảng kê</button><span class="cvTt" id="cvTt"></span></div>' +
       '<div class="cvKh" id="cvKh"><div class="cvMt">Đang tải bảng cấp ven…</div></div><div class="cvCh" id="cvCh"></div>';
-    document.body.appendChild(pg); pg.querySelector('#cvBk').onclick = cvDong; pg.querySelector('#cvBt').onclick = cvbChon;
-    var tha = 0, coTep = function (e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; };   // b557: thả file vào bất kỳ chỗ nào của màn Cấp ven
-    pg.addEventListener('dragenter', function (e) { if (coTep(e)) { tha++; e.preventDefault(); pg.classList.add('tha'); } }); pg.addEventListener('dragover', function (e) { if (coTep(e)) e.preventDefault(); }); pg.addEventListener('dragleave', function (e) { if (coTep(e) && --tha <= 0) { tha = 0; pg.classList.remove('tha'); } });
-    pg.addEventListener('drop', function (e) { if (!coTep(e)) return; e.preventDefault(); tha = 0; pg.classList.remove('tha'); cvbNhan(e.dataTransfer.files); }); pg.querySelector('#cvChuong').onclick = chuongMo; try { chuongCap(); } catch (e) { }
+    document.body.appendChild(pg); pg.querySelector('#cvBk').onclick = cvDong; pg.querySelector('#cvBt').onclick = cvbMo;
+    pg.querySelector('#cvChuong').onclick = chuongMo; try { chuongCap(); } catch (e) { }
     pg.querySelectorAll('.cvSeg button').forEach(function (b) { b.onclick = function () { if (CVS.sua && !cvChot()) return; CVS.roi = 1; cvGui(); CVS.roi = 0; CVS.tab = b.getAttribute('data-b'); CVS.cotTab = null; if (CVS.d) cvVeCuoi(); }; });
     var q = pg.querySelector('#cvTim'); q.oninput = function () { if (CVS.sua) cvThoi(1); CVS.q = q.value; CVS.o2 = null; var l = cvLoc(); if (l.length) CVS.o.r = l[0]; cvVe(); }; q.onkeydown = function (e) { if (e.key === 'Escape') { q.value = ''; q.oninput(); } if (e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); q.blur(); cvVe(1); } };
     pg.addEventListener('mousedown', function (e) { var x = e.target.closest('#cvDs div'); if (x) { e.preventDefault(); if (cvChot(Number(x.getAttribute('data-n')))) cvTabDi(1); } else if (!e.target.closest('#cvMn')) cvMenuDong(); if (CVS.sua && !e.target.closest('#cvKh,#cvDs')) { if (cvChot()) cvVe(); } });
@@ -32958,6 +32962,12 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var goi = function (manh) { return apiT({ v: 'cvDocBk', chu: goc.chu, anh: goc.anh, manh: manh ? 1 : 0, im: 1 }).then(function (o) { if (!o || o.loi || !o.kq) throw new Error((o && o.loi) || 'Claude chưa đọc được file này.'); return cvbTinh(cvbTuAi(o.kq, goc.chu, ten)); }); };
     return goi(0).then(function (R) { return cvbDuTin(R) ? R : goi(1).then(function (R2) { return R2.loi.length > R.loi.length ? R : R2; }, function () { return R; }); }, function () { return goi(1); });
   }
+  function cvbMo() { if (XNHU) { toastLoi('Đang xem như ' + XNHU.ten + ' – chỉ xem, không ghi được.'); return; } if (!CVS.d) { toastLoi('Bảng cấp ven chưa tải xong.'); return; } if (CVS.sua && !cvChot()) return; CVB = { ds: [], ngay: mtbIso(new Date()) }; cvbVe(); }
+  (function () {   // b559: kéo file từ thư mục, Zalo thả vào bất kỳ chỗ nào khi đang ở màn Cấp ven (cả thanh trên cùng)
+    var h = 0, co = function (e) { return cvO() && e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; }, tat = function () { clearTimeout(h); if (cvO()) cvO().classList.remove('cvTha'); };
+    document.addEventListener('dragover', function (e) { if (!co(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; cvO().classList.add('cvTha'); clearTimeout(h); h = setTimeout(tat, 500); }, true);
+    document.addEventListener('drop', function (e) { if (!co(e)) return; e.preventDefault(); e.stopPropagation(); tat(); cvbNhan(e.dataTransfer.files); }, true);
+  })();
   function cvbChon() { var f = document.createElement('input'); f.type = 'file'; f.multiple = true; f.accept = '.xls,.xlsx,.xlsm,image/*'; f.onchange = function () { cvbNhan(f.files); }; f.click(); }
   function cvbNhan(fs) {   // file Excel: mỗi file một bảng; các ảnh chọn cùng lúc: chung một bảng
     fs = [].slice.call(fs || []); if (!fs.length) return; if (XNHU) { toastLoi('Đang xem như ' + XNHU.ten + ' – chỉ xem, không ghi được.'); return; } if (!CVS.d) { toastLoi('Bảng cấp ven chưa tải xong.'); return; } if (CVS.sua && !cvChot()) return;
@@ -32994,7 +33004,12 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   }
   function cvbDem() { var n = 0, l = 0, g = 0; CVB.ds.forEach(function (x) { if (x.R && !x.luu) x.dong.forEach(function (o) { if (o.ghi && !o.khoa) { n++; l += o.lai; g += o.gio; } }); }); return { n: n, l: l, g: g }; }
   function cvbVe() {
-    if (!CVB || !cvO()) return; var e = document.getElementById('cvBke'), cu = e && e.querySelector('.cvbN') ? e.querySelector('.cvbN').scrollTop : 0; if (!CVB.ds.length) return cvbDong(); if (!e) { e = document.createElement('div'); e.id = 'cvBke'; e.className = 'cvBke'; cvO().appendChild(e); }
+    if (!CVB || !cvO()) return; var e = document.getElementById('cvBke'), cu = e && e.querySelector('.cvbN') ? e.querySelector('.cvbN').scrollTop : 0; if (!e) { e = document.createElement('div'); e.id = 'cvBke'; e.className = 'cvBke'; cvO().appendChild(e); }
+    var rong = !CVB.ds.length; e.classList.toggle('rong', rong);
+    if (rong) {   // b559: chưa có file nào thì hiện khung thả file
+      e.innerHTML = '<div class="cvbH" role="dialog" aria-label="Tải bảng kê"><div class="cvbD"><h3>Tải bảng kê</h3><button class="cvbDx" aria-label="Đóng">×</button></div><div class="cvbN"><button class="cvbO" type="button"><b>Kéo file Excel hoặc ảnh thả vào đây</b><span>Ảnh đã sao chép thì bấm Ctrl + V</span><i>Chọn file trong máy</i></button></div></div>';
+      e.querySelector('.cvbDx').onclick = cvbDong; e.onmousedown = function (v) { if (v.target === e) cvbDong(); }; e.querySelector('.cvbO').onclick = cvbChon; return;
+    }
     var than = CVB.ds.map(cvbHtml).join(''), D = cvbDem(), dang = CVB.ds.some(function (x) { return x.dang; });
     e.innerHTML = '<div class="cvbH" role="dialog" aria-label="Tải bảng kê"><div class="cvbD"><h3>Tải bảng kê</h3><label>Ngày ghi sổ<input type="date" id="cvbNg" value="' + CVB.ngay + '"></label><button class="cvbDx" aria-label="Đóng">×</button></div><div class="cvbN">' + than + '</div><div class="cvbC"><button class="cvbThem">Thêm file</button><span>' + (dang ? '' : D.n ? cvbGio(D.g) + ' giờ, lợi nhuận ' + vnd0(D.l) : 'Chưa chọn dòng nào để ghi') + '</span><button class="cvbLuu"' + (D.n && !dang ? '' : ' disabled') + '>Lưu ' + (D.n ? D.n + ' dòng ' : '') + 'vào Sổ tiền</button></div></div>'; e.querySelector('.cvbN').scrollTop = cu;
     e.querySelector('.cvbDx').onclick = cvbDong; e.onmousedown = function (v) { if (v.target === e && !D.n && !dang) cvbDong(); }; e.querySelector('.cvbThem').onclick = cvbChon; e.querySelector('.cvbLuu').onclick = cvbLuu; e.querySelector('#cvbNg').onchange = function () { if (this.value) CVB.ngay = this.value; };
