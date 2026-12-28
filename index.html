@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 580, luc: "28/12 15:47" };</script>
+<script>window.PB = { so: 581, luc: "28/12 16:00" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -2828,6 +2828,10 @@ body.mtb:has(.vtTb) .top .chuong{width:30px;height:28px;border-radius:6px;backgr
 body.mtb:has(.vtTb) #vtM{max-width:none!important;margin:var(--topH,52px) 0 0!important;padding:0!important;height:calc(100vh - var(--topH,52px));overflow:hidden;background:var(--bg)}
 /* b455 */.vtBk{position:absolute;left:14px;top:12px;height:28px;padding:0 12px 0 8px;border:0;border-radius:7px;background:var(--card);color:var(--fg);font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 1px 1.5px rgba(0,0,0,.08);z-index:71}
 .vtBk:hover{background:var(--line)}
+/* b581: cửa sổ hẹp – bớt thẻ công ty, giờ file (đã có ở nút quay lại và khung bên trái), ô tìm co lại */
+@media (max-width:1799px){.vtTb .vtTbT{display:none}}
+@media (max-width:1279px){.vtTb .vtCh{display:none}.vtTb #vtQ{flex:1 1 60px!important;width:0!important;min-width:0!important}.vtTb .tqSp{display:none}}
+@media (max-width:1099px){body.mtb:has(.vtTb) .top h2{font-size:0!important}}
 .vtTb{position:fixed;top:0;left:324px;right:60px;height:52px;display:flex;align-items:center;gap:10px;z-index:70;font-size:12.5px}
 .vtCh{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 4px;border-radius:7px;background:var(--card);font-size:13px;font-weight:600;box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 1px 1.5px rgba(0,0,0,.08);white-space:nowrap}
 .vtCh i{width:20px;height:20px;border-radius:6px;background:#34C759;color:#fff;font-style:normal;font-size:10px;font-weight:700;display:grid;place-items:center}
@@ -6407,12 +6411,22 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         moGt(o.dtGt);
       } else if (o.tab === 'ld') {
         S.dtMo = !!o.dtMo && coCty; moTab('ld');
-        if (S.dtMo && !laCQ(S.cty)) { if (o.ut) moUT(); else if (o.vt) moVT(); else if (o.hs) giuHs(o.hs, 0); }
+        if (S.dtMo && !laCQ(S.cty)) { if (o.ut) moUT(); else if (o.vt) { if (mtbLa()) giuVt(o.cty); else moVT(); } else if (o.hs) giuHs(o.hs, 0); }
       } else moTab(o.tab);
       if (!o.ut && !o.vt && !o.hs) [80, 500, 1500].forEach(function (ms) { setTimeout(function () { window.scrollTo(0, o.y || 0); }, ms); });
       if (o.nhap && Object.keys(o.nhap).length) [500, 1500, 3500].forEach(function (ms) { setTimeout(function () { giuNhap(o.nhap); }, ms); });
       return true;
     } catch (e) { try { console.warn('[giuVe]', e); } catch (x) { } return false; }
+  }
+  function giuVt(cty) {   // b581: máy tính – chờ hàng nút của bảng công hiện ra rồi mới mở lại trang vân tay (mở sớm là rơi về màn kiểu cũ). Anh / sale bấm hay gõ gì trước đó thì thôi
+    var t0 = Date.now(), bo = 0, dung = function () { bo = 1; }, SK = ['pointerdown', 'keydown'];
+    SK.forEach(function (k) { window.addEventListener(k, dung, true); });
+    (function lap() {
+      var xong = bo || Date.now() - t0 > 60000 || S.cty !== cty || S.tab !== 'ld' || !S.dtMo || S.dtGt || S.hs || S.vtMo;
+      if (!xong && !document.querySelector('.ctW .dai.hn')) { setTimeout(lap, 150); return; }
+      SK.forEach(function (k) { window.removeEventListener(k, dung, true); });
+      if (!xong) moVT();
+    })();
   }
   function giuHs(h, lan) {   // hồ sơ người đang xem: chờ danh sách công ty có trong máy rồi mở
     var d = S.data[S.cty], p = d && d.ds ? d.ds.filter(function (y) { return String(y.ma || '') === String(h.ma || '') && kd(y.ten) === kd(h.ten); })[0] : null;
@@ -19977,6 +19991,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 581, ds: [
+      { i: '🖐️', t: 'Cập nhật app xong về đúng trang vân tay', m: 'Trên máy tính, đang ở trang vân tay mà app lên bản mới thì mở lại đúng trang đó. Nút quay lại không còn đè lên mục Đối tác.' }
+    ] },
     { so: 580, ds: [
       { i: '📊', v: 'chu,ketoan', t: 'Tổng quan: Lãi từ khách', m: 'Ô Lợi nhuận từ các công ty đổi tên thành Lãi từ khách, chưa trừ lương sale. Lãi thật xem ở ô Lợi nhuận tháng.' }
     ] },
@@ -24366,6 +24383,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   // ---------- b404: Kiểm tra vân tay bản máy tính theo bảng mẫu 14 (18/12) ----------
   function vtDViTri() {   // thanh công cụ đặt ngay sau tiêu đề, chừa chỗ chuông / ảnh đại diện
     var tb = document.querySelector('.vtTb'), h = document.querySelector('.top h2'); if (!tb || !h) return;
+    var bk = document.getElementById('vtBk');   // b581: nút quay lại đứng sau thanh menu, trước tiêu đề (trước đây đè lên mục Đối tác)
+    if (bk) { bk.style.left = Math.round(h.getBoundingClientRect().left) + 'px'; h.style.setProperty('padding-left', Math.round(bk.offsetWidth + 12) + 'px', 'important'); }
     tb.style.left = Math.round(h.getBoundingClientRect().right + 14) + 'px';
     var r = document.querySelector('.top>.row'), mn = window.innerWidth;
     if (r) [].forEach.call(r.children, function (c) { var x = c.getBoundingClientRect(); if (x.width && c.id !== 'vtTimB' && c.id !== 'bk') mn = Math.min(mn, x.left); });
@@ -24501,7 +24520,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       try {
         var topV = document.querySelector('.top');
         if (topV && !topV.querySelector('.vtBk')) {
-          var bkV = document.createElement('button'); bkV.className = 'vtBk'; bkV.id = 'vtBk'; bkV.type = 'button'; bkV.textContent = '‹ Đối tác';
+          var bkV = document.createElement('button'); bkV.className = 'vtBk'; bkV.id = 'vtBk'; bkV.type = 'button'; bkV.textContent = '‹ ' + (S.dtMo ? ctyTen(S.cty) : 'Đối tác');   // b581: ghi đúng nơi sẽ về
           bkV.onclick = function () { document.getElementById('bk').onclick(); };
           topV.appendChild(bkV);
         }
@@ -24510,7 +24529,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         var nvV = $app.querySelector(':scope>.nav');
         if (nvV) {
           nvV.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('button')) { S.vtMo = 0; S.vtUp = null; } }, true);
-          var ldV = nvV.querySelector('button[data-t="ld"]'); if (ldV) ldV.onclick = function () { document.getElementById('bk').onclick(); };
+          var ldV = nvV.querySelector('button[data-t="ld"]'); if (ldV) ldV.onclick = function () { S.dtMo = false; S.q = ''; moTab('ld'); };   // b581: Đối tác = danh sách công ty như mọi màn
         }
         if (!window.__vtEsc) {
           window.__vtEsc = 1;
