@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 564, luc: "28/12 10:23" };</script>
+<script>window.PB = { so: 565, luc: "28/12 10:40" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -11161,7 +11161,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     nd.querySelector('#xfTbc').onclick = function () { tbcMo(); };
   }
   function xfMjVe(nd) {
-    nd.innerHTML = '<div class="rsXf"><section class="rsC"><header><b>Tạo file</b></header><div class="rsB"><div class="meta cau">File Excel gồm bảng công (4 dòng mỗi người)<br>và bảng kê của kỳ đang làm.</div><button type="button" class="btn" id="xfMj">Tạo file gửi MINGJIE</button><div id="rsXfK"></div></div></section><section class="rsC" id="rsXem"></section></div>'; rsXem();
+    nd.innerHTML = '<div class="rsXf"><section class="rsC"><header><b>Tạo file</b></header><div class="rsB"><div class="meta cau">File Excel gồm bảng công (4 dòng mỗi người)<br>và bảng kê của kỳ đang chốt.</div><button type="button" class="btn" id="xfMj">Tạo file gửi MINGJIE</button><div id="rsXfK"></div></div></section><section class="rsC" id="rsXem"></section></div>'; rsXem();
     nd.querySelector('#xfMj').onclick = function () { mjXuat(); };
   }
   function xfBkVe(nd) {
@@ -19592,6 +19592,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 565, ds: [
+      { i: '📤', v: 'chu,ketoan,sale', t: 'Xuất file ở kỳ trước', m: 'Trên máy tính, đang xem bảng công kỳ trước vẫn có nút Xuất file, và số giờ xem trước lấy đúng kỳ sẽ xuất.' }
+    ] },
     { so: 564, ds: [
       { i: '🖥️', t: 'Bảng công vừa màn hình', m: 'Trên máy tính, bảng công tự phóng to cho kín bề ngang, chữ không còn nhảy dòng.' },
       { i: '↔️', t: 'Kéo độ rộng cột', m: 'Kéo mép tiêu đề cột để đổi độ rộng, bấm đúp vào mép để trả về vừa chữ.' }
@@ -32471,6 +32474,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     return r;
   };
   // ---- trang ngoài: mở / cất khung ----
+  function kyXfTop() { var d = document.querySelector('.ctW .dai.hn'); if (XF.pg && !XF.qp && d) XF.pg.style.top = Math.round(d.getBoundingClientRect().bottom) + 'px'; }
   function kyKhungCty() { return KYT.khung && KYT.khung.getAttribute('data-cty'); }
   function kyMo(cty, lui, ngam) {
     if (!lui) { if (KYT.khung) KYT.lui[kyKhungCty()] = 0; kySat(); return; }
@@ -32499,10 +32503,10 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function kySat() {   // đặt khung đè đúng phần bảng công; đổi màn, đổi công ty, đổi tab thì cất đi (khung vẫn sống, đang gửi vẫn gửi tiếp)
     var f = KYT.khung; if (!f || !kyDung(f)) return;
     var b = document.querySelector('#than>.mtbCR>.mt2B.ctW'), cty = kyKhungCty(), r = b && b.getBoundingClientRect();
-    var hien = !!(b && r.width > 300 && S.tab === 'ld' && S.cty === cty && CT.cty === cty && CT.tab === 'bc' && !S.hs && !S.utMo && !S.vtMo && KYT.lui[cty] && mtbLa());
+    var hien = !!(b && r.width > 300 && S.tab === 'ld' && S.cty === cty && CT.cty === cty && CT.tab === 'bc' && !S.hs && !S.utMo && !S.vtMo && KYT.lui[cty] && mtbLa() && !XF.pg);
     f.style.display = 'block'; f.style.visibility = hien ? 'visible' : 'hidden'; f.inert = !hien;   // b538: cất bằng visibility để bảng dàn trang sẵn, bấm là hiện; inert để khung ẩn không giành con trỏ
     var truocHien = document.documentElement.classList.contains('kyXem'); document.documentElement.classList.toggle('kyXem', hien); if (!hien) { if (truocHien) window.focus(); if (r && r.width > 300) kyCho(f, r); else if (!f.style.width) kyCho(f, { left: 0, top: 0, width: innerWidth }); return; }
-    if (!truocHien) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); try { f.contentWindow.focus(); if (f.contentWindow.kyMoi) f.contentWindow.kyMoi(); } catch (e) { } }
+    if (!truocHien) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); try { f.contentWindow.focus(); if (f.contentWindow.kyMoi) f.contentWindow.kyMoi(); kyNhac(); } catch (e) { } }
     kyCho(f, r);
   }
   function kyCho(f, r) { f.style.left = r.left + 'px'; f.style.top = r.top + 'px'; f.style.width = r.width + 'px'; f.style.height = Math.max(200, innerHeight - r.top) + 'px'; }
@@ -32525,6 +32529,14 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       if (t === 'keydown' && (e.key === 'F5' || e.ctrlKey && /^[rR]$/.test(e.key))) return;
       e.stopImmediatePropagation(); e.preventDefault(); try { KYT.khung.contentWindow.focus(); } catch (x2) { }
     }, true); });
+    window.kyXf = function (cty) {   // b565
+      if (S.cty !== cty || !xfDs(cty).length) return -1;
+      if (cty === 'MINGJIE') rskDoc(cty, 0);
+      return xfLui(cty);
+    };
+    document.addEventListener('click', function (e) {   // đang mở Xuất file từ kỳ trước mà bấm việc khác (vân tay, in thẻ, đăng ký): đó là việc của kỳ này
+      var b = e.target.closest && e.target.closest('.ctW .dai.hn button'); if (b && XF.pg && KYT.lui[S.cty] && b.getAttribute('data-f') !== 'xf' && b.getAttribute('data-hn') !== 'xf') KYT.lui[S.cty] = 0;
+    }, true);
     setInterval(kySat, 400); window.addEventListener('resize', kySat);
     ['pointermove', 'pointerdown', 'keydown', 'wheel'].forEach(function (t) { window.addEventListener(t, function () { KY_TAY = Date.now(); }, { capture: true, passive: true }); }); setInterval(kySan, 700);   // b538
     var kyRa0 = dangXuat; dangXuat = function () { kyBo(); return kyRa0.apply(this, arguments); };   // đăng xuất: bỏ luôn khung kỳ trước của người cũ
@@ -32533,6 +32545,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var d = e.data;
       if (d.kyDi !== undefined) { kyMo(d.cty, Number(d.kyDi)); return; }
       if (d.kyHet) { dangXuat(true); return; }
+      if (d.kyXuat) { if (S.cty === d.cty && !XF.pg) { xfMo(); kySat(); if (XF.pg) kyXfTop(); } return; }   // b565: mở đúng trang Xuất file; đóng lại thì về bảng công kỳ trước
       if (d.kyXong) { if (!KY_TC) { mt3Tai(d.cty, 1, 1); tienTai(d.cty, 1); } }   // nợ kỳ trước đã đổi: kỳ này đọc lại ngầm
     });
     window.addEventListener('beforeunload', function (e) { var W = KYT.khung && KYT.khung.contentWindow; try { if (W && W.kyBan && W.kyBan()) { e.preventDefault(); e.returnValue = ''; } } catch (x) { } });
@@ -32549,9 +32562,12 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     d.className = 'kyDai' + (sua ? '' : ' xem');
     d.innerHTML = '<b>' + (sua ? 'Đang sửa bảng công ' : 'Đang xem bảng công ') + esc(ten) + '</b><span>' + esc(o.tu ? 'Từ ' + o.tu + ' đến ' + o.den : '') + '</span>' +
       (KY_TC ? '<span class="kyTh">Bản sao để thử</span>' : '') +
-      '<span class="kyTin">' + esc(KYB.tin || ly || (sua ? (k && k.han && S.toi.vai === 'sale' ? 'Sửa được đến hết ngày ' + k.han + '. ' : '') + 'Tiền thay đổi tự chuyển vào Nợ kỳ trước của kỳ sau.' : '')) + '</span>' + (KYB.bk ? '<span class="kyBk">' + esc(KYB.bk) + '</span>' : '') + '<button type="button">Về kỳ này</button>';
+      '<span class="kyTin">' + esc(KYB.tin || ly || (sua ? (k && k.han && S.toi.vai === 'sale' ? 'Sửa được đến hết ngày ' + k.han + '. ' : '') + 'Tiền thay đổi tự chuyển vào Nợ kỳ trước của kỳ sau.' : '')) + '</span>' + (KYB.bk ? '<span class="kyBk">' + esc(KYB.bk) + '</span>' : '') + '<button type="button">Về kỳ này</button>' + (kyXfCo() ? '<button type="button" class="kyXf">Xuất file</button>' : '');
     d.querySelector('button').onclick = function () { parent.postMessage({ kyDi: 0, cty: S.cty }, location.origin); };
+    var bXf = d.querySelector('.kyXf'); if (bXf) bXf.onclick = function () { parent.postMessage({ kyXuat: 1, cty: S.cty }, location.origin); };
   }
+  function kyXfCo() { try { return !!(parent.kyXf && parent.kyXf(KYC.cty) === KYC.lui); } catch (e) { return false; } }   // b565: nút Xuất file chỉ hiện ở đúng kỳ đang chốt
+  function kyNhac() { try { var W = KYT.khung && KYT.khung.contentWindow; if (W && W.kyNutXf) W.kyNutXf(); } catch (e) { } }   // trang ngoài vừa biết kỳ đang chốt -> khung vẽ lại dải
   function kyTinDat(t, bk) { KYB.tin = t; if (bk !== undefined) KYB.bk = bk; var b = document.querySelector('#than>.mtbCR>.mt2B.ctW'); if (b) { kyDai(b); tzTim(); } }
   function kyChuyen() {   // gọi sau khi máy chủ báo đã ghi: gom 2,5 giây rồi chuyển nợ sang kỳ sau, không ai phải chờ
     clearTimeout(KYB.hen); KYB.hen = setTimeout(function () {
@@ -32568,6 +32584,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     }, 2500);
   }
   if (KYC) {
+    window.kyNutXf = function () { var b = document.querySelector('#than>.mtbCR>.mt2B.ctW'), d = b && b.querySelector('.kyDai'); if (d && !!d.querySelector('.kyXf') !== kyXfCo()) { kyDai(b); tzTim(); } };
     KYT.ds[KYC.cty] = window.KYDS;
     window.addEventListener('pointerdown', function () { if (!document.hasFocus()) window.focus(); }, true);   // bảng chặn mousedown nên trình duyệt không tự chuyển bàn phím vào khung
     window.kyBan = function () { return !!(MT3.cho || API_GHI > 0 || KYB.chuyen || UTCHO.some(function (x) { return !x.hong; })); };
@@ -32588,8 +32605,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     '.ctW .oc .kyC button{height:26px;padding:0 12px;border:0;border-radius:6px;background:none;color:var(--fg);font:inherit;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}' +
     '.ctW .oc .kyC button.on{background:var(--card);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.16)}' +
     '.kyDai{flex:none;display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;min-height:40px;padding:5px 16px;box-sizing:border-box;background:#FFE3BF;color:#5C3300;font-size:13.5px;border-bottom:1px solid #F0B46A}' +
-    '.kyDai.xem{background:#E8ECF2;color:#2C3A52;border-color:#C9D3E0}.kyDai b{font-size:14.5px}.kyDai .kyTin{flex:1 1 320px;min-width:0}.kyDai .kyBk{color:#B42318;font-weight:600}.kyDai .kyTh{padding:2px 9px;border-radius:6px;background:rgba(0,0,0,.1);font-weight:600}' +
-    '.kyDai button{flex:none;height:28px;padding:0 14px;border:0;border-radius:7px;background:#fff;color:#1F3864;font:inherit;font-weight:600;cursor:pointer}' +
+    '.kyDai.xem{background:#E8ECF2;color:#2C3A52;border-color:#C9D3E0}.kyDai b{font-size:14.5px}.kyDai .kyTin{flex:1 1 220px;min-width:0}.kyDai .kyBk{color:#B42318;font-weight:600}.kyDai .kyTh{padding:2px 9px;border-radius:6px;background:rgba(0,0,0,.1);font-weight:600}' +
+    '.kyDai button{flex:none;height:28px;padding:0 14px;border:0;border-radius:7px;background:#fff;color:#1F3864;font:inherit;font-weight:600;cursor:pointer}.kyDai button.kyXf{order:0;margin-left:0;background:#007aff;color:#fff}.kyDai button:has(+.kyXf){order:1}' +
     'html.kyMo .nav,html.kyMo .top:not(:has(.hsBar)),html.kyMo .ctW>.dai,html.kyMo #ctUG,html.kyMo .oc.ut .chu{display:none!important}html.kyMo{--topH:0px!important}html.kyMo:has(.hsBar){--topH:52px!important}html.kyMo body.mtb:not(#a):not(#b) .top:has(.hsBar){padding-right:16px!important}html.kyMo .hsBar .kyBkN{flex:none;display:inline-flex;align-items:center;gap:3px;width:auto;height:32px;min-height:0;margin:0;padding:0 12px 0 8px;border:0;border-radius:8px;background:var(--card);color:#007AFF;font:inherit;font-size:13.5px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:0 0 0 1px rgba(127,127,127,.25)}html.kyMo .hsBar .kyBkN i{font-style:normal;font-size:19px;line-height:1;margin-top:-2px}html.kyMo .hsBar .kyBkN:hover{box-shadow:0 0 0 1px #007AFF}html.kyMo body.mtb.ctOn #than:has(>.mtbCL){margin-top:0!important;height:100vh}');
   // ---------- khởi động ----------
   S.tqNhom = doc('vlta_tqn') || 'ln';
@@ -33825,8 +33842,41 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       '<div class="rsCu"><table class="rsT"><thead><tr>' + H.map(function (x, k) { return '<th' + (k > 1 ? ' class="r"' : '') + '>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' + than.join('') + '</tbody></table></div>' + (chu ? '<div class="rsChu">' + esc(chu) + '</div>' : '') + '</section></div>';
   }
   // ---- Xuất file: bảng xem trước số giờ từng người sẽ vào file ----
+  //   b565 (28/12/2026, anh Mạnh): số phải của ĐÚNG KỲ sẽ xuất. HOJEONG sang T1 mà file vẫn là T12 -> đọc bảng công kỳ trước; MINGJIE lấy đúng dữ liệu máy chủ dùng để tạo file.
+  var RSK = {};   // cty -> { k, luc, L | D | loi, dang }
+  function xfThang(cty) {   // tháng của file đang xuất (số) | 0 = chưa biết
+    if (cty === 'HOJEONG') return LK && !LK.an ? Number(LK.thang) || 0 : 0;
+    if (cty === 'BEST') return bxKy().thang;
+    if (cty === 'MINGJIE') { var m = /(\d{1,2})\/\d{4}/.exec(((RSK.MINGJIE || {}).D || {}).tieuDe || ''); return m ? Number(m[1]) : 0; }
+    if (cty === 'CHUNQIU') { var c = ckxDot2(); return c ? c.thang : 0; }
+    return 0;
+  }
+  function xfLui(cty) {   // kỳ sẽ xuất nằm ở ô chọn kỳ nào: 0 kỳ này | 1 | 2 | -1 = chưa biết
+    var o = KYT.ds[cty], th = xfThang(cty); if (!o || !o.ds || !th) return -1;
+    var x = o.ds.filter(function (y) { return y.ten === 'T' + th; })[0]; return x ? x.lui : -1;
+  }
+  function rskDoc(cty, lui, ep) {   // đọc ngầm; đang có số cũ thì vẫn hiện, số mới về thì thay
+    var k = cty === 'MINGJIE' ? 'mj' : 'ky' + lui, x = RSK[cty]; if (x && x.k !== k) x = null;
+    if (x && (x.dang || (!ep && Date.now() - x.luc < 600000))) return x;
+    x = RSK[cty] = { k: k, luc: Date.now(), dang: 1, L: x && x.L, D: x && x.D };
+    apiT(cty === 'MINGJIE' ? { v: 'mjXuatDL', cty: cty, xem: 1, im: 1 } : { v: 'bccLuoi', cty: cty, lui: lui, im: 1 }).then(function (o) {
+      x.dang = 0; x.luc = Date.now(); if (!o || o.loi || !(o.ds || o.ng)) { x.loi = (o && o.loi) || 'Máy chủ chưa trả số liệu.'; x.L = x.D = null; } else if (o.ng) x.D = o; else x.L = o;
+      rsXem(1); if (cty === 'MINGJIE') kyNhac();
+    }, function () { x.dang = 0; x.luc = 0; if (!x.L && !x.D) x.loi = 'Mất kết nối. Đóng trang Xuất file rồi mở lại.'; rsXem(1); });
+    return x;
+  }
   function rsXemHtml(cty) {
-    var L = MT3.luoi[cty], d = S.data[cty] || {}; if (!L || L.loi || !L.ds) return null;
+    var lui = 0, L, d = S.data[cty] || {}, dong = '';
+    if (cty === 'MINGJIE') {
+      var xm = rskDoc(cty, 0); if (xm.loi) return rsXemLoi(xm.loi); if (!xm.D) return null;
+      L = { n: 4, ngay: xm.D.ngay, ds: xm.D.ng }; d = {}; if (xm.D.ky) dong = 'Từ ' + xm.D.ky.tu + ' đến ' + xm.D.ky.den;
+    } else {
+      if (!KYT.ds[cty]) kyTai(cty);
+      lui = xfLui(cty); if (lui < 0) return null;
+      var kd0 = KYT.ds[cty].ds.filter(function (y) { return y.lui === lui; })[0]; dong = 'Từ ' + kd0.tu + ' đến ' + kd0.den;
+      if (lui) { var xk = rskDoc(cty, lui); if (xk.loi) return rsXemLoi(xk.loi); L = xk.L; d = {}; } else L = MT3.luoi[cty];
+    }
+    if (!L || L.loi || !L.ds) return null;
     var hs = [], T = [0, 0, 0, 0], hoa = {};
     (d.ds || []).forEach(function (p) { hoa[p.r] = p; });
     L.ds.forEach(function (P) {
@@ -33835,12 +33885,14 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       if (ng) { hs.push([hoaDau(P.ten || (hoa[P.r] || {}).ten || 'Chưa có tên'), P.ma || (hoa[P.r] || {}).ma || '', ng, a, b]); T[0] += ng; T[1] += a; T[2] += b; }
     });
     var g = function (x) { return x ? soVN(String(Math.round(x * 100) / 100)).replace(/^(-?\d+)/, function (m) { return m.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }) : ''; };
-    return '<header><b>Số liệu sẽ vào file</b><span>' + hs.length + ' người có giờ công</span></header><div class="rsCu"><table class="rsT"><thead><tr><th>STT</th><th>Họ và tên</th><th>Mã NV</th><th class="r">Số ngày</th><th class="r">Giờ ca ngày</th><th class="r">Giờ ca đêm</th><th class="r">Tổng giờ</th></tr></thead><tbody>' +
+    return '<header><b>Số liệu sẽ vào file' + (xfThang(cty) ? ' tháng ' + xfThang(cty) : '') + '</b><span>' + esc(dong) + ' · ' + hs.length + ' người có giờ công</span></header><div class="rsCu"><table class="rsT"><thead><tr><th>STT</th><th>Họ và tên</th><th>Mã NV</th><th class="r">Số ngày</th><th class="r">Giờ ca ngày</th><th class="r">Giờ ca đêm</th><th class="r">Tổng giờ</th></tr></thead><tbody>' +
       hs.map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td class="r">' + x[2] + '</td><td class="r">' + g(x[3]) + '</td><td class="r">' + g(x[4]) + '</td><td class="r"><b>' + g(x[3] + x[4]) + '</b></td></tr>'; }).join('') +
       '</tbody><tfoot><tr class="rsTg"><td colspan="3">Tổng cộng</td><td class="r">' + T[0] + '</td><td class="r">' + g(T[1]) + '</td><td class="r">' + g(T[2]) + '</td><td class="r"><b>' + g(T[1] + T[2]) + '</b></td></tr></tfoot></table></div>';
   }
+  function rsXemLoi(t) { return '<header><b>Số liệu sẽ vào file</b></header><div class="rsB meta">Chưa đọc được số giờ để xem trước.<br>' + esc(t) + '</div>'; }
   function rsXem(lan) {
     var e = XF.pg && XF.pg.querySelector('#rsXem'); if (!e) return;
+    if (!lan && (XF.cty === 'MINGJIE' || xfLui(XF.cty) > 0)) rskDoc(XF.cty, Math.max(0, xfLui(XF.cty)), 1);   // mở trang là đọc lại: vừa sửa Tháng 12 xong thì thấy số mới
     var h = rsXemHtml(XF.cty);
     if (h) { if (e.innerHTML !== h) e.innerHTML = h; return; }
     if (!lan) { e.innerHTML = '<header><b>Số liệu sẽ vào file</b></header><div class="rsB meta">Đang tải bảng công…</div>'; try { mt3Tai(XF.cty); } catch (x) { } }
