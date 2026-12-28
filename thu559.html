@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 560, luc: "28/12 09:35" };</script>
+<script>window.PB = { so: 561, luc: "28/12 09:44" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -5663,7 +5663,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     try { if (!/[?&]kylui=/.test(q) && window.frameElement && window.frameElement.classList.contains('kyKh')) q = new URL(window.frameElement.src).search; } catch (e) { }   // b539: khung tự tải lại làm rơi kylui thì lấy lại từ thẻ khung – khung kỳ cũ không bao giờ được thành bảng kỳ này
     var m = /[?&]kylui=([12])/.exec(q), c = /[?&]cty=([A-Za-z0-9_]+)/.exec(q); if (!m || !c) return; KYC = { lui: Number(m[1]), cty: c[1].toUpperCase() }; document.documentElement.classList.add('kyMo'); })();
   // lệnh thuộc bảng công kỳ cũ (gửi kèm lui) và lệnh chung chỉ đọc; còn lại chặn ngay trên máy
-  var KY_LENH = { bcTenXem: 1, bcTenBo: 1, ds: 1, bccLuoi: 1, phieu: 1, phieuTuan: 1, dcXem: 1, utGan: 1, kyChuyen: 1, suaNgay: 1, suaNhieu: 1, dcGhi: 1, dcXoa: 1, dcSuaKhoan: 1, suaUT: 1, ntDoi: 1, ngDs: 1, ngTinh: 1, ngGhi: 1, ngHuy: 1, ngCapMa: 1 }, KY_DOC = { toi: 1, anhLon: 1, saleHang: 1, cccdAnh: 1 },
+  var KY_LENH = { bcTenXem: 1, bcTenBo: 1, bcTenGhi: 1, cccdBoSung: 1, ntDs: 1, ds: 1, bccLuoi: 1, phieu: 1, phieuTuan: 1, dcXem: 1, utGan: 1, kyChuyen: 1, suaNgay: 1, suaNhieu: 1, dcGhi: 1, dcXoa: 1, dcSuaKhoan: 1, suaUT: 1, ntDoi: 1, ngDs: 1, ngTinh: 1, ngGhi: 1, ngHuy: 1, ngCapMa: 1 }, KY_DOC = { toi: 1, anhLon: 1, saleHang: 1, cccdAnh: 1 },
     KY_CD = { cccdDoiXem: 1, cccdDoi: 1, cccdDoiHoan: 1, cccdDanhBa: 1, cccdDocNhieu: 1, cccdDoc: 1, cccdLuu: 1 };   // b545: hộp Đổi CCCD mở trong khung kỳ trước: máy chủ tự sửa cả kỳ này và kỳ trước nên không gửi lui
   function kyGan(q) {   // -> câu từ chối | ''
     if (window.KY_THU && KY_LENH[q.v] && KYC) q.kyThu = 1;
@@ -5671,7 +5671,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (!KYC || KY_DOC[q.v] || (KYC.cd && KY_CD[q.v])) return '';
     if (!KY_LENH[q.v]) return 'Việc này chỉ làm ở kỳ này. Bấm Về kỳ này rồi làm tiếp.';
     if (q.cty && q.cty !== KYC.cty) return 'Khung này chỉ mở ' + KYC.cty + '.';   // tải sẵn công ty khác: bỏ
-    if (/^(sua|ntDoi|ngGhi|ngHuy|ngCapMa|bcTenBo|dc(Ghi|Xoa|Sua))/.test(q.v)) KYB.dung = 1;   // b538: khung này đã có người sửa
+    if (/^(sua|ntDoi|ngGhi|ngHuy|ngCapMa|bcTenBo|bcTenGhi|cccdBoSung|dc(Ghi|Xoa|Sua))/.test(q.v)) KYB.dung = 1;   // b538: khung này đã có người sửa
     q.lui = KYC.lui; if (!q.cty) q.cty = KYC.cty; return '';
   }
   function xnhuThoat() { try { sessionStorage.removeItem('vlta_xn'); } catch (e) { } location.reload(); }
@@ -14967,7 +14967,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   //   Claude cũng không ra số thì mới để mặt đó ở trạng thái lỗi (sale xác nhận tay). Mỗi lần lỗi báo máy chủ ghi nhật ký.
   function ccLoiGhi(x, ly) { try { apiT({ v: 'cccdDocLoi', ly: (x.mat === 'truoc' ? 'mặt trước' : x.mat === 'sau' ? 'mặt sau' : 'mặt thẻ') + ': ' + ly }).then(function () { }, function () { }); } catch (e) { } }
   function ccAiRoi(o) { return !!o && (o.ai === 'da' || o.ai === 'khong'); }   // máy chủ đã nhờ Claude đọc mặt này rồi (hoặc chưa có khoá Claude): nhờ lần nữa vô ích
-  function ccMrzDoc(x, het) {   // b561: mặt sau không ra số – phóng to riêng dòng mã ở đáy thẻ rồi nhờ Claude đọc lại (1 lần)
+  function ccMrzDoc(x, het) {   // b562: mặt sau không ra số – phóng to riêng dòng mã ở đáy thẻ rồi nhờ Claude đọc lại (1 lần)
     x.mrzThu = 1; x.doc = 'dang'; ccVe();
     var c = document.createElement('canvas'), y0 = Math.round(x.the.height * 0.55); c.width = 1600; c.height = Math.round((x.the.height - y0) * 1600 / x.the.width);
     c.getContext('2d').drawImage(x.the, 0, y0, x.the.width, x.the.height - y0, 0, 0, c.width, c.height);
@@ -15020,7 +15020,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }
     ccQrDoc(x);   // b287: luôn đọc QR (tên có dấu chuẩn), không chỉ khi thiếu số
     if (!x.so && !x.gocDoc && !ccAiRoi(o)) ccDocAi(x, 0, 'máy chủ đọc xong chưa ra số');   // b344: chưa ra số mà máy chủ chưa nhờ được Claude -> nhờ Claude đọc riêng
-    else if (!x.so && x.mat === 'sau' && !x.mrzThu && x.the && o.ai === 'da') ccMrzDoc(x, function (ly) { x.doc = 'xong'; ccLoiGhi(x, ly); ccVe(); });   // b561
+    else if (!x.so && x.mat === 'sau' && !x.mrzThu && x.the && o.ai === 'da') ccMrzDoc(x, function (ly) { x.doc = 'xong'; ccLoiGhi(x, ly); ccVe(); });   // b562
     var m = o.mat || (o.so ? (o.sau ? 'sau' : 'truoc') : '');   // máy chủ nhận mặt theo dòng mã IDVNM / chữ in sẵn trên thẻ
     if (m && !x.tay) { if (m !== x.mat) { x.mat = m; x.v++; } x.ro = true; }
     ccNetKiem(x); ccTenLai(x);   // b356
@@ -17607,12 +17607,12 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         if (!mt && (L.tuId == null || !((p.t && p.t.id > L.tuId) || (p.s && p.s.id > L.tuId)))) return;   // chỉ ảnh chọn từ màn này
         e = L.ng[k] = { k: k, chon: true, lv: (mt && mt.lv) || L.lv, nguon: 'luot', dkCa: (mt && mt.kc) || kc, tenGo: (mt && mt.tenGo) || '' };
       }
-      if (moiNhat[k] !== p) return;   // b561: 1 số có nhiều cặp ảnh trong lượt thì lấy cặp chọn sau cùng
+      if (moiNhat[k] !== p) return;   // b562: 1 số có nhiều cặp ảnh trong lượt thì lấy cặp chọn sau cùng
       var mt2 = dkgMeta(p); if (mt2) { if (e.mkc && e.mkc !== mt2.kc) { e.dkCa = mt2.kc; e.dkXong = 0; e.chon = true; e.dkLoi = ''; e.lv = mt2.lv || e.lv; } e.mkc = mt2.kc; }   // chọn lại ảnh của người đã có ở ca khác -> chuyển sang ca vừa chọn, không im lặng
       if (!e.chon || e.dkXong || !e.dkCa) return;
       e.p = p; e.so = p.so || ''; e.ten = e.tenGo || p.ten || ''; e.ngs = dslNgs(p);   // b231: tên sale gõ tay khi máy không đọc được
       e.qr = p.qr || ''; e.qrDang = p.qrDang; e.tenNghi = p.tenNghi ? 1 : 0; e.tenLy = p.tenLy || ''; e.mo = p.mo || ''; e.kiemTen = !e.qr && !e.tenGo && !e.tenXn && !(p.t && p.t.tenAi === 2) && !p.doc && !!e.ten && (!p.qrDang || (e.choQr && Date.now() - e.choQr >= 20000));   // b287: không đọc được mã QR -> sale kiểm dấu tên với thẻ trước khi lên tờ (cấp mã, in thẻ)
-      if (e.kiemTen && p.t && !p.t.tenAi) dkgTenAi(p);   // b561
+      if (e.kiemTen && p.t && !p.t.tenAi) dkgTenAi(p);   // b562
       if (e.ten && e.dkLoi && /họ tên/.test(e.dkLoi)) e.dkLoi = '';   // b282: lần gửi trước thiếu tên, nay máy đã đọc ra tên -> tự gửi lại
       out.push(e);
     });
@@ -17640,7 +17640,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (lu !== 'luu') { CCS.khoLy = CCS.khoLy || {}; CCS.khoLy[e.so || p.so] = lu; }   // b282: lý do ghi luôn ở dòng người đó
     if (lu !== 'luu') toastLoi('Chưa lưu được CCCD ' + hoaDau(e.ten || p.ten || p.so || '') + ' vào kho: ' + lu.toLowerCase() + '. Bấm Bổ sung ảnh CCCD ở dòng người đó để làm thủ công.');   // b268
   }
-  // ===== b561 (anh Mạnh 28/12 09:10): ẢNH CCCD CHƯA VÀO KHO THÌ CHƯA ĐĂNG KÝ. Lưu ảnh xong mới gửi dkThem; ảnh chưa chắc / thiếu mặt / cắt chưa đạt thì giữ lại, sale xử lý ngay tại dòng.
+  // ===== b562 (anh Mạnh 28/12 09:10): ẢNH CCCD CHƯA VÀO KHO THÌ CHƯA ĐĂNG KÝ. Lưu ảnh xong mới gửi dkThem; ảnh chưa chắc / thiếu mặt / cắt chưa đạt thì giữ lại, sale xử lý ngay tại dòng.
   //   Ảnh của người chưa xong được giữ trên máy (IndexedDB vlta_dkcho), mở lại app vẫn còn.
   var DKG = { f: new WeakMap(), ky: '', nap: 0 };
   function dkgGan(files, kc, lv, tenGo) { [].slice.call(files || []).forEach(function (f) { DKG.f.set(f, { kc: kc, lv: lv || '', tenGo: tenGo || '' }); }); }
@@ -17660,7 +17660,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (st.loi) return { ly: 'Chưa lưu được ảnh CCCD: ' + String(st.loi).replace(/\.$/, '') + '.', nut: ['lai', 'khac'], thu: 1 };
     return null;
   }
-  function dkgTenAi(p) {   // b561 (anh Mạnh 28/12 09:08): không đọc được mã QR thì Claude đọc họ tên ở mặt trước, chắc thì tự nhận; tenAi: 1 đang đọc | 2 nhận | 3 chưa chắc -> sale kiểm tên như trước
+  function dkgTenAi(p) {   // b562 (anh Mạnh 28/12 09:08): không đọc được mã QR thì Claude đọc họ tên ở mặt trước, chắc thì tự nhận; tenAi: 1 đang đọc | 2 nhận | 3 chưa chắc -> sale kiểm tên như trước
     var x = p.t, v = x.v, m = x.tenMrz || (p.s && p.s.tenMrz) || '', gon = function (z) { return kd(z || '').replace(/\s+/g, ' ').trim(); }, anh;
     x.tenAi = 1; function het(n) { if (x.v === v) x.tenAi = n; dkVeLai(); }
     try { anh = CC.dcCat(x.the)[0]; } catch (e) { x.tenAi = 3; return; }
@@ -17707,7 +17707,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   }
   function dkgDem(ds) {   // dòng đếm đầu ca + người chưa xong ở ca khác
     var L = CCS.dsl, kc = dkKhoa(), n = ds.filter(function (e) { return !!dkGiu(e); }).length, khac = {}, h = '';
-    dkMoi().forEach(function (e) { if (e.dkCa !== kc && String(e.dkCa).split('|')[0] === L.cty && dkGiu(e)) khac[e.dkCa] = (khac[e.dkCa] || 0) + 1; });
+    dkMoi().forEach(function (e) { if (e.dkCa !== kc && String(e.dkCa).split('|')[0] === L.cty && e.nguon === 'luot' && !(e.p && e.p.doc)) khac[e.dkCa] = (khac[e.dkCa] || 0) + 1; });
     if (n) h += '<div class="dkGiuT">Đã đăng ký ' + ds.filter(function (e) { return e.dk; }).length + ' người, ' + n + ' người chưa đăng ký vì ảnh CCCD chưa xong.</div>';
     Object.keys(khac).forEach(function (k) { var a = k.split('|'); h += '<button class="dkGiuT" data-gica="' + esc(k) + '">Xem ' + khac[k] + ' người chưa đăng ký ở ' + esc(dkCau(a[1], a[2], a[0])) + ' ›</button>'; });
     return h;
@@ -17743,7 +17743,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       if (e.qrDang && !e.kiemTen) { if (!e.choQr) e.choQr = Date.now(); return; }   // b287: đang đọc mã QR (tên có dấu chuẩn) -> chờ tối đa 20 giây
       if (e.kiemTen) return;   // b287: chưa có QR, chờ sale bấm Đúng / Sửa tên
       if (!String(e.ten || '').trim() && dangDoc && Date.now() - (e.choTen || (e.choTen = Date.now())) < 60000) return;   // b285: chờ tối đa 60 giây (ảnh khác kẹt đang đọc thì vẫn gửi để sale gõ tên); b282: mặt sau đọc ra số trước, mặt trước (họ tên) còn đang đọc -> chờ đọc xong mới gửi
-      var giu = dkGiu(e);   // b561: ảnh CCCD chưa xong thì chưa đăng ký
+      var giu = dkGiu(e);   // b562: ảnh CCCD chưa xong thì chưa đăng ký
       if (giu) { if (giu.thu && (e.luuLan || 0) < 5 && !e.luuHen) { e.luuHen = 1; setTimeout(function () { e.luuHen = 0; e.luuLan = (e.luuLan || 0) + 1; if (e.p && (CCS.tt[e.p.k] || {}).loi) { delete CCS.tt[e.p.k]; dkVeLai(); } }, 15000); } return; }
       if (e.nguon === 'luot' && e.p) {
         var luA = dslLuu(e.p), stA = CCS.tt[e.p.k] || {};
@@ -18543,7 +18543,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
             if (x.ghi) sub.push('<span class="dkCu">' + esc(x.ghi) + '</span>');   // b291: ghi chú chữ xanh lá, nét mảnh
           }
           else if ((e.p && e.p.doc) || (!String(e.ten || '').trim() && (!e.choTen || Date.now() - e.choTen < 60000) && ccCap().some(function (p) { return p.doc; }))) dang = 'Đang đọc CCCD…';
-          else if ((giu = dkGiu(e))) { }   // b561
+          else if ((giu = dkGiu(e))) { }   // b562
           else if (!/^\d{12}$/.test(String(e.so || ''))) canh = 'Chưa có số CCCD nên chưa đăng ký được. Gõ số ở mục In CCCD hoặc bỏ người này.';
           else if (e.dkLoi && /họ tên/.test(e.dkLoi)) canh = 'Chưa đọc được tên trên ảnh CCCD. Gõ họ tên để đăng ký.';
           else if (e.dkLoi) canh = e.dkLoi;
@@ -18618,7 +18618,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }; });
     t.querySelectorAll('[data-ktd]').forEach(function (b) { ['pointerdown', 'pointerup'].forEach(function (z) { b.addEventListener(z, function (ev) { ev.stopPropagation(); }); }); b.onclick = function (ev) { ev.stopPropagation(); var e = e_(b.getAttribute('data-ktd')); if (e) { e.tenXn = 1; e.kiemTen = false; ccVe(); } }; });   // b287: sale xác nhận tên đúng như thẻ
     t.querySelectorAll('[data-kts]').forEach(function (b) { ['pointerdown', 'pointerup'].forEach(function (z) { b.addEventListener(z, function (ev) { ev.stopPropagation(); }); }); b.onclick = function (ev) { ev.stopPropagation(); var e = e_(b.getAttribute('data-kts')); if (e) { e.suaTen = 1; e.tenNhap = ''; ccVe(); var ip = t.querySelector('[data-go="' + e.k + '"]'); if (ip) ip.focus(); } }; });
-    dkgNoi(t, e_);   // b561
+    dkgNoi(t, e_);   // b562
     donBoChip(t, L.cty, L.ngay, L.ca, ccVe);   // b385
     var bq = document.getElementById('dkxQl'); if (bq) bq.onclick = function () { dkxQl(tt); };
     var bnk = document.getElementById('dknMo'); if (bnk) { bnk.onclick = function () { dknHop(L.cty, L.ngay, L.ca); }; if (dknQ(L.cty) && !dknCho(L.cty, L.ngay, L.ca)) dknSan(L.cty, L.ngay, L.ca, 180000); }   // b297
@@ -19521,9 +19521,12 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
-    { so: 561, ds: [
+    { so: 562, ds: [
       { i: '🪪', t: 'Đăng ký phải có ảnh CCCD', m: 'Ảnh CCCD lưu xong thì người đó mới được đăng ký. Ai chưa xong sẽ hiện khung đỏ ngay tại dòng, có nút để xử lý.' },
       { i: '🖼️', t: 'Ảnh to, đủ quê quán', m: 'Trên máy tính, Đăng ký đi làm của mọi công ty có ảnh to, quê quán, thường trú. Rê chuột vào ảnh để xem ảnh lớn.' }
+    ] },
+    { so: 561, ds: [
+      { i: '🪪', v: 'chu,ketoan,sale', t: 'Sửa kỳ trước', m: 'Bảng công kỳ trước đã điền được họ tên cho dòng đỏ và bổ sung được CCCD, giống như kỳ này.' }
     ] },
     { so: 560, ds: [
       { i: '✏️', v: 'chu,ketoan', t: 'Cấp ven dễ đọc hơn', m: 'Trang Sổ tiền đổi tên thành Chi trả và lợi nhuận, các cột và cảnh báo viết lại cho rõ nghĩa. Bảng kê lệch lương do trừ đồng phục thì tích một ô là xong.' }
@@ -25452,6 +25455,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   }
   // ---- PB298 / b367 (15/12/2026, anh Mạnh): "Bổ sung CCCD" cho người BEST đã lên bảng công mà chưa có số CCCD. Chọn người trong kho CCCD, hoặc đưa ảnh CCCD ngoài kho (máy đọc số rồi lưu vào kho) ----
   function ccBsMo(p) {
+    if (KYC) KYC.cd = 1;   // b562: bảng công kỳ trước cũng bổ sung được
     var d = S.data[S.cty], mask = String(p.cccd || '').replace(/\s/g, ''), mk = /^(\d{6})[*xX]{2}(\d{4})$/.exec(mask);
     var sh = moSheet('<h3>Bổ sung CCCD</h3><div class="meta">' + esc(hoaDau(p.ten)) + (p.ma ? ' · ' + esc(maHien(p.ma)) : '') + (mk ? ' · số trên file vân tay: ' + esc(mask) : '') + '</div>' +
       '<div class="sec" style="margin:12px 0 4px">Người trong kho CCCD</div><div id="bsGy" class="meta">Đang tìm theo họ tên…</div>' +
@@ -33974,6 +33978,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   }
   function tndMo(P, neo) {
     tndDong(); b42Dong();
+    if (KYC) KYC.cd = 1;   // b562: khung kỳ trước được đọc danh bạ kho CCCD
     var cty = S.cty, L = MT3.luoi[cty], d = S.data[cty] || {}, laSale = S.toi.vai === 'sale', chon = null, vt = 0, gy = [], gi = tndGio(P);
     var h = document.createElement('div'); h.id = 'tndH'; h.setAttribute('role', 'dialog');
     var dau = '<div class="tdT"><div><b>Bổ sung họ tên mã ' + esc(P.ma) + '</b><span>' + esc(soVN(String(gi[0]))) + ' giờ công' + (gi[1] ? ' · ' + gi[1] + ' ngày công lẻ chưa tính' : '') + '</span></div><button type="button" class="tdX" aria-label="Đóng">×</button></div>';
@@ -33982,7 +33987,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       '<label for="tndS">Sale tuyển</label>' + (laSale ? '<input id="tndS" value="' + esc(S.toi.ten || '') + '" disabled>' : '<select id="tndS"><option value="">Chọn sale hoặc vendor</option></select>') +
       '<div class="tdL msg" id="tndL"></div><div class="tdB">' + (L.sua ? '<button type="button" class="do" id="tndB">Không phải người của Tâm An</button>' : '') + '<button type="button" class="chinh" id="tndO">Lưu</button></div></div>';
     document.body.appendChild(h);
-    if (KYC) { [].slice.call(h.querySelectorAll('#tndF>label,#tndF>input,#tndF>select,#tndG,#tndC,#tndO')).forEach(function (x) { x.style.display = 'none'; }); h.querySelector('.tdT b').textContent = 'Mã ' + P.ma + ' chưa có họ tên'; }   // b542: bảng công tháng trước chỉ bỏ mã, không thêm người
+    var chiXem = !!(KYC && L.kyLy);   // b562 (28/12/2026, anh Mạnh: "sao không sửa được tên nữa"): kỳ trước điền tên như kỳ này; chỉ khi hết hạn sửa mới ẩn
+    if (chiXem) { [].slice.call(h.querySelectorAll('#tndF>label,#tndF>input,#tndF>select,#tndG,#tndC,.tdB')).forEach(function (x) { x.style.display = 'none'; }); h.querySelector('.tdT b').textContent = 'Mã ' + P.ma + ' chưa có họ tên'; h.querySelector('#tndL').textContent = L.kyLy; }
     var $t = function (id) { return h.querySelector('#' + id); }, ip = $t('tndT'), G = $t('tndG'), loi = function (s) { $t('tndL').textContent = s || ''; };
     var rc = neo.getBoundingClientRect(), dat = function () { h.style.left = Math.max(8, Math.min(rc.left + 24, innerWidth - h.offsetWidth - 8)) + 'px'; h.style.top = Math.max(8, Math.min(rc.bottom + 4, innerHeight - h.offsetHeight - 8)) + 'px'; };
     dat(); h.querySelector('.tdX').onclick = tndDong;
@@ -33999,7 +34005,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var kN = cty + '|' + P.ma; if (TND.nha[kN] && Date.now() - TND.nha[kN].luc < 600000) veNha(TND.nha[kN].o);
     else apiT({ v: 'bcTenXem', cty: cty, ma: P.ma, im: 1 }).then(function (o) { if (o && !o.loi) TND.nha[kN] = { o: o, luc: Date.now() }; if (document.body.contains(h)) veNha(o); }, function () { if (document.body.contains(h)) veNha(null); });
     // nguồn tuyển
-    if (!laSale && !KYC) {
+    if (!laSale && !chiXem) {
       var veS = function () { var s = $t('tndS'), cu = s.value; s.innerHTML = '<option value="">Chọn sale hoặc vendor</option>' + ntChon({}).map(function (t) { return '<option value="' + esc(t) + '">' + esc(hoaDau(t)) + '</option>'; }).join(''); s.value = cu; };
       if (d.nguon && d.nguon.length) veS(); else apiT({ v: 'ntDs', cty: cty, im: 1 }).then(function (o) { if (o && !o.loi) { d.nguon = o.ds || []; if (document.body.contains(h)) veS(); } else loi('Chưa tải được danh sách sale. Đóng ô này rồi mở lại.'); }, function () { loi('Chưa tải được danh sách sale. Đóng ô này rồi mở lại.'); });
     }
@@ -34014,7 +34020,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var dau1 = function () { vt = 0; while (vt < gy.length && co[gy[vt].so]) vt++; };
     var tim = function () { var q = ip.value.trim(); gy = q.length >= 2 ? dbLoc(q).filter(function (x) { return x.ten; }).slice(0, 5) : []; dau1(); veG(); };
     var lay = function (x) { if (!x || co[x.so]) return; chon = x; ip.value = hoaDau(x.ten); gy = []; veG(); loi(''); var s = $t('tndS'); if (!laSale && !s.value) s.focus(); else $t('tndO').focus(); };
-    if (!KYC) dbNap(function () { if (document.body.contains(h) && !chon) tim(); });
+    if (!chiXem) dbNap(function () { if (document.body.contains(h) && !chon) tim(); });
     ip.oninput = function () { chon = null; loi(''); tim(); };
     ip.onkeydown = function (e) {
       if (e.isComposing) return;
@@ -34039,7 +34045,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       H.querySelector('.lui').onclick = function () { H.remove(); F.style.display = ''; dat(); };
       H.querySelector('.chinh').onclick = function () { tndGui(cty, P, { ma: String(P.ma), bo: 1 }, { v: 'bcTenBo' }, { viec: 'bỏ mã ' + P.ma + ' khỏi bảng công', ng: 'Mã ' + P.ma, bao: 'Đã bỏ mã ' + P.ma + ' khỏi bảng công.', sh: h }); };
     };
-    if (!KYC) ip.focus();
+    if (!chiXem) ip.focus();
   }
   function tndNg(s) { return ddmm(serialDate(s)); }
   ['click', 'contextmenu'].forEach(function (loai) {
