@@ -1,6 +1,13 @@
 # Tạo index.html từ APP_TAM_AN.html (bản chạy trong Google) + thẻ PWA
 import sys
 s = open(sys.argv[1], encoding='utf-8').read()
+# Chặn phát hành file hỏng (sự cố bản 562, 28/12/2026: file dính dấu gộp của git -> app trắng màn hình)
+import re as _re, subprocess as _sp, tempfile as _tf
+if _re.search(r'^(<<<<<<<|=======$|>>>>>>>)', s, _re.M): sys.exit('DỪNG: file app còn dấu gộp của git, chưa tạo index.html.')
+for _m in _re.findall(r'<script>(.*?)</script>\n', s, _re.S):
+    with _tf.NamedTemporaryFile('w', suffix='.js', encoding='utf-8', delete=False) as _f: _f.write(_m)
+    _r = _sp.run(['node', '--check', _f.name], capture_output=True, text=True)
+    if _r.returncode: sys.exit('DỪNG: mã app sai cú pháp, chưa tạo index.html.\n' + _r.stderr[:600])
 head = '''<title>Việc Làm Tâm An</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#F4F6F9">
