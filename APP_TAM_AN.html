@@ -4497,7 +4497,7 @@ body.mtb #thKho{display:none!important}
 body.mtb .sheet.l6Sh.pc9>div{width:min(940px,calc(100vw - 48px))!important;max-width:none!important}
 .l6Hop textarea.inp{display:block;resize:none;overflow:hidden;line-height:1.35;height:auto;min-height:0;font-family:inherit}
 body.mtb .l6Hop textarea.inp{font-size:14px;padding:8px 12px;border-radius:9px}body.mtb .l6Ch .btn{min-height:36px;padding:7px 14px;font-size:14px}
-.sheet.l6Sh #l6Ok{position:sticky;bottom:0;z-index:2;box-shadow:0 26px 0 10px var(--bg),0 -6px 14px 6px var(--bg)}
+.sheet.l6Sh .l6F{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:2;background:var(--bg);border-top:1px solid var(--line);margin:0 -16px calc(-20px - env(safe-area-inset-bottom,0px));padding:12px 16px calc(20px + env(safe-area-inset-bottom,0px))}body.mtb .sheet.l6Sh .l6F{bottom:-20px;margin:0 -22px -20px;padding:12px 22px 16px}.sheet.l6Sh .l6F .btn{margin:0}
 body.mtb .l6Ch{flex-direction:row;align-items:center}body.mtb .l6Ch .btn{flex:none;width:auto;white-space:nowrap}
 body.mtb .l6R{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:16px;align-items:center;padding:7px 10px}body.mtb .l6T{margin:0}
 /* XF467 trang Xuất file bản máy tính */
@@ -9471,7 +9471,13 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   }
   function b567Xn(P, j) { for (var q = 0; q < 4; q++) if (P.gc[q + '_' + j] === 'xn') return true; return false; }
   var CL36_LY = 'Công ty cắt nghỉ, đã xác nhận thanh toán.';
-  // b566 (anh Mạnh 28/12/2026): ngày sale xác nhận thủ công luôn phải có lý do (kể cả người từ 2 công) – lý do đi vào ô ngày đó trong file gửi HOJEONG
+  // b569 (anh Mạnh 28/12/2026, PB451): chỉ người có đúng 1 công trong kỳ mới bắt buộc lý do; từ 2 công thì để trống được. Lý do = câu ghi lúc xác nhận hoặc ghi chú ✎ ở ô ngày đó; đều đi vào file gửi HOJEONG
+  function ly69Can(L, P, j) {   // ngày j là công duy nhất của người này trong kỳ?
+    for (var c = 0; c < L.ngay.length; c++) if (c !== j) for (var k = 0; k < L.n; k++) if (Number(P.o[k] && P.o[k][c]) > 0 || (P.gc && P.gc[k + '_' + c] === 'le')) return false;
+    return true;
+  }
+  function ly69Gc(L, P, j) { var o = b42Doc(S.cty); for (var k = 0; k < 4; k++) { var m = o[b42Khoa(L, P, k, j)]; if (m && m.n) return m.n; } return ''; }   // câu ✎ sale đã ghi ở ngày này
+  function ly69Thieu(ma, s) { return S.cty === 'HOJEONG' && (LYT.ds || []).some(function (x) { return Number(x.s) === Number(s) && String(x.ma).toUpperCase() === String(ma || '').toUpperCase(); }); }   // máy chủ đang chờ lý do của ngày này
   function ly64O(nhan, san, id) { return '<label class="cl36L">' + esc(nhan) + '<input type="text" class="cl36I" data-nut="' + id + '" maxlength="300" value="' + esc(san) + '"></label>'; }
   function ly64Thieu(t) { t = String(t || ''); return /(^|\n)(SALE ĐÃ XÁC NHẬN TRẢ|SALE ĐÃ ĐIỀN GIỜ|ĐI MUỘN – ĐÃ XÁC NHẬN TRẢ LƯƠNG)/.test(t) && !/(^|\n)Lý do( \(|:)/.test(t); }
   function b436Html(L, P, cl) {
@@ -9484,7 +9490,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       if (L.sua) h.push('<button type="button" data-a="clCuoi"><b>Mở hộp Ngày cuối kỳ…</b></button>');
     } else if (L.sua) {
       h.push('<button type="button" data-a="clTra"><b>' + (cl.tt === 'kt' ? 'Đổi sang trả công lẻ' : 'Trả công lẻ') + (g ? ' · ' + g : '') + '</b></button>');
-      if (!cl.best) h.push(ly64O('Lý do ' + S.cty + ' đồng ý trả (bắt buộc, Enter để lưu)', CL36_LY, 'clTra'));
+      if (!cl.best) h.push(cl.can ? ly64O('Cả kỳ chỉ có 1 công: ghi vì sao ' + S.cty + ' đồng ý trả (Enter để lưu)', cl.gcn || CL36_LY, 'clTra') : ly64O('Lý do, không bắt buộc (Enter để lưu)', cl.gcn || '', 'clTra'));
       if (!cl.best && cl.tt !== 'kt') h.push('<button type="button" data-a="clKt">Không trả</button>');
       if (cl.tt === 'kt') h.push('<div class="ctHMs">Đang chọn không trả công lẻ ngày này.</div>');
     } else h.push('<div class="ctHMs">Công lẻ ' + (cl.tt === 'kt' ? 'đã chọn không trả' : 'chưa xác nhận') + (g ? ' · ' + g : '') + '. Chỉ người phụ trách công ty này được chọn.</div>');
@@ -9576,10 +9582,10 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   }
   /* b523 */
   function ly64Mot(L, P, j, ly) {   // ghi lý do cho 1 ngày ngay trên bảng công
-    var cty = S.cty, s = L.ngay[j], cuN = JSON.parse(JSON.stringify(P.gn || {})), k = [0, 1, 2, 3].filter(function (z) { return ly64Thieu(P.gn[z + '_' + j]); })[0], kh = k + '_' + j;
+    var cty = S.cty, s = L.ngay[j], cuN = JSON.parse(JSON.stringify(P.gn || {})), k = [0, 1, 2, 3].filter(function (z) { return ly64Thieu(P.gn && P.gn[z + '_' + j]) || Number(P.o[z] && P.o[z][j]) > 0; })[0] || 0, kh = k + '_' + j;
     nhanh({ v: 'baoSai', cty: cty, r: P.r, s: s, nd: ly, loai: 'ly' }, { viec: 'ghi lý do ngày ' + ddmm(serialDate(s)), ng: hoaDau(P.ten), bao: 'Đã ghi lý do ngày ' + ctNgayTen(s) + ' của ' + hoaDau(P.ten) + '.',
       dat: function () {
-        P.gn[kh] = String(P.gn[kh]).replace(/\n?⚠ CHƯA CÓ LÝ DO[^\n]*/, '') + '\nLý do: ' + ly; var td = document.querySelector('.ctS tr[data-i="' + L.ds.indexOf(P) + '"] td.o[data-k="' + k + '"][data-j="' + j + '"]'); if (td) td.title = P.gn[kh];
+        P.gn = P.gn || {}; P.gn[kh] = String(P.gn[kh] || '').replace(/\n?⚠ CHƯA CÓ LÝ DO[^\n]*/, '') + '\nLý do: ' + ly; var td = document.querySelector('.ctS tr[data-i="' + L.ds.indexOf(P) + '"] td.o[data-k="' + k + '"][data-j="' + j + '"]'); if (td) td.title = P.gn[kh];
         return function () { P.gn = cuN; if (td) td.title = cuN[kh] || ''; };
       }, xong: function () { LYT.luc = 0; l64Tai(); } });
   }
@@ -9652,11 +9658,11 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var O = { cty: S.cty, L: L, P: P, k: k, j: j, td: td }; B42.O = O;
     var mk = b42Doc(O.cty)[b42Khoa(L, P, k, j)] || {}, sys = P.gn && P.gn[k + '_' + j], it = [b42Tieu(O)];
     var gl68 = b568Tt(L, P, j); if (gl68) it.push(b568Html(L, gl68));   /* b568 */
-    var cl36 = gl68 ? null : b436Tt(L, P, j); if (cl36) it.push(b436Html(L, P, cl36));   /* b436 */
+    var cl36 = gl68 ? null : b436Tt(L, P, j); if (cl36 && !cl36.best) { cl36.can = ly69Can(L, P, j); cl36.gcn = ly69Gc(L, P, j); } if (cl36) it.push(b436Html(L, P, cl36));   /* b436 */
     var mu23 = cl36 || gl68 ? null : b523Tt(L, P, j); if (mu23) it.push(b523Html(L, mu23));
     var nh42 = b542Tt(L, P, j); if (nh42) it.push(b542Html(L, nh42));
-    var g64 = P.gn ? [0, 1, 2, 3].map(function (z) { return P.gn[z + '_' + j] || ''; }).join('\n') : '', t64 = !L.best && L.sua && P.r > 0 && !P.ctt && L.ngay[j] && (S.cty === 'HOJEONG') && ly64Thieu(g64);
-    if (t64) it.push('<button type="button" data-a="lyGhi"><b>Lưu lý do</b></button>' + ly64O('Ngày này chưa có lý do (Enter để lưu)', /ĐI MUỘN/.test(g64) ? MU64_LY : /SALE ĐÃ ĐIỀN GIỜ/.test(g64) ? LY64_DIEN : CL36_LY, 'lyGhi') + '<div class="ctHMl"></div>');
+    var g64 = P.gn ? [0, 1, 2, 3].map(function (z) { return P.gn[z + '_' + j] || ''; }).join('\n') : '', t64 = !L.best && L.sua && P.r > 0 && !P.ctt && L.ngay[j] && ly69Thieu(P.ma, L.ngay[j]) && !ly69Gc(L, P, j);
+    if (t64) it.push('<button type="button" data-a="lyGhi"><b>Lưu lý do</b></button>' + ly64O('Cả kỳ chỉ có 1 công, chưa có lý do (Enter để lưu)', /SALE ĐÃ ĐIỀN GIỜ|THIẾU GIỜ/.test(g64) ? LY64_DIEN : CL36_LY, 'lyGhi') + '<div class="ctHMl"></div>');
     if (sys) it.push('<div class="ctHMs">' + esc(sys) + '</div>');
     var gp46 = b46Html(P); if (gp46) it.push(gp46);   // b446
     it.push('<button type="button" data-a="gc">✎ ' + (mk.n ? 'Sửa ghi chú…' : 'Ghi chú…') + '</button>');
@@ -9675,7 +9681,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       }
       if (cl36 && /^cl(Tra|Kt|Bo|Cuoi)$/.test(a)) {   // b436: trả / không trả công lẻ ngay tại menu
         var i36 = m.querySelector('.cl36I'), ly36 = i36 ? i36.value.trim() : '';
-        if (a === 'clTra' && i36 && ly36.length < 5) { toast('Ghi lý do cụ thể: ai bên ' + S.cty + ' đồng ý, vì sao.'); i36.focus(); return; }
+        if (a === 'clTra' && i36 && cl36.can && ly36.length < 5) { toast('Ghi lý do cụ thể: ai bên ' + S.cty + ' đồng ý, vì sao.'); i36.focus(); return; }
         b42Dong(); b436Lam(a, L, P, j, cl36, ly36); return;
       }
       if (mu23 && /^mu(Tra|Bo)$/.test(a)) {
@@ -12634,7 +12640,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var le = raw.le ? raw.le.reduce(function (a, x) { return a + x; }, 0) : 0;
     // 26/11: trả công lẻ / điền giờ ngày máy chấm thiếu giờ – công ty đồng ý trả thì bắt buộc ghi lý do (đưa vào file gửi công ty)
     if (raw.sg && gc) gc = String(gc).split(/\n(?=\S)/).filter(function (x) { return !/^Sale sửa giờ tính lương/.test(x); }).join('\n');   // 30/11 b304: ghi chú ô sửa giờ trùng dòng giải thích phía trên
-    var gcS = String(gc || ''), choLy = !best && (/CHƯA CÓ LÝ DO/.test(gcS) || (S.cty === 'HOJEONG' && sv >= 46352 && ly64Thieu(gcS))), thieuVT = !best && /(^|\n)(THIẾU GIỜ|CHƯA TÍNH ĐƯỢC GIỜ)/.test(gcS);
+    var gcS = String(gc || ''), choLy = !best && ly69Thieu(h.p.ma, sv), thieuVT = !best && /(^|\n)(THIẾU GIỜ|CHƯA TÍNH ĐƯỢC GIỜ)/.test(gcS);
     var cuoiT = !best && !le && /(^|\n)NGÀY ĐI LÀM CUỐI KỲ/.test(gcS);   // b295: ngày đi làm cuối kỳ máy đã tính lương -> cho chọn Không trả
     var coKt = (!best && !!le && !raw.xn && /(^|\n)(CÔNG LẺ – CHƯA TÍNH TIỀN|CÔNG LẺ CUỐI KỲ|KHÔNG TRẢ CÔNG LẺ)/.test(gcS)) || cuoiT, daKt = coKt && /(^|\n)KHÔNG TRẢ CÔNG LẺ/.test(gcS);   // b294: công lẻ HOJEONG – chọn Không trả (không cần lý do)
     var nhanLy = 'Lý do ' + S.cty + ' đồng ý trả', goiYLy = 'Ví dụ: Tổ trưởng Lan cho về sớm vì bị sốt';
@@ -18643,10 +18649,10 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }
     ve();
   }
-  /* b566 (anh Mạnh 28/12/2026): BỔ SUNG LÝ DO – mọi ngày sale xác nhận thủ công ở HOJEONG (trả công lẻ, điền giờ quên chấm, đi muộn) mà chưa có lý do, điền một lượt.
+  /* b566 (anh Mạnh 28/12/2026): BỔ SUNG LÝ DO – người cả kỳ HOJEONG chỉ có 1 công, sale đã xác nhận trả mà chưa có lý do (chưa ghi lúc xác nhận, chưa có ghi chú ✎), điền một lượt.
      Nơi vào: khối ở trang HOJEONG (điện thoại), ô "Thiếu lý do" trên trang công ty (máy tính), và tự mở khi xuất file gửi HOJEONG còn thiếu. */
   var LYT = { ds: null, luc: 0, dang: 0 }, LY64_DIEN = 'Công nhân quên chấm, đã xác nhận có đi làm.';
-  var LY64_NHOM = [['le', 'Trả công lẻ', CL36_LY], ['dien', 'Quên chấm, sale điền giờ', LY64_DIEN], ['muon', 'Đi muộn quá 1 tiếng', MU64_LY]];
+  var LY64_NHOM = [['le', 'Cả kỳ chỉ đi làm 1 ngày', CL36_LY], ['dien', 'Cả kỳ chỉ đi làm 1 ngày, quên chấm vân tay', LY64_DIEN]];
   function l64Q() { return !KYC && S.cty === 'HOJEONG' && dkNhapQ('HOJEONG'); }
   function l64Dat(ds) { LYT.ds = ds || []; LYT.luc = Date.now(); l64Ve(); }
   function l64Tai() {
@@ -18660,22 +18666,22 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (!l64Q()) { box.innerHTML = ''; return; }
     l64Tai();
     var n = (LYT.ds || []).length;
-    box.innerHTML = n ? '<div class="ktk"><div class="ktk-h">⚠ Ngày xác nhận thiếu lý do</div><button class="ktr" id="l6Mo"><span class="ktr-a">' + n + '</span><span class="ktr-t"><b>' + n + ' ngày chưa có lý do</b><span class="cau">HOJEONG đọc lý do này trong file Excel.</span></span><i class="v7ch" aria-hidden="true">›</i></button></div>' : '';
+    box.innerHTML = n ? '<div class="ktk"><div class="ktk-h">⚠ Ngày xác nhận thiếu lý do</div><button class="ktr" id="l6Mo"><span class="ktr-a">' + n + '</span><span class="ktr-t"><b>' + n + ' người chỉ có 1 công, chưa có lý do</b><span class="cau">HOJEONG đọc lý do này trong file Excel.</span></span><i class="v7ch" aria-hidden="true">›</i></button></div>' : '';
     var b = box.querySelector('#l6Mo'); if (b) b.onclick = function () { l64Hop(LYT.ds); };
   }
   function l64Hop(ds, sau) {   // sau: chạy tiếp khi đã đủ lý do (xuất file gửi HOJEONG)
     ds = ds || []; if (!ds.length) return;
-    var gioChu = function (g) { var f = function (x) { return String(Math.round(x * 100) / 100).replace('.', ','); }, p = []; if (g[0]) p.push(f(g[0]) + 'h ngày'); if (g[1]) p.push(f(g[1]) + 'h tăng ca ngày'); if (g[2]) p.push(f(g[2]) + 'h đêm'); if (g[3]) p.push(f(g[3]) + 'h tăng ca đêm'); return p.join(' + '); };
+    var gioChu = function (g) { var n = g[0] + g[1], d = g[2] + g[3], f = function (x) { return String(Math.round(x * 100) / 100).replace('.', ',') + ' giờ'; }; return [n > 0 ? 'ca ngày · ' + f(n) : '', d > 0 ? 'ca đêm · ' + f(d) : ''].filter(Boolean).join(', '); };
     var h = LY64_NHOM.map(function (N) {
       var a = ds.map(function (x, i) { return { x: x, i: i }; }).filter(function (e) { return e.x.loai === N[0]; }); if (!a.length) return '';
       return '<div class="l6N" data-n="' + N[0] + '"><div class="l6Nh"><b>' + N[1] + '</b><span>' + a.length + ' ngày</span></div>' +
         (a.length > 1 ? '<div class="l6Ch"><textarea class="inp l6C" rows="1" maxlength="300" aria-label="Lý do dùng chung">' + esc(N[2]) + '</textarea><button class="btn ghost l6D">Điền vào ' + a.length + ' ngày</button></div>' : '') +
         a.map(function (e) {
-          var x = e.x; return '<div class="l6R"><div class="l6T"><b>' + esc(hoaDau(x.ten || x.ma)) + '</b><span>' + esc(ddmm(serialDate(x.s))) + ' · ' + esc(gioChu(x.gio || [])) + '</span>' + (x.may ? '<small>' + esc(x.may) + '</small>' : '') + '</div>' +
+          var x = e.x; return '<div class="l6R"><div class="l6T"><b>' + esc(hoaDau(x.ten || x.ma)) + '</b><span>' + esc(ddmm(serialDate(x.s))) + ' · ' + esc(gioChu([0, 1, 2, 3].map(function (k) { return Number((x.gio || [])[k]) || 0; }))) + '</span>' + (x.may ? '<small>' + esc(x.may) + '</small>' : '') + '</div>' +
             '<textarea class="inp l6I" rows="1" maxlength="300" data-i="' + e.i + '" aria-label="Lý do" placeholder="Ví dụ: Tổ trưởng Lan đồng ý">' + (a.length === 1 ? esc(N[2]) : '') + '</textarea></div>';
         }).join('') + '</div>';
     }).join('');
-    var sh = moSheet('<div class="l6Hop"><h3>Bổ sung lý do</h3><div class="meta cau">' + yDong([ds.length + ' ngày sale đã xác nhận, chưa có lý do.', 'Lý do được ghi vào ô ngày đó trong file gửi HOJEONG.', 'Nên ghi rõ ai bên HOJEONG đồng ý.']) + '</div>' + h + '<div class="msg"></div></div><button class="btn" id="l6Ok">Lưu lý do</button>');
+    var sh = moSheet('<div class="l6Hop"><h3>Bổ sung lý do</h3><div class="meta cau">' + yDong([ds.length + ' người cả kỳ chỉ có 1 công, sale đã xác nhận trả.', 'Ghi vì sao HOJEONG đồng ý trả ngày này.', 'Câu này nằm ở ô ngày đó trong file gửi HOJEONG.']) + '</div>' + h + '<div class="msg"></div></div><div class="l6F"><button class="btn" id="l6Ok">Lưu lý do</button></div>');
     sh.classList.add('l6Sh');
     var o = [].slice.call(sh.querySelectorAll('.l6I')), nut = sh.querySelector('#l6Ok');
     function cao(i) { i.style.height = 'auto'; i.style.height = i.scrollHeight + i.offsetHeight - i.clientHeight + 'px'; }   // câu dài tự xuống dòng, không khuất chữ
@@ -19726,6 +19732,10 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 569, ds: [
+      { i: '📝', v: 'chu,ketoan,sale', t: 'Lý do ở HOJEONG', m: 'Chỉ người cả kỳ có 1 công mới phải ghi lý do. Đi làm từ 2 công thì không cần.' },
+      { i: '✎', v: 'chu,ketoan,sale', t: 'Ghi chú vào file HOJEONG', m: 'Ghi chú ở ô ngày sale đã xác nhận trả sẽ có trong file Excel gửi HOJEONG. Hãy viết câu mà HOJEONG đọc được.' }
+    ] },
     { so: 568, ds: [
       { i: '✅', v: 'chu,ketoan,sale', t: 'CHUNQIU: trả công lẻ', m: 'Trên máy tính, bấm chuột phải vào ngày công lẻ của CHUNQIU để chọn Trả công lẻ hoặc Không trả, có ghi lý do.' }
     ] },
@@ -28040,7 +28050,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       });
     }
     var canLy = !L.best && moiV > 0 && cu.every(function (y) { return !(Number(y) > 0); }) && cu.some(function (y, kk) { return P.gc[kk + '_' + j] === 'vt' || P.gc[kk + '_' + j] === 'le'; }), leO = canLy && cu.some(function (y, kk) { return P.gc[kk + '_' + j] === 'le'; });   // b566: gõ thẳng giờ vào ô công lẻ = xác nhận trả, cũng phải có lý do
-    var hoi = canLy && !lySan ? mt3HoiLy(cty, nhan, 1, leO) : null, the = MT3.the;
+    if (canLy && leO && !ly69Can(L, P, j)) canLy = false;   // b569: công lẻ của người từ 2 công thì không hỏi
+    var hoi = canLy && !lySan ? mt3HoiLy(cty, nhan, 1, leO, ly69Gc(L, P, j)) : null, the = MT3.the;
     MT3.hang = MT3.hang.then(function () {
       if (the !== MT3.the) { delete P.dang[key]; if (MT3.giu[cty]) delete MT3.giu[cty][gk]; return; }   // vừa có ô lỗi, bảng đã tải lại: bỏ các ô xếp hàng sau
       if (!hoi) { gui(lySan || ''); return; }   // b435: không chờ ô trước lưu xong, các ô gõ liền được gom gửi 1 lần
@@ -28269,14 +28280,14 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (b) b.textContent = (th[1] ? String(th[1]).replace('.', ',') : '') + (th[2] ? (th[1] ? ' · ' : '') + 'CN ' + String(th[2]).replace('.', ',') : '');
   }
   function mt3Hong(cty, tb) { toastLoi(tb); MT3.cho = 0; MT3.the = (MT3.the || 0) + 1; delete MT3.luoi[cty]; MT3.hang = Promise.resolve(); if (S.cty === cty && MT3.xem === 'bc') mt2Ve(); }
-  function mt3HoiLy(cty, nhan, focus, le) {
+  function mt3HoiLy(cty, nhan, focus, le, san) {
     return new Promise(function (xong) {
       var b = document.querySelector('.mt2B .mt3Ly'); if (!b || S.cty !== cty) { xong(''); return; }
       var tenCty = (((S.toi && S.toi.cty) || []).filter(function (c) { return c.ma === cty; })[0] || {}).ten || cty;
       b.innerHTML = '<span class="cau">Ngày <b>' + esc(nhan) + '</b> ' + (le ? 'là công lẻ' : 'thiếu vân tay') + '. Ghi lý do: ai bên ' + esc(tenCty) + ' đồng ý, vì sao.</span><input class="mt3LyI" maxlength="300" placeholder="Ví dụ: Tổ trưởng xác nhận quên chấm ra"><button class="mt3LyG">Ghi</button><button class="mt3LyB">Thôi</button>';
       b.classList.remove('hidden');
       var i = b.querySelector('.mt3LyI'), m = function (v) { b.classList.add('hidden'); b.innerHTML = ''; xong(v); };
-      i.value = le ? CL36_LY : 'Công nhân quên chấm, sale xác nhận có đi làm.';   // b407: điền sẵn lý do thường gặp, sale chỉ bấm Ghi
+      i.value = san || (le ? CL36_LY : 'Công nhân quên chấm, sale xác nhận có đi làm.');   // b407: điền sẵn lý do thường gặp, sale chỉ bấm Ghi
       if (focus) { i.focus(); i.select(); }
       b.querySelector('.mt3LyG').onclick = function () { var v = i.value.trim(); if (v.length < 5) { i.focus(); toast('Ghi rõ lý do, ít nhất vài chữ.'); return; } m(v); };
       b.querySelector('.mt3LyB').onclick = function () { m(''); };
