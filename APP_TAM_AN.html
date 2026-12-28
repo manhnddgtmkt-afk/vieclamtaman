@@ -4920,6 +4920,7 @@ body .cvPg .cvBar{background:var(--cvTh)!important;border-bottom-color:var(--cvK
 .cvbB input[type=checkbox]{width:17px;height:17px;min-height:0;margin:0;accent-color:#2F6FD1;vertical-align:middle}
 .cvbNh,.cvbB .p{display:inline-block;padding:1px 10px;border-radius:10px;font-size:13px;line-height:20px;font-weight:500;background:#E4EDFB;color:#235BB0;white-space:nowrap}
 .cvbB .p.xanh,.cvbNh.xanh{background:#DFF3E7;color:#17713F}.cvbB .p.do{background:#FCE5E5;color:#B32424}.cvbB .p.cam,.cvbNh.cam{background:#FFEFD3;color:#935600}
+.cvbDp{display:inline-flex;align-items:center;gap:9px;margin-top:12px;font-size:14px;line-height:20px;cursor:pointer}.cvbDp input{width:17px;height:17px;min-height:0;margin:0;accent-color:#2F6FD1}
 .cvbG{margin:12px 0 0;padding:0 0 0 18px;font-size:13.5px;line-height:21px;color:var(--cvX)}
 .cvCh.hoi{flex:none;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-6px 20px 16px;padding:10px 16px;border-radius:12px;background:#FFF1D6;color:#5C3B00;font-size:14px;box-shadow:0 1px 4px rgba(20,40,80,.1)}
 .cvCh b{font-weight:600}.cvCh .gpBt{height:32px;font-size:13.5px}
@@ -19372,6 +19373,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 560, ds: [
+      { i: '✏️', v: 'chu,ketoan', t: 'Cấp ven dễ đọc hơn', m: 'Trang Sổ tiền đổi tên thành Chi trả và lợi nhuận, các cột và cảnh báo viết lại cho rõ nghĩa. Bảng kê lệch lương do trừ đồng phục thì tích một ô là xong.' }
+    ] },
     { so: 559, ds: [
       { i: '📥', v: 'chu,ketoan', t: 'Kéo thả bảng kê', m: 'Màn Cấp ven: kéo file Excel hoặc ảnh bảng kê từ thư mục thả thẳng vào màn hình, không cần bấm chọn file.' }
     ] },
@@ -32414,14 +32418,14 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   //   Ô trắng gõ được, ô xám máy tính. Gõ xong là tự lưu (cvGhi), mất mạng thì giữ trong máy rồi tự gửi lại. Dòng thiếu thông tin chưa gửi, ghi rõ còn thiếu gì.
   //   Chữ xanh nghiêng = máy gợi ý (CCCD, khấu trừ): chỉ được lưu khi bấm Tab / Enter qua ô đó.
   var CV_COT = {
-    nl: [{ c: 'a', t: 'Ngày đi làm', k: 'ngay' }, { c: 'n', t: 'Nơi làm việc', k: 'noi', l: 1 }, { c: 'c', t: 'Họ tên NLĐ', k: 'ten', l: 1 }, { c: 'd', t: 'Số CCCD', k: 'cccd' }, { c: 'e', t: 'Sale\nphụ trách', k: 'sale' }, { c: 'f', t: 'Đã nghỉ\nviệc', k: 'nghi' },
-      { x: 'tt', t: 'Tình trạng', l: 1 }, { x: 'luong', t: 'Lương nhận\ntừ nhà thầu', s: 1 }, { x: 'ung', t: 'Tạm ứng\nchưa thu hồi', s: 1 }, { x: 'lai', t: 'Lợi nhuận\nđược xác nhận', s: 1 }, { x: 'gio', t: 'Số giờ\nđược xác nhận', s: 1 }, { x: 'thuong', t: 'Thưởng\nNLĐ', s: 1 }],
-    so: [{ c: 'a', t: 'Ngày', k: 'ngay' }, { c: 'p', t: 'NLĐ', k: 'nld', l: 1 }, { x: 'ung', t: 'Tạm ứng\nchưa thu hồi', s: 1 }, { c: 'd', t: 'Tạm ứng\nNLĐ', k: 'tien', s: 1, g: 1 }, { c: 'e', t: 'Lương nhận\ntừ nhà thầu', k: 'tien', s: 1, g: 1 }, { c: 'f', t: 'Khấu trừ\ntạm ứng', k: 'tien', s: 1, g: 1 }, { c: 'g', t: 'Thưởng\nNLĐ', k: 'tien', s: 1, g: 1 }, { x: 'chi', t: 'Thực chi\nNLĐ', s: 1, g: 1 },
-      { c: 'i', t: 'Lợi nhuận\nđược xác nhận', k: 'tien', s: 1, g: 2 }, { c: 'j', t: 'Số giờ\nđược xác nhận', k: 'gio', s: 1, g: 2 }, { c: 'k', t: 'Ghi chú', k: 'chu', l: 1 }, { x: 'tt', t: 'Cảnh báo', l: 1 }],
-    noi: [{ c: 'a', t: 'Công ty', k: 'chu', l: 1 }, { c: 'b', t: 'Nhà thầu', k: 'chu', l: 1 }, { c: 'c', t: 'Loại hình', k: 'hinh' }, { c: 'd', t: 'Đơn giá lợi nhuận / giờ\n(Chính thức)', k: 'tien', s: 1, gia: 1 }, { c: 'e', t: 'Đơn giá trọn gói / giờ\n(Thời vụ)', k: 'tien', s: 1, gia: 1 },
-      { x: 'nguoi', t: 'NLĐ\nđã cung ứng', s: 1 }, { x: 'cho', t: 'NLĐ chờ\nxác nhận', s: 1 }, { x: 'luong', t: 'Lương nhận\ntừ nhà thầu', s: 1 }, { x: 'lai', t: 'Lợi nhuận\nđược xác nhận', s: 1 }, { x: 'thuong', t: 'Thưởng\nNLĐ', s: 1 }, { x: 'sale', t: 'Chi phí sale', s: 1, gia: 1 }, { x: 'rong', t: 'Lợi nhuận\nròng', s: 1, gia: 1 }, { x: 'tt', t: 'Cảnh báo', l: 1 }]
+    nl: [{ c: 'a', t: 'Ngày đi làm', k: 'ngay' }, { c: 'n', t: 'Nơi làm việc', k: 'noi', l: 1 }, { c: 'c', t: 'Họ tên\nngười lao động', k: 'ten', l: 1 }, { c: 'd', t: 'Số CCCD', k: 'cccd' }, { c: 'e', t: 'Sale\nphụ trách', k: 'sale' }, { c: 'f', t: 'Đã nghỉ\nviệc', k: 'nghi' },
+      { x: 'tt', t: 'Tình trạng', l: 1 }, { x: 'luong', t: 'Lương nhà thầu\nchuyển', s: 1 }, { x: 'ung', t: 'Tiền ứng\nchưa trừ lại', s: 1 }, { x: 'lai', t: 'Lợi nhuận\nnhà thầu trả', s: 1 }, { x: 'gio', t: 'Số giờ\nlàm', s: 1 }, { x: 'thuong', t: 'Tâm An\nthưởng thêm', s: 1 }],
+    so: [{ c: 'a', t: 'Ngày', k: 'ngay' }, { c: 'p', t: 'Người lao động', k: 'nld', l: 1 }, { x: 'ung', t: 'Tiền ứng\nchưa trừ lại', s: 1 }, { c: 'd', t: 'Tâm An\ncho ứng trước', k: 'tien', s: 1, g: 1 }, { c: 'e', t: 'Lương nhà thầu\nchuyển', k: 'tien', s: 1, g: 1 }, { c: 'f', t: 'Trừ tiền\nđã ứng', k: 'tien', s: 1, g: 1 }, { c: 'g', t: 'Tâm An\nthưởng thêm', k: 'tien', s: 1, g: 1 }, { x: 'chi', t: 'Thực trả\nngười lao động', s: 1, g: 1 },
+      { c: 'i', t: 'Lợi nhuận\nnhà thầu trả', k: 'tien', s: 1, g: 2 }, { c: 'j', t: 'Số giờ\nlàm', k: 'gio', s: 1, g: 2 }, { c: 'k', t: 'Ghi chú', k: 'chu', l: 1 }, { x: 'tt', t: 'Cảnh báo', l: 1 }],
+    noi: [{ c: 'a', t: 'Công ty', k: 'chu', l: 1 }, { c: 'b', t: 'Nhà thầu', k: 'chu', l: 1 }, { c: 'c', t: 'Loại hình', k: 'hinh' }, { c: 'd', t: 'Lợi nhuận mỗi giờ\n(Chính thức)', k: 'tien', s: 1, gia: 1 }, { c: 'e', t: 'Giá mỗi giờ, đã gồm lương\n(Thời vụ)', k: 'tien', s: 1, gia: 1 },
+      { x: 'nguoi', t: 'Số người\nđã đưa đi làm', s: 1 }, { x: 'cho', t: 'Số người\nchờ bảng kê', s: 1 }, { x: 'luong', t: 'Lương nhà thầu\nchuyển', s: 1 }, { x: 'lai', t: 'Lợi nhuận\nnhà thầu trả', s: 1 }, { x: 'thuong', t: 'Tâm An\nthưởng thêm', s: 1 }, { x: 'sale', t: 'Chi phí sale', s: 1, gia: 1 }, { x: 'rong', t: 'Lợi nhuận\nsau chi phí', s: 1, gia: 1 }, { x: 'tt', t: 'Cảnh báo', l: 1 }]
   };
-  var CV_TAB = { nl: 'Danh sách NLĐ', so: 'Sổ tiền', noi: 'Nơi làm việc' };
+  var CV_TAB = { nl: 'Người lao động', so: 'Chi trả và lợi nhuận', noi: 'Nơi làm việc' };
   var CVS = { tab: 'nl', d: null, r: { nl: [], so: [], noi: [] }, cho: {}, gui: null, lui: [], toi: [], stt: 0, q: '', o: { r: 0, c: 0 }, o2: null, sua: 0, cotTab: null, ds: null };
   // [CV-TINH] phần tính thuần, kiểm bằng tools/cap_ven/thu_tinh.js với số thật của file
   function cvKd(s) { return kd(s).replace(/\s+/g, ' ').trim(); }
@@ -32432,12 +32436,12 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function cvTrong(b, v) { return CV_COT[b].every(function (k) { return !k.c || !v[k.c]; }) && !v.chu; }
   function cvLoiSo(v, w) {   // cảnh báo của 1 dòng Sổ tiền (đúng thứ tự như cột Cảnh báo của file)
     if (!v.a) return 'Thiếu ngày';
-    if (!w) return 'Chọn NLĐ trong danh sách';
+    if (!w) return 'Chọn người lao động trong danh sách';
     if (!v.d && !v.e && !v.f && !v.g && !v.i) return v.j ? 'Thiếu số tiền lợi nhuận' : 'Chưa nhập số tiền';
-    if (w.hinh !== 'Thời vụ' && (v.d || v.e || v.f)) return 'NLĐ chính thức chỉ nhập Thưởng hoặc Lợi nhuận';
-    if (v.e && (v.f || 0) > v.e) return 'Khấu trừ lớn hơn lương';
-    if (!v.e && v.f && !v.k) return 'Khấu trừ không kèm lương: ghi rõ lý do ở Ghi chú';
-    if (v.i && !v.j) return 'Thiếu số giờ được xác nhận';
+    if (w.hinh !== 'Thời vụ' && (v.d || v.e || v.f)) return 'Người chính thức chỉ nhập tiền thưởng hoặc lợi nhuận';
+    if (v.e && (v.f || 0) > v.e) return 'Tiền trừ ứng lớn hơn lương';
+    if (!v.e && v.f && !v.k) return 'Trừ ứng mà không có lương: ghi lý do ở Ghi chú';
+    if (v.i && !v.j) return 'Thiếu số giờ làm';
     if (v.j && !v.i) return 'Thiếu số tiền lợi nhuận';
     return '';
   }
@@ -32459,11 +32463,11 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     Object.keys(ng).forEach(function (r) { var w = ng[r]; if (w.nhom) { w.soLan = w.nhom.n; w.cuoi = w.nhom.cuoi; w.phu = w.lan > 1; } });
     Object.keys(ng).forEach(function (r) {
       var w = ng[r], v = w.y.v, ct = w.hinh === 'Chính thức', moc = w.cuoi > v.a ? w.cuoi : v.a, N = Math.max(0, cvCach(moc, nay)), T;
-      if (w.loi) T = ['Sổ tiền có dòng lỗi', 'do']; else if (w.ung < -0.5) T = ['Khấu trừ vượt tạm ứng', 'do']; else if (thieu && thieu[r]) T = ['Nhà thầu xác nhận thiếu ' + vnd0(thieu[r]), 'do'];
+      if (w.loi) T = ['Có dòng tiền nhập sai', 'do']; else if (w.ung < -0.5) T = ['Trừ nhiều hơn số đã ứng', 'do']; else if (thieu && thieu[r]) T = ['Bảng kê thiếu ' + vnd0(thieu[r]), 'do'];
       else if ((v.f === 'Đã nghỉ' && w.gio > 0) || (ct && w.soLan >= 3)) T = ['Hoàn tất', 'xanh'];
-      else if (N > 70) T = ['Quá hạn xác nhận (' + N + ' ngày)', 'do'];
-      else if (w.soLan) T = ct ? ['Đã xác nhận ' + w.soLan + '/3 tháng (đến ' + cvNgayV(w.cuoi).slice(0, 5) + ')', ''] : ['Đã xác nhận đến ' + cvNgayV(w.cuoi).slice(0, 5) + ', chờ ' + N + ' ngày', ''];
-      else T = ['Chờ xác nhận (' + N + ' ngày)', ''];
+      else if (N > 70) T = ['Quá hạn, ' + N + ' ngày chưa có bảng kê', 'do'];
+      else if (w.soLan) T = ct ? ['Đã có bảng kê ' + w.soLan + '/3 tháng (đến ' + cvNgayV(w.cuoi).slice(0, 5) + ')', ''] : ['Đã có bảng kê đến ' + cvNgayV(w.cuoi).slice(0, 5) + ', chờ tiếp ' + N + ' ngày', ''];
+      else T = ['Chờ nhà thầu gửi bảng kê, ' + N + ' ngày', ''];
       w.tt = T[0]; w.mau = T[1]; w.xong = T[0] === 'Hoàn tất'; w.qua = !w.phu && /^Quá hạn/.test(T[0]);
       var o = noi[w.noi.r] || (noi[w.noi.r] = { nguoi: 0, cho: 0, luong: 0, lai: 0, gio: 0, thuong: 0 });
       if (w.lan === 1) o.nguoi++; if (!w.xong && !w.phu) o.cho++; o.luong += w.luong; o.lai += w.lai; o.gio += w.gio; o.thuong += w.thuong;
@@ -32484,7 +32488,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var v = y.v;
     if (b === 'nl') return !v.c ? 'Thiếu họ tên' : !v.n ? 'Thiếu nơi làm việc' : !v.a ? 'Thiếu ngày đi làm' : '';
     if (b === 'noi') return !v.a || !v.b || !v.c ? 'Thiếu ' + [!v.a && 'công ty', !v.b && 'nhà thầu', !v.c && 'loại hình'].filter(Boolean).join(', ') : '';
-    var w = CVS.t.ng[v.p]; if (!w && y.r && v.chu) return ''; var l = cvLoiSo(v, w); return y.r && !/^(Thiếu ngày|Chọn NLĐ|Chưa nhập|Thiếu số tiền)/.test(l) ? '' : l;
+    var w = CVS.t.ng[v.p]; if (!w && y.r && v.chu) return ''; var l = cvLoiSo(v, w); return y.r && !/^(Thiếu ngày|Chọn người lao động|Chưa nhập|Thiếu số tiền)/.test(l) ? '' : l;
   }
   function cvGoiY(b, y) {   // máy điền sẵn
     var v = y.v; y.goi = y.goi || {}; if (y.boGoi) return;
@@ -32498,7 +32502,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   }
   function cvHoi(b, y) {   // dòng mới giống dòng đã có -> câu hỏi; '' = không trùng
     if (y.r || y.chac) return ''; var v = y.v, t;
-    if (b === 'nl') { t = CVS.r.nl.filter(function (z) { var w = CVS.t.ng[z.r]; return z !== y && z.r && w && !w.xong && !z.v.f && z.v.n === v.n && (cvKd(z.v.c) === cvKd(v.c) || (v.d && z.v.d === v.d)); })[0]; return t ? t.v.c + ' đang có dòng ở ' + cvNoiTen(cvTim(CVS.r.noi, t.v.n)) + ' từ ngày ' + cvNgayV(t.v.a) + (CVS.t.ng[t.r].hinh === 'Chính thức' ? ', ' + CVS.t.ng[t.r].tt.toLowerCase() + '. Tháng tiếp theo chỉ cần ghi ở Sổ tiền.' : ', chưa ghi nghỉ việc.') : ''; }
+    if (b === 'nl') { t = CVS.r.nl.filter(function (z) { var w = CVS.t.ng[z.r]; return z !== y && z.r && w && !w.xong && !z.v.f && z.v.n === v.n && (cvKd(z.v.c) === cvKd(v.c) || (v.d && z.v.d === v.d)); })[0]; return t ? t.v.c + ' đang có dòng ở ' + cvNoiTen(cvTim(CVS.r.noi, t.v.n)) + ' từ ngày ' + cvNgayV(t.v.a) + (CVS.t.ng[t.r].hinh === 'Chính thức' ? ', ' + CVS.t.ng[t.r].tt.toLowerCase() + '. Tháng tiếp theo chỉ cần ghi ở trang Chi trả và lợi nhuận.' : ', chưa ghi nghỉ việc.') : ''; }
     if (b === 'so') { t = CVS.r.so.filter(function (z) { return z !== y && (z.r || CVS.r.so.indexOf(z) < CVS.r.so.indexOf(y)) && z.v.p === v.p && z.v.a === v.a && ['d', 'e', 'f', 'g', 'i', 'j'].every(function (c) { return (z.v[c] || 0) === (v[c] || 0); }); })[0]; return t ? CVS.t.ng[v.p].nhan + ' ngày ' + cvNgayV(v.a) + ' đã có một dòng đúng các số tiền này.' : ''; }
     return '';
   }
@@ -32621,8 +32625,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function cvThe() {   // 4–5 thẻ số: giống nhau ở cả ba bảng
     var e = document.getElementById('cvThe'), T = CVS.t, ks = Object.keys(T.ng), s = function (f) { return ks.reduce(function (a, k) { return a + f(T.ng[k]); }, 0); }; if (!e) return;
     var cho = s(function (w) { return w.xong || w.phu ? 0 : 1; }), qua = s(function (w) { return w.qua ? 1 : 0; }), ung = s(function (w) { return w.ung; }), gio = s(function (w) { return w.gio; });
-    var h = [['Chờ nhà thầu xác nhận', cho + ' lượt', 'x'], ['Quá hạn trên 70 ngày', qua + ' lượt', qua ? 'd' : 'g'], ['Tạm ứng chưa thu hồi', vnd(ung), ung > 0.5 ? 'c' : 'g'], ['Giờ đã xác nhận, lũy kế', String(Math.round(gio * 10) / 10).replace('.', ',') + ' giờ', 'x']];
-    if (CVS.d.chu) h.push(['Lợi nhuận ròng, lũy kế', vnd(s(function (w) { return w.lai - w.thuong; }) - gio * 1000), 'l']);
+    var h = [['Chờ nhà thầu gửi bảng kê', cho + ' lượt', 'x'], ['Chờ bảng kê quá 70 ngày', qua + ' lượt', qua ? 'd' : 'g'], ['Tiền ứng chưa trừ lại', vnd(ung), ung > 0.5 ? 'c' : 'g'], ['Tổng giờ theo bảng kê', String(Math.round(gio * 10) / 10).replace('.', ',') + ' giờ', 'x']];
+    if (CVS.d.chu) h.push(['Tổng lợi nhuận sau chi phí', vnd(s(function (w) { return w.lai - w.thuong; }) - gio * 1000), 'l']);
     e.innerHTML = h.map(function (x) { return '<div class="cvO ' + x[2] + '"><small>' + x[0] + '</small><strong>' + x[1] + '</strong></div>'; }).join('');
   }
   function cvMoO(k, y) { if (CVS.tab !== 'so' || !/^[def]$/.test(k.c || '')) return false; var w = CVS.t.ng[y.v.p]; return !!w && w.hinh !== 'Thời vụ' && !y.v[k.c]; }   // người chính thức: ô không dùng
@@ -32631,7 +32635,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var pg = cvO(), kh = document.getElementById('cvKh'); if (!pg || !kh || !CVS.d) return; var T = cvCols(), R = CVS.r[CVS.tab], loc = cvLoc(), V = cvVung(), h, nhom = CVS.tab === 'so', dau1 = 0; cvThe();
     if (!CVS.q) { var can = Math.floor((kh.clientHeight - (nhom ? 76 : 48)) / 35) - R.length; while (can-- > 0) R.push(cvDongMoi()); loc = cvLoc(); }   // dòng trống phủ kín khung, không để khoảng đen
     CVS.o.r = Math.min(CVS.o.r, R.length - 1); CVS.o.c = Math.min(CVS.o.c, T.length - 1);
-    h = '<table class="cvT"><thead>' + (nhom ? '<tr class="nh"><th class="so" rowspan="2"></th><th colspan="3"></th><th class="cvg1" colspan="5">Chi cho NLĐ</th><th class="cvg2" colspan="2">Nhà thầu xác nhận</th><th colspan="2"></th></tr>' : '') + '<tr>' + (nhom ? '' : '<th class="so"></th>') + T.map(function (k) { return '<th class="' + (k.x ? 'x' : '') + '">' + esc(k.t).replace(/\n/g, '<br>') + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    h = '<table class="cvT"><thead>' + (nhom ? '<tr class="nh"><th class="so" rowspan="2"></th><th colspan="3"></th><th class="cvg1" colspan="5">Chi trả người lao động</th><th class="cvg2" colspan="2">Theo bảng kê nhà thầu</th><th colspan="2"></th></tr>' : '') + '<tr>' + (nhom ? '' : '<th class="so"></th>') + T.map(function (k) { return '<th class="' + (k.x ? 'x' : '') + '">' + esc(k.t).replace(/\n/g, '<br>') + '</th>'; }).join('') + '</tr></thead><tbody>' +
       loc.map(function (i, stt) {
         var y = R[i], tr = cvTrong(CVS.tab, y.v), nh = tr && !dau1 && !CVS.q ? (dau1 = 1) : 0, ro = nh ? CV_NHAC[CVS.tab] : {}, bao = tr ? { t: '' } : cvTu({ x: 'tt' }, y);
         return '<tr data-r="' + i + '" class="' + (!y.r && !tr ? 'nhap ' : '') + (tr ? 'tr ' : '') + (nh ? 'moi ' : '') + (bao.t && (bao.m === 'do' || bao.m === 'cam') ? 'b' + bao.m : '') + '"><td class="so">' + (stt + 1) + '</td>' + T.map(function (k, j) {
@@ -32722,7 +32726,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function cvXoaDong(ds) {
     var b = CVS.tab, chan = '', oo = []; ds = ds.filter(function (y) { return !cvTrong(b, y.v); }); if (!ds.length) return;
     if (b === 'noi' && !CVS.d.chu && ds.some(function (y) { return y.r; })) { toastLoi('Chỉ chủ được xóa nơi làm việc.'); return; }
-    ds.forEach(function (y) { var n = b === 'nl' && y.r ? CVS.r.so.filter(function (z) { return z.v.p === y.r; }).length : 0, m = b === 'noi' && y.r ? CVS.r.nl.filter(function (z) { return z.v.n === y.r; }).length : 0; if (n) chan = y.v.c + ' đang có ' + n + ' dòng ở Sổ tiền. Xóa các dòng tiền đó trước.'; if (m) chan = cvNoiTen(y) + ' đang có ' + m + ' NLĐ, không xóa được.'; });
+    ds.forEach(function (y) { var n = b === 'nl' && y.r ? CVS.r.so.filter(function (z) { return z.v.p === y.r; }).length : 0, m = b === 'noi' && y.r ? CVS.r.nl.filter(function (z) { return z.v.n === y.r; }).length : 0; if (n) chan = y.v.c + ' đang có ' + n + ' dòng ở trang Chi trả và lợi nhuận. Xóa các dòng đó trước.'; if (m) chan = cvNoiTen(y) + ' đang có ' + m + ' người lao động, không xóa được.'; });
     if (chan) { toastLoi(chan); return; }
     ds.forEach(function (y) { y.goi = {}; y.v.chu = ''; CV_COT[b].forEach(function (k) { if (k.c && y.v[k.c]) oo.push({ y: y, c: k.c, v: k.c === 'n' || k.c === 'p' ? 0 : '' }); }); });
     cvDat(b, oo); CVS.o2 = null; cvVe(1); toast('Đã xóa ' + ds.length + ' dòng. Bấm Ctrl+Z để lấy lại.');
@@ -32913,9 +32917,10 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       a.forEach(function (g) { var x = rieng ? b.filter(function (y) { return Math.abs(y.so - tg(loai[cvKd(g.loai)], 'h')) < 0.01; }) : b, s = tg(x, 'so'), w = coW ? tg(x, 'tl') / s : R.tong.luong && quy ? R.tong.luong / quy * g.he : 0; g.w = w; g.loi = tg(x, 'tien') / s - w; });
     });
     R.luong = coW ? tl : R.tong.luong || 0; if (!R.luong) { R.loi.push('File không ghi lương công nhân nên chưa tính được lợi nhuận.'); R.khongTinh = 1; } if (coW && R.tong.luong && Math.abs(tl - R.tong.luong) > 2) R.loi.push('Lương từng khung giờ cộng được ' + vnd0(tl) + ', file ghi ' + vnd0(R.tong.luong) + '.');
-    var suat = (R.ke || []).reduce(function (a, k) { return a + (k.suat ? k.tien : 0); }, 0); R.lai = R.thu - suat - R.luong + R.khoan.reduce(function (a, k) { return a + k.tien; }, 0);
-    if (!coW && R.luong) R.chia = 'File chỉ ghi tổng lương, máy chia lương theo số giờ quy đổi của từng người.';
-    if (!R.loi.length) { R.khop.push('Giờ chấm công khớp giờ trên bảng kê'); if (R.tong.lai !== null && R.tong.lai !== undefined) { if (Math.abs(R.tong.lai - R.lai) > 2) R.loi.push('Máy tính ra ' + vnd0(R.lai) + ', file ghi ' + vnd0(R.tong.lai) + '.'); else R.khop.push('Lợi nhuận khớp tổng trong file'); } }
+    var suat = (R.ke || []).reduce(function (a, k) { return a + (k.suat ? k.tien : 0); }, 0); R.dp = 0; R.khoan = R.khoan.filter(function (k) { if (k.tien > 0 && /dong phuc/.test(cvKd(k.ten))) { R.dp += k.tien; return false; } return true; });   // tiền đồng phục nhà thầu trả lại: của người lao động, không phải lợi nhuận (anh Mạnh 28/12)
+    R.lai = R.thu - suat - R.luong + R.khoan.reduce(function (a, k) { return a + k.tien; }, 0);
+    if (!coW && R.luong) R.chia = 'File chỉ ghi tổng lương, app chia lương từng người theo số giờ đã nhân hệ số tăng ca.';
+    if (!R.loi.length) { R.khop.push('Giờ chấm công khớp giờ trên bảng kê'); if (R.tong.lai !== null && R.tong.lai !== undefined) { if (Math.abs(R.tong.lai - R.lai - R.dp) > 2) R.loi.push('Máy tính ra ' + vnd0(R.lai + R.dp) + ', file ghi ' + vnd0(R.tong.lai) + '.'); else R.khop.push(R.dp ? 'Lợi nhuận cộng tiền đồng phục khớp tổng trong file' : 'Lợi nhuận khớp tổng trong file'); } }
     return R;
   }
   function cvbDuTin(R) { return !R.loi.length && (R.phang || (R.tong && R.tong.lai !== null && R.tong.lai !== undefined)); }   // khớp hết và có tổng để so
@@ -32940,12 +32945,12 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var ds = cvbChia(R, n, D.nl), ky = cvbKy(R), noi = n ? cvTim(D.noi, n) : null, ct = noi && noi.v.c === 'Chính thức', them = function (iso, d) { return new Date(Date.parse(iso) + d * 86400000).toISOString().slice(0, 10); };
     ds.forEach(function (o) {
       var y = o.p ? cvTim(D.nl, o.p) : null, cung = y ? D.nl.filter(function (z) { return z.r && z.v.n === y.v.n && (z.r === y.r || (ct && cvKd(z.v.c) === cvKd(y.v.c))); }).map(function (z) { return z.r; }) : [], cu = D.so.filter(function (z) { return cung.indexOf(z.v.p) >= 0 && z.v.i; }), t;
-      o.lSo = null; if (y && !ct && !R.phang) { o.lSo = D.so.reduce(function (a, z) { return a + (z.v.p === y.r && z.v.e && (!R.tu || (z.v.a > them(R.tu, 6) && z.v.a <= them(R.den, 9))) ? z.v.e : 0); }, 0); }
-      o.khoa = 0; o.ghi = 1; o.mau = 'xanh'; o.tt = 'Sẵn sàng ghi'; if (!y) { o.khoa = 1; o.ghi = 0; o.mau = 'do'; o.tt = o.ng.nhieu ? 'Không rõ kỳ công, chọn đợt làm' : 'Chưa có trong Danh sách NLĐ'; return; }
+      o.lSo = null; if (y && !ct && !R.phang) { o.lan = D.so.filter(function (z) { return z.v.p === y.r && z.v.e && (!R.tu || (z.v.a > them(R.tu, 6) && z.v.a <= them(R.den, 9))); }); o.lSo = o.lan.reduce(function (a, z) { return a + z.v.e; }, 0); }
+      o.khoa = 0; o.ghi = 1; o.mau = 'xanh'; o.tt = 'Khớp, lưu được'; if (!y) { o.khoa = 1; o.ghi = 0; o.mau = 'do'; o.tt = o.ng.nhieu ? 'Người này đi làm nhiều lần, chọn đúng lần' : 'Chưa có tên trong danh sách'; return; }
       t = cu.filter(function (z) { return (z.v.j === o.gio && Math.abs(z.v.i - o.lai) <= 1) || (R.tu && z.v.p === o.p && String(z.v.k || '').indexOf(ky) >= 0); })[0]; if (t) { o.khoa = 1; o.ghi = 0; o.mau = 'la'; o.tt = 'Đã ghi ngày ' + cvNgayV(t.v.a); return; }
-      if (R.khongTinh) { o.khoa = 1; o.ghi = 0; o.mau = 'do'; o.tt = 'Chưa tính được lợi nhuận'; return; } if (o.ng.hop === 0) { o.ghi = 0; o.mau = 'do'; o.tt = 'Nhà thầu xét không hợp lệ'; if (o.lai <= 0) o.khoa = 1; return; } if (o.lai <= 0) { o.khoa = 1; o.ghi = 0; o.mau = 'do'; o.tt = 'Lợi nhuận không dương'; return; }
+      if (R.khongTinh) { o.khoa = 1; o.ghi = 0; o.mau = 'do'; o.tt = 'Chưa tính được lợi nhuận'; return; } if (o.ng.hop === 0) { o.ghi = 0; o.mau = 'do'; o.tt = 'Nhà thầu không tính công'; if (o.lai <= 0) o.khoa = 1; return; } if (o.lai <= 0) { o.khoa = 1; o.ghi = 0; o.mau = 'do'; o.tt = 'Không có lợi nhuận'; return; }
       t = cu.filter(function (z) { return z.v.j === o.gio; })[0]; if (t) { o.ghi = 0; o.mau = 'cam'; o.tt = 'Có dòng ' + cvNgayV(t.v.a) + ' cùng số giờ, lợi nhuận ' + vnd0(t.v.i); return; }
-      if (o.ng.cccd && y.v.d && y.v.d !== o.ng.cccd) { o.ghi = 0; o.mau = 'do'; o.tt = 'Số CCCD khác với file'; return; } if (o.lSo !== null && Math.abs(o.lSo - o.luong) > 1000) { o.mau = 'cam'; o.tt = o.lSo ? 'Lương Sổ tiền ' + (o.lSo < o.luong ? 'ít' : 'nhiều') + ' hơn ' + vnd0(Math.abs(o.lSo - o.luong)) : 'Sổ tiền chưa ghi lương'; o.lech = 1; }
+      if (o.ng.cccd && y.v.d && y.v.d !== o.ng.cccd) { o.ghi = 0; o.mau = 'do'; o.tt = 'Số CCCD khác với file'; return; } if (o.lSo !== null && Math.abs(o.lSo - o.luong) > 1000) { o.mau = 'cam'; o.tt = o.lSo ? 'Lệch ' + vnd0(Math.abs(o.lSo - o.luong)) + ' so với bảng kê' : 'Chưa ghi nhận lương lần nào'; o.lech = 1; if (o.lSo && o.lSo < o.luong) { o.lechDp = 1; if (R.dpTich) { o.mau = 'xanh'; o.tt = 'Đã trừ đồng phục ' + vnd0(o.luong - o.lSo); } } }
     });
     ds = ds.filter(function (o) { return o.p; }).concat(ds.filter(function (o) { return !o.p; }));   // người không thuộc Tâm An xếp cuối
     var co = {}; ds.forEach(function (o) { if (o.p) co[o.p] = 1; }); var vang = D.nl.filter(function (y) { var w = D.t.ng[y.r]; return y.r && y.v.n === n && !co[y.r] && w && !w.soLan && !w.phu && (!R.den || y.v.a <= R.den) && !R.nguoi.some(function (p) { return cvKd(p.ten) === cvKd(y.v.c) && cvbNguoi(p, n, D.nl).length; }); });
@@ -32991,15 +32996,16 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     cvbSoatLai(x); var ct = R.phang, n = x.noi ? cvTim(CVS.r.noi, x.noi) : null, so = function (v) { return vnd0(v); };
     h += '<span class="cvbNh ' + (R.ai ? 'cam">Claude đọc, cần kiểm tra' : 'la">Máy tự đọc') + '</span><button class="cvbX" data-bo>Bỏ file này</button></header>';
     h += '<div class="cvbT"><label>Nơi làm việc<select data-noi><option value="0">Chọn nơi làm việc</option>' + CVS.r.noi.filter(function (z) { return z.r && z.v.a; }).map(function (z) { return '<option value="' + z.r + '"' + (z.r === x.noi ? ' selected' : '') + '>' + esc(cvNoiTen(z)) + '</option>'; }).join('') + '</select></label><div>Kỳ công<b>' + (R.tu && R.den ? cvNgayV(R.tu) + ' – ' + cvNgayV(R.den) : 'Không thấy trong file') + '</b></div><div>Tổng giờ<b>' + cvbGio(R.gio) + '</b></div><div>Lợi nhuận<b>' + (R.khongTinh ? '–' : so(R.lai)) + '</b></div></div>';
-    if (R.loi.length) h += '<div class="cvbL"><b>Số chưa khớp, kiểm tra với nhà thầu trước khi ghi</b>' + R.loi.slice(0, 6).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>'; else h += '<div class="cvbOk">' + R.khop.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + (!cvbDuTin(R) ? '<span class="cam">Không có dòng tổng để đối chiếu</span>' : '') + '</div>';
-    h += '<div class="cvbB"><table><thead><tr><th></th><th class="t">Người lao động</th><th>Số giờ</th>' + (ct ? '' : '<th>Lương<br>trong file</th><th>Lương<br>Sổ tiền</th>') + '<th>Lợi nhuận</th><th class="t">Tình trạng</th></tr></thead><tbody>' + x.dong.map(function (o, j) {
+    if (R.loi.length) h += '<div class="cvbL"><b>Số chưa khớp, hỏi lại nhà thầu trước khi lưu</b>' + R.loi.slice(0, 6).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>'; else h += '<div class="cvbOk">' + R.khop.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + (!cvbDuTin(R) ? '<span class="cam">File không có dòng tổng để so</span>' : '') + '</div>';
+    h += '<div class="cvbB"><table><thead><tr><th></th><th class="t">Người lao động</th><th>Số giờ</th>' + (ct ? '' : '<th>Lương theo<br>bảng kê</th><th>Lương đã nhận<br>trước đó</th>') + '<th>Lợi nhuận</th><th class="t">Tình trạng</th></tr></thead><tbody>' + x.dong.map(function (o, j) {
       var y = o.p ? cvTim(CVS.r.nl, o.p) : null, ten = y ? CVS.t.ng[y.r].nhan : o.ng.ten, hd = o.ng.ten === o.ng.ten.toUpperCase() ? hoaDau(o.ng.ten) : o.ng.ten;
       var cot = '<b>' + esc(y ? y.v.c : hd) + '</b>' + (y ? '<small>từ ' + cvNgayV(y.v.a).slice(0, 5) + '</small>' : '');
       if (!y && x.noi) cot += '<select data-ng="' + o.i + '"><option value="">Chọn đúng người</option>' + CVS.r.nl.filter(function (z) { return z.r && z.v.n === x.noi && z.v.c; }).map(function (z) { return '<option value="' + z.r + '">' + esc(z.v.c + ', từ ' + cvNgayV(z.v.a).slice(0, 5)) + '</option>'; }).join('') + '</select>';
-      return '<tr' + (o.ghi ? '' : ' class="tat"') + '><td><input type="checkbox" data-j="' + j + '"' + (o.ghi ? ' checked' : '') + (o.khoa ? ' disabled' : '') + ' aria-label="Ghi ' + esc(ten) + '"></td><td class="t">' + cot + '</td><td class="s">' + cvbGio(o.gio) + '</td>' + (ct ? '' : '<td class="s">' + so(o.luong) + '</td><td class="s' + (o.lech ? ' cam' : '') + '">' + (o.lSo ? so(o.lSo) : '–') + '</td>') + '<td class="s"><b>' + (R.khongTinh ? '–' : so(o.lai)) + '</b></td><td class="t"><span class="p ' + o.mau + '">' + esc(o.tt) + '</span></td></tr>'; }).join('') + '</tbody></table></div>';
-    var g = []; if (!ct) R.khoan.forEach(function (k) { var tk = k.ten.replace(/^\s*(trừ|cộng)\s+/i, ''); g.push(tk.charAt(0).toUpperCase() + tk.slice(1) + ' ' + (k.tien < 0 ? 'trừ ' : 'cộng ') + vnd0(Math.abs(k.tien)) + ', đã chia vào lợi nhuận từng người.'); }); if (R.chia) g.push(R.chia);
-    var gm = !ct && R.ke ? (R.ke.filter(function (k) { return k.he === 1; })[0] || {}).gia : ct && R.nguoi[0] ? R.nguoi[0].gia : 0, ga = n && CVS.d.chu ? (n.v.c === 'Chính thức' ? n.v.d : n.v.e) : 0; if (gm && ga && Math.abs(gm - ga) > 1) g.push('Đơn giá trong file ' + vnd0(gm) + ', đơn giá đang lưu ' + vnd0(ga) + '.');
-    if (x.vang.length) g.push('Đang chờ xác nhận nhưng không có trong file: ' + x.vang.map(function (y) { return y.v.c + ' (từ ' + cvNgayV(y.v.a).slice(0, 5) + ')'; }).join(', ') + '.');
+      return '<tr' + (o.ghi ? '' : ' class="tat"') + '><td><input type="checkbox" data-j="' + j + '"' + (o.ghi ? ' checked' : '') + (o.khoa ? ' disabled' : '') + ' aria-label="Ghi ' + esc(ten) + '"></td><td class="t">' + cot + '</td><td class="s">' + cvbGio(o.gio) + '</td>' + (ct ? '' : '<td class="s">' + so(o.luong) + '</td><td class="s' + (o.lech && !(o.lechDp && R.dpTich) ? ' cam' : '') + '"' + (o.lSo ? ' title="Đã nhận: ' + esc(o.lan.map(function (z) { return cvNgayV(z.v.a) + ' ' + vnd0(z.v.e); }).join('; ')) + '"' : '') + '>' + (o.lSo ? so(o.lSo) : '–') + '</td>') + '<td class="s"><b>' + (R.khongTinh ? '–' : so(o.lai)) + '</b></td><td class="t"><span class="p ' + o.mau + '">' + esc(o.tt) + '</span></td></tr>'; }).join('') + '</tbody></table></div>';
+    if (x.dong.some(function (o) { return o.lechDp && !o.khoa; })) h += '<label class="cvbDp"><input type="checkbox" data-dp' + (R.dpTich ? ' checked' : '') + '>Lệch lương do trừ tiền đồng phục</label>';
+    var g = []; if (!ct) R.khoan.forEach(function (k) { var tk = k.ten.replace(/^\s*(trừ|cộng)\s+/i, ''); g.push(tk.charAt(0).toUpperCase() + tk.slice(1) + ' ' + (k.tien < 0 ? 'trừ ' : 'cộng ') + vnd0(Math.abs(k.tien)) + ', đã chia vào lợi nhuận từng người.'); }); if (!ct && R.dp) g.push('Đồng phục nhà thầu trả lại ' + vnd0(R.dp) + ', không tính vào lợi nhuận.'); if (R.chia) g.push(R.chia);
+    var gm = !ct && R.ke ? (R.ke.filter(function (k) { return k.he === 1; })[0] || {}).gia : ct && R.nguoi[0] ? R.nguoi[0].gia : 0, ga = n && CVS.d.chu ? (n.v.c === 'Chính thức' ? n.v.d : n.v.e) : 0; if (gm && ga && Math.abs(gm - ga) > 1) g.push('Giá mỗi giờ trong file ' + vnd0(gm) + ', giá đang lưu trên app ' + vnd0(ga) + '.');
+    if (x.vang.length) g.push('Đang chờ bảng kê nhưng không có tên trong file này: ' + x.vang.map(function (y) { return y.v.c + ' (từ ' + cvNgayV(y.v.a).slice(0, 5) + ')'; }).join(', ') + '.');
     return h + (g.length ? '<ul class="cvbG">' + g.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') + '</section>';
   }
   function cvbDem() { var n = 0, l = 0, g = 0; CVB.ds.forEach(function (x) { if (x.R && !x.luu) x.dong.forEach(function (o) { if (o.ghi && !o.khoa) { n++; l += o.lai; g += o.gio; } }); }); return { n: n, l: l, g: g }; }
@@ -33011,10 +33017,10 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       e.querySelector('.cvbDx').onclick = cvbDong; e.onmousedown = function (v) { if (v.target === e) cvbDong(); }; e.querySelector('.cvbO').onclick = cvbChon; return;
     }
     var than = CVB.ds.map(cvbHtml).join(''), D = cvbDem(), dang = CVB.ds.some(function (x) { return x.dang; });
-    e.innerHTML = '<div class="cvbH" role="dialog" aria-label="Tải bảng kê"><div class="cvbD"><h3>Tải bảng kê</h3><label>Ngày ghi sổ<input type="date" id="cvbNg" value="' + CVB.ngay + '"></label><button class="cvbDx" aria-label="Đóng">×</button></div><div class="cvbN">' + than + '</div><div class="cvbC"><button class="cvbThem">Thêm file</button><span>' + (dang ? '' : D.n ? cvbGio(D.g) + ' giờ, lợi nhuận ' + vnd0(D.l) : 'Chưa chọn dòng nào để ghi') + '</span><button class="cvbLuu"' + (D.n && !dang ? '' : ' disabled') + '>Lưu ' + (D.n ? D.n + ' dòng ' : '') + 'vào Sổ tiền</button></div></div>'; e.querySelector('.cvbN').scrollTop = cu;
+    e.innerHTML = '<div class="cvbH" role="dialog" aria-label="Tải bảng kê"><div class="cvbD"><h3>Tải bảng kê</h3><label>Ngày ghi sổ<input type="date" id="cvbNg" value="' + CVB.ngay + '"></label><button class="cvbDx" aria-label="Đóng">×</button></div><div class="cvbN">' + than + '</div><div class="cvbC"><button class="cvbThem">Thêm file</button><span>' + (dang ? '' : D.n ? cvbGio(D.g) + ' giờ, lợi nhuận ' + vnd0(D.l) : 'Chưa chọn dòng nào để ghi') + '</span><button class="cvbLuu"' + (D.n && !dang ? '' : ' disabled') + '>Lưu' + (D.n ? ' ' + D.n + ' dòng' : '') + '</button></div></div>'; e.querySelector('.cvbN').scrollTop = cu;
     e.querySelector('.cvbDx').onclick = cvbDong; e.onmousedown = function (v) { if (v.target === e && !D.n && !dang) cvbDong(); }; e.querySelector('.cvbThem').onclick = cvbChon; e.querySelector('.cvbLuu').onclick = cvbLuu; e.querySelector('#cvbNg').onchange = function () { if (this.value) CVB.ngay = this.value; };
     e.querySelectorAll('.cvbK').forEach(function (k) {
-      var x = CVB.ds[Number(k.getAttribute('data-i'))], b = k.querySelector('[data-bo]'), s = k.querySelector('[data-noi]'); if (b) b.onclick = function () { CVB.ds.splice(CVB.ds.indexOf(x), 1); cvbVe(); }; if (s) s.onchange = function () { x.noi = Number(s.value); x.bo = {}; x.R.nguoi.forEach(function (p) { delete p.chon; }); cvbVe(); };
+      var x = CVB.ds[Number(k.getAttribute('data-i'))], b = k.querySelector('[data-bo]'), s = k.querySelector('[data-noi]'); var dp = k.querySelector('[data-dp]'); if (dp) dp.onchange = function () { x.R.dpTich = dp.checked ? 1 : 0; cvbVe(); }; if (b) b.onclick = function () { CVB.ds.splice(CVB.ds.indexOf(x), 1); cvbVe(); }; if (s) s.onchange = function () { x.noi = Number(s.value); x.bo = {}; x.R.nguoi.forEach(function (p) { delete p.chon; }); cvbVe(); };
       k.querySelectorAll('[data-j]').forEach(function (c) { c.onchange = function () { x.bo[x.dong[Number(c.getAttribute('data-j'))].id] = c.checked ? 1 : 0; cvbVe(); }; }); k.querySelectorAll('[data-ng]').forEach(function (c) { c.onchange = function () { x.R.nguoi[Number(c.getAttribute('data-ng'))].chon = Number(c.value) || undefined; if (!c.value) delete x.R.nguoi[Number(c.getAttribute('data-ng'))].chon; cvbVe(); }; });
     });
   }
@@ -33022,11 +33028,11 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var doi = [], moi = [], nhieu = 0; CVB.ds.forEach(function (x) {
       if (!x.R) return; cvbSoatLai(x); var n = 0; x.dong.forEach(function (o) {
         if (!o.ghi || o.khoa) return; if (moi.some(function (m) { return m.p === o.p && m.g === o.gio && m.l === o.lai; })) { nhieu++; return; } var y = cvDongMoi(); CVS.r.so.push(y); moi.push({ p: o.p, g: o.gio, l: o.lai }); n++;
-        var chu = cvbKy(x.R) + (o.lech && o.lSo ? ', lương ' + (o.lSo < o.luong ? 'ít' : 'nhiều') + ' hơn file ' + vnd0(Math.abs(o.lSo - o.luong)) : ''); [['a', CVB.ngay], ['p', o.p], ['i', o.lai], ['j', o.gio], ['k', chu]].forEach(function (c) { doi.push({ y: y, c: c[0], v: c[1] }); });
+        var chu = cvbKy(x.R) + (o.lech && o.lSo ? (o.lechDp && x.R.dpTich ? ', lương đã trừ đồng phục ' : ', lương đã nhận ' + (o.lSo < o.luong ? 'ít' : 'nhiều') + ' hơn bảng kê ') + vnd0(Math.abs(o.lSo - o.luong)) : ''); [['a', CVB.ngay], ['p', o.p], ['i', o.lai], ['j', o.gio], ['k', chu]].forEach(function (c) { doi.push({ y: y, c: c[0], v: c[1] }); });
       }); if (n) x.luu = n;
     });
     if (!doi.length) { cvbVe(); return; } cvDat('so', doi); var N = moi.length; CVS.tab = 'so'; CVS.q = ''; var q = document.getElementById('cvTim'); if (q) q.value = ''; CVB.ds = CVB.ds.filter(function (x) { if (!x.R) return true; var con = x.dong.some(function (o) { return !o.p; }), giu = con || (!x.luu && !x.dong.every(function (o) { return /^Đã ghi/.test(o.tt); })); delete x.luu; return giu; });   // còn người chưa có trong danh sách thì giữ bảng để xử lý tiếp
-    cvVeCuoi(); clearTimeout(CVS.hen); CVS.roi = 1; cvGui(); CVS.roi = 0; toast('Đã đưa ' + N + ' dòng vào Sổ tiền.' + (nhieu ? ' Bỏ ' + nhieu + ' dòng trùng.' : '')); if (CVB.ds.length) cvbVe(); else cvbDong();
+    cvVeCuoi(); clearTimeout(CVS.hen); CVS.roi = 1; cvGui(); CVS.roi = 0; toast('Đã đưa ' + N + ' dòng vào trang Chi trả và lợi nhuận.' + (nhieu ? ' Bỏ ' + nhieu + ' dòng trùng.' : '')); if (CVB.ds.length) cvbVe(); else cvbDong();
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('cvBke')) { e.stopImmediatePropagation(); e.preventDefault(); cvbDong(); } }, true);
   document.addEventListener('paste', function (e) { if (!cvO() || !CVS.d) return; var f = [].slice.call((e.clipboardData || {}).files || []); if (!f.length || (e.clipboardData.getData('text/plain') || '').trim()) return; e.preventDefault(); e.stopImmediatePropagation(); cvbNhan(f); }, true);   // chép ảnh ở Zalo rồi Ctrl+V
