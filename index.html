@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 560, luc: "28/12 08:59" };</script>
+<script>window.PB = { so: 561, luc: "28/12 09:42" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -5661,7 +5661,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     try { if (!/[?&]kylui=/.test(q) && window.frameElement && window.frameElement.classList.contains('kyKh')) q = new URL(window.frameElement.src).search; } catch (e) { }   // b539: khung tự tải lại làm rơi kylui thì lấy lại từ thẻ khung – khung kỳ cũ không bao giờ được thành bảng kỳ này
     var m = /[?&]kylui=([12])/.exec(q), c = /[?&]cty=([A-Za-z0-9_]+)/.exec(q); if (!m || !c) return; KYC = { lui: Number(m[1]), cty: c[1].toUpperCase() }; document.documentElement.classList.add('kyMo'); })();
   // lệnh thuộc bảng công kỳ cũ (gửi kèm lui) và lệnh chung chỉ đọc; còn lại chặn ngay trên máy
-  var KY_LENH = { bcTenXem: 1, bcTenBo: 1, ds: 1, bccLuoi: 1, phieu: 1, phieuTuan: 1, dcXem: 1, utGan: 1, kyChuyen: 1, suaNgay: 1, suaNhieu: 1, dcGhi: 1, dcXoa: 1, dcSuaKhoan: 1, suaUT: 1, ntDoi: 1, ngDs: 1, ngTinh: 1, ngGhi: 1, ngHuy: 1, ngCapMa: 1 }, KY_DOC = { toi: 1, anhLon: 1, saleHang: 1, cccdAnh: 1 },
+  var KY_LENH = { bcTenXem: 1, bcTenBo: 1, bcTenGhi: 1, cccdBoSung: 1, ntDs: 1, ds: 1, bccLuoi: 1, phieu: 1, phieuTuan: 1, dcXem: 1, utGan: 1, kyChuyen: 1, suaNgay: 1, suaNhieu: 1, dcGhi: 1, dcXoa: 1, dcSuaKhoan: 1, suaUT: 1, ntDoi: 1, ngDs: 1, ngTinh: 1, ngGhi: 1, ngHuy: 1, ngCapMa: 1 }, KY_DOC = { toi: 1, anhLon: 1, saleHang: 1, cccdAnh: 1 },
     KY_CD = { cccdDoiXem: 1, cccdDoi: 1, cccdDoiHoan: 1, cccdDanhBa: 1, cccdDocNhieu: 1, cccdDoc: 1, cccdLuu: 1 };   // b545: hộp Đổi CCCD mở trong khung kỳ trước: máy chủ tự sửa cả kỳ này và kỳ trước nên không gửi lui
   function kyGan(q) {   // -> câu từ chối | ''
     if (window.KY_THU && KY_LENH[q.v] && KYC) q.kyThu = 1;
@@ -5669,7 +5669,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (!KYC || KY_DOC[q.v] || (KYC.cd && KY_CD[q.v])) return '';
     if (!KY_LENH[q.v]) return 'Việc này chỉ làm ở kỳ này. Bấm Về kỳ này rồi làm tiếp.';
     if (q.cty && q.cty !== KYC.cty) return 'Khung này chỉ mở ' + KYC.cty + '.';   // tải sẵn công ty khác: bỏ
-    if (/^(sua|ntDoi|ngGhi|ngHuy|ngCapMa|bcTenBo|dc(Ghi|Xoa|Sua))/.test(q.v)) KYB.dung = 1;   // b538: khung này đã có người sửa
+    if (/^(sua|ntDoi|ngGhi|ngHuy|ngCapMa|bcTenBo|bcTenGhi|cccdBoSung|dc(Ghi|Xoa|Sua))/.test(q.v)) KYB.dung = 1;   // b538: khung này đã có người sửa
     q.lui = KYC.lui; if (!q.cty) q.cty = KYC.cty; return '';
   }
   function xnhuThoat() { try { sessionStorage.removeItem('vlta_xn'); } catch (e) { } location.reload(); }
@@ -19384,6 +19384,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 561, ds: [
+      { i: '🪪', v: 'chu,ketoan,sale', t: 'Sửa kỳ trước', m: 'Bảng công kỳ trước đã điền được họ tên cho dòng đỏ và bổ sung được CCCD, giống như kỳ này.' }
+    ] },
     { so: 560, ds: [
       { i: '✏️', v: 'chu,ketoan', t: 'Cấp ven dễ đọc hơn', m: 'Trang Sổ tiền đổi tên thành Chi trả và lợi nhuận, các cột và cảnh báo viết lại cho rõ nghĩa. Bảng kê lệch lương do trừ đồng phục thì tích một ô là xong.' }
     ] },
@@ -25311,6 +25314,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   }
   // ---- PB298 / b367 (15/12/2026, anh Mạnh): "Bổ sung CCCD" cho người BEST đã lên bảng công mà chưa có số CCCD. Chọn người trong kho CCCD, hoặc đưa ảnh CCCD ngoài kho (máy đọc số rồi lưu vào kho) ----
   function ccBsMo(p) {
+    if (KYC) KYC.cd = 1;   // b561: bảng công kỳ trước cũng bổ sung được
     var d = S.data[S.cty], mask = String(p.cccd || '').replace(/\s/g, ''), mk = /^(\d{6})[*xX]{2}(\d{4})$/.exec(mask);
     var sh = moSheet('<h3>Bổ sung CCCD</h3><div class="meta">' + esc(hoaDau(p.ten)) + (p.ma ? ' · ' + esc(maHien(p.ma)) : '') + (mk ? ' · số trên file vân tay: ' + esc(mask) : '') + '</div>' +
       '<div class="sec" style="margin:12px 0 4px">Người trong kho CCCD</div><div id="bsGy" class="meta">Đang tìm theo họ tên…</div>' +
@@ -33808,6 +33812,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   }
   function tndMo(P, neo) {
     tndDong(); b42Dong();
+    if (KYC) KYC.cd = 1;   // b561: khung kỳ trước được đọc danh bạ kho CCCD
     var cty = S.cty, L = MT3.luoi[cty], d = S.data[cty] || {}, laSale = S.toi.vai === 'sale', chon = null, vt = 0, gy = [], gi = tndGio(P);
     var h = document.createElement('div'); h.id = 'tndH'; h.setAttribute('role', 'dialog');
     var dau = '<div class="tdT"><div><b>Bổ sung họ tên mã ' + esc(P.ma) + '</b><span>' + esc(soVN(String(gi[0]))) + ' giờ công' + (gi[1] ? ' · ' + gi[1] + ' ngày công lẻ chưa tính' : '') + '</span></div><button type="button" class="tdX" aria-label="Đóng">×</button></div>';
@@ -33816,7 +33821,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       '<label for="tndS">Sale tuyển</label>' + (laSale ? '<input id="tndS" value="' + esc(S.toi.ten || '') + '" disabled>' : '<select id="tndS"><option value="">Chọn sale hoặc vendor</option></select>') +
       '<div class="tdL msg" id="tndL"></div><div class="tdB">' + (L.sua ? '<button type="button" class="do" id="tndB">Không phải người của Tâm An</button>' : '') + '<button type="button" class="chinh" id="tndO">Lưu</button></div></div>';
     document.body.appendChild(h);
-    if (KYC) { [].slice.call(h.querySelectorAll('#tndF>label,#tndF>input,#tndF>select,#tndG,#tndC,#tndO')).forEach(function (x) { x.style.display = 'none'; }); h.querySelector('.tdT b').textContent = 'Mã ' + P.ma + ' chưa có họ tên'; }   // b542: bảng công tháng trước chỉ bỏ mã, không thêm người
+    var chiXem = !!(KYC && L.kyLy);   // b561 (28/12/2026, anh Mạnh: "sao không sửa được tên nữa"): kỳ trước điền tên như kỳ này; chỉ khi hết hạn sửa mới ẩn
+    if (chiXem) { [].slice.call(h.querySelectorAll('#tndF>label,#tndF>input,#tndF>select,#tndG,#tndC,.tdB')).forEach(function (x) { x.style.display = 'none'; }); h.querySelector('.tdT b').textContent = 'Mã ' + P.ma + ' chưa có họ tên'; h.querySelector('#tndL').textContent = L.kyLy; }
     var $t = function (id) { return h.querySelector('#' + id); }, ip = $t('tndT'), G = $t('tndG'), loi = function (s) { $t('tndL').textContent = s || ''; };
     var rc = neo.getBoundingClientRect(), dat = function () { h.style.left = Math.max(8, Math.min(rc.left + 24, innerWidth - h.offsetWidth - 8)) + 'px'; h.style.top = Math.max(8, Math.min(rc.bottom + 4, innerHeight - h.offsetHeight - 8)) + 'px'; };
     dat(); h.querySelector('.tdX').onclick = tndDong;
@@ -33833,7 +33839,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var kN = cty + '|' + P.ma; if (TND.nha[kN] && Date.now() - TND.nha[kN].luc < 600000) veNha(TND.nha[kN].o);
     else apiT({ v: 'bcTenXem', cty: cty, ma: P.ma, im: 1 }).then(function (o) { if (o && !o.loi) TND.nha[kN] = { o: o, luc: Date.now() }; if (document.body.contains(h)) veNha(o); }, function () { if (document.body.contains(h)) veNha(null); });
     // nguồn tuyển
-    if (!laSale && !KYC) {
+    if (!laSale && !chiXem) {
       var veS = function () { var s = $t('tndS'), cu = s.value; s.innerHTML = '<option value="">Chọn sale hoặc vendor</option>' + ntChon({}).map(function (t) { return '<option value="' + esc(t) + '">' + esc(hoaDau(t)) + '</option>'; }).join(''); s.value = cu; };
       if (d.nguon && d.nguon.length) veS(); else apiT({ v: 'ntDs', cty: cty, im: 1 }).then(function (o) { if (o && !o.loi) { d.nguon = o.ds || []; if (document.body.contains(h)) veS(); } else loi('Chưa tải được danh sách sale. Đóng ô này rồi mở lại.'); }, function () { loi('Chưa tải được danh sách sale. Đóng ô này rồi mở lại.'); });
     }
@@ -33848,7 +33854,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var dau1 = function () { vt = 0; while (vt < gy.length && co[gy[vt].so]) vt++; };
     var tim = function () { var q = ip.value.trim(); gy = q.length >= 2 ? dbLoc(q).filter(function (x) { return x.ten; }).slice(0, 5) : []; dau1(); veG(); };
     var lay = function (x) { if (!x || co[x.so]) return; chon = x; ip.value = hoaDau(x.ten); gy = []; veG(); loi(''); var s = $t('tndS'); if (!laSale && !s.value) s.focus(); else $t('tndO').focus(); };
-    if (!KYC) dbNap(function () { if (document.body.contains(h) && !chon) tim(); });
+    if (!chiXem) dbNap(function () { if (document.body.contains(h) && !chon) tim(); });
     ip.oninput = function () { chon = null; loi(''); tim(); };
     ip.onkeydown = function (e) {
       if (e.isComposing) return;
@@ -33873,7 +33879,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       H.querySelector('.lui').onclick = function () { H.remove(); F.style.display = ''; dat(); };
       H.querySelector('.chinh').onclick = function () { tndGui(cty, P, { ma: String(P.ma), bo: 1 }, { v: 'bcTenBo' }, { viec: 'bỏ mã ' + P.ma + ' khỏi bảng công', ng: 'Mã ' + P.ma, bao: 'Đã bỏ mã ' + P.ma + ' khỏi bảng công.', sh: h }); };
     };
-    if (!KYC) ip.focus();
+    if (!chiXem) ip.focus();
   }
   function tndNg(s) { return ddmm(serialDate(s)); }
   ['click', 'contextmenu'].forEach(function (loai) {
