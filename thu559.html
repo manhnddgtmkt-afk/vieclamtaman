@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 560, luc: "28/12 09:29" };</script>
+<script>window.PB = { so: 560, luc: "28/12 09:35" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -14967,6 +14967,12 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   //   Claude cũng không ra số thì mới để mặt đó ở trạng thái lỗi (sale xác nhận tay). Mỗi lần lỗi báo máy chủ ghi nhật ký.
   function ccLoiGhi(x, ly) { try { apiT({ v: 'cccdDocLoi', ly: (x.mat === 'truoc' ? 'mặt trước' : x.mat === 'sau' ? 'mặt sau' : 'mặt thẻ') + ': ' + ly }).then(function () { }, function () { }); } catch (e) { } }
   function ccAiRoi(o) { return !!o && (o.ai === 'da' || o.ai === 'khong'); }   // máy chủ đã nhờ Claude đọc mặt này rồi (hoặc chưa có khoá Claude): nhờ lần nữa vô ích
+  function ccMrzDoc(x, het) {   // b561: mặt sau không ra số – phóng to riêng dòng mã ở đáy thẻ rồi nhờ Claude đọc lại (1 lần)
+    x.mrzThu = 1; x.doc = 'dang'; ccVe();
+    var c = document.createElement('canvas'), y0 = Math.round(x.the.height * 0.55); c.width = 1600; c.height = Math.round((x.the.height - y0) * 1600 / x.the.width);
+    c.getContext('2d').drawImage(x.the, 0, y0, x.the.width, x.the.height - y0, 0, 0, c.width, c.height);
+    apiT({ v: 'cccdDocNhieu', ds: [c.toDataURL('image/jpeg', 0.9)], lang: 1, ai: 1 }).then(function (o) { var d = o && !o.loi && !o.drive ? (o.kq || [])[0] : null; if (d && d.so) { ccNhanSo(x, d); ccVe(); } else het('đọc riêng dòng mã mặt sau cũng không ra số'); }, function () { het('đọc riêng dòng mã mặt sau bị lỗi mạng'); });
+  }
   function ccDocAi(x, loi, ly) {
     if (x.so || x.aiThu || !x.the || ccTim(x.id) < 0) { x.doc = loi ? 'loi' : 'xong'; ccVe(); return; }
     x.aiThu = 1; x.doc = 'dang'; ccVe();
@@ -14974,10 +14980,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     apiT({ v: 'cccdDocNhieu', ds: [ccAnhDoc(x)], lang: 1, ai: 1 }).then(function (o) {
       var d = o && !o.loi && !o.drive ? (o.kq || [])[0] : null;
       if (d && d.so) { ccNhanSo(x, d); ccVe(); return; }
-      if (x.mat !== 'sau' || x.mrzThu) { het(o && o.loi ? o.loi : 'Claude cũng không đọc ra số'); return; }
-      x.mrzThu = 1; var c = document.createElement('canvas'), y0 = Math.round(x.the.height * 0.55); c.width = 1600; c.height = Math.round((x.the.height - y0) * 1600 / x.the.width);   // b561: mặt sau – phóng to riêng dòng mã ở đáy thẻ rồi nhờ Claude đọc lại
-      c.getContext('2d').drawImage(x.the, 0, y0, x.the.width, x.the.height - y0, 0, 0, c.width, c.height);
-      apiT({ v: 'cccdDocNhieu', ds: [c.toDataURL('image/jpeg', 0.9)], lang: 1, ai: 1 }).then(function (o2) { var d2 = o2 && !o2.loi && !o2.drive ? (o2.kq || [])[0] : null; if (d2 && d2.so) { ccNhanSo(x, d2); ccVe(); } else het('đọc riêng dòng mã mặt sau cũng không ra số'); }, function () { het('đọc riêng dòng mã mặt sau bị lỗi mạng'); });
+      if (x.mat === 'sau' && !x.mrzThu) ccMrzDoc(x, het); else het(o && o.loi ? o.loi : 'Claude cũng không đọc ra số');
     }, function (er) { het('nhờ Claude bị lỗi: ' + ((er && er.message) || 'mạng')); });
   }
   // b356 (anh Mạnh 11/12): Claude xem mặt thẻ đọc rõ hay mờ (Haiku, ~0,001 USD) -> hiện cảnh báo chụp lại; tên nghi sai -> cắt, phóng to, làm nét rồi nhờ Claude đọc lại
@@ -15017,6 +15020,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }
     ccQrDoc(x);   // b287: luôn đọc QR (tên có dấu chuẩn), không chỉ khi thiếu số
     if (!x.so && !x.gocDoc && !ccAiRoi(o)) ccDocAi(x, 0, 'máy chủ đọc xong chưa ra số');   // b344: chưa ra số mà máy chủ chưa nhờ được Claude -> nhờ Claude đọc riêng
+    else if (!x.so && x.mat === 'sau' && !x.mrzThu && x.the && o.ai === 'da') ccMrzDoc(x, function (ly) { x.doc = 'xong'; ccLoiGhi(x, ly); ccVe(); });   // b561
     var m = o.mat || (o.so ? (o.sau ? 'sau' : 'truoc') : '');   // máy chủ nhận mặt theo dòng mã IDVNM / chữ in sẵn trên thẻ
     if (m && !x.tay) { if (m !== x.mat) { x.mat = m; x.v++; } x.ro = true; }
     ccNetKiem(x); ccTenLai(x);   // b356
@@ -17594,13 +17598,17 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   function dkMoi() {   // người vừa thêm trên máy này (kho, gợi ý, thẻ, ảnh chọn từ màn này) chưa lên tờ đăng ký; mỗi người gắn ca lúc thêm
     var L = CCS.dsl, out = [], kc = dkKhoa();
     Object.keys(L.ng).forEach(function (k) { var e = L.ng[k]; if (k[0] !== 's' || !e.chon || e.dkXong) return; if (!e.dkCa) e.dkCa = kc; out.push(e); });
-    ccCap().forEach(function (p) {
+    var cap = ccCap(), moiNhat = {}, idP = function (p) { return (p.t || p.s).id; };
+    cap.forEach(function (p) { var k = 'p' + (p.so || p.k); if (!moiNhat[k] || idP(p) > idP(moiNhat[k])) moiNhat[k] = p; });
+    cap.forEach(function (p) {
       var k = 'p' + (p.so || p.k), e = L.ng[k];
       if (!e) {
         var mt = dkgMeta(p);
         if (!mt && (L.tuId == null || !((p.t && p.t.id > L.tuId) || (p.s && p.s.id > L.tuId)))) return;   // chỉ ảnh chọn từ màn này
         e = L.ng[k] = { k: k, chon: true, lv: (mt && mt.lv) || L.lv, nguon: 'luot', dkCa: (mt && mt.kc) || kc, tenGo: (mt && mt.tenGo) || '' };
       }
+      if (moiNhat[k] !== p) return;   // b561: 1 số có nhiều cặp ảnh trong lượt thì lấy cặp chọn sau cùng
+      var mt2 = dkgMeta(p); if (mt2) { if (e.mkc && e.mkc !== mt2.kc) { e.dkCa = mt2.kc; e.dkXong = 0; e.chon = true; e.dkLoi = ''; e.lv = mt2.lv || e.lv; } e.mkc = mt2.kc; }   // chọn lại ảnh của người đã có ở ca khác -> chuyển sang ca vừa chọn, không im lặng
       if (!e.chon || e.dkXong || !e.dkCa) return;
       e.p = p; e.so = p.so || ''; e.ten = e.tenGo || p.ten || ''; e.ngs = dslNgs(p);   // b231: tên sale gõ tay khi máy không đọc được
       e.qr = p.qr || ''; e.qrDang = p.qrDang; e.tenNghi = p.tenNghi ? 1 : 0; e.tenLy = p.tenLy || ''; e.mo = p.mo || ''; e.kiemTen = !e.qr && !e.tenGo && !e.tenXn && !(p.t && p.t.tenAi === 2) && !p.doc && !!e.ten && (!p.qrDang || (e.choQr && Date.now() - e.choQr >= 20000));   // b287: không đọc được mã QR -> sale kiểm dấu tên với thẻ trước khi lên tờ (cấp mã, in thẻ)
@@ -17636,7 +17644,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   //   Ảnh của người chưa xong được giữ trên máy (IndexedDB vlta_dkcho), mở lại app vẫn còn.
   var DKG = { f: new WeakMap(), ky: '', nap: 0 };
   function dkgGan(files, kc, lv, tenGo) { [].slice.call(files || []).forEach(function (f) { DKG.f.set(f, { kc: kc, lv: lv || '', tenGo: tenGo || '' }); }); }
-  function dkgMeta(p) { return (p.t && p.t.file && DKG.f.get(p.t.file)) || (p.s && p.s.file && DKG.f.get(p.s.file)) || null; }
+  function dkgMeta(p) { return [p.t, p.s].filter(function (x) { return x && x.file; }).sort(function (a, b) { return b.id - a.id; }).map(function (x) { return DKG.f.get(x.file); }).filter(Boolean)[0] || null; }
   function dkgSo(e) { return /^\d{12}$/.test(String(e.so || '')); }
   function dkGiu(e) {   // -> null (được đăng ký / đang đọc) | { ly: lý do, nut: [các nút] }
     if (e.dk) return null;
