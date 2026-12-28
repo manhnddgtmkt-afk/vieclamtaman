@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 573, luc: "28/12 13:39" };</script>
+<script>window.PB = { so: 576, luc: "28/12 14:58" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -2457,6 +2457,7 @@ body.mtb.ctOn .ctPhu{display:none}
 .ctW .s td.cpt{cursor:pointer}
 .ctW .s td.cpt .cptK{color:var(--muted)}
 #ctHM.knM{width:290px}
+#ctHM .knB1{margin:0 6px 6px;padding:7px 10px;font-size:12.5px;line-height:1.45;color:var(--muted)}
 #ctHM .knD{display:flex;align-items:center;gap:8px;margin:0 6px 6px;padding:7px 8px 7px 10px;border-radius:6px;background:rgba(142,142,147,.14)}
 #ctHM .knD>div{flex:1;min-width:0;display:grid;gap:2px;line-height:1.35}
 #ctHM .knD small{color:var(--muted);font-size:11px}
@@ -6630,6 +6631,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       '<label class="sw" id="nGvL"><input type="checkbox" id="nGv"' + (x.xemGv ? ' checked' : '') + '> Cho xem giá vendor (trong Bảng lương công nhân)</label>' +
       '<label class="sw" id="nDcL"><input type="checkbox" id="nDc"' + (x.ghiDc ? ' checked' : '') + '> Được ghi Phạt / ĐC ở công ty đang phụ trách (chỉ thấy cột này, không thấy tiền khác)</label>' +
       '<label class="sw" id="nCvL"><input type="checkbox" id="nCv"' + (x.capVen ? ' checked' : '') + '> Được nhập cấp ven (trên máy tính)</label>' +   // b243
+      '<label class="sw" id="nKnL"><input type="checkbox" id="nKn"' + (x.khongNhan ? ' checked' : '') + '> Được bấm Không cần thanh toán (trên máy tính)</label>' +   // PB458
       (moi ? '' : '<label class="sw"><input type="checkbox" id="nKhoa"' + (khoa ? ' checked' : '') + '> Khoá tài khoản (không cho đăng nhập)</label>') +
       (moi || x.toi ? '' : '<label class="btn ghost" style="text-align:center">Đổi ảnh đại diện<input type="file" id="nAnh" accept="image/*" hidden></label>') +
       '<div class="msg" id="nM"></div><button class="btn" id="nOk">Lưu</button><button class="btn ghost" id="nHuy">Thôi</button>');
@@ -6641,7 +6643,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         nhanh({ v: 'doiAnh', anh: dataUrl, anhL: dL, sdt: x.sdt }, { ram: 1, viec: 'đổi ảnh đại diện', ng: x.ten || x.sdt, bao: 'Đã đổi ảnh đại diện cho ' + (x.ten || x.sdt) + '.', xong: function () { taiHang(1); } });
       }, function (loi) { document.getElementById('nM').textContent = loi; });
     };
-    var gvAn = function () { var v0 = sh.querySelector('#nVai button.on'), l = document.getElementById('nGvL'); if (l) l.style.display = v0 && kd(v0.getAttribute('data-v')).toUpperCase() === 'CHU' ? 'none' : ''; var d0 = document.getElementById('nDcL'), d1 = document.getElementById('nCvL'); if (d0) d0.style.display = (d1 || {style: {}}).style.display = v0 && kd(v0.getAttribute('data-v')).toUpperCase() === 'SALE' ? '' : 'none'; };   // b243: chủ luôn xem giá vendor
+    var gvAn = function () { var v0 = sh.querySelector('#nVai button.on'), l = document.getElementById('nGvL'); if (l) l.style.display = v0 && kd(v0.getAttribute('data-v')).toUpperCase() === 'CHU' ? 'none' : ''; var d0 = document.getElementById('nDcL'), d1 = document.getElementById('nCvL'); var d2 = document.getElementById('nKnL'); if (d0) d0.style.display = d2.style.display = (d1 || {style: {}}).style.display = v0 && kd(v0.getAttribute('data-v')).toUpperCase() === 'SALE' ? '' : 'none'; };   // b243: chủ luôn xem giá vendor
     sh.querySelectorAll('#nVai button').forEach(function (b) { b.onclick = function () { sh.querySelectorAll('#nVai button').forEach(function (y) { y.classList.toggle('on', y === b); }); gvAn(); }; });
     gvAn();
     sh.querySelectorAll('#nPt button').forEach(function (b) { b.onclick = function () { b.classList.toggle('on'); }; });
@@ -6649,10 +6651,10 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       var btn = this, m = document.getElementById('nM'), v = sh.querySelector('#nVai button.on');
       var d = { dong: x.dong, sdt: document.getElementById('nSdt').value, ten: document.getElementById('nTen').value, vai: v ? v.getAttribute('data-v') : '',
         phuTrach: [].map.call(sh.querySelectorAll('#nPt button.on'), function (b) { return b.getAttribute('data-c'); }).join(','), saleTen: document.getElementById('nSale').value,
-        pinTam: document.getElementById('nPin').value, khoa: !moi && document.getElementById('nKhoa').checked, xemGv: document.getElementById('nGv').checked ? 1 : 0, ghiDc: document.getElementById('nDc').checked ? 1 : 0, capVen: document.getElementById('nCv').checked ? 1 : 0 };
+        pinTam: document.getElementById('nPin').value, khoa: !moi && document.getElementById('nKhoa').checked, xemGv: document.getElementById('nGv').checked ? 1 : 0, ghiDc: document.getElementById('nDc').checked ? 1 : 0, capVen: document.getElementById('nCv').checked ? 1 : 0, khongNhan: document.getElementById('nKn').checked ? 1 : 0 };
       if (moi && (String(d.sdt).replace(/\D/g, '').length < 9 || !/^\d{6}$/.test(d.pinTam))) { m.textContent = 'Nhập đủ số điện thoại và mã PIN tạm 6 số.'; return; }
       nhanh({ v: 'nvLuu', nv: d }, { sh: sh, viec: 'lưu tài khoản', ng: d.ten || d.sdt, bao: 'Đã lưu tài khoản' + (d.pinTam ? ' – báo người đó đăng nhập bằng PIN tạm ' + d.pinTam : '') + '.',
-        dat: function () { if (moi || !NV) return null; var cu = Object.assign({}, x); Object.assign(x, { sdt: d.sdt, ten: d.ten, vai: d.vai, phuTrach: d.phuTrach, saleTen: d.saleTen, xemGv: d.xemGv, ghiDc: d.ghiDc, trangThai: d.khoa ? 'KHOÁ' : 'ĐANG DÙNG' }); nvVe(NV); return function () { Object.assign(x, cu); nvVe(NV); }; },
+        dat: function () { if (moi || !NV) return null; var cu = Object.assign({}, x); Object.assign(x, { sdt: d.sdt, ten: d.ten, vai: d.vai, phuTrach: d.phuTrach, saleTen: d.saleTen, xemGv: d.xemGv, ghiDc: d.ghiDc, capVen: d.capVen, khongNhan: d.khongNhan, trangThai: d.khoa ? 'KHOÁ' : 'ĐANG DÙNG' }); nvVe(NV); return function () { Object.assign(x, cu); nvVe(NV); }; },
         xong: function () { taiNV(); } });
     };
   }
@@ -13596,13 +13598,15 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   }
   /* b571 (28/12/2026, anh Mạnh): KHÔNG CẦN THANH TOÁN – công nhân bỏ, không nhận lương: tiền về lợi nhuận Tâm An. Bấm số Còn phải trả trên bảng công (máy tính), chủ và kế toán.
      Máy chủ knGhi / knBo / knDs (PB454). p.kn = tổng khoản không nhận trong kỳ (máy chủ đã tách khỏi Đã ứng), p.knDs = từng khoản. */
-  function knDuoc() { var v = S.toi && S.toi.vai; return v === 'chu' || v === 'ketoan'; }
+  function knChu() { var v = S.toi && S.toi.vai; return v === 'chu' || v === 'ketoan'; }
+  function knDuoc() { return knChu() || !!(S.toi && S.toi.kn); }   // PB458: sale được chủ tích quyền
+  function knLuiDuoc(x) { return knChu() || (knDuoc() && !!x.ai && kd(x.ai) === kd(S.toi.ten)); }   // sale chỉ khôi phục khoản mình bấm
   function knLuc(x) { return [x.ai ? x.ai + ' bấm' : '', String(x.luc || x.ngay || '').replace(/\/\d{4}$/, '')].filter(Boolean).join(' '); }
-  function knDongH(x, i) { return '<div class="knD"><div><b class="num">' + vnd(x.so) + '</b><span>' + esc(x.ly) + '</span><small>' + esc(knLuc(x)) + '</small></div>' + (knDuoc() && x.dong ? '<button type="button" class="knK" data-kb="' + i + '">Khôi phục</button>' : '') + '</div>'; }
+  function knDongH(x, i) { return '<div class="knD"><div><b class="num">' + vnd(x.so) + '</b><span>' + esc(x.ly) + '</span><small>' + esc(knLuc(x)) + '</small></div>' + (knLuiDuoc(x) && x.dong ? '<button type="button" class="knK" data-kb="' + i + '">Khôi phục</button>' : '') + '</div>'; }
   function knO(e, td, P, p) {   // bấm ô Còn phải trả -> menu nhỏ cạnh ô
-    var co = p.con > 0 && knDuoc(), ds = p.knDs || []; if (!co && !ds.length) return;
+    var co = p.con > 0 && knDuoc(), ds = p.knDs || [], ban = co && !knChu() && !KYC && dangLam(S.data[S.cty] || {}, p); if (!co && !ds.length) return;   // ban: sale không bấm được người đang đi làm (kỳ trước: máy chủ xét theo kỳ này)
     b42Dong(); B42.t = Date.now(); var m = document.createElement('div'); m.id = 'ctHM'; m.className = 'knM';
-    m.innerHTML = '<div class="ctHMt">' + esc(hoaDau(p.ten)) + (p.con > 0 ? ' · còn phải trả ' + vnd(p.con) : '') + '</div>' + (co ? '<button type="button" data-a="kn"><b>Không cần thanh toán…</b></button>' : '') +
+    m.innerHTML = '<div class="ctHMt">' + esc(hoaDau(p.ten)) + (p.con > 0 ? ' · còn phải trả ' + vnd(p.con) : '') + '</div>' + (ban ? '<div class="knB1">Người này đang đi làm.<br>Không cần thanh toán: nhờ anh Mạnh hoặc Hòa bấm.</div>' : co ? '<button type="button" data-a="kn"><b>Không cần thanh toán…</b></button>' : '') +
       (ds.length ? '<div class="ctHMl"></div><div class="ctHMt">Đã chọn không nhận lương</div>' + ds.map(knDongH).join('') : '') + '<div class="ctHMl"></div><button type="button" data-a="hs">Mở trang người này</button>';
     document.body.appendChild(m); b42Vi(m, e);
     m.onclick = function (ev) {
@@ -13623,7 +13627,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var iS = sh.querySelector('#knS'), iL = sh.querySelector('#knL'), g = sh.querySelector('#knG'), ok = sh.querySelector('#knOk'), msg = sh.querySelector('.msg'), so = function () { return Number(String(iS.value).replace(/\D/g, '')) || 0; };
     function ve() {
       var x = so(), sai = x < 1 || x > con; msg.textContent = x > con ? 'Người này chỉ còn ' + vnd(con) + '.' : '';
-      g.innerHTML = sai ? '' : '<div><span>Còn phải trả sau khi bấm</span><b class="num">' + vnd(con - x) + '</b></div><div><span>Lợi nhuận Tâm An</span><b class="num c-xanh">+' + vnd(x) + '</b></div><div><span>Tiền trong quỹ</span><b>Không đổi</b></div>';
+      g.innerHTML = sai ? '' : '<div><span>Còn phải trả sau khi bấm</span><b class="num">' + vnd(con - x) + '</b></div>' + (knChu() ? '<div><span>Lợi nhuận Tâm An</span><b class="num c-xanh">+' + vnd(x) + '</b></div><div><span>Tiền trong quỹ</span><b>Không đổi</b></div>' : '');
       ok.disabled = sai || iL.value.trim().length < 5;
     }
     iS.oninput = function () { var x = so(); iS.value = x ? vnd0(x) : ''; ve(); }; iL.oninput = ve; ve(); setTimeout(function () { iL.focus(); }, 60);
@@ -19845,6 +19849,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 576, ds: [
+      { i: '🧾', v: 'chu,sale', t: 'Sale được cấp quyền bấm Không cần thanh toán', m: 'Trên bảng công máy tính, bấm vào số Còn phải trả của người đã nghỉ, không nhận lương. Phải ghi lý do, anh Mạnh nhận được thông báo. Người đang đi làm thì nhờ anh Mạnh hoặc Hòa bấm.' }
+    ] },
     { so: 573, ds: [
       { i: '🧾', v: 'chu,ketoan', t: 'Không cần thanh toán', m: 'Công nhân bỏ, không nhận lương: trên bảng công máy tính, bấm vào số Còn phải trả rồi chọn Không cần thanh toán. Tiền vào lợi nhuận Tâm An, quỹ không đổi. Bấm nhầm thì chọn Khôi phục.' }
     ] },
