@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 567, luc: "28/12 11:06" };</script>
+<script>window.PB = { so: 568, luc: "28/12 11:10" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -9609,14 +9609,62 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       CT.luu = Date.now(); clearTimeout(MT3.hen); MT3.hen = setTimeout(function () { if (!MT3.cho && MT3.luoi[cty] === L) mt3Tai(cty, 1); }, 3000);
     }, function (e) { traLai(e.message); });
   }
+  /* b568 (28/12/2026, PB450): CHUNQIU – chuột phải ngày công lẻ (dưới 7 giờ hành chính): Trả / Không trả, bắt buộc lý do. Trả thì máy cộng tiền theo khung giờ vào Phạt / ĐC. */
+  function b568Tt(L, P, j) {   // null = không phải công lẻ. tt: cho | tra | kt
+    if (!L || !L.gle || L.best || !P || !(P.r > 0) || P.ctt || !L.ngay[j]) return null;
+    var g = [0, 1, 2, 3].map(function (k) { return Number(P.o[k][j]) || Number(String((P.gl && P.gl[k + '_' + j]) || '').replace(',', '.')) || 0; }), ks = [0, 2].filter(function (k) { return g[k] > 0 && g[k] < 7; });
+    if (!ks.length) return null;
+    var t = [0, 1, 2, 3].map(function (k) { return (P.gn && P.gn[k + '_' + j]) || ''; }).join('\n');
+    return { tt: /(^|\n)SALE ĐÃ XÁC NHẬN TRẢ/.test(t) ? 'tra' : /(^|\n)KHÔNG TRẢ CÔNG LẺ/.test(t) ? 'kt' : 'cho', k: ks[0], g: g, gio: g[0] + g[1] + g[2] + g[3], so: (P.glt && P.glt[j]) || 0 };
+  }
+  function b568Html(L, x) {
+    var h = [], g = String(Math.round(x.gio * 100) / 100) + '\u00a0giờ', ten = esc(S.cty);
+    if (x.tt === 'tra') { h.push('<div class="ctHMs">✓ Đã trả công lẻ ' + g + '.</div>'); if (L.sua) h.push('<button type="button" data-a="glBo">Bỏ trả công lẻ</button>'); }
+    else if (x.tt === 'kt') { h.push('<div class="ctHMs">Đã chọn không trả công lẻ ' + g + '.</div>'); if (L.sua) h.push('<button type="button" data-a="glBo">Chọn lại</button>'); }
+    else if (!L.sua) h.push('<div class="ctHMs">Công lẻ ' + g + ', chưa xác nhận. Chỉ người phụ trách công ty này được chọn.</div>');
+    else h.push('<button type="button" data-a="glTra"><b>Trả công lẻ · ' + g + (x.so ? ' · ' + vnd0(x.so) + '\u00a0đ' : '') + '</b></button><button type="button" data-a="glKhong">Không trả</button>' +
+      '<label class="cl36L">Lý do (bắt buộc)<input type="text" class="cl36I" data-nut="gl" maxlength="300" value="" placeholder="Ví dụ: ' + ten + ' cho nghỉ sớm"></label>');
+    h.push('<div class="ctHMl"></div>');
+    return h.join('');
+  }
+  function b568Lam(a, L, P, j, x, ly) {
+    var cty = S.cty, s = L.ngay[j], nhan = ctNgayTen(s) + ' của ' + hoaDau(P.ten), kh = x.k + '_' + j, i = L.ds.indexOf(P);
+    if (!L.sua) { toast('Chỉ người phụ trách công ty này được chọn trả công lẻ.'); return; }
+    if (L.cu41 === 2) { toast('Chưa cập nhật được số mới, kiểm tra mạng rồi bấm Làm mới.'); return; }
+    var cu = P.o.map(function (r) { return r[j]; }), giu = {}; ['gc', 'gn', 'gl'].forEach(function (z) { P[z] = P[z] || {}; giu[z] = JSON.parse(JSON.stringify(P[z])); });
+    function veO() {
+      for (var k = 0; k < L.n; k++) {
+        var td = document.querySelector('.ctS tr[data-i="' + i + '"] td.o[data-k="' + k + '"][data-j="' + j + '"]'); if (!td) continue;
+        td.textContent = mt3Hien(L, P, k, j); td.classList.remove('g-som', 'g-xn', 'g-le'); var g = mt3Gc(P, k, j); if (g) td.classList.add('g-' + g);
+        if (P.gn[k + '_' + j]) td.title = P.gn[k + '_' + j]; else td.removeAttribute('title');
+        td.classList.add('vua'); (function (t) { setTimeout(function () { t.classList.remove('vua'); }, 1600); })(td);
+      }
+      try { mt3TinhNgay(cty, L, P, j); } catch (e0) { }
+    }
+    function traLai(t) { cu.forEach(function (v, k) { P.o[k][j] = v; }); for (var z in giu) P[z] = giu[z]; if (MT3.luoi[cty] === L) veO(); toastLoi('Chưa lưu được ngày ' + nhan + ': ' + t); }
+    [0, 1, 2, 3].forEach(function (k) {
+      var q = k + '_' + j; if (!(x.g[k] > 0)) return;
+      if (a === 'glKhong') { P.o[k][j] = 0; P.gc[q] = 'le'; P.gl[q] = x.g[k].toFixed(1); } else { P.o[k][j] = x.g[k]; delete P.gl[q]; if (P.gc[q] === 'le') delete P.gc[q]; }
+    });
+    P.gn[kh] = a === 'glTra' ? 'SALE ĐÃ XÁC NHẬN TRẢ\nCông lẻ này ' + S.cty + ' đồng ý trả.\nLý do: ' + ly : a === 'glKhong' ? 'KHÔNG TRẢ CÔNG LẺ – SALE ĐÃ CHỌN\nLý do: ' + ly : 'CÔNG LẺ – CHƯA TÍNH LƯƠNG\nChờ chọn trả hay không trả.';
+    if (a !== 'glKhong') P.gc[kh] = a === 'glTra' ? 'xn' : 'som';
+    veO(); toast((a === 'glTra' ? 'Đã trả công lẻ ngày ' : a === 'glKhong' ? 'Đã ghi không trả công lẻ ngày ' : 'Đã bỏ lựa chọn công lẻ ngày ') + nhan + '.');
+    apiT({ v: 'suaNgay', cty: cty, r: P.r, s: s, cu: cu, moi: cu, kieu: a, lyDo: a === 'glBo' ? '' : ly }).then(function (o) {
+      if (!o || o.loi) { traLai((o && o.loi) || 'máy chủ không trả lời.'); return; }
+      if (o.muon === undefined) { traLai('máy chủ chưa có bản mới, thử lại sau khoảng 10 phút.'); return; }
+      if (a === 'glTra' && o.muon) toast('Đã cộng ' + vnd0(o.muon) + '\u00a0đ tiền công lẻ ngày ' + nhan + '.');
+      CT.luu = Date.now(); clearTimeout(MT3.hen); MT3.hen = setTimeout(function () { if (!MT3.cho && MT3.luoi[cty] === L) mt3Tai(cty, 1); }, 3000);
+    }, function (e) { traLai(e.message); });
+  }
   function b42O(e, td) {   // menu ô ngày công
     if (td.classList.contains('vtq') && b408O(e, td)) return;
     var L = MT3.luoi[S.cty], tr = td.parentNode, P = L && L.ds[Number(tr.getAttribute('data-i'))]; if (!P) return;
     var k = Number(td.getAttribute('data-k')), j = Number(td.getAttribute('data-j'));
     var O = { cty: S.cty, L: L, P: P, k: k, j: j, td: td }; B42.O = O;
     var mk = b42Doc(O.cty)[b42Khoa(L, P, k, j)] || {}, sys = P.gn && P.gn[k + '_' + j], it = [b42Tieu(O)];
-    var cl36 = b436Tt(L, P, j); if (cl36) it.push(b436Html(L, P, cl36));   /* b436 */
-    var mu23 = cl36 ? null : b523Tt(L, P, j); if (mu23) it.push(b523Html(L, mu23));
+    var gl68 = b568Tt(L, P, j); if (gl68) it.push(b568Html(L, gl68));   /* b568 */
+    var cl36 = gl68 ? null : b436Tt(L, P, j); if (cl36) it.push(b436Html(L, P, cl36));   /* b436 */
+    var mu23 = cl36 || gl68 ? null : b523Tt(L, P, j); if (mu23) it.push(b523Html(L, mu23));
     var nh42 = b542Tt(L, P, j); if (nh42) it.push(b542Html(L, nh42));
     var g64 = P.gn ? [0, 1, 2, 3].map(function (z) { return P.gn[z + '_' + j] || ''; }).join('\n') : '', t64 = !L.best && L.sua && P.r > 0 && !P.ctt && L.ngay[j] && (S.cty === 'HOJEONG') && ly64Thieu(g64);
     if (t64) it.push('<button type="button" data-a="lyGhi"><b>Lưu lý do</b></button>' + ly64O('Ngày này chưa có lý do (Enter để lưu)', /ĐI MUỘN/.test(g64) ? MU64_LY : /SALE ĐÃ ĐIỀN GIỜ/.test(g64) ? LY64_DIEN : CL36_LY, 'lyGhi') + '<div class="ctHMl"></div>');
@@ -9631,6 +9679,11 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var i36k = m.querySelector('.cl36I'); if (i36k) i36k.onkeydown = function (ev) { ev.stopPropagation(); if (ev.key === 'Enter') { ev.preventDefault(); var bt = m.querySelector('[data-a=' + i36k.getAttribute('data-nut') + ']'); if (bt) bt.click(); } };   // b436
     m.onclick = function (ev) {
       var b = ev.target.closest('button'); if (!b) return; var a = b.getAttribute('data-a');
+      if (gl68 && /^gl(Tra|Khong|Bo)$/.test(a)) {   // b568
+        var i68 = m.querySelector('.cl36I[data-nut=gl]'), ly68 = i68 ? i68.value.trim() : '';
+        if (a !== 'glBo' && ly68.length < 5) { toast('Ghi lý do trước khi chọn Trả hoặc Không trả.'); if (i68) i68.focus(); return; }
+        b42Dong(); b568Lam(a, L, P, j, gl68, ly68); return;
+      }
       if (cl36 && /^cl(Tra|Kt|Bo|Cuoi)$/.test(a)) {   // b436: trả / không trả công lẻ ngay tại menu
         var i36 = m.querySelector('.cl36I'), ly36 = i36 ? i36.value.trim() : '';
         if (a === 'clTra' && i36 && ly36.length < 5) { toast('Ghi lý do cụ thể: ai bên ' + S.cty + ' đồng ý, vì sao.'); i36.focus(); return; }
@@ -19684,6 +19737,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 568, ds: [
+      { i: '✅', v: 'chu,ketoan,sale', t: 'CHUNQIU: trả công lẻ', m: 'Trên máy tính, bấm chuột phải vào ngày công lẻ của CHUNQIU để chọn Trả công lẻ hoặc Không trả, có ghi lý do.' }
+    ] },
     { so: 567, ds: [
       { i: '✏️', v: 'chu,ketoan,sale', t: 'Ghi chú ở kỳ trước', m: 'Bảng công kỳ trước đã lưu được ghi chú và màu ô như kỳ này.' },
       { i: '↩️', v: 'chu,ketoan,sale', t: 'Bỏ trả công lẻ', m: 'Ngày công lẻ đã xác nhận từ trước vẫn có nút Bỏ trả công lẻ khi bấm chuột phải.' }
