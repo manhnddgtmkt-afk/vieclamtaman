@@ -6364,9 +6364,11 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     (function lap() { if (!giuDangGui()) { xong(true); return; } if (Date.now() - t0 > han) { xong(false); return; } setTimeout(lap, 300); })();
   }
   function giuChup() {
+    if (KYC) return;   // b582: khung kỳ trước dùng chung chỗ nhớ với trang ngoài, để nó ghi là đè mất chỗ đang đứng thật
     try {
       var k = giuKho(); if (!k || !S.toi) return;
       var o = { luc: Date.now(), sdt: String(S.toi.sdt || ''), tab: S.tab, dtGt: S.dtGt || '', dtMo: !!S.dtMo, cty: S.cty || '', kb: KBV.phan || '', y: window.scrollY || 0, q: S.q || '', loc: S.loc || 'all', ut: S.utMo ? 1 : 0, vt: S.vtMo ? 1 : 0 };
+      try { if (KYT.khung && document.documentElement.classList.contains('kyXem') && KYT.khung.contentWindow.kyVt()) o.vk = KYT.lui[S.cty] || 0; } catch (eK) { }   // b582: đang ở trang vân tay của tháng trước
       if (S.hs && S.hs.p && !S.hs.p.fid) o.hs = { ma: S.hs.p.ma, ten: S.hs.p.ten, kieu: S.hs.kieu };
       var L = CCS.dsl || {}; if (S.dtGt === 'ds') o.dk = { cty: L.dkCty, ngay: L.ngay, ca: L.ca, chon: L.dkChon };
       if (mtbLa()) o.mt = { tab: CT.tab, loc: CT.loc, xem: MT3.xem, q: MT2.q };
@@ -6400,21 +6402,32 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         moGt(o.dtGt);
       } else if (o.tab === 'ld') {
         S.dtMo = !!o.dtMo && coCty; moTab('ld');
-        if (S.dtMo && !laCQ(S.cty)) { if (o.ut) moUT(); else if (o.vt) { if (mtbLa()) giuVt(o.cty); else moVT(); } else if (o.hs) giuHs(o.hs, 0); }
+        if (S.dtMo && !laCQ(S.cty)) { if (o.ut) moUT(); else if (o.vk && mtbLa()) giuVt(o.cty, o.vk); else if (o.vt) { if (mtbLa()) giuVt(o.cty); else moVT(); } else if (o.hs) giuHs(o.hs, 0); }
       } else moTab(o.tab);
-      if (!o.ut && !o.vt && !o.hs) [80, 500, 1500].forEach(function (ms) { setTimeout(function () { window.scrollTo(0, o.y || 0); }, ms); });
+      if (!o.ut && !o.vt && !o.vk && !o.hs) [80, 500, 1500].forEach(function (ms) { setTimeout(function () { window.scrollTo(0, o.y || 0); }, ms); });
       if (o.nhap && Object.keys(o.nhap).length) [500, 1500, 3500].forEach(function (ms) { setTimeout(function () { giuNhap(o.nhap); }, ms); });
       return true;
     } catch (e) { try { console.warn('[giuVe]', e); } catch (x) { } return false; }
   }
-  function giuVt(cty) {   // b581: máy tính – chờ hàng nút của bảng công hiện ra rồi mới mở lại trang vân tay (mở sớm là rơi về màn kiểu cũ). Anh / sale bấm hay gõ gì trước đó thì thôi
+  function giuVt(cty, lui) {   // b581: máy tính – chờ hàng nút của bảng công hiện ra rồi mới mở lại trang vân tay (mở sớm là rơi về màn kiểu cũ). Anh / sale bấm hay gõ gì trước đó thì thôi
     var t0 = Date.now(), bo = 0, dung = function () { bo = 1; }, SK = ['pointerdown', 'keydown'];
     SK.forEach(function (k) { window.addEventListener(k, dung, true); });
     (function lap() {
       var xong = bo || Date.now() - t0 > 60000 || S.cty !== cty || S.tab !== 'ld' || !S.dtMo || S.dtGt || S.hs || S.vtMo;
-      if (!xong && !document.querySelector('.ctW .dai.hn')) { setTimeout(lap, 150); return; }
+      if (!xong) {
+        var san = !!document.querySelector('.ctW .dai.hn'), W = null;
+        if (san && lui) {   // b582: trang vân tay của tháng trước nằm trong khung tháng đó
+          san = false;
+          try {
+            if (!KYT.lui[cty] && KYT.ds[cty] && KYT.ds[cty].ds.some(function (x) { return x.lui === lui; })) { KYT.tay[cty] = 1; kyMo(cty, lui); }
+            W = KYT.lui[cty] === lui && KYT.khung && document.documentElement.classList.contains('kyXem') ? KYT.khung.contentWindow : null;
+            san = !!(W && W.kyNhan && W.document.querySelector('.ctW .dai.hn .th[data-f="vt"]'));
+          } catch (e) { }
+        }
+        if (!san) { setTimeout(lap, 150); return; }
+      }
       SK.forEach(function (k) { window.removeEventListener(k, dung, true); });
-      if (!xong) moVT();
+      if (!xong) { if (W) W.kyNhan('vt'); else moVT(); }
     })();
   }
   function giuHs(h, lan) {   // hồ sơ người đang xem: chờ danh sách công ty có trong máy rồi mở
@@ -19980,6 +19993,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 582, ds: [
+      { i: '🖐️', t: 'Trang vân tay tháng trước cũng được giữ', m: 'Đang xem vân tay của Tháng 12 mà app lên bản mới thì mở lại đúng vân tay Tháng 12, không nhảy sang kỳ này.' }
+    ] },
     { so: 581, ds: [
       { i: '🖐️', t: 'Cập nhật app xong về đúng trang vân tay', m: 'Trên máy tính, đang ở trang vân tay mà app lên bản mới thì mở lại đúng trang đó. Nút quay lại không còn đè lên mục Đối tác.' }
     ] },
@@ -32879,6 +32895,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   // TK474-5: F5 / tải lại trang -> mở lại đúng màn đang đứng (dùng cơ chế b465 của nút Cập nhật); sửa lỗi nhớ Đăng ký đi làm thành CCCD
   var tzTabVe0 = tabVe; tabVe = function () { var r = tzTabVe0.apply(this, arguments); if (r && S.dtGt) luu('vlta_tab', 'ld'); return r; };
   var tzChup0 = giuChup; giuChup = function () {
+    if (KYC) return;   // b582
     tzChup0.apply(this, arguments);
     try { var k = giuKho(), o = JSON.parse(k.getItem(GIU_K) || 'null'); if (!o) return; o.tz = { cty: TZQ.cty, tab: TZQ.tab, ng: TZQ.ng, ca: TZQ.ca }; k.setItem(GIU_K, JSON.stringify(o)); } catch (e) { }
   };
@@ -33157,6 +33174,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     };
     window.kyLui = function () { if (!S.hs) return false; luiMan(); return true; };   // b524: Sửa ứng / trả trong khung thì mở tab Ứng / trả của khung (màn điện thoại không có lối về)
     window.kyVeLai = function () { if (window.KYDS) KYT.ds[S.cty] = window.KYDS; kyO(); var b = document.querySelector('#than>.mtbCR>.mt2B.ctW'); if (b) { kyDai(b); tzTim(); } };
+    window.kyVt = function () { return !!VTP.pg; };   // b582
     window.kyNhan = function (k, tab) { var e = document.querySelector(tab ? '.ctW .dday a[data-t="' + k + '"]' : '.ctW .dai.hn [data-f="' + k + '"]'); if (e) e.click(); };
     window.addEventListener('click', function (e) {   // nút làm ở trang ngoài. Gọi thẳng (không gửi thư) để hộp chọn file còn mở được theo cú bấm
       var b = e.target.closest && e.target.closest('.ctW .dai.hn button'); if (!b) return; var f = b.getAttribute('data-f') || b.getAttribute('data-hn'); if (!kyNgoai(f)) return;
