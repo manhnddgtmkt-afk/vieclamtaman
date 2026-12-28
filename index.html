@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 566, luc: "28/12 10:54" };</script>
+<script>window.PB = { so: 567, luc: "28/12 11:06" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -5680,7 +5680,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     try { if (!/[?&]kylui=/.test(q) && window.frameElement && window.frameElement.classList.contains('kyKh')) q = new URL(window.frameElement.src).search; } catch (e) { }   // b539: khung tự tải lại làm rơi kylui thì lấy lại từ thẻ khung – khung kỳ cũ không bao giờ được thành bảng kỳ này
     var m = /[?&]kylui=([12])/.exec(q), c = /[?&]cty=([A-Za-z0-9_]+)/.exec(q); if (!m || !c) return; KYC = { lui: Number(m[1]), cty: c[1].toUpperCase() }; document.documentElement.classList.add('kyMo'); })();
   // lệnh thuộc bảng công kỳ cũ (gửi kèm lui) và lệnh chung chỉ đọc; còn lại chặn ngay trên máy
-  var KY_LENH = { baoSai: 1, bcTenXem: 1, bcTenBo: 1, bcTenGhi: 1, cccdBoSung: 1, ntDs: 1, ds: 1, bccLuoi: 1, phieu: 1, phieuTuan: 1, dcXem: 1, utGan: 1, kyChuyen: 1, suaNgay: 1, suaNhieu: 1, dcGhi: 1, dcXoa: 1, dcSuaKhoan: 1, suaUT: 1, ntDoi: 1, ngDs: 1, ngTinh: 1, ngGhi: 1, ngHuy: 1, ngCapMa: 1 }, KY_DOC = { toi: 1, anhLon: 1, saleHang: 1, cccdAnh: 1 },
+  var KY_LENH = { baoSai: 1, bcTenXem: 1, bcTenBo: 1, bcTenGhi: 1, cccdBoSung: 1, ntDs: 1, ds: 1, bccLuoi: 1, phieu: 1, phieuTuan: 1, dcXem: 1, utGan: 1, kyChuyen: 1, suaNgay: 1, suaNhieu: 1, dcGhi: 1, dcXoa: 1, dcSuaKhoan: 1, suaUT: 1, ntDoi: 1, ngDs: 1, ngTinh: 1, ngGhi: 1, ngHuy: 1, ngCapMa: 1 }, KY_DOC = { gcDoc: 1, gcGhi: 1, gcNhap: 1, /* b567: ghi chú, màu ô lưu theo ngày, chung mọi kỳ */ toi: 1, anhLon: 1, saleHang: 1, cccdAnh: 1 },
     KY_CD = { cccdDoiXem: 1, cccdDoi: 1, cccdDoiHoan: 1, cccdDanhBa: 1, cccdDocNhieu: 1, cccdDoc: 1, cccdLuu: 1 };   // b545: hộp Đổi CCCD mở trong khung kỳ trước: máy chủ tự sửa cả kỳ này và kỳ trước nên không gửi lui
   function kyGan(q) {   // -> câu từ chối | ''
     if (window.KY_THU && KY_LENH[q.v] && KYC) q.kyThu = 1;
@@ -9466,7 +9466,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }
     var ks = [], g = 0, daTra = 0, kt = 0, cuoi = 0;
     for (q = 0; q < L.n; q++) {
-      if (P.gc[q + '_' + j] !== 'le') continue;
+      if (P.gc[q + '_' + j] !== 'le' && !(b567Xn(P, j) && (Number(P.o[q][j]) || 0) > 0)) continue;   // b567: ô xanh đã xác nhận (sau khi máy cập nhật vân tay) vẫn là công lẻ đã trả, bỏ trả được
       ks.push(q); var x = Number(P.o[q][j]) || 0;
       if (x > 0) { daTra = 1; g += x; } else g += Number(String((P.gl && P.gl[q + '_' + j]) || '').replace(',', '.')) || 0;
       t = (P.gn && P.gn[q + '_' + j]) || '';
@@ -9480,6 +9480,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (cuoi && !daTra) return { tt: 'cuoi', ks: ks, gio: g };
     return { tt: daTra ? 'tra' : (kt ? 'kt' : 'cho'), ks: ks, gio: g };
   }
+  function b567Xn(P, j) { for (var q = 0; q < 4; q++) if (P.gc[q + '_' + j] === 'xn') return true; return false; }
   var CL36_LY = 'Công ty cắt nghỉ, đã xác nhận thanh toán.';
   // b566 (anh Mạnh 28/12/2026): ngày sale xác nhận thủ công luôn phải có lý do (kể cả người từ 2 công) – lý do đi vào ô ngày đó trong file gửi HOJEONG
   function ly64O(nhan, san, id) { return '<label class="cl36L">' + esc(nhan) + '<input type="text" class="cl36I" data-nut="' + id + '" maxlength="300" value="' + esc(san) + '"></label>'; }
@@ -9523,8 +9524,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       bao = a === 'clBo' ? 'Đã bỏ trả công lẻ ngày ' + nhan + '.' : 'Đã trả công lẻ ngày ' + nhan + '.';
     } else if (a === 'clBo') {   // b436b: HOJEONG bỏ trả công lẻ – ô về giờ xám, chờ chọn lại
       q = { v: 'suaNgay', cty: cty, r: P.r, s: s, cu: cu, moi: cu, kieu: 'boLe' };
-      cl.ks.forEach(function (k) { P.o[k][j] = 0; });
-      P.gn = P.gn || {}; P.gn[cl.ks[0] + '_' + j] = 'CÔNG LẺ – CHƯA TÍNH TIỀN\nSale vừa bỏ trả công lẻ.';
+      P.gn = P.gn || {}; cl.ks.forEach(function (k) { var kh = k + '_' + j; if (P.gc[kh] !== 'le') { P.gc[kh] = 'le'; P.gl = P.gl || {}; P.gl[kh] = String(P.o[k][j]); delete P.gn[kh]; } P.o[k][j] = 0; });   // b567 P.gn[cl.ks[0] + '_' + j] = 'CÔNG LẺ – CHƯA TÍNH TIỀN\nSale vừa bỏ trả công lẻ.';
       bao = 'Đã bỏ trả công lẻ ngày ' + nhan + '.';
     } else if (a === 'clKt') {
       q = { v: 'suaNgay', cty: cty, r: P.r, s: s, cu: cu, moi: cu, kieu: 'khongLe' };
@@ -12706,11 +12706,12 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
           } });
         return;
       }
-      if (!doiGio && !nd) { if (sua) { sh.remove(); return; } m.textContent = 'Ghi rõ giờ đúng hoặc lý do.'; return; }
+      var boSach = sua && !best && kieu === 'bo' && !doiGio && !!gcS;   // b567: ô không có giờ nhưng còn dấu cũ -> vẫn gửi để máy chủ dọn
+      if (!doiGio && !nd && !boSach) { if (sua) { sh.remove(); return; } m.textContent = 'Ghi rõ giờ đúng hoặc lý do.'; return; }
       if (!sua && nd.length < 3) { m.textContent = 'Ghi rõ giờ đúng hoặc lý do.'; return; }
       sh.remove();
       if (nd && !canLy && kieu !== 'le') apiT({ v: 'baoSai', cty: S.cty, r: h.p.r, s: sv, nd: nd, loai: ghiLy ? 'ly' : (sua ? 'gc' : '') }).then(function (o) { if (o.loi) toastLoi(o.loi); else if (!doiGio) { toast(ghiLy ? 'Đã ghi lý do' : (sua ? 'Đã thêm ghi chú' : 'Đã gửi báo sai giờ')); lamMoiHs(h); } }, function (e) { toast(e.message); });
-      if (!doiGio) return;
+      if (!doiGio && !boSach) return;
       // hiện ngay trên app, đồng bộ với sheet chạy ngầm
       var cuN = JSON.parse(JSON.stringify(n)), cuR = JSON.parse(JSON.stringify(raw)), so = function (x) { return Number(String(x).replace(',', '.')) || 0; };
       if (best) { var p2 = function (t) { var q = /^(\d{1,2}):(\d{2})$/.exec(t); return q ? Number(q[1]) * 60 + Number(q[2]) : -1; }, a = p2(moi[0]), b = p2(moi[1]); n.vao = moi[0]; n.ra = moi[1]; n.co = a >= 0 && b >= 0; n.hc = n.co ? Math.round(((b - a + 1440) % 1440) / 30) / 2 : 0; n.tc = 0; }
@@ -19683,6 +19684,10 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 567, ds: [
+      { i: '✏️', v: 'chu,ketoan,sale', t: 'Ghi chú ở kỳ trước', m: 'Bảng công kỳ trước đã lưu được ghi chú và màu ô như kỳ này.' },
+      { i: '↩️', v: 'chu,ketoan,sale', t: 'Bỏ trả công lẻ', m: 'Ngày công lẻ đã xác nhận từ trước vẫn có nút Bỏ trả công lẻ khi bấm chuột phải.' }
+    ] },
     { so: 566, ds: [
       { i: '📝', v: 'chu,ketoan,sale', t: 'Xác nhận phải có lý do', m: 'Ngày sale xác nhận trả ở HOJEONG luôn phải ghi lý do. Lý do được đưa vào file Excel gửi HOJEONG.' },
       { i: '📋', v: 'chu,ketoan,sale', t: 'Bổ sung lý do một lượt', m: 'Trang HOJEONG hiện các ngày còn thiếu lý do, điền chung cho nhiều ngày được. Đủ lý do mới xuất file.' }
