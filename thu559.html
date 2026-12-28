@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 560, luc: "28/12 09:22" };</script>
+<script>window.PB = { so: 560, luc: "28/12 09:29" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -15232,7 +15232,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (!q) return [CC.xuLy(cv)];
     return q.map(function (g) { var r = CC.xuLy(cv, g); r.vn = 1; return r; });
   }
-  function ccDat(x, r) { x.the = r.the; x.mat = r.mat; x.ro = r.ro; x.q = r.q; x.v++; x.tb = ccNho(r.the, 420); x.qrXong = 0; x.netDa = 0; x.net = ''; x.netLy = ''; x.tenLai = 0; x.kem = r.kem && r.kem.length ? r.kem : null; }   // kem: ảnh tự cắt chưa chuẩn -> không tự lưu kho
+  function ccDat(x, r) { x.the = r.the; x.mat = r.mat; x.ro = r.ro; x.q = r.q; x.v++; x.tb = ccNho(r.the, 420); x.qrXong = 0; x.netDa = 0; x.net = ''; x.netLy = ''; x.tenLai = 0; x.tenAi = 0; x.kem = r.kem && r.kem.length ? r.kem : null; }   // kem: ảnh tự cắt chưa chuẩn -> không tự lưu kho
   // b453: kéo thả ảnh CCCD từ thư mục vào màn CCCD (bản máy tính; điện thoại không có kéo thả)
   (function () {
     var kN = 0;
@@ -17603,7 +17603,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       }
       if (!e.chon || e.dkXong || !e.dkCa) return;
       e.p = p; e.so = p.so || ''; e.ten = e.tenGo || p.ten || ''; e.ngs = dslNgs(p);   // b231: tên sale gõ tay khi máy không đọc được
-      e.qr = p.qr || ''; e.qrDang = p.qrDang; e.tenNghi = p.tenNghi ? 1 : 0; e.tenLy = p.tenLy || ''; e.mo = p.mo || ''; e.kiemTen = !e.qr && !e.tenGo && !e.tenXn && !p.doc && !!e.ten && (!p.qrDang || (e.choQr && Date.now() - e.choQr >= 20000));   // b287: không đọc được mã QR -> sale kiểm dấu tên với thẻ trước khi lên tờ (cấp mã, in thẻ)
+      e.qr = p.qr || ''; e.qrDang = p.qrDang; e.tenNghi = p.tenNghi ? 1 : 0; e.tenLy = p.tenLy || ''; e.mo = p.mo || ''; e.kiemTen = !e.qr && !e.tenGo && !e.tenXn && !(p.t && p.t.tenAi === 2) && !p.doc && !!e.ten && (!p.qrDang || (e.choQr && Date.now() - e.choQr >= 20000));   // b287: không đọc được mã QR -> sale kiểm dấu tên với thẻ trước khi lên tờ (cấp mã, in thẻ)
+      if (e.kiemTen && p.t && !p.t.tenAi) dkgTenAi(p);   // b561
       if (e.ten && e.dkLoi && /họ tên/.test(e.dkLoi)) e.dkLoi = '';   // b282: lần gửi trước thiếu tên, nay máy đã đọc ra tên -> tự gửi lại
       out.push(e);
     });
@@ -17651,7 +17652,16 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (st.loi) return { ly: 'Chưa lưu được ảnh CCCD: ' + String(st.loi).replace(/\.$/, '') + '.', nut: ['lai', 'khac'], thu: 1 };
     return null;
   }
-  function dkgCho(e) { return !e.dk && !!(dkGiu(e) || (e.nguon === 'luot' && e.p && !e.p.doc && !(CCS.tt[e.p.k] || {}).dang && !dkgSo(e))); }
+  function dkgTenAi(p) {   // b561 (anh Mạnh 28/12 09:08): không đọc được mã QR thì Claude đọc họ tên ở mặt trước, chắc thì tự nhận; tenAi: 1 đang đọc | 2 nhận | 3 chưa chắc -> sale kiểm tên như trước
+    var x = p.t, v = x.v, m = x.tenMrz || (p.s && p.s.tenMrz) || '', gon = function (z) { return kd(z || '').replace(/\s+/g, ' ').trim(); }, anh;
+    x.tenAi = 1; function het(n) { if (x.v === v) x.tenAi = n; dkVeLai(); }
+    try { anh = CC.dcCat(x.the)[0]; } catch (e) { x.tenAi = 3; return; }
+    apiT({ v: 'cccdTenLai', anh: anh, mrz: m, lang: 1 }).then(function (o) {
+      if (!o || o.khong || o.loi || !o.ten || o.tenNghi || x.qr || x.v !== v) { het(3); return; }
+      if (gon(o.ten) !== gon(x.ten) && (!m || gon(o.ten) !== gon(m))) { het(3); return; }   // khác cả lần đọc đầu lẫn tên ở mặt sau: để sale xem
+      x.ten = o.ten; x.tenNghi = 0; x.tenLy = ''; het(2);
+    }, function () { het(3); });
+  }
   function dkgHtml(e, g) {
     var p = e.p || {}, NUT = { dung: 'Đúng một người', ghep: 'Không phải, ghép lại', van: 'Vẫn dùng ảnh này', khac: 'Chọn ảnh khác', truoc: 'Chọn ảnh mặt trước', sau: 'Chọn ảnh mặt sau', anh: 'Chọn ảnh CCCD', lai: 'Thử lại', so: 'Lưu số' };
     return '<div class="dkGiu"><div class="dkGiuL"><b>Chưa đăng ký.</b>' + esc(g.ly) + '</div>' +
@@ -18530,6 +18540,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
           else if (e.dkLoi && /họ tên/.test(e.dkLoi)) canh = 'Chưa đọc được tên trên ảnh CCCD. Gõ họ tên để đăng ký.';
           else if (e.dkLoi) canh = e.dkLoi;
           else if (e.qrDang && !e.kiemTen) dang = 'Đang đọc mã QR trên thẻ…';
+          else if (e.kiemTen && e.p && e.p.t && e.p.t.tenAi === 1) dang = 'Không có mã QR, đang nhờ Claude đọc họ tên ở mặt trước…';
           else if (e.kiemTen) kiem = 1;
           else if (!donChon(L.cty, L.ngay, L.ca)) canh = 'Chọn người đón lao động ở trên để lưu lên tờ đăng ký.';   // b390: trước đây quay mãi
           else if (DON.loiMsg && DON.loiAt) canh = 'Chưa lưu được người đón lao động: ' + DON.loiMsg + ' App đang thử lại.';
