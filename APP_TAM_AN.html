@@ -2801,6 +2801,7 @@ body.mtb .tqBd table td.r,body.mtb .tqBd table th.r,body.mtb .tqBd table.mtbG td
 .tqBd table td.r{font-variant-numeric:tabular-nums}
 .tqBd table td,.tqBd table th{padding-top:3px;padding-bottom:3px}
 .tqTF td.kn,.tqTF th.kn{background:#EAF6EE}
+.tqTF tr.tqLm td{color:#5B6472}:root[data-theme=dark] .tqTF tr.tqLm td{color:#A9B4C8}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tqTF tr.tqLm td{color:#A9B4C8}}.tqLt tr.tqLk2 td:first-child{font-weight:700}.tqLt td,.tqLt th{padding-left:9px;padding-right:9px}
 .tqTF tr.tong td{background:#E4EAF5;font-size:1.04em}.tqTF tr.tong td.kn{background:#D4EEDD}
 .tqTF tbody tr:not(.tong):hover td{background:#F7FAFF}
 }
@@ -19965,6 +19966,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 579, ds: [
+      { i: '📊', v: 'chu,ketoan', t: 'Lãi thật từng công ty', m: 'Tổng quan, phần Lợi nhuận: mỗi công ty hiện lãi thật, đã trừ lương sale, lương điều hành và chi phí chung. Khoản chi một lần ghi riêng ở cuối bảng. Trên máy tính, bấm Cách tính lãi thật để xem từng khoản đã trừ.' }
+    ] },
     { so: 578, ds: [
       { i: '🪪', t: 'Nhận ảnh Căn cước điện tử', m: 'Ảnh chụp màn hình Căn cước điện tử trên VNeID chỉ có 1 thẻ nay đăng ký đi làm được. Chụp cả màn hình, thấy nơi thường trú ở bên dưới. Người dùng ảnh này có nhãn Căn cước điện tử.' }
     ] },
@@ -30235,18 +30239,50 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var f = function () { o.classList.toggle('hidden', !w.textContent.trim()); }; f();
     if (!w._mo && window.MutationObserver) { w._mo = new MutationObserver(f); w._mo.observe(w, { childList: true, subtree: true, characterData: true }); }
   }
+  function lnMotLan(cp) {   // các khoản chi một lần trong mục Chi phí chung (chỉ lấy khoản lá để không cộng trùng)
+    var la = [], cur = null;
+    cp.dong.forEach(function (r) { if (!r[0] || /^Tổng/i.test(r[0]) || !tqCo(r[1])) return; if (/^\s/.test(r[0])) { if (cur) cur.con = 1; la.push(r); } else { if (cur && !cur.con) la.push(cur.r); cur = { r: r, con: 0 }; } });
+    if (cur && !cur.con) la.push(cur.r);
+    return la.filter(function (r) { var n = r[0].trim(); return !/phần tháng \d+\/\d+/i.test(n) && /phong bì|quà|(?:^|[\s,])sim(?:[\s,]|$)|tài khoản|mua máy|mua điện thoại|(?:^|[\s,])(?:áo|dép)(?:[\s,]|$)|hoàn công/i.test(n); })
+      .sort(function (a, b) { return q2So(b[1]) - q2So(a[1]); });
+  }
+  // 28/12 (anh Mạnh: số lợi nhuận từng công ty dễ hiểu nhầm vì chưa trừ lương sale): lãi thật từng công ty
+  //   = lãi từ khách − lương sale, điều hành − chi phí chung (chia theo giờ công); khoản chi một lần để riêng, không chia. Chỉ đổi cách hiện, số gốc giữ nguyên.
+  function lnLaiThat(o) {
+    var m1 = tqMuc(o, '1.'), m4 = tqMuc(o, '4.'), cp = tqMuc(o, 'CHI PHÍ CHUNG'); if (!m1 || !m4) return null;
+    var rs = m1.dong.filter(function (r) { return r[0] && !/^Tổng/i.test(r[0]); }), tr = m4.dong.filter(function (r) { return /^Lợi nhuận tháng/i.test(r[0]); })[0];
+    var L = { khach: 0, luong: 0, sale: 0, dh: 0, chung: 0, mot: 0, gio: 0, thang: tr ? q2So(tr[1]) : 0, ct: {}, motDs: [] };
+    rs.forEach(function (r) { L.khach += q2So(tqGt(m1, r, 'Lợi nhuận')); L.gio += q2So(tqGt(m1, r, 'Giờ công')); });
+    m4.dong.forEach(function (r) { if (/^Lương (kinh doanh|sale)/i.test(r[0])) L.sale -= q2So(r[1]); else if (/^Lương điều hành/i.test(r[0])) L.dh -= q2So(r[1]); });
+    if (!tr || !(L.gio > 0) || !rs.length) return null;
+    L.luong = L.sale + L.dh;
+    L.motDs = cp ? lnMotLan(cp).filter(function (r) { return q2So(r[1]); }) : []; L.mot = L.motDs.reduce(function (a, r) { return a + q2So(r[1]); }, 0);
+    L.chung = L.khach - L.luong - L.mot - L.thang;   // phần còn lại, nên cộng xuống luôn ra đúng lợi nhuận tháng
+    var chia = function (tong) {   // chia theo giờ, làm tròn đồng; đồng lẻ dồn vào công ty nhiều giờ nhất
+      var kq = rs.map(function (r) { return Math.round(tong * q2So(tqGt(m1, r, 'Giờ công')) / L.gio); }), to = 0;
+      rs.forEach(function (r, i) { if (q2So(tqGt(m1, r, 'Giờ công')) > q2So(tqGt(m1, rs[to], 'Giờ công'))) to = i; });
+      kq[to] += Math.round(tong) - kq.reduce(function (a, x) { return a + x; }, 0); return kq;
+    }, cL = chia(L.luong), cC = chia(L.chung);
+    var gon = function (k, l, c, dt, g) { var t = k - l - c; return { khach: k, luong: l, chung: c, that: t, tl: dt > 0 ? soVN((t / dt * 100).toFixed(1)).replace('-', '−') + '%' : '–', gio: g > 0 ? vnd0(t / g) : '–' }; }, DT = 'Doanh thu (chưa VAT)', dT = 0;
+    rs.forEach(function (r, i) { var d = q2So(tqGt(m1, r, DT)); dT += d; L.ct[r[0]] = gon(q2So(tqGt(m1, r, 'Lợi nhuận')), cL[i], cC[i], d, q2So(tqGt(m1, r, 'Giờ công'))); });
+    L.tong = gon(L.khach, Math.round(L.luong), Math.round(L.chung), dT, L.gio);
+    L.nhanL = L.dh ? 'Lương sale + điều hành' : 'Lương sale';
+    return L;
+  }
+  function lnGiaiThich(L) {
+    var d = function (t, v, m) { return '<div class="tqR"><span' + (m ? ' style="font-weight:600"' : '') + '>' + t + '</span><b class="num"' + (m ? '' : ' style="font-weight:400"') + '>' + vnd0(v) + '</b></div>'; };
+    return d('Lãi từ khách', L.khach, 1) + d('Lương sale', -L.sale) + (L.dh ? d('Lương điều hành', -L.dh) : '') + d('Chi phí chung hằng tháng', -L.chung) +
+      L.motDs.map(function (r) { return d('Chi một lần: ' + esc(boCP(r[0].trim())), -q2So(r[1])); }).join('') + d('Lãi thật của tháng', L.thang, 1) +
+      '<div class="cau" style="line-height:1.6;padding:10px 14px">Lương và chi phí chung chia cho từng công ty theo giờ công, khoảng ' + vnd((L.luong + L.chung) / L.gio) + ' mỗi giờ.<br>Lãi thật từng công ty là số ước tính, dùng để so sánh các công ty với nhau.</div>';
+  }
   function lnBatThuong(o, so) {   // b207: khoản bất thường làm lệch lợi nhuận tháng; b217: mục riêng ngay dưới số lớn, trả {h, ten} – ten = công ty đã nằm trong mục này
     var m1 = tqMuc(o, '1.'), cp = tqMuc(o, 'CHI PHÍ CHUNG'), ds = [], ten = {};
     if (m1) {
       var cDt = m1.dau.filter(function (d) { return /^Doanh thu/i.test(d); })[0], cLg = m1.dau.filter(function (d) { return /^Lương công nhân/i.test(d); })[0];
       if (cDt && cLg) m1.dong.forEach(function (r) { if (!r[0] || /^Tổng/i.test(r[0])) return; var l = q2So(tqGt(m1, r, cLg)); if (l > 0 && !(q2So(tqGt(m1, r, cDt)) > 0)) ds.push({ t: (/TREND/i.test(r[0]) ? 'Thưởng ' : 'Lương ') + r[0], phu: 'Đã trả, chưa có doanh thu', v: l, ct: r[0] }); });
     }
-    if (cp) {   // chỉ lấy khoản lá (dòng con, hoặc nhóm không có dòng con) để không cộng trùng
-      var la = [], cur = null;
-      cp.dong.forEach(function (r) { if (!r[0] || /^Tổng/i.test(r[0]) || !tqCo(r[1])) return; if (/^\s/.test(r[0])) { if (cur) cur.con = 1; la.push(r); } else { if (cur && !cur.con) la.push(cur.r); cur = { r: r, con: 0 }; } });
-      if (cur && !cur.con) la.push(cur.r);
-      var mot = la.filter(function (r) { var n = r[0].trim(); return !/phần tháng \d+\/\d+/i.test(n) && /phong bì|quà|(?:^|[\s,])sim(?:[\s,]|$)|tài khoản|mua máy|mua điện thoại|(?:^|[\s,])(?:áo|dép)(?:[\s,]|$)|hoàn công/i.test(n); })
-        .sort(function (a, b) { return q2So(b[1]) - q2So(a[1]); });
+    if (cp) {
+      var mot = lnMotLan(cp);
       var tm = mot.reduce(function (a, r) { return a + q2So(r[1]); }, 0);
       if (tm) { var tn = boCP(mot[0][0].trim()).replace(/:.*$/, ''); ds.push({ t: 'Chi một lần', phu: tn + (mot.length > 1 ? ' và ' + (mot.length - 1) + ' khoản khác' : ''), v: tm }); }
     }
@@ -30300,18 +30336,20 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     }
     if (m1) {   // lãi từng công ty: mỗi công ty 1 dòng (kỳ công riêng + biên), chạm xổ đủ các cột
       var rs = m1.dong.filter(function (r) { var l0 = tqGt(m1, r, 'Lợi nhuận'); return r[0] && !/^Tổng/i.test(r[0]) && (tqCo(tqGt(m1, r, 'Doanh thu (chưa VAT)')) || (tqCo(l0) && q2So(l0) !== 0)); });   // b206: TREND chưa có doanh thu vẫn hiện
-      rs.sort(function (a, b) { return q2So(tqGt(m1, b, 'Lợi nhuận')) - q2So(tqGt(m1, a, 'Lợi nhuận')); });
+      var LT = lnLaiThat(o), ltS = function (r) { return LT && LT.ct[r[0]] ? LT.ct[r[0]].that : q2So(tqGt(m1, r, 'Lợi nhuận')); };   // 28/12: lãi thật = đã trừ lương sale, điều hành, chi phí chung
+      rs.sort(function (a, b) { return ltS(b) - ltS(a); });
       var vd = rs.filter(function (r) { return q2So(tqGt(m1, r, 'Doanh thu (chưa VAT)')) > 0 && tqCo(tqGt(m1, r, 'Biên lợi nhuận')); })[0];
-      V7BIEN = '<h3>Biên lợi nhuận</h3><div class="meta cau">Biên là lãi chia cho doanh thu.</div>' + (vd ? '<div class="meta cau">Ví dụ: ' + esc(vd[0]) + ' lãi ' + esc(tienVN(dauTru(tqGt(m1, vd, 'Lợi nhuận')))) + ' trên doanh thu ' + esc(tienVN(dauTru(tqGt(m1, vd, 'Doanh thu (chưa VAT)')))) + ', biên ' + esc(soVN(tqGt(m1, vd, 'Biên lợi nhuận'))) + '.</div>' : '') +
+      V7BIEN = '<h3>Biên lợi nhuận</h3><div class="meta cau">Biên là lãi chia cho doanh thu.</div>' + (vd ? '<div class="meta cau">Ví dụ: ' + esc(vd[0]) + ' lãi ' + vnd(ltS(vd)) + ' trên doanh thu ' + esc(tienVN(dauTru(tqGt(m1, vd, 'Doanh thu (chưa VAT)')))) + ', biên ' + (LT ? LT.ct[vd[0]].tl : esc(soVN(tqGt(m1, vd, 'Biên lợi nhuận')))) + '.</div>' : '') +
         '<div class="meta cau">Mỗi công ty tính theo kỳ công riêng, dài ngắn khác nhau.</div><div class="meta cau">So biên để biết công ty nào làm ăn hiệu quả hơn.</div>';
-      h += '<div class="q2h"><span>Lãi từng công ty</span><button class="v7i" id="bienI" aria-label="Biên lợi nhuận là gì">' + V7_I + '</button></div><div class="grp v7lt">' + rs.map(function (r) {
-        var ln = tqGt(m1, r, 'Lợi nhuận'), amK = /^[-−]/.test(ln), bien = tqGt(m1, r, 'Biên lợi nhuận'), gio = tqGt(m1, r, 'Giờ công'), kp = String(tqGt(m1, r, 'Kỳ công') || '').split(' · ');
+      h += '<div class="q2h"><span>' + (LT ? 'Lãi thật từng công ty' : 'Lãi từng công ty') + '</span><button class="v7i" id="bienI" aria-label="Biên lợi nhuận là gì">' + V7_I + '</button></div><div class="grp v7lt">' + rs.map(function (r) {
+        var x = LT && LT.ct[r[0]], ln = x ? vnd0(x.that) : tqGt(m1, r, 'Lợi nhuận'), amK = /^[-−]/.test(ln), bien = x ? (x.tl === '–' ? '' : x.tl) : tqGt(m1, r, 'Biên lợi nhuận'), gio = tqGt(m1, r, 'Giờ công'), kp = String(tqGt(m1, r, 'Kỳ công') || '').split(' · ');
         var kyD = kp[0].replace(/\s*\*\s*$/, '').replace(/\/\d{4}/g, '').replace(/\s+/g, ' ').trim(), oBt = !(q2So(tqGt(m1, r, 'Doanh thu (chưa VAT)')) > 0) && bt.ten[r[0]];
         var sub = [kyD, tqCo(gio) ? soVN(gio) + ' giờ' : '', hoa1(kp.slice(1).join(' · '))].filter(String).join(' · ');
         return '<details class="v7kh"><summary class="it"><div><div class="v7l1"><span class="nm">' + esc(r[0]) + '</span>' + (oBt ? '<span class="v7cd0">Chưa có doanh thu</span>' : '<b class="num"' + (amK ? ' style="color:var(--bad)"' : '') + '>' + esc(tienVN(dauTru(ln))) + '</b>') + '</div>' +
-          '<div class="v7l2"><span class="sub">' + esc(sub) + '</span>' + (tqCo(bien) ? '<span class="sub">Biên ' + esc(soVN(bien)) + '</span>' : '') + '</div></div></summary>' +
-          '<div class="trd">' + m1.dau.map(function (d, i) { return i && tqCo(r[i]) && d !== 'Kỳ công' ? '<span>' + esc(d) + '</span><b class="num">' + esc(dauTru(r[i])) + '</b>' : ''; }).join('') + '</div></details>';
-      }).join('') + '</div><div class="meta v7nt">Mỗi công ty tính theo kỳ công riêng.</div>';
+          '<div class="v7l2"><span class="sub">' + esc(sub) + '</span>' + (tqCo(bien) ? '<span class="sub">Biên ' + esc(x ? bien : soVN(bien)) + '</span>' : '') + '</div></div></summary>' +
+          '<div class="trd">' + m1.dau.map(function (d, i) { return i && tqCo(r[i]) && d !== 'Kỳ công' && !(x && /^(Biên lợi nhuận|Lợi nhuận \/ giờ)$/.test(d)) ? '<span>' + esc(x && d === 'Lợi nhuận' ? 'Lãi từ khách' : d) + '</span><b class="num">' + esc(dauTru(r[i])) + '</b>' : ''; }).join('') +
+            (x ? '<span>' + LT.nhanL + '</span><b class="num">' + vnd0(-x.luong) + '</b><span>Chi phí chung</span><b class="num">' + vnd0(-x.chung) + '</b><span>Lãi thật</span><b class="num">' + vnd0(x.that) + '</b><span>Lãi thật mỗi giờ</span><b class="num">' + x.gio + '</b>' : '') + '</div></details>';
+      }).join('') + '</div><div class="meta v7nt">Mỗi công ty tính theo kỳ công riêng.</div>' + (LT ? '<div class="meta v7nt">Đã trừ lương sale' + (LT.dh ? ', lương điều hành' : '') + ' và chi phí chung, chia theo giờ công.</div>' + (LT.mot ? '<div class="meta v7nt">Chưa trừ khoản chi một lần ' + vnd(LT.mot) + '.</div>' : '') : '');
     }
     if (D && D.dt > 0) {   // doanh thu: 1 thanh 3 đoạn; khoản trừ khác hiện sẵn; khoản đã nằm ở mục bất thường không ghi lại số
       var cnC = D.cn - D.cnK, k0 = D.dt - D.cn - D.phi - D.qly - D.vdr - D.ln, ds2 = [];
@@ -31190,7 +31228,21 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     // mục 1
     var b1 = '';
     if (m1) {
-      var C = m1.dau, tong = m1.dong.filter(function (r) { return /^Tổng/i.test(r[0]); })[0];
+      var C = m1.dau, tong = m1.dong.filter(function (r) { return /^Tổng/i.test(r[0]); })[0], kL = String(o.ky || '').match(/-T(\d{2})/), thL = kL ? Number(kL[1]) : 0;
+      var LT = lnLaiThat(o), dtTr = (bt.ds || []).filter(function (x) { return !LT || x.ct; });
+      if (LT) {   // 28/12: chỉ cột Lãi thật tô xanh; lãi từ khách chữ thường
+        var cot = C.filter(function (c) { return !/^(Lợi nhuận|Biên lợi nhuận|Lợi nhuận \/ giờ)$/.test(c); }), tru = function (v) { return v ? vnd0(-v) : '–'; }, n0 = cot.length + 3;
+        var cuoi = function (x) { return '<td class="r">' + vnd0(x.khach) + '</td><td class="r">' + tru(x.luong) + '</td><td class="r">' + tru(x.chung) + '</td><td class="r kn"><b class="num' + (x.that < 0 ? ' bad' : '') + '">' + vnd0(x.that) + '</b></td><td class="r">' + x.tl + '</td><td class="r">' + x.gio + '</td>'; };
+        b1 = '<table class="tqT tqTF tqLt"><thead><tr>' + cot.map(function (c, i) { return '<th class="' + (i > 1 ? 'r' : '') + '" title="' + esc(c) + '">' + esc(tqDNgan(c)) + '</th>'; }).join('') +
+          '<th class="r">Lãi từ khách</th><th class="r">' + LT.nhanL + '</th><th class="r">Chi phí chung</th><th class="r kn">Lãi thật</th><th class="r">Tỷ lệ lãi</th><th class="r">Lãi / giờ</th></tr></thead><tbody>' + m1.dong.filter(function (r) { return r[0]; }).map(function (r) {
+          var t = /^Tổng/i.test(r[0]);
+          return '<tr' + (t ? ' class="tong"' : '') + '>' + cot.map(function (c, i) {
+            if (i === 0) return '<td>' + (t ? '<b>Tổng cộng</b>' : '<span class="tqCt">' + tqDChip(r[0]) + esc(r[0]) + '</span>') + '</td>';
+            return i === 1 ? '<td class="mu">' + esc(tqDKy(r[1])) + '</td>' : '<td class="r">' + tqDC(tqGt(m1, r, c)) + '</td>';
+          }).join('') + cuoi(t ? LT.tong : LT.ct[r[0]]) + '</tr>';
+        }).join('') + (LT.mot ? '<tr class="tqLm"><td colspan="' + n0 + '">Chi một lần, không chia vào từng công ty</td><td class="r kn">' + tru(LT.mot) + '</td><td colspan="2"></td></tr>' +
+          '<tr class="tong tqLk2"><td colspan="' + n0 + '">Lãi thật' + (thL ? ' tháng ' + thL : ' của tháng') + '</td><td class="r kn"><b class="num ' + (LT.thang < 0 ? 'bad' : 'good') + '">' + vnd0(LT.thang) + '</b></td><td colspan="2"></td></tr>' : '') + '</tbody></table>';
+      } else
       b1 = '<table class="tqT tqTF"><thead><tr>' + C.map(function (c, i) { return '<th class="' + (i > 1 ? 'r' : '') + (c === 'Lợi nhuận' ? ' kn' : '') + '" title="' + esc(c) + '">' + esc(tqDNgan(c)) + '</th>'; }).join('') + '</tr></thead><tbody>' + m1.dong.map(function (r) {
         var t = /^Tổng/i.test(r[0]);
         return '<tr' + (t ? ' class="tong"' : '') + '>' + C.map(function (c, i) {
@@ -31199,10 +31251,10 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
           return '<td class="r' + (c === 'Lợi nhuận' ? ' kn' : '') + '">' + (/^Lợi nhuận$/.test(c) ? '<b class="num">' + tqDC(r[i], 1) + '</b>' : tqDC(r[i], /^Lợi nhuận/.test(c))) + '</td>';
         }).join('') + '</tr>';
       }).join('') + '</tbody></table>';
-      if (bt.ds && bt.ds.length) b1 += '<div class="tqBt"><span class="tqBp">Khoản bất thường</span><span class="tqBx">' + bt.ds.map(function (x) { return esc(x.t) + ' <b>' + vnd0(x.v) + '</b>'; }).join(' · ') + '</span><span class="tqBk">Không tính ' + (bt.ds.length > 1 ? 'các khoản này' : 'khoản này') + ' <b class="num good">' + vnd0(bt.kt) + '</b></span></div>';
+      if (dtTr.length) b1 += '<div class="tqBt"><span class="tqBp">Khoản bất thường</span><span class="tqBx">' + dtTr.map(function (x) { return esc(x.t) + ' <b>' + vnd0(x.v) + '</b>'; }).join(' · ') + '</span>' + (LT ? '<span class="tqBk">Đã trả, chưa có doanh thu</span></div>' : '<span class="tqBk">Không tính ' + (bt.ds.length > 1 ? 'các khoản này' : 'khoản này') + ' <b class="num good">' + vnd0(bt.kt) + '</b></span></div>');
     }
     var kn1 = tqKnSo(m1); if (kn1) b1 += '<div class="tqBt tqKnD"><span class="tqBp">Lương công nhân không nhận</span><span class="tqBx"><b class="num">' + vnd0(kn1) + '</b> đã tính vào lợi nhuận</span><button class="tqLk" data-knds="' + esc(o.ky || '') + '">Xem danh sách ›</button></div>';   // b571
-    var p1 = m1 ? tqDPanel(t1[0], '', t1[1] ? tqDNut('', 'tqGhi1', 'Ghi chú ›') : '', b1, 'tqM1') : '';
+    var p1 = m1 ? tqDPanel(t1[0], '', (LT ? tqDNut('', 'tqLtCt', 'Cách tính lãi thật ›') + ' ' : '') + (t1[1] ? tqDNut('', 'tqGhi1', 'Ghi chú ›') : ''), b1, 'tqM1') : '';
     // mục 4 + chi phí chung
     var p4 = '', p7 = '';
     if (m4) {
@@ -31213,7 +31265,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       });
       if (m1) {   // 23/12: lợi nhuận từng công ty đã có ở bảng trên -> ở đây gộp 1 dòng
         var rsTen = m1.dong.map(function (r) { return kd(r[0]).trim(); }), rsG = L.filter(function (x) { return rsTen.indexOf(kd(x.t).trim()) >= 0; });
-        if (rsG.length > 1) { var rsT = rsG.reduce(function (a, x) { return a + x.v; }, 0); L = [{ t: 'Lợi nhuận ' + rsG.length + ' công ty', v: rsT, s: vnd0(rsT) }].concat(L.filter(function (x) { return rsG.indexOf(x) < 0; })); }
+        if (rsG.length > 1) { var rsT = rsG.reduce(function (a, x) { return a + x.v; }, 0); L = [{ t: 'Lãi từ khách, ' + rsG.length + ' công ty', v: rsT, s: vnd0(rsT) }].concat(L.filter(function (x) { return rsG.indexOf(x) < 0; })); }
       }
       var mx = Math.max.apply(null, L.concat(Cp).map(function (x) { return Math.abs(x.v); }).concat([1]));
       var hang = function (x, mau) { return '<div class="tqBr"><span class="tqBn">' + esc(x.t) + '</span><span class="tqBb"><s style="width:' + (Math.abs(x.v) / mx * 100).toFixed(1) + '%;background:' + (x.v < 0 && mau === 'g' ? '#FF3B30' : mau === 'g' ? '#34C759' : '#A8A8AD') + '"></s></span><b class="num' + (x.v < 0 && mau === 'g' ? ' bad' : '') + '">' + esc(dauTru(x.s)) + '</b></div>'; };
@@ -31228,7 +31280,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
         return '<tr' + (/^Tổng/i.test(r[0]) ? ' class="tong"' : '') + '><td>' + esc(boCP(r[0])) + '</td><td class="r">' + tqDC(r[1]) + '</td><td class="r mu">' + esc(soVN(r[2] || '')) + '</td></tr>';
       }).join('') + '</tbody></table>', 'tqM7');
     }
-    S.tqCp = d.cp; S.tqGhi = { g1: t1[1], g1t: t1[0] };
+    S.tqCp = d.cp; S.tqGhi = { g1: t1[1], g1t: t1[0], lt: LT };
     return '<div class="tqS1">' + p1 + '<div class="tqS1b">' + p4 + p7 + '</div></div>';
   }
   function tqDTien(o, d) {
@@ -31421,6 +31473,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function tqDGanMoi(o) {   // b453: nút ghi chú, hộp chi tiết, phím mũi tên, vừa khít màn hình
     var g = function (id, f) { var e = document.getElementById(id); if (e) e.onclick = f; };
     g('tqGhi1', function () { tqDSheet(S.tqGhi.g1t, '<div class="cau" style="line-height:1.6">' + esc(soVN(S.tqGhi.g1)) + '</div>'); });
+    g('tqLtCt', function () { if (S.tqGhi.lt) tqDSheet('Cách tính lãi thật', lnGiaiThich(S.tqGhi.lt)); });
     g('tqGhi6', function () { tqDSheet(S.tqGhi6.t, '<div class="cau" style="line-height:1.6">' + esc(soVN(S.tqGhi6.g)) + '</div>'); });
     g('tqGhi3', function () { var bC = v9CachTinh(S.tqGhi3, S.tqGhi3n || []), kC = /^Lương kỳ ([\d\/]+ – [\d\/]+)/.exec(S.tqGhi3 || ''); tqDSheet('Cách tính lương sale' + (kC ? ' · kỳ ' + kC[1] : ''), bC || '<div class="cau" style="line-height:1.6">' + esc(soVN(S.tqGhi3)) + '</div>'); });
     g('tqCpCt', function () {
