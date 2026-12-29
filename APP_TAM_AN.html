@@ -551,7 +551,7 @@ textarea.inp{font-family:inherit}
 .tch b,.tch small{display:block;max-width:100%;overflow:hidden}
 #xuat .btn{min-width:0;white-space:normal;overflow-wrap:break-word}
 .inp.ky{min-width:0;flex:0 1 auto}
-.icb{border:0;flex:0 0 auto}
+.icb{border:0;flex:0 0 auto;padding:0}/* b592: iPhone tự thêm lề trong cho nút -> hình chuông, kính lúp lệch phải */
 /* chữ dài: không xuống dòng, cắt … (chỉ phần mở rộng chi tiết mới được xuống dòng) */
 .tn,.tqr>span,.tp,.tpp>span,.hero>.meta,.sub,.nm,.vk span,.it .sub{min-width:0;white-space:normal;overflow-wrap:break-word}
 .tqr>span{flex:1}.tqr small{white-space:normal;overflow-wrap:break-word}
@@ -1757,7 +1757,7 @@ body.mtb #ctPg #vdoThan .v8col:not(.ctCol2):has(>.vdoNh)>.v7nt{margin-top:0}
 .taNha .nh2A{margin:0;border-radius:20px;padding:16px 18px}
 .dkxDong{display:flex;align-items:center;gap:8px;min-height:48px;border-bottom:1px solid var(--line)}
 .dkGiu{margin:6px 0 8px;padding:10px;border-radius:10px;background:var(--bad-bg)}.dkGiuL{font-size:14px;line-height:1.4;color:var(--fg)}.dkGiuL b{display:block;color:var(--bad)}.dkGiuA{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;max-width:380px}.dkGiuA button,.dkGiuA .trong{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0;padding:0;border:0;background:none;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;min-width:0}.dkGiuA .trong{border:1.5px dashed var(--bad);border-radius:8px;min-height:70px;cursor:default}.dkGiuA img{width:100%;border-radius:8px;display:block}.dkGiu .inp{margin-top:8px;max-width:380px}.dkGiuN{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.dkGiuN .btn{width:auto;flex:0 1 auto;margin:0;min-height:40px;height:auto;padding:8px 14px;font-size:14px;white-space:nowrap}
-.dkGiuT{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:9px 12px;border:0;border-radius:10px;background:var(--bad-bg);color:var(--bad);font:inherit;font-size:14px;font-weight:600;line-height:1.4;text-align:left}
+.dkGiuT{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:9px 12px;border:0;border-radius:10px;background:var(--bad-bg);color:var(--bad);font:inherit;font-size:14px;font-weight:600;line-height:1.4;text-align:left}.dkGiuT.dkCat{background:var(--soft);color:var(--blue)}
 .dkxAv{flex:none;width:40px;height:60px;margin:6px 4px 6px 0;padding:0;border-radius:7px;border:1px solid var(--line);background:var(--soft);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dkxAv img{width:100%;height:100%;object-fit:cover;display:block}
 .dkxAv.them b{font-size:18px;line-height:1;font-weight:500}.dkxAv.them span{font-size:11px;line-height:1.3}
@@ -14311,8 +14311,13 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       }
       var h = B.map(function (b, i) { return b / A[i][i]; }); h.push(1); return h;
     }
+    // b592 (anh Mạnh 29/12: iPhone của Long sập trang khi cắt ảnh chụp trên chiếu sọc): dò khung nhiều lần thì chỉ lấy điểm ảnh gốc 1 lần (trước mỗi lần ~15 MB, có ảnh tới 2 GB);
+    //   thời gian dò lại tối đa HAN_DO, quá thì trả khung chưa đạt để app nhờ Claude chỉ 4 góc. Job đêm / máy tính riêng không đặt hạn thì dò như cũ.
+    var HAN_DO = 60000, giuCv = null, giuD = null;
+    function nanAnh(cv, w, h) { if (cv !== giuCv) return cv.getContext('2d').getImageData(0, 0, w, h).data; return giuD || (giuD = cv.getContext('2d').getImageData(0, 0, w, h).data); }
+    function giuAnh(cv, f) { if (giuCv) return f(); giuCv = cv; try { return f(); } finally { giuCv = giuD = null; } }
     function nan(cv, q, W, H) {   // q: 4 góc trên ảnh gốc theo thứ tự trên-trái, trên-phải, dưới-phải, dưới-trái; lấy mẫu bicubic (giữ nét khi phóng to)
-      var sw = cv.width, sh = cv.height, sd = cv.getContext('2d').getImageData(0, 0, sw, sh).data;
+      var sw = cv.width, sh = cv.height, sd = nanAnh(cv, sw, sh);
       var M = homo([[0, 0], [W, 0], [W, H], [0, H]], q), o = new ImageData(W, H), od = o.data, wx = [0, 0, 0, 0], wy = [0, 0, 0, 0];
       function cr(t, w) { var t2 = t * t, t3 = t2 * t; w[0] = -0.5 * t3 + t2 - 0.5 * t; w[1] = 1.5 * t3 - 2.5 * t2 + 1; w[2] = -1.5 * t3 + 2 * t2 + 0.5 * t; w[3] = 0.5 * t3 - 0.5 * t2; }
       for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
@@ -14627,7 +14632,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       return tot;
     }
     var BC_NG = { s: 0.031, d: 1.5, v: 0.55, loi: 0.04 };
-    function xuLy(cv, q) {
+    function xuLy(cv, q) { return giuAnh(cv, function () { return xuLy0(cv, q); }); }
+    function xuLy0(cv, q) {
       var t = q ? { q: xep(q), nguon: 'tay' } : timThe(cv);
       if (!q) {
         t.q = xep(lamSat(cv, t.q, t.nguon === 'ca anh'));
@@ -14651,7 +14657,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       if (!q && t.nguon === 'ca anh' && !caAnhDung) kem.push('không tìm thấy mép thẻ (máy lấy cả ảnh)');   // 15/11: không thấy mép thẻ thì không tự lưu
       if (!q && !caAnhDung && !datHet(r)) {   // 15/11: lệch thẻ mẫu / nghiêng -> máy tự tìm lại khung: phóng-dịch theo thẻ mẫu, xoay theo dòng chữ, bám mép thật
         var ung = [], tot = null;
-        function thu(g2, sau) { var r2 = xuLyTinh(cv, g2, true); if (datHet(r2)) { if (!tot || r2.bc.v > tot.r.bc.v + 0.02) tot = { r: r2, g: g2 }; } else if (sau && r2.bc && !r2.bc.dat && Math.abs(r2.ng) <= 1) (bcSua(cv, g2, r2.pl.xoay, r2.bc) || []).forEach(function (g3) { thu(g3, false); }); }
+        var t0 = Date.now(), het = function () { return Date.now() - t0 >= HAN_DO; };
+        function thu(g2, sau) { if (het()) return; var r2 = xuLyTinh(cv, g2, true); if (datHet(r2)) { if (!tot || r2.bc.v > tot.r.bc.v + 0.02) tot = { r: r2, g: g2 }; } else if (sau && r2.bc && !r2.bc.dat && Math.abs(r2.ng) <= 1) (bcSua(cv, g2, r2.pl.xoay, r2.bc) || []).forEach(function (g3) { thu(g3, false); }); }
         if (r.bc && !r.bc.dat) ung = ung.concat(bcSua(cv, gn, r.pl.xoay, r.bc) || []);
         if (Math.abs(r.ng) > 1 || r.cn < 1.15) [r.ng, -r.ng].concat(Math.abs(r.ng) >= 5.75 ? [9, -9, 12, -12] : []).forEach(function (a) {   // nghiengChu đo tối đa 6°: nghiêng hơn thì thử thêm 9° / 12°
            if (!a) return; var g1 = quayKhung(cv, gn, a); if (!g1) return; ung.push(g1); try { ung.push(lemVao(xep(bamMep(cv, g1)))); } catch (e) { } });
@@ -14659,11 +14666,11 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         ung.forEach(function (g2) { thu(ngangKhung(g2), true); });
         if (!tot && r.bc) {   // tinh chỉnh từng góc theo thẻ mẫu (1 góc bị ngón tay che, thẻ nghiêng phối cảnh)
           var Tm = bcMau()[r.bc.mau];
-          [gn].concat(baGoc(gn)).forEach(function (g1) { if (tot) return; try { var o = tinhGoc(cv, ngangKhung(xep(g1)), r.pl.xoay, Tm); if (o.v > 0.5) { var cs = [o.q]; try { var bm = xep(bamMep(cv, xep(o.q))); cs.unshift(lemVao(bm)); cs = cs.concat(baGoc(lemVao(bm))); } catch (e2) { } cs.forEach(function (g3) { thu(ngangKhung(xep(g3)), false); }); } } catch (e) { } });
+          [gn].concat(baGoc(gn)).forEach(function (g1) { if (tot || het()) return; try { var o = tinhGoc(cv, ngangKhung(xep(g1)), r.pl.xoay, Tm); if (o.v > 0.5) { var cs = [o.q]; try { var bm = xep(bamMep(cv, xep(o.q))); cs.unshift(lemVao(bm)); cs = cs.concat(baGoc(lemVao(bm))); } catch (e2) { } cs.forEach(function (g3) { thu(ngangKhung(xep(g3)), false); }); } } catch (e) { } });
         }
         if (!tot) {   // vẫn hỏng: rà cả ảnh tìm chỗ giống thẻ mẫu (thẻ nhỏ, dựng đứng, nền sọc)
-          var ds2 = []; try { ds2 = timTheMau(cv); } catch (e) { ds2 = []; }
-          ds2.forEach(function (g1) { if (tot) return; var c1 = [g1]; try { var b1 = lemVao(xep(bamMep(cv, xep(g1)))); c1.unshift(b1); c1 = c1.concat(baGoc(b1)); } catch (e) { } c1.forEach(function (g2) { if (!tot) thu(ngangKhung(xep(g2)), true); });
+          var ds2 = []; try { if (!het()) ds2 = timTheMau(cv); } catch (e) { ds2 = []; }
+          ds2.forEach(function (g1) { if (tot || het()) return; var c1 = [g1]; try { var b1 = lemVao(xep(bamMep(cv, xep(g1)))); c1.unshift(b1); c1 = c1.concat(baGoc(b1)); } catch (e) { } c1.forEach(function (g2) { if (!tot) thu(ngangKhung(xep(g2)), true); });
             if (!tot) try {   // 27/11: thẻ phủ hết bề ngang ảnh, mép thẻ trùng mép ảnh / ngón tay che góc -> bcSua bỏ vì khung ra ngoài ảnh; tinh chỉnh từng góc theo thẻ mẫu
               var gk = ngangKhung(xep(g1)), rk = xuLyTinh(cv, gk, true);
               if (rk.bc) { var ok = tinhGoc(cv, gk, rk.pl.xoay, bcMau()[rk.bc.mau]); if (ok.v > 0.5) thu(ngangKhung(xep(ok.q)), false); }
@@ -14683,7 +14690,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       if (!q && !caAnhDung && !khit(r) && g.some(function (a) { return a[0] < 0.004 * cv.width || a[1] < 0.004 * cv.height || a[0] > 0.996 * cv.width || a[1] > 0.996 * cv.height; })) kem.push('thẻ chạm mép ảnh (có thể mất 1 phần thẻ)');   // 15/11: ảnh chụp cắt mất 1 phần thẻ thì không tự lưu
       return { the: r.mat, q: g, tim: t, mat: r.pl.mat, chac: r.pl.chac, f: r.pl.f, ro: r.pl.ro !== false || !!(r.bc && r.bc.dat && r.bc.v >= 0.7), kem: kem, ng: r.ng, cn: r.cn, bc: r.bc ? { v: r.bc.v, sx: r.bc.sx, sy: r.bc.sy, dx: r.bc.dx, dy: r.bc.dy, mau: r.bc.mau } : null, sua: sua };
     }
-    function xuLyAi(cv, gAi) {   // 29/11 (b300): Claude chỉ 4 góc thẻ (toạ độ ảnh) khi máy tự cắt chưa đạt -> lấy làm điểm xuất phát, tự căn theo thẻ mẫu, đo chuẩn y như xuLy; không đạt -> null
+    function xuLyAi(cv, gAi) { return giuAnh(cv, function () { return xuLyAi0(cv, gAi); }); }
+    function xuLyAi0(cv, gAi) {   // 29/11 (b300): Claude chỉ 4 góc thẻ (toạ độ ảnh) khi máy tự cắt chưa đạt -> lấy làm điểm xuất phát, tự căn theo thẻ mẫu, đo chuẩn y như xuLy; không đạt -> null
       function datHet(x) { return x.bc && x.bc.dat && Math.abs(x.ng) <= 1 && x.cn >= 1.15; }
       var tot = null;
       function nhan(g3, r3) { if (!tot && datHet(r3)) tot = { r: r3, g: g3 }; }
@@ -15228,12 +15236,12 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     //   Nhận bằng khung chữ in sẵn (mẫu 96×60 xám, 0 = chỗ bỏ qua: ảnh chân dung và chữ riêng từng người không nằm trong mẫu).
     var DT_MAU = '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', dtM = null;
     function dtMau() { if (!dtM) { var t = atob(DT_MAU), i, v = [], n = 0, m = 0, e = 0; for (i = 0; i < t.length; i++) { var g = t.charCodeAt(i); if (g) { v.push([i % 96, (i / 96) | 0, g]); m += g; n++; } } m /= n; v.forEach(function (p) { p[2] -= m; e += p[2] * p[2]; }); dtM = { v: v, n: n, e: Math.sqrt(e) }; } return dtM; }
-    function dtNho(cv, w) { var k = w / cv.width, h = Math.round(cv.height * k), c = cv, x; while (c.width > w * 2) { var a = document.createElement('canvas'); a.width = Math.round(c.width / 2); a.height = Math.round(c.height / 2); a.getContext('2d').drawImage(c, 0, 0, a.width, a.height); c = a; } var o = document.createElement('canvas'); o.width = w; o.height = h; x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, w, h); return { w: w, h: h, d: x.getImageData(0, 0, w, h).data }; }
+    function dtNho(cv, w, G) { var k = w / cv.width, h = Math.round(cv.height * k), c = cv, x, n = 0; while (c.width > w * 2) { var a = G && G[n]; if (!a) { a = document.createElement('canvas'); a.width = Math.round(c.width / 2); a.height = Math.round(c.height / 2); a.getContext('2d').drawImage(c, 0, 0, a.width, a.height); if (G) G[n] = a; } n++; c = a; } var o = document.createElement('canvas'); o.width = w; o.height = h; x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, w, h); return { w: w, h: h, d: x.getImageData(0, 0, w, h).data }; }
     function tachDT(cv) {
       var W = cv.width, H = cv.height; if (H < W * 1.3) return null;
-      var M = dtMau(), tot = null, w, i;
+      var M = dtMau(), tot = null, w, i, G = [];   // G: các bậc thu nhỏ dùng chung (b592)
       for (w = 99; w <= 122; w++) {   // bề ngang thẻ = 79–97% bề ngang màn hình
-        var a = dtNho(cv, w), g = new Float32Array(a.w * a.h); for (i = 0; i < g.length; i++) g[i] = 0.299 * a.d[i * 4] + 0.587 * a.d[i * 4 + 1] + 0.114 * a.d[i * 4 + 2];
+        var a = dtNho(cv, w, G), g = new Float32Array(a.w * a.h); for (i = 0; i < g.length; i++) g[i] = 0.299 * a.d[i * 4] + 0.587 * a.d[i * 4 + 1] + 0.114 * a.d[i * 4 + 2];
         var ym = Math.min(a.h - 60, Math.round(w * 0.6));
         for (var y = 0; y <= ym; y++) for (var x = 0; x <= w - 96; x++) {
           var t = 0, t2 = 0, c = 0, v = M.v, o = y * w + x;
@@ -15269,8 +15277,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       if (!q || q.length !== 2) { try { r = tachDT(cv); } catch (e) { r = null; } if (r) return r; }
       return q ? q.map(function (g) { var z = xuLy(cv, g); z.vn = 1; return z; }) : null;
     }
-    return { CHINH_MD: CHINH_MD, dcCat: dcCat, tachVN: tachVN, tachDT: tachDT, tachMat: tachMat, xep: xep, lamDep: lamDep, lamMau: lamMau, lamIn: lamIn, inGhep: inGhep, loaiThe: loaiThe, timThe: timThe, xuLy: xuLy, xuLyAi: xuLyAi, ghep: ghep, xoay: xoay, phanLoai: phanLoai, nghiengChu: nghiengChu, chuNgang: chuNgang, boCuc: boCuc, MW: MW, MH: MH, GAP: GAP };
+    return { datHan: function (ms) { HAN_DO = ms; }, CHINH_MD: CHINH_MD, dcCat: dcCat, tachVN: tachVN, tachDT: tachDT, tachMat: tachMat, xep: xep, lamDep: lamDep, lamMau: lamMau, lamIn: lamIn, inGhep: inGhep, loaiThe: loaiThe, timThe: timThe, xuLy: xuLy, xuLyAi: xuLyAi, ghep: ghep, xoay: xoay, phanLoai: phanLoai, nghiengChu: nghiengChu, chuNgang: chuNgang, boCuc: boCuc, MW: MW, MH: MH, GAP: GAP };
   })();
+  CC.datHan(6000);   // b592
   try { window.__CC = CC; } catch (e) { }   // 29/11: để thử cắt ảnh trong trình duyệt
   // ---- 12/12/2026 (b362, anh Mạnh: up CCCD là app đơ, vuốt không nhận): tìm khung / cắt / ghép ảnh CCCD chạy ở luồng nền (Web Worker + OffscreenCanvas),
   //   màn hình vẫn vuốt, bấm được trong lúc chờ. Luồng nền chạy đúng khối CC ở trên (cắt nguyên văn từ mã trang) nên kết quả y hệt chạy trên màn hình.
@@ -15290,7 +15299,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       try {
         if (m.viec === 'ghep') { var c = CC.ghep(m.t ? veCv(m.t) : null, m.s ? veCv(m.s) : null, m.o, m.rong, m.kieu), b = c.transferToImageBitmap(); tf.push(b); kq = b; }
         else {
-          var cv = veCv(m.bm), ds, q = null;
+          var cv = veCv(m.bm), ds, q = null; CC.datHan(m.viec !== 'xuly' && m.q && m.q.nhe ? 0 : 6000);   // b592
           if (m.viec === 'xuly') ds = [CC.xuLy(cv, m.q || undefined)];
           else {
             q = CC.tachMat(cv);   // b578: thêm ảnh Căn cước điện tử
@@ -15337,7 +15346,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }
     return {
       dung: function () { return !hong; },
-      tachVN: function (cv) { return lam('tach', cv, null, function () { return ccTachVN(cv); }); },   // = ccTachVN
+      tachVN: function (cv, nhe) { return lam('tach', cv, nhe ? { nhe: 1 } : null, function () { CC.datHan(nhe ? 0 : 6000); try { return ccTachVN(cv); } finally { CC.datHan(6000); } }); },   // = ccTachVN
       tachHai: function (cv) { return lam('tach2', cv, null, function () { var vn = CC.tachMat(cv); return vn && (vn.length === 2 || vn[0].dt) ? vn : [CC.xuLy(cv)]; }); },
       xuLy: function (cv, q) { return lam('xuly', cv, q, function () { return [CC.xuLy(cv, q)]; }).then(function (ds) { return ds[0]; }); },
       ghep: function (t, s, o, rong, kieu) {
@@ -15734,18 +15743,25 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       CCS.anLuot = false; ccNap(f);
     });
   })();
+  // b592: đang cắt ảnh nào thì ghi dấu trên máy; mở lại app mà còn dấu = lần trước app sập vì ảnh đó -> lần sau không dò trên máy, nhờ Claude chỉ góc luôn
+  var CCSAP = {}, CCSAP_K = 'vlta_cccat', ccSapMoi = 0;
+  (function () { try { CCSAP = JSON.parse(localStorage.getItem('vlta_ccsap') || '{}') || {}; var k = localStorage.getItem(CCSAP_K); if (!k) return; localStorage.removeItem(CCSAP_K); CCSAP[k] = (CCSAP[k] || 0) + 1; ccSapMoi = 1; var ks = Object.keys(CCSAP); while (ks.length > 20) delete CCSAP[ks.shift()]; localStorage.setItem('vlta_ccsap', JSON.stringify(CCSAP)); } catch (e) { CCSAP = {}; } })();
+  function ccSapKhoa(f) { return 'a' + f.size; }
+  function ccSapDau(f) { try { if (f) localStorage.setItem(CCSAP_K, ccSapKhoa(f)); else localStorage.removeItem(CCSAP_K); } catch (e) { } }
+  window.addEventListener('pagehide', function () { ccSapDau(null); });   // tự tải lại / đóng trang bình thường thì không phải sập
   function ccNap(files, xong) {
     files = [].slice.call(files || []).filter(function (f) { return !f.type || /^image\//.test(f.type); });
     if (!files.length) return;
     ccThuc(1);
-    CCS.dang = { i: 0, n: files.length }; ccVeTien();
+    CCS.dang = { i: 0, n: files.length }; dkgCho(files, 1); ccVeTien();
     var loi = 0, moi = [];
     (function buoc(i) {
-      if (i >= files.length) { CCS.dang = null; if (xong) moi.forEach(function (x) { x.tay = 1; }); moi.forEach(function (x) { if (x.docSan) ccNhanSo(x, x.docSan); }); ccDocLo(moi.filter(function (x) { return !x.docSan && !(x.dt && x.mat === 'sau'); })); ccVeTien(); if (CCS.anLuot && moi.length) toast('Đã cắt ghép xong. Mở dòng Lượt cắt ghép để xem.'); if (xong) xong(moi); if (loi) toastLoi(loi + ' ảnh không mở được.'); return; }
+      if (i >= files.length) { CCS.dang = null; dkgCho(files, 0); if (xong) moi.forEach(function (x) { x.tay = 1; }); moi.forEach(function (x) { if (x.docSan) ccNhanSo(x, x.docSan); }); ccDocLo(moi.filter(function (x) { return !x.docSan && !(x.dt && x.mat === 'sau'); })); ccVeTien(); if (CCS.anLuot && moi.length) toast('Đã cắt ghép xong. Mở dòng Lượt cắt ghép để xem.'); if (xong) xong(moi); if (loi) toastLoi(loi + ' ảnh không mở được.'); return; }
       CCS.dang.i = i; ccVeTien();
       setTimeout(function () {
-        var qua = 0, tiep = function (loiMo) { if (qua) return; qua = 1; if (loiMo) loi++; buoc(i + 1); };   // b362: cắt ở luồng nền (màn hình không đứng)
-        ccMo(files[i]).then(function (cv) { return CCW.tachVN(cv).then(function (ds0) {
+        var qua = 0, tiep = function (loiMo) { if (qua) return; qua = 1; ccSapDau(null); if (loiMo) loi++; buoc(i + 1); };   // b362: cắt ở luồng nền (màn hình không đứng)
+        ccSapDau(files[i]);
+        ccMo(files[i]).then(function (cv) { return CCW.tachVN(cv, CCSAP[ccSapKhoa(files[i])]).then(function (ds0) {
           var xs = ds0.map(function (r, j) { var x = { id: ++ccId, v: 0, file: files[i], doc: 'cho', tam: j ? '' : files[i].tamId || '', docSan: files[i].docSan && files[i].docSan.so ? files[i].docSan : null }; ccDat(x, r); if (r.vn) x.chinh = { sang: 50, tp: 50, net: 50, nguyen: 1 }; if (x.dt && x.mat === 'sau') x.doc = 'xong'; if (r.kem && r.kem.length && ds0.length === 1) x.gocDoc = ccGocDoc(cv); return x; }); xs.forEach(function (x, j) { var r0 = ds0[j], kem0 = !!(r0.kem && r0.kem.length), nghi = !kem0 && ds0.length === 1 && ccNghiHai(cv, r0); if ((!kem0 && !nghi) || r0.vn) return; var v0 = x.v; x.aiDang = 1;   // 29/11 (b300): khung chưa chuẩn -> Claude tìm khung, đạt thì thay ngay
             (ds0.length === 1 ? ccAiTim(cv, r0) : ccAiCuu(r0, cv).then(function (z) { return z ? { mot: z } : null; })).then(function (res) { x.aiDang = 0; if (r0.qAi) x.qAi = r0.qAi; var r2 = nghi ? null : res && res.mot; if (res && res.hai && x.v === v0) { ccTachHai(x, res.hai, files[i]); ccVe(); return; } if (r2 && x.v === v0) { ccDat(x, r2); x.aiSua = 1; x.choDuyet = r2.choDuyet ? 1 : 0; x.sua = r2.sua; if (!x.so) ccDocThem(x); } ccVe(); }).then(null, function (e) { x.aiDang = 0; ccLoiGhi(x, 'b391 Claude tìm góc xong nhưng app lỗi: ' + ((e && e.message) || e)); ccVe(); }); });   // 27/11: khung cắt chưa chuẩn -> giữ bản nhẹ ảnh gốc để đọc lại số khi ảnh cắt không ra số
           if (xs.length === 2) { xs[0].cap = xs[1].id; xs[1].cap = xs[0].id; xs.forEach(function (x) { x.tay = 1; x.ro = true; }); if (xs[0].mat === xs[1].mat) { xs[0].mat = 'truoc'; xs[1].mat = 'sau'; } }   // 2 mặt cùng 1 ảnh VNeID = 1 người
@@ -15857,7 +15873,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     t.classList.toggle('ccKhoOn', !!CCS.kho);
     if (CCS.kho) { ccVeKho(t); return; }
     if (CCS.duyet) { ccVeDuyet(t); return; }
-    if (CCS.dslMo && (CCS.anLuot || !CCS.dang && !CCS.soat)) { dslVe(t); return; }   // b224: đã rời lượt thì sang Thẻ / Danh sách được, lượt vẫn chạy
+    if (CCS.dslMo && (CCS.anLuot || !CCS.dang && !CCS.soat || CCS.dang && S.dtGt === 'ds' && !CCS.dsl.sua && mtbLa())) { dslVe(t); return; }   /* b592: bản máy tính giữ nguyên màn Đăng ký, tiến độ cắt ảnh nằm trong bảng (trước đây ra màn điện thoại, đè menu) */   // b224: đã rời lượt thì sang Thẻ / Danh sách được, lượt vẫn chạy
     if (CCS.theMo && (CCS.anLuot || !CCS.dang)) { ccVeThe(t); return; }
     var coLuot = !!(CCS.soat || CCS.dang || CCS.ds.length), nha = !coLuot || CCS.anLuot;
     var cap = ccCap(), gan = ccGan(), h = nha || !(CCS.dang || CCS.soat) ? ccChe() : '';
@@ -18194,10 +18210,15 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     return h;
   }
   function dkgDb() { return new Promise(function (ok) { if (!window.indexedDB || XNHU_MEM || !doc('vlta_sdt')) { ok(null); return; } var r; try { r = indexedDB.open('vlta_dkcho', 1); } catch (e) { ok(null); return; } r.onupgradeneeded = function () { r.result.createObjectStore('a'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = r.onblocked = function () { ok(null); }; }); }
+  function dkgCho(files, bat) {   // b592: ảnh đang cắt cũng được cất, app sập giữa chừng thì mở lại vẫn còn
+    DKG.cho = (DKG.cho || []).filter(function (f) { return files.indexOf(f) < 0; }); if (!bat) return;
+    DKG.cho = DKG.cho.concat(files.filter(function (f) { return DKG.f.get(f); })); if (DKG.cho.length) dkgCat();
+  }
   function dkgCat() {   // cất ảnh gốc của người chưa đăng ký xong; xong / bỏ hết thì xoá
     if (!DKG.nap) return;
-    var ds = dkMoi().filter(function (e) { return e.nguon === 'luot' && e.p; }), ky = ds.map(function (e) { return e.p.k + e.dkCa + (e.lv || '') + (e.tenGo || ''); }).join('#'); if (ky === DKG.ky) return; DKG.ky = ky;
+    var cho = DKG.cho || [], ds = dkMoi().filter(function (e) { return e.nguon === 'luot' && e.p; }), ky = ds.map(function (e) { return e.p.k + e.dkCa + (e.lv || '') + (e.tenGo || ''); }).join('#') + cho.map(function (f) { return '+' + f.size + f.name; }).join(''); if (ky === DKG.ky) return; DKG.ky = ky;
     var lu = []; ds.forEach(function (e) { [e.p.t, e.p.s].forEach(function (x) { if (x && x.file && !lu.some(function (y) { return y.f === x.file; })) lu.push({ f: x.file, kc: e.dkCa, lv: e.lv || '', tenGo: e.tenGo || '' }); }); });
+    cho.forEach(function (f) { var m = DKG.f.get(f); if (m && !lu.some(function (y) { return y.f === f; })) lu.push({ f: f, kc: m.kc, lv: m.lv || '', tenGo: m.tenGo || '' }); });
     dkgDb().then(function (d) { if (!d) return; try { var o = d.transaction('a', 'readwrite'), st = o.objectStore('a'); if (lu.length) st.put({ luc: Date.now(), ds: lu }, doc('vlta_sdt')); else st.delete(doc('vlta_sdt')); o.oncomplete = o.onerror = function () { d.close(); }; } catch (e) { DKG.ky = ''; } });
   }
   function dkgLay() {   // mở lại app: đưa ảnh của người chưa đăng ký xong trở lại đúng ca (ca đã qua ngày thì bỏ)
@@ -18208,6 +18229,12 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         var q = d.transaction('a').objectStore('a').get(doc('vlta_sdt'));
         q.onsuccess = function () {
           var v = q.result, hn = dkYmd(new Date()), ds = ((v && v.ds) || []).filter(function (x) { return x.f && String(x.kc).split('|')[1] >= hn; }); d.close(); DKG.nap = 1;
+          if (ccSapMoi) {   // b592: lần trước app sập khi đang cắt
+            ccSapMoi = 0; var bo = ds.filter(function (x) { return CCSAP[ccSapKhoa(x.f)] >= 2; }); ds = ds.filter(function (x) { return bo.indexOf(x) < 0; });
+            try { apiT({ v: 'cccdDocLoi', ly: 'b592 app sập khi đang cắt ảnh' + (bo.length ? ', ' + bo.length + ' ảnh sập 2 lần' : ', làm tiếp ' + ds.length + ' ảnh') }).then(function () { }, function () { }); } catch (e) { }
+            if (bo.length) toastLoi(bo.length + ' ảnh làm app bị thoát 2 lần nên app không mở lại nữa. Chụp lại thẻ trên nền trơn, một màu.');
+            else if (ds.length) toast('App vừa bị thoát giữa chừng. Đang làm tiếp ' + ds.length + ' ảnh CCCD.');
+          }
           if (!ds.length || CCS.dang) return;
           ds.forEach(function (x) { DKG.f.set(x.f, { kc: x.kc, lv: x.lv, tenGo: x.tenGo }); }); CCS.anLuot = false; ccNap(ds.map(function (x) { return x.f; }));
         };
@@ -19072,6 +19099,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       (CQ && nCT ? '<div class="meta cau">' + yDong([nCT + ' người phỏng vấn chính thức.', 'Không tính vào số người cần.']) + '</div>' : '') +   // b314
       (CQ ? '<div class="v8han">Phỏng vấn lúc ' + dkGioPV(L.ca) + '. Gửi danh sách cho nhân sự ' + esc(L.cty) + ' trước giờ phỏng vấn.</div>' : '');
     if (!DON.luc) donTai(function () { if (CCS.dsl && CCS.dsl.cty === L.cty && S.tab === 'ld') ccVe(); });
+    if (CCS.dang && MT) h += '<div class="dkGiuT dkCat">Đang cắt ảnh CCCD ' + Math.min(CCS.dang.i + 1, CCS.dang.n) + '/' + CCS.dang.n + '…</div>';   // b592
     if (!ds.length) h += '<div class="dkxRong meta cau">' + yDong(tt.chot ? ['Chưa có ai đăng ký ca này.'] : ['Chưa có ai đăng ký ca này.', mtbLa() ? 'Bấm Thêm người để đăng ký.' : 'Bấm Thêm người ở dưới để đăng ký.']) + '</div>';
     else {
       var chuaLh = CQ ? ds.filter(function (e) { return !dkLh(e); }) : [];   // b314
@@ -20070,6 +20098,10 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 592, ds: [
+      { i: '🪪', v: 'chu,ketoan,sale', t: 'Ảnh CCCD chụp trên chiếu không làm app bị thoát nữa', m: 'Thẻ chụp trên chiếu, vải nhiều sọc nay cắt nhanh hơn. Lỡ app bị thoát giữa chừng thì mở lại màn Đăng ký đi làm, app tự làm tiếp ảnh đang dở.' },
+      { i: '🖥️', v: 'chu,ketoan,sale', t: 'Hết chữ đè menu, chuông lệch', m: 'Trên máy tính, lúc cắt ảnh CCCD vẫn ở màn Đăng ký đi làm và có dòng báo tiến độ. Trên điện thoại, hình chuông và kính lúp nằm giữa nút.' }
+    ] },
     { so: 591, ds: [
       { i: '🎁', v: 'chu,ketoan', t: 'Xem thưởng người chính thức ngay ở Thu chi', m: 'Ngay trên sổ thu chi có thêm số tiền thưởng CHUNQIU, TREND đã trả trong tháng. Bấm vào công ty để xem tên, ngày trả. Khoản này đã trừ vào quỹ, không ghi lại vào sổ.' }
     ] },
