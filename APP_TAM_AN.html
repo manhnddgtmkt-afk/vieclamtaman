@@ -17222,6 +17222,11 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     return ds.map(function (e) {
       var ma = String(e.ma), cu = m[ma], d = D[ma], tr = lu[ma]; lu[ma] = e;
       if (tr && tr !== e) return { e: e, cu: { ten: tr.ten, mo: 'cũng trong lượt in này' } };
+      if (!e.goTay) {   // b593 (anh 29/12, ca 44184 Nhung -> Kiên): mã do máy cấp thì thẻ in cũ của người không đi làm KHÔNG tính; chỉ báo khi mã đã chấm công / đang giữ cho người khác
+        if (!d || !d.t || theTenC(d.t) === theTenC(e.ten)) return null;
+        var g = theMaDk(e.so), dang = /^đăng ký đi làm/.test(d.n || '') && !(g.ma === ma && g.ngay >= dkYmd(new Date()));   // tờ đăng ký từ hôm nay ghi mã này cho chính người này -> bản mã trên máy đang cũ
+        return d.c || /^(chấm công|có trong bảng công)/.test(d.n || '') || dang ? { e: e, cu: { ten: d.t, mo: d.n } } : null;
+      }
       if (d && d.t && /^(chấm công|có trong bảng công)/.test(d.n || '') && theTenC(d.t) === theTenC(e.ten)) return null;   // b283: HOJEONG đã ghi mã này cho đúng người (vân tay / bảng công) -> thẻ in cũ cho người khác (không đi làm) không tính
       if (cu && !(cu.so && e.so && String(cu.so) === String(e.so)) && theTenC(cu.ten) !== theTenC(e.ten)) return { e: e, cu: cu };   // b283: cùng số CCCD là cùng 1 người
       if (d && d.t && theTenC(d.t) !== theTenC(e.ten)) return { e: e, cu: { ten: d.t, mo: d.n } };
@@ -17366,11 +17371,10 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (thieu.length) { toast(thieu.length + ' người còn thiếu ' + (thieu.some(function (e) { return !theAnhNguon(e); }) ? 'ảnh, ' : '') + 'họ tên hoặc mã thẻ.'); ccVe(); return; }
     if (!theChuMa()) { tiep(); return; }   // b357 (anh 11/12): sale không còn hộp "Kiểm tra mã thẻ"; mã do máy cấp, không gõ tay
     var lech = ds.map(function (e) { var g = theMaDk(e.so); return g.ma && g.ma !== String(e.ma) ? { e: e, cu: { ten: e.ten, mo: 'tờ đăng ký đi làm ghi mã ' + g.ma + ', thẻ đang là ' + e.ma } } : null; }).filter(Boolean);   // b283
-    var dem = {}; ds.forEach(function (e) { var l = String(e.ma).length; dem[l] = (dem[l] || 0) + 1; });
-    var hay = Object.keys(dem).sort(function (a, b) { return dem[b] - dem[a]; })[0], la = ds.filter(function (e) { return String(e.ma).length !== Number(hay); });
+    var la = ds.filter(function (e) { return e.goTay && String(e.ma).length !== 5; });   // b593: chỉ mã gõ tay; mã thẻ HOJEONG 5 số
     var tr = theTrung(ds).filter(function (x) { return !lech.some(function (y) { return y.e === x.e; }); });
     if (!la.length && !tr.length && !lech.length) { tiep(); return; }
-    var sh = moSheet('<h3>Kiểm tra mã thẻ</h3><div class="meta">' + lech.map(function (x) { return '<b>' + esc(x.e.ten) + '</b>: ' + esc(x.cu.mo) + '.'; }).concat(tr.map(function (x) { return 'Mã <b>' + esc(x.e.ma) + '</b> đã cấp cho <b>' + esc(x.cu.ten) + '</b> (' + esc(x.cu.mo || ('in ' + x.cu.gan)) + '), nay gõ cho ' + esc(x.e.ten) + '.'; })).join('<br>') + ((tr.length || lech.length) && la.length ? '<br>' : '') + la.map(function (e) { return '<b>' + esc(e.ma) + '</b> (' + esc(e.ten) + ') có ' + String(e.ma).length + ' số'; }).join('<br>') + (la.length ? '<br>Các mã khác có ' + hay + ' số.' : '') + ' Có gõ nhầm không?</div><button class="btn" id="tkS">Sửa lại</button><button class="btn ghost" id="tkV">Vẫn làm thẻ</button>');
+    var sh = moSheet('<h3>Kiểm tra mã thẻ</h3><div class="meta">' + lech.map(function (x) { return '<b>' + esc(x.e.ten) + '</b>: ' + esc(x.cu.mo) + '.'; }).concat(tr.map(function (x) { return 'Mã <b>' + esc(x.e.ma) + '</b> là của <b>' + esc(x.cu.ten) + '</b> (' + esc(x.cu.mo || ('đã in thẻ ' + x.cu.gan)) + '), nay ' + (x.e.goTay ? 'gõ' : 'điền') + ' cho ' + esc(x.e.ten) + '.'; })).join('<br>') + ((tr.length || lech.length) && la.length ? '<br>' : '') + la.map(function (e) { return '<b>' + esc(e.ma) + '</b> (' + esc(e.ten) + ') có ' + String(e.ma).length + ' số'; }).join('<br>') + (la.length ? '<br>Mã thẻ thường có 5 số.' : '') + '<br>' + (ds.some(function (e) { return e.goTay; }) ? 'Có gõ nhầm không?' : 'Xem lại mã trước khi in.') + '</div><button class="btn" id="tkS">Sửa lại</button><button class="btn ghost" id="tkV">Vẫn làm thẻ</button>');
     sh.querySelector('#tkS').onclick = function () { sh.remove(); };
     sh.querySelector('#tkV').onclick = function () { sh.remove(); tiep(); };
   }
@@ -17474,7 +17478,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     t.querySelectorAll('[data-tp]').forEach(function (b) { b.onclick = function () { var a = b.getAttribute('data-tp').split(':'); e_(a[0]).bp = a[1]; ccVe(); }; });
     function xemLai(k) { var im = t.querySelector('[data-tv="' + k + '"]'); clearTimeout(xemLai.h); xemLai.h = setTimeout(function () { if (im) im.src = theTb(e_(k)); }, 250); }
     t.querySelectorAll('[data-tt]').forEach(function (i) { i.oninput = function () { var e = e_(i.getAttribute('data-tt')); e.ten = i.value.toUpperCase(); e.sua = 1; xemLai(e.k); var hd = t.querySelector('[data-tc2="' + e.k + '"] b'); if (hd) hd.textContent = e.ten || 'Người thêm tay'; }; i.onblur = function () { i.value = e_(i.getAttribute('data-tt')).ten; }; });
-    t.querySelectorAll('[data-tm]').forEach(function (i) { i.oninput = function () { i.value = i.value.replace(/\D/g, '').slice(0, 10); var e = e_(i.getAttribute('data-tm')); e.ma = i.value; delete e.maGY; e.maTay = 1; xemLai(e.k); var g = t.querySelector('[data-tg2="' + e.k + '"]'); if (g) g.innerHTML = theMaGhiChu(e); }; });
+    t.querySelectorAll('[data-tm]').forEach(function (i) { i.oninput = function () { i.value = i.value.replace(/\D/g, '').slice(0, 10); var e = e_(i.getAttribute('data-tm')); e.ma = i.value; delete e.maGY; e.maTay = 1; e.goTay = 1; xemLai(e.k); var g = t.querySelector('[data-tg2="' + e.k + '"]'); if (g) g.innerHTML = theMaGhiChu(e); }; });
     t.querySelectorAll('[data-tv]').forEach(function (im) { im.onclick = function () { ccXemTo(theVe(e_(im.getAttribute('data-tv')), 1004).toDataURL('image/jpeg', 0.9)); }; });
     var thK = document.getElementById('thKho'); if (thK && thK.tagName === 'BUTTON') thK.onclick = theThemMenu;   // b268   // b199
     document.getElementById('thThem').onclick = theThemMenu;   // b268: 4 cách thêm người
@@ -20098,6 +20102,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 593, ds: [
+      { i: '🪪', v: 'chu', t: 'In thẻ HOJEONG bớt hỏi thừa', m: 'Mã do máy cấp thì app không hỏi lại nữa. App chỉ hỏi khi anh tự gõ mã, hoặc khi mã đó đã có người chấm công.' }
+    ] },
     { so: 592, ds: [
       { i: '🪪', v: 'chu,ketoan,sale', t: 'Ảnh CCCD chụp trên chiếu không làm app bị thoát nữa', m: 'Thẻ chụp trên chiếu, vải nhiều sọc nay cắt nhanh hơn. Lỡ app bị thoát giữa chừng thì mở lại màn Đăng ký đi làm, app tự làm tiếp ảnh đang dở.' },
       { i: '🖥️', v: 'chu,ketoan,sale', t: 'Hết chữ đè menu, chuông lệch', m: 'Trên máy tính, lúc cắt ảnh CCCD vẫn ở màn Đăng ký đi làm và có dòng báo tiến độ. Trên điện thoại, hình chuông và kính lúp nằm giữa nút.' }
