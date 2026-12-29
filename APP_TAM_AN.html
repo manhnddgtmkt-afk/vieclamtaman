@@ -18446,8 +18446,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   function dknQ(cty) { var u = S.toi || {}; return u.vai === 'chu' || (u.phuTrach || []).indexOf(cty) >= 0 || donToi(cty); }   // b385: + người đón ca của công ty này
   function dkNhapGio(ngay, ca) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ngay || '')); if (!m) return false; return Date.now() >= Date.UTC(+m[1], +m[2] - 1, +m[3], (ca === 'Đêm' ? 19 : 7) - 7); }
   function dknTheHtml(cty, ngay, ca, tt) {   // dòng trong thẻ ca (màn Đăng ký đi làm)
-    var kx = !!dkG(cty).kx;
-    if ((!tt.xuat && !kx) || !dkNhapGio(ngay, ca) || (kx && !tt.xuat && !tt.ds.length && !tt.nhap)) return '';   // b305: BEST không xuất – có người đăng ký là nhập được
+    if (!dkNhapGio(ngay, ca) || (!tt.nhap && !tt.ds.some(function (x) { return !dkPV(cty) || dkLhV(x.lv) !== 'CT'; }))) return '';   // b586: mọi công ty – có người đăng ký là xác nhận được, không đợi xuất danh sách
     var q = dknQ(cty), dg = dknCho(cty, ngay, ca);
     if (dg) return '<div class="dknThe"><button class="btn dknNut" disabled>' + (dg.q.khong ? 'Đang ghi cả ca không ai đến…' : 'Đang nhập ' + dg.q.co.length + ' người…') + '</button><div class="meta cau">' + yDong(['Cứ làm việc khác, xong app báo.']) + '</div></div>';
     if (tt.nhap) {
@@ -18483,32 +18482,36 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     PC = {}; dkVeLai(); dknVe(1);
     if (S.cty === cty) { try { taiDs(false, 1); } catch (e0) { } try { mt3Tai(cty); } catch (e1) { } }
     if (sau) { try { sau(); } catch (e2) { console.error(e2); } }
+    if (r.chi) { delete DLV.luc[cty + '|' + q.ngay]; if (typeof dlvTai === 'function' && DLV.m[cty + '|' + q.ngay]) dlvTai(cty, q.ngay, 1); toast(r.di || r.kd ? 'Đã lưu: ' + r.di + ' người đi làm, ' + r.kd + ' người không đến.' : 'Những người này đã được xác nhận trước đó.'); return true; }
     toast(q.khong ? 'Đã ghi cả ' + dkCau(q.ngay, q.ca, cty) + ' không ai đến.' : r.them ? 'Đã nhập ' + r.them + ' người vào bảng công ' + q.tenCty + '.' + (r.daCo ? ' ' + r.daCo + ' người đã có sẵn.' : '') : 'Đã lưu. Người đi làm đều đã có trong bảng công.');
     if (r.coVt && r.coVt.length) toast(r.coVt.map(hoaDau).join(', ') + ' đã có vân tay nên vẫn ghi đi làm.\nMuốn bỏ thì chạm nhãn Đã đến của từng người.');
     if (r.boMa && r.boMa.length) toastLoi('Mã thẻ của ' + r.boMa.join(', ') + ' trùng người khác nên để trống. Sửa mã ở bảng công.');
     return true;
   }
+  //  b586 (anh Mạnh 29/12): máy chủ gửi kèm x.ro (đã rõ: den / xn / khong / ket; trống = chưa ai xác nhận). Đã có người rõ mà còn người chưa rõ -> hộp chỉ hỏi người chưa rõ (chi), không đụng người đã xác nhận.
   function dknHop(cty, ngay, ca, sau) {   // b310: sau = chạy tiếp khi đã lưu (Sửa cả ca ở Danh sách đi làm)
     if (dknCho(cty, ngay, ca)) { toast('Ca này đang nhập vào bảng công, chờ app báo xong.'); return; }
     var sh = moSheet('<div class="dknSh"><h3>Nhập vào bảng công</h3><div class="tbcCho"><i class="spin"></i>Đang tải danh sách…</div><button class="btn lk" id="dknTh0">Thôi</button></div>'), box = sh.querySelector('.dknSh');
     sh.querySelector('#dknTh0').onclick = function () { sh.remove(); };
-    var o = null, moi = false, kd = {}, ds = [];
+    var o = null, moi = false, kd = {}, ds = [], chi = false;
     function nap(x, moiNhat) {   // giữ lại những người mình vừa bấm chọn / bỏ khi danh sách mới về
       var tay = {}; ds.forEach(function (e) { if (e.tay) tay[e.x.so] = e.chon; });
       o = x; moi = moiNhat; kd = {}; (o.kd || []).forEach(function (s) { kd[s] = 1; });
-      ds = o.ds.map(function (p) { var t = Object.prototype.hasOwnProperty.call(tay, p.so); return { x: p, tay: t, chon: t ? tay[p.so] : p.co ? true : (o.nhap ? !kd[p.so] : false) }; });
+      var ro = o.ds.filter(function (p) { return p.ro; }).length; chi = !sau && ro > 0 && ro < o.ds.length;
+      ds = o.ds.filter(function (p) { return !chi || !p.ro; }).map(function (p) { var t = Object.prototype.hasOwnProperty.call(tay, p.so); return { x: p, tay: t, chon: t ? tay[p.so] : p.ro !== undefined ? p.ro !== '' && p.ro !== 'khong' : p.co ? true : (o.nhap ? !kd[p.so] : false) }; });
     }
     function tieu() { return esc((o.ten || cty) + ' · ' + dkCau(ngay, ca, cty)); }
     function gui(khong) {
       var co = ds.filter(function (e) { return e.chon; }).map(function (e) { return e.x.so; });
       var q = { v: 'dkNhap', cty: cty, ngay: ngay, ca: ca, co: co, khong: khong ? 1 : 0, tenCty: o.ten || cty, nguoiTen: (o.ten || cty) + ' · ' + dkCau(ngay, ca, cty) };
+      if (chi) q.chi = ds.map(function (e) { return e.x.so; });
       if (!hopGui(q, function (r) { return dknKq(q, r, sau); })) return;
       sh.remove(); delete DKX[dknK(cty, ngay, ca)]; dkVeLai(); dknVe();
-      toast((khong ? 'Đang ghi cả ca không ai đến.' : 'Đang nhập ' + co.length + ' người vào bảng công.') + ' Cứ làm việc khác, xong app báo.');
+      toast((chi ? 'Đang lưu xác nhận ' + ds.length + ' người.' : khong ? 'Đang ghi cả ca không ai đến.' : 'Đang nhập ' + co.length + ' người vào bảng công.') + ' Cứ làm việc khác, xong app báo.');
     }
     function hoi() {   // cả ca không ai đến: hỏi lại 1 lần
-      box.innerHTML = '<h3>Cả ca không ai đến?</h3><div class="meta cau">' + yDong([tieu() + '.', ds.length + ' người đã đăng ký sẽ ghi là không đến.', 'Không ai được nhập vào bảng công.']) + '</div>' +
-        '<button class="btn xoa" id="dknCo">Đúng, cả ca không ai đến</button><button class="btn ghost" id="dknLai">Quay lại chọn người</button>';
+      box.innerHTML = '<h3>' + (chi ? 'Không ai trong ' + ds.length + ' người này đến?' : 'Cả ca không ai đến?') + '</h3><div class="meta cau">' + yDong([tieu() + '.', ds.length + ' người ' + (chi ? 'chưa xác nhận' : 'đã đăng ký') + ' sẽ ghi là không đến.', chi ? 'Người đã xác nhận giữ nguyên.' : 'Không ai được nhập vào bảng công.']) + '</div>' +
+        '<button class="btn xoa" id="dknCo">' + (chi ? 'Đúng, không ai đến' : 'Đúng, cả ca không ai đến') + '</button><button class="btn ghost" id="dknLai">Quay lại chọn người</button>';
       box.querySelector('#dknCo').onclick = function () { gui(1); };
       box.querySelector('#dknLai').onclick = ve;
     }
@@ -18516,14 +18519,14 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       var n = ds.filter(function (e) { return e.chon; }).length, bo = ds.length - n, het = ds.length && n === ds.length, q = o.quyen;
       // chưa nhận được danh sách mới nhất thì chưa cho gửi: người vừa đăng ký thêm sẽ bị ghi nhầm "không đến"
       var nut = !q ? '' : !moi ? '<button class="btn" id="dknCho" disabled>Đang cập nhật danh sách…</button>'
-        : n ? '<button class="btn" id="dknOk">Nhập ' + n + ' người · ' + (bo ? 'bỏ ' + bo + ' người không đến' : 'không ai bỏ') + '</button>' : '<button class="btn ghost xoa" id="dknKhong">Cả ca không ai đến</button>';
+        : n ? '<button class="btn" id="dknOk">Nhập ' + n + ' người · ' + (bo ? 'bỏ ' + bo + ' người không đến' : 'không ai bỏ') + '</button>' : '<button class="btn ghost xoa" id="dknKhong">' + (chi ? 'Không ai đến' : 'Cả ca không ai đến') + '</button>';
       var cuon = box.querySelector('.dkxDs'), vt = cuon ? cuon.scrollTop : 0;
-      box.innerHTML = '<h3>Nhập vào bảng công</h3><div class="meta cau">' + yDong([tieu(), q ? 'Chọn người thực sự đi làm. Người không chọn là không đến.' : 'Chỉ chủ và người phụ trách công ty mới nhập được.']) + '</div>' +
+      box.innerHTML = '<h3>Nhập vào bảng công</h3><div class="meta cau">' + yDong([tieu(), chi && q ? (o.ds.length - ds.length) + ' người đã rõ, còn ' + ds.length + ' người chưa xác nhận.' : '', q ? 'Chọn người thực sự đi làm. Người không chọn là không đến.' : 'Chỉ chủ và người phụ trách công ty mới nhập được.']) + '</div>' +
         (ds.length && q ? '<div class="dknHet"><span class="meta">Đã chọn ' + n + ' / ' + ds.length + ' người</span><button class="btn ghost dknHetB" id="dknHet">' + (het ? 'Bỏ chọn tất cả' : 'Chọn tất cả') + '</button></div>' : '') +
         (ds.length ? '<div class="dkxDs">' + ds.map(function (e, i) {
           var x = e.x, sub = [x.ma ? 'Mã ' + x.ma : '', x.sale || ''].filter(String).join(' · ');
           return '<button class="dkxTk dknTk' + (e.chon ? ' on' : '') + '" data-ni="' + i + '"' + (q ? '' : ' disabled') + '><span class="thc">' + (e.chon ? '✓' : '') + '</span><span class="dknTen"><span class="nm">' + esc(hoaDau(x.ten || x.so)) + '</span>' +
-            '<small class="cau">' + esc(sub) + (x.co ? (sub ? ' · ' : '') + '<span class="dkCu">Đã có trong bảng công</span>' : !e.chon && o.nhap && kd[x.so] ? (sub ? ' · ' : '') + 'Không đến' : '') + '</small></span></button>';
+            '<small class="cau">' + esc(sub) + (x.co ? (sub ? ' · ' : '') + '<span class="dkCu">Đã có trong bảng công</span>' : !e.chon && kd[x.so] ? (sub ? ' · ' : '') + 'Không đến' : '') + '</small></span></button>';
         }).join('') + '</div>' : '<div class="meta cau">Tờ đăng ký ca này không còn ai.</div>') +
         nut + '<button class="btn lk" id="dknTh">Thôi</button>';
       var cm = box.querySelector('.dkxDs'); if (cm) cm.scrollTop = vt;
@@ -18557,11 +18560,11 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (!cty || !dknQ(cty)) { box.innerHTML = ''; return; }
     dknTai(cty, ep);
     var ds = DKN.m[cty] || [];
-    box.innerHTML = ds.length ? '<div class="ktk dknK"><div class="ktk-h">📋 Nhập danh sách vào bảng công · ' + ds.length + ' ca</div>' + ds.map(function (x, i) {
+    box.innerHTML = ds.length ? '<div class="ktk dknK"><div class="ktk-h">📋 Xác nhận người đi làm · ' + ds.length + ' ca</div>' + ds.map(function (x, i) {
       var tre = dknTre(x.ngay, x.ca);
-      return '<div class="dknC"><div class="dknCt"><b>' + esc(dkCaN(cty, x.ca) + ' ' + ngayDM(x.ngay)) + '</b><span class="meta">' + esc(x.n + ' người đã đăng ký') + '</span></div>' +
-        (x.loi ? '<div class="meta cau dsdw">' + esc(x.loi) + '</div>' : tre ? '<div class="meta cau dknTre">Đã quá giờ vào ca, chưa nhập.</div>' : '') +
-        (dknCho(cty, x.ngay, x.ca) ? '<button class="btn dknNut" disabled>Đang nhập vào bảng công…</button></div>' : '<button class="btn dknNut" data-dkn="' + i + '">Nhập danh sách vào bảng công</button></div>');
+      return '<div class="dknC"><div class="dknCt"><b>' + esc(dkCaN(cty, x.ca) + ' ' + ngayDM(x.ngay)) + '</b><span class="meta">' + esc(x.dk !== undefined ? 'Còn ' + x.n + '/' + x.dk + ' người chưa xác nhận' : x.n + ' người đã đăng ký') + '</span></div>' +
+        (x.loi ? '<div class="meta cau dsdw">' + esc(x.loi) + '</div>' : tre ? '<div class="meta cau dknTre">Đã quá giờ vào ca, chưa xác nhận.</div>' : '') +
+        (dknCho(cty, x.ngay, x.ca) ? '<button class="btn dknNut" disabled>Đang nhập vào bảng công…</button></div>' : '<button class="btn dknNut" data-dkn="' + i + '">Xác nhận người đi làm</button></div>');
     }).join('') + '</div>' : '';
     box.querySelectorAll('[data-dkn]').forEach(function (b) { b.onclick = function () { var x = ds[Number(b.getAttribute('data-dkn'))]; if (x) dknHop(x.cty, x.ngay, x.ca); }; });
     ds.forEach(function (x) { if (!x.loi && x.n > 0 && !dknCho(cty, x.ngay, x.ca)) dknSan(x.cty, x.ngay, x.ca, 180000); });
@@ -18573,7 +18576,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   //      thanh dưới "In n thẻ". Chỉ xem, không sửa. Trạng thái theo bảng công / vân tay (máy chủ dlvNgay, PB195).
   var DLV = { m: {}, luc: {}, dang: {}, ng: {}, ngs: {}, loi: {}, img: {}, e: {}, chonIn: {} };
   var DLV_SO_NGAY = 14;
-  function dlvCo(cty) { return !!cty && cty !== 'BEST' && cty !== 'TREND' && !laCQ(cty) && !DLV.loi['x' + cty]; }
+  function dlvCo(cty) { return !!cty && cty !== 'TREND' && !laCQ(cty) && !DLV.loi['x' + cty]; }
+  function dlvCas(cty) { return cty === 'BEST' ? ['Ngày'] : ['Ngày', 'Đêm']; }   // b586: BEST có Danh sách đi làm, chỉ ca ngày
   function dlvNgays() { var out = [], d = new Date(); d.setDate(d.getDate() + 1); for (var i = -1; i < DLV_SO_NGAY; i++) { out.push(dkYmd(d)); d.setDate(d.getDate() - 1); } return out; }
   function dlvThu(ng) { return ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][dkNgD(ng).getDay()]; }
   function dlvNhan(ng) { var c = dlvNgays(); return ng === c[0] ? 'Ngày mai' : ng === c[1] ? 'Hôm nay' : ng === c[2] ? 'Hôm qua' : ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][dkNgD(ng).getDay()]; }
@@ -18611,7 +18615,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       '<div class="dlvLichW"><button type="button" class="dkxNg' + (ngKhac ? ' on' : '') + '" id="dlvLichN" aria-label="Chọn ngày khác"><b>' + (ngKhac ? dlvNhan(ng) : 'Ngày khác') + '</b><small>' + (ngKhac ? ngayDM(ng) : 'Lịch') + '</small></button></div></div>' +
       '<div class="grp dlvCaG"><div class="gh">' + esc(dlvThu(ng) + ' ' + ngayDM(ng)) + '</div>' +
       (loi ? '<div class="it dlvLoi"><div class="sub cau">' + esc(loi) + '</div><button class="btn lk" id="dlvLai">Tải lại</button></div>' :
-        ['Ngày', 'Đêm'].map(function (ca) {
+        dlvCas(cty).map(function (ca) {
           var x = o && o.ca[ca];
           return '<button class="it" data-dlvca="' + ca + '"' + (x && !x.n ? ' disabled' : '') + '><div style="min-width:0;flex:1"><div class="nm">' + dkCaN(cty, ca) + '</div><div class="sub cau">' + esc(dlvCaSub(x, cty)) + '</div></div>' + (x && x.n ? '<i class="v7ch">›</i>' : '') + '</button>';
         }).join('')) + '</div>';
@@ -18813,7 +18817,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       if (!document.body.contains(sh)) return;
       var d = o(), x = d.ca[ca], laThe = d.the, nIn = Object.keys(chon).length, keo = box.parentNode.scrollTop;
       box.innerHTML = '<h3 class="dlvH">' + esc(d.ten + ' · ' + dlvThu(ng) + ' ' + ngayDM(ng)) + '</h3>' +
-        '<div class="seg dlvSeg">' + ['Ngày', 'Đêm'].map(function (c) { return '<button class="' + (c === ca ? 'on' : '') + '" data-dlvc="' + c + '">' + dkCaN(cty, c) + ' · ' + d.ca[c].n + '</button>'; }).join('') + '</div>' +
+        (dlvCas(cty).length < 2 ? '<div class="seg dlvSeg" style="display:none">' : '<div class="seg dlvSeg">') + dlvCas(cty).map(function (c) { return '<button class="' + (c === ca ? 'on' : '') + '" data-dlvc="' + c + '">' + dkCaN(cty, c) + ' · ' + d.ca[c].n + '</button>'; }).join('') + '</div>' +
         '<div class="dlvCaR"><div class="meta cau">' + yDong([esc(dlvCaSub(x, cty) + '.'), x.nhap ? esc('Nhập bảng công: ' + (x.nhapBoi ? x.nhapBoi + ' lúc ' : '') + String(x.nhap).slice(-5) + '.') : '',
           x.quaHan ? 'Ca quá 7 ngày, báo chủ để sửa.' : '', d.loiGio ? esc(d.loiGio) : '']) + '</div>' + (x.sua && x.n ? '<button class="btn ghost dlvSuaCa" id="dlvSuaCa">Sửa cả ca</button>' : '') + '</div>' +   // b310: bỏ dòng Chỉ xem
         (x.n ? (laThe ? '<div class="dlvLuoi">' + x.ds.map(function (p, i) {
@@ -20039,6 +20043,10 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 586, ds: [
+      { i: '✅', t: 'Xác nhận người đi làm: không sót ai', m: 'Mọi công ty: còn một người đăng ký chưa rõ có đi làm hay không là app nhắc. Người đã có giờ công thì không hỏi lại.' },
+      { i: '📋', t: 'BEST có Danh sách đi làm', m: 'Bấm Đi làm hoặc Không đến cho từng người, xem được cả ngày đã qua. Bấm Đi làm là có dòng trên bảng công để gõ giờ.' }
+    ] },
     { so: 585, ds: [
       { i: '📷', t: 'Đọc ảnh bảng công chắc hơn', m: 'Máy so từng người với cột TỔNG trên ảnh, lệch thì tự đọc lại. Dòng nào ảnh ít giờ hơn bảng công thì máy không tự chọn ghi. Khi chụp ảnh nhớ lấy cả cột TỔNG.' },
       { i: '📄', t: 'Lấy theo file Excel', m: 'Nạp file bảng công xong, ở từng chỗ lệch bấm [[Lấy theo file]] để máy sửa luôn, hoặc [[Giữ bảng công]].' },
