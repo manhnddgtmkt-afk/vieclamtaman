@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 597, luc: "29/12 21:36" };</script>
+<script>window.PB = { so: 598, luc: "29/12 21:49" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -10985,7 +10985,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     o.forEach(function (z) { ra.push({ ma: ma, ten: ten, ca: ca, l: z.l, g: z.g, m: z.m, tu: tu, den: 0 }); });
     return ra;
   }
-  function lrMuc(ds, ma, y) { if (y[5] >= 30000) return 0; for (var i = ds.length - 1; i >= 0; i--) { var x = ds[i]; if (x.ma === ma && x.ca === y[1] && x.l === y[2] && Math.abs(x.g - y[3]) < 0.001 && y[0] >= x.tu && (!x.den || y[0] <= x.den)) return x.m; } return 0; }
+  // b598: ngày làm thêm từ 30 phút tra mốc theo tổng giờ; trả mức chưa gồm tiền làm thêm (y[5]) – giống _lrTra ở máy chủ
+  function lrMuc(ds, ma, y) { var tr = y[5] >= 30000 ? y[5] : 0, g = y[3] + tr / 60000; for (var i = ds.length - 1; i >= 0; i--) { var x = ds[i]; if (x.ma === ma && x.ca === y[1] && x.l === y[2] && Math.abs(x.g - g) < 0.01 && y[0] >= x.tu && (!x.den || y[0] <= x.den)) return Math.max(0, x.m - tr); } return 0; }
   function lrThem(ds, P, ca) { var n = 0, t = 0; ((P || {}).ngay || []).forEach(function (y) { if (ca && y[1] !== ca) return; var m = lrMuc(ds, P.ma, y); if (m) { n++; t += m - y[4]; } }); return { n: n, t: t }; }
   function lrNguoi(D, ma) { return D.ng.filter(function (p) { return p.ma === ma; })[0] || null; }
   function lrDsNg(D) {   // mỗi dòng = 1 người + 1 ca đang có mức riêng
@@ -11014,7 +11015,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }).join('') + '</tbody></table></div>';
   }
   function lrQuy() {
-    return '<div class="lrC"><header><b>Quy định</b></header>' + [['Chỉ ô đã nhập mới dùng mức riêng.', 'Đặt được một hoặc nhiều mốc, ngày thường và Chủ nhật tách riêng.'], ['Ngày làm thêm từ 30 phút tính theo mức chung.', 'Làm thêm dưới 30 phút thì giữ mức riêng, cộng 1.000đ mỗi phút.'], ['Đổi mức thì chỉ tính từ ngày áp dụng.', 'Phiếu lương các ngày trước giữ nguyên.'], ['Sang kỳ mới, mức riêng tự chuyển theo.', 'Không cần nhập lại hằng tháng.']].map(function (x, i) { return '<div class="lrQ"><i>' + (i + 1) + '</i><div>' + x[0] + '<small>' + x[1] + '</small></div></div>'; }).join('') + '</div>';
+    return '<div class="lrC"><header><b>Quy định</b></header>' + [['Chỉ ô đã nhập mới dùng mức riêng.', 'Đặt được một hoặc nhiều mốc, ngày thường và Chủ nhật tách riêng.'], ['Ngày làm thêm từ 30 phút tính theo tổng giờ cả ngày.', 'Mốc đó có mức riêng thì dùng mức riêng, không có thì theo mức chung. Làm thêm dưới 30 phút thì cộng 1.000đ mỗi phút.'], ['Đổi mức thì chỉ tính từ ngày áp dụng.', 'Phiếu lương các ngày trước giữ nguyên.'], ['Sang kỳ mới, mức riêng tự chuyển theo.', 'Không cần nhập lại hằng tháng.']].map(function (x, i) { return '<div class="lrQ"><i>' + (i + 1) + '</i><div>' + x[0] + '<small>' + x[1] + '</small></div></div>'; }).join('') + '</div>';
   }
   function lrPhieu(D, ds) {   // tiền công từng ngày của tuần gần nhất đã làm xong
     var P = lrNguoi(D, LR.ma), h = '<header><b>Tiền công sau khi áp dụng</b>';
@@ -20125,6 +20126,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 598, ds: [
+      { i: '💵', v: 'chu,ketoan', t: 'Lương riêng mốc 11 tiếng', m: 'Đặt riêng mốc 11 tiếng thì ngày có tăng ca trưa cũng được tính theo mức đó. Đặt ở tháng trước thì app tự chép sang tháng này.' }
+    ] },
     { so: 597, ds: [
       { i: '🔎', t: 'Tìm người trên bảng công', m: 'Gõ “hà” thì người tên Hà hiện trên cùng, rồi tới họ Hà, Hải, Hạnh… Người họ Phạm, Phan không còn lẫn vào.' }
     ] },
