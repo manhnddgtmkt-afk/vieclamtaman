@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 594, luc: "29/12 17:32" };</script>
+<script>window.PB = { so: 595, luc: "29/12 17:48" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -7586,7 +7586,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   function vtMap(p, ky) { var o = {}; (p.vt || []).forEach(function (k) { if (ky && k.ky !== ky) return; String(k.ng || '').split(';').forEach(function (z) { var m = /^(\d{4}-\d{2}-\d{2})=(.*)$/.exec(z.trim()); if (!m) return; var a = m[2].split('+').map(Number); o[m[1]] = { t: Math.round(((a[0] || 0) + (a[1] || 0) + (a[2] || 0) + (a[3] || 0)) * 100) / 100, dem: (a[2] || 0) + (a[3] || 0) > 0 }; }); }); return o; }
   function vtSo(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
   function vtKys(d) { var o = {}; d.nv.forEach(function (p) { (p.vt || []).forEach(function (k) { o[k.ky] = 1; }); }); return Object.keys(o).sort().reverse(); }
-  function vtTong(p, ky) { var m = vtMap(p, ky), g = 0, n = 0; Object.keys(m).forEach(function (k) { if (m[k].t > 0) { g += m[k].t; n++; } }); return { gio: g, n: n }; }
+  function vtTong(p, ky) { var m = vtMap(p, ky), g = 0, n = 0; Object.keys(m).forEach(function (k) { if (m[k].t > 0) { g += m[k].t; n++; } }); var c = (p.vt || []).filter(function (k) { return k.ky === ky && k.chot; })[0]; return c ? { gio: c.gio, n: n || c.nc || 0, chot: 1, koNgay: !n } : { gio: g, n: n }; }   // b595: kỳ đã chốt theo bảng công CHUNQIU
   function vtLuc(d) { var m = /^(\d{2}\/\d{2})\/\d{4} (\d{2}:\d{2})/.exec(d.vt && d.vt.luc || ''); return m ? m[2] + ' ngày ' + m[1] : ''; }
   function vtThang(ky) { return 'tháng ' + Number(ky.slice(5)); }
   function vtSoNgay(ky) { return new Date(Number(ky.slice(0, 4)), Number(ky.slice(5)), 0).getDate(); }
@@ -7605,9 +7605,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       var m = vtMap(p, ky), t = vtTong(p, ky), o = '';
       for (i = 1; i <= sn; i++) {
         var k = iso(i), x = m[k], lam = p.nv && k >= p.nv && !(p.nghi && k >= p.nghi) && k <= d.vt.den && i <= cuoi, cn = thu(i) ? '' : ' vtCn';
-        o += x && x.t > 0 ? '<td class="vtO' + cn + (x.dem ? ' vtDem' : '') + (x.t < 8 && thu(i) ? ' vtIt' : '') + '">' + vtSo(x.t) + '</td>' : '<td class="vtO vtKo' + cn + '">' + (lam && thu(i) ? 'N' : '') + '</td>';
+        o += x && x.t > 0 ? '<td class="vtO' + cn + (x.dem ? ' vtDem' : '') + (x.t < 8 && thu(i) ? ' vtIt' : '') + '">' + vtSo(x.t) + '</td>' : '<td class="vtO vtKo' + cn + '">' + (lam && thu(i) && !t.koNgay ? 'N' : '') + '</td>';
       }
-      return '<tr data-nvr="' + p.r + '"><td class="qpMo">' + stt + '</td><td class="vtN">' + esc(hoaDau(p.ten)) + qpTagNv(p) + '</td><td class="vtRong">' + (p.ma ? esc(p.ma) : '–') + '</td><td class="vtNgT">' + qpNgM(p) + '</td><td class="vtRong">' + esc(cqDM(p.nv) || '–') + '</td><td class="vtG">' + vtSo(t.gio) + '</td><td class="vtG">' + t.n + '</td><td>' + vtTt(d, p) + '</td>' + o + '</tr>';
+      return '<tr data-nvr="' + p.r + '"><td class="qpMo">' + stt + '</td><td class="vtN">' + esc(hoaDau(p.ten)) + qpTagNv(p) + '</td><td class="vtRong">' + (p.ma ? esc(p.ma) : '–') + '</td><td class="vtNgT">' + qpNgM(p) + '</td><td class="vtRong">' + esc(cqDM(p.nv) || '–') + '</td><td class="vtG">' + vtSo(t.gio) + (t.chot ? '<small class="qpOk" style="display:block;font-weight:500">Đã chốt</small>' : '') + '</td><td class="vtG">' + t.n + '</td><td>' + vtTt(d, p) + '</td>' + o + '</tr>';
     };
     var xep = function (a, b) { return a.nv < b.nv ? -1 : a.nv > b.nv ? 1 : 0; }, lam = ds.filter(function (p) { return p.tt !== 'Đã nghỉ'; }).sort(xep), nghi = ds.filter(function (p) { return p.tt === 'Đã nghỉ' && vtTong(p, ky).n; }).sort(xep), cot = 8 + sn;
     return '<section class="qpC">' + qpHead('Bảng công ' + vtThang(ky), 'Bấm vào tên để xem hồ sơ', (kys.length > 1 ? kys.map(function (k) { return '<button class="vtKyB' + (k === ky ? ' on' : '') + '" data-vtky="' + k + '">' + hoaDau(vtThang(k)) + '</button>'; }).join('') : '') + (d.het ? '<button class="vtNut" data-qp="vt">' + (CQV.dang ? 'Đang cập nhật…' : 'Cập nhật vân tay') + '</button>' : '')) +
@@ -7627,8 +7627,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     return p.vt.slice().sort(function (a, b) { return a.ky < b.ky ? 1 : -1; }).slice(0, 3).map(function (v) {
       var m = vtMap(p, v.ky), t = vtTong(p, v.ky), sn = vtSoNgay(v.ky), h = '', i, lech = (new Date(Number(v.ky.slice(0, 4)), Number(v.ky.slice(5)) - 1, 1).getDay() + 6) % 7;
       ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].forEach(function (x) { h += '<span>' + x + '</span>'; }); for (i = 0; i < lech; i++) h += '<div></div>';
-      for (i = 1; i <= sn; i++) { var k = v.ky + '-' + ('0' + i).slice(-2), x = m[k], co = x && x.t > 0, cn = (lech + i) % 7 === 0, nghi = !co && !cn && p.nv && k >= p.nv && !(p.nghi && k >= p.nghi) && k <= d.vt.den; h += '<div class="vtCt' + (co ? (x.dem ? ' vtDem' : '') + (x.t < 8 && !cn ? ' vtIt' : '') : ' ko') + '"><small>' + i + '</small><b>' + (co ? vtSo(x.t) : nghi ? 'Nghỉ' : '–') + '</b></div>'; }
-      return '<div class="lb" style="margin-top:14px">Giờ làm ' + vtThang(v.ky) + ' · ' + vtSo(t.gio) + '\u00a0giờ · ' + t.n + '\u00a0ngày công</div><div class="vtKh"><div class="vtLT">' + h + '</div><div class="vtCg" style="padding:10px 0 0"><span><i class="vtDem"></i>Ca đêm</span><span><b class="vtIt">Chữ cam</b>: Ngày thường dưới 8\u00a0giờ</span><span>Vân tay có đến ' + esc(cqDM(d.vt.den)) + '</span></div></div>';
+      for (i = 1; i <= sn; i++) { var k = v.ky + '-' + ('0' + i).slice(-2), x = m[k], co = x && x.t > 0, cn = (lech + i) % 7 === 0, nghi = !co && !cn && !t.koNgay && p.nv && k >= p.nv && !(p.nghi && k >= p.nghi) && k <= d.vt.den; h += '<div class="vtCt' + (co ? (x.dem ? ' vtDem' : '') + (x.t < 8 && !cn ? ' vtIt' : '') : ' ko') + '"><small>' + i + '</small><b>' + (co ? vtSo(x.t) : nghi ? 'Nghỉ' : '–') + '</b></div>'; }
+      return '<div class="lb" style="margin-top:14px">Giờ làm ' + vtThang(v.ky) + ' · ' + vtSo(t.gio) + '\u00a0giờ · ' + t.n + '\u00a0ngày công</div>' + (t.chot ? '<div class="meta cau" style="margin:0 0 8px">Đã chốt theo bảng công CHUNQIU.' + (t.koNgay ? ' Không có vân tay từng ngày.' : '') + '</div>' : '') + '<div class="vtKh"><div class="vtLT">' + h + '</div><div class="vtCg" style="padding:10px 0 0"><span><i class="vtDem"></i>Ca đêm</span><span><b class="vtIt">Chữ cam</b>: Ngày thường dưới 8\u00a0giờ</span><span>Vân tay có đến ' + esc(cqDM(d.vt.den)) + '</span></div></div>';
     }).join('');
   }
   function qpVe() {
@@ -20122,6 +20122,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 595, ds: [
+      { i: '✅', v: 'chu,ketoan', t: 'Giờ người chính thức CHUNQIU đã chốt', m: 'Kỳ đã có bảng công CHUNQIU thì tổng giờ hiện số CHUNQIU, có chữ Đã chốt. Cập nhật vân tay sau đó không đổi số này.' }
+    ] },
     { so: 594, ds: [
       { i: '🤝', v: 'chu,ketoan', t: 'Đăng ký đi làm hộ sale', m: 'Màn Đăng ký đi làm có dòng chọn người này là của sale nào. Tài khoản anh Mạnh chọn sẵn người đón của ca, không còn ghi tên anh ở chỗ sale.' },
       { i: '🔁', v: 'chu,ketoan,sale', t: 'Đổi sale trên tờ đăng ký', m: 'Bấm vào tên người, chọn Đổi sale. Chủ và người phụ trách công ty dùng được.' }
