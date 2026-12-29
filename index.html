@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 586, luc: "29/12 10:57" };</script>
+<script>window.PB = { so: 587, luc: "29/12 11:20" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -3929,6 +3929,7 @@ body.mtb .crop .czm{margin-bottom:20px}
 .ctW .s td.nay{background:var(--g-nay)}
 .ctW .s td.g-vt{background:var(--g-vt)}
 .ctW .s td.vtq{color:#B45309;font-weight:800;cursor:context-menu}
+.kttSo .tienCho{color:var(--muted);font-weight:600}
 .ctW .s td.tienCho{color:var(--muted);font-weight:500;font-size:11px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ctW .s td.vtq{color:#FBBF24}}
 .ctW .s td.g-sale{background:var(--g-sale)}
@@ -11983,8 +11984,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       var tg = String(L.tg).split(/\n+/).map(function (z) { return z.replace(/(\d),(\d{3})/g, '$1$2').trim(); }).filter(Boolean).join('   ·   '), bc0 = T.parentNode;
       if (tg && bc0 && bc0.parentNode) { var dv = document.createElement('div'); dv.className = 'tg50'; dv.textContent = tg; bc0.parentNode.insertBefore(dv, bc0); }
     }
-    if (L.kt && L.ktt) {   // b432 (PB338): tổng Thành tiền cả kỳ (chưa VAT) – cộng từng người, khớp dòng Cộng của Bảng kê
-      var tgT = box.querySelector('.tg50'), chuT = '<span class="tgT">Tiền công ty cả kỳ (chưa VAT): <b>' + vnd0(L.ktt) + ' đ</b></span>';
+    if (L.kt && L.ttCho && !KTT.dang[S.cty] && !KYC) kttNhan(S.cty, L);   // b587: file chủ chưa kịp lấy giờ mới
+    if (L.kt && (L.ktt || KTT.dang[S.cty])) {   // b432 (PB338): tổng Thành tiền cả kỳ (chưa VAT) – cộng từng người, khớp dòng Cộng của Bảng kê
+      var tgT = box.querySelector('.tg50'), chuT = '<span class="tgT">Tiền công ty cả kỳ (chưa VAT): <span class="kttSo">' + kttChu(S.cty, L) + '</span></span>';
       if (tgT) tgT.insertAdjacentHTML('beforeend', chuT);
       else if (T.parentNode && T.parentNode.parentNode) { var dvT = document.createElement('div'); dvT.className = 'tg50'; dvT.innerHTML = chuT; T.parentNode.parentNode.insertBefore(dvT, T.parentNode); }
     }
@@ -12008,7 +12010,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       T.querySelectorAll('tbody tr.p1').forEach(function (tr) {
         var P = L.ds[Number(tr.getAttribute('data-i'))] || {}, v = vf(P), an0 = tr.children[sau ? ix - 1 : ix], rs = an0 ? (an0.getAttribute('rowspan') || '1') : '1', ref = tr.children[ix] || null;
         for (k = 0; k < ten.length; k++) {
-          var td = document.createElement('td'); td.className = 'gop kt50 ' + canh[k]; td.setAttribute('rowspan', rs);
+          var td = document.createElement('td'); td.className = 'gop kt50 ' + canh[k]; td.setAttribute('rowspan', rs); if (/^(Thành tiền|Chia theo vị trí)$/.test(ten[k])) td.setAttribute('data-n', ten[k]);   // b587: kttVe sửa tại chỗ
           var x = v[k]; td.textContent = x == null ? '' : String(x); if (canh[k] === 'cb50' && x) td.title = String(x);
           if (v.am && v.am[k]) td.classList.add('am');
           tr.insertBefore(td, ref);
@@ -20054,6 +20056,11 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 587, ds: [
+      { i: '💰', t: 'Nhập bảng công xong là thấy tiền mới', m: 'Bấm Ghi thì tiền của những người đó hiện [[Đang tính lại]], xong là đổi số ngay. App báo rõ Còn phải trả tăng bao nhiêu.' },
+      { i: '📄', t: 'Nạp file Excel cũng vậy', m: 'Nạp xong bảng công tự cập nhật, nợ kỳ trước chuyển sang ngay, không phải bấm Làm mới.' },
+      { i: '📊', v: 'chu,ketoan', t: 'Tiền công ty MINGJIE tính ngay', m: 'Thành tiền và Tiền công ty cả kỳ tính thẳng từ giờ vừa nhập, không phải chờ vài phút như trước.' }
+    ] },
     { so: 586, ds: [
       { i: '✅', t: 'Xác nhận người đi làm: không sót ai', m: 'Mọi công ty: còn một người đăng ký chưa rõ có đi làm hay không là app nhắc. Người đã có giờ công thì không hỏi lại.' },
       { i: '📋', t: 'BEST có Danh sách đi làm', m: 'Bấm Đi làm hoặc Không đến cho từng người, xem được cả ngày đã qua. Bấm Đi làm là có dòng trên bảng công để gõ giờ.' }
@@ -22888,13 +22895,13 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   // b211 (24/11): nạp file Excel bảng công công ty gửi cuối tháng – như cập nhật vân tay HOJEONG: bổ sung ô trống, ô lệch tô vàng trên bảng công
   function bcaNapXl(f) {
     if (f.size > 8e6) { toastLoi('File quá lớn, chọn đúng file bảng công.'); return; }
-    BCA.dang = 'Đang đối chiếu file ' + f.name + '… (khoảng 10–20 giây)'; bcaVe();
+    var ctyX = BCA.cty; BCA.dang = 'Đang đối chiếu file ' + f.name + '… (khoảng 10–20 giây)'; bcaVe();
     var rd = new FileReader();
     rd.onload = function () {
       apiT({ v: 'bcaXl', cty: BCA.cty, ten: f.name, b64: String(rd.result || '').replace(/^data:[^,]*,/, ''), lang: 1 }).then(function (o) {
         BCA.dang = '';
         if (!o || o.loi) { bcaVe(); toastLoi((o && o.loi) || 'Chưa đọc được file.'); return; }
-        BCA.xl = o; bcaVe();
+        BCA.xl = o; bcaVe(); if (o.bo || o.vt || o.boVang || (o.lech || []).length) { if (o.bo || o.vt) kttBat(ctyX); tienNhan(ctyX, o); }   // b587: trước đây nạp Excel xong bảng công không tự tải lại
       }, function (e) { BCA.dang = ''; bcaVe(); toastLoi(e.message); });
     };
     rd.onerror = function () { BCA.dang = ''; bcaVe(); toastLoi('Không mở được file trên máy.'); };
@@ -22902,15 +22909,15 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   }
   function bcxLay() {   // b585 / PB466: ghi các dòng lệch đã chọn "Lấy theo file"
     var o = BCA.xl, cty = BCA.cty, ds = (o.lech || []).filter(function (x) { return x.cx === 'lay'; }); if (!ds.length) return;
-    BCA.dang = 'Đang ghi ' + ds.length + ' chỗ theo file…'; bcaVe();
+    BCA.dang = 'Đang ghi ' + ds.length + ' chỗ theo file…'; bcaVe(); var tha = tienCam(cty, tienDongKy(cty, ds));
     apiT({ v: 'bcaXlLay', cty: cty, ten: o.ten, ds: ds.map(function (x) { return { r: x.r, so: x.so, lui: x.lui, s: x.s, ten: x.ten, cu: x.cu, moi: x.moi, vtCu: x.vtCu, vt: x.vt }; }), lang: 1 }).then(function (k) {
-      BCA.dang = '';
-      if (!k || (k.loi && !k.ok)) { bcaVe(); toastLoi((k && k.loi) || 'Chưa ghi được.'); return; }
+      BCA.dang = ''; tha();
+      if (!k || (k.loi && !k.ok)) { kttTat(cty); bcaVe(); toastLoi((k && k.loi) || 'Chưa ghi được.'); return; }
       o.ghiLoi = k.loi || []; ds.forEach(function (x) { if (!o.ghiLoi.length || !o.ghiLoi.some(function (t) { return t.indexOf(x.ten) >= 0 || !/:/.test(t); })) x.cx = 'xong'; });
-      bcaVe(); toast('Đã ghi ' + ds.filter(function (x) { return x.cx === 'xong'; }).length + ' chỗ theo file.');
-      if (ds.some(function (x) { return x.lui && x.cx === 'xong'; })) kyNoChuyen(cty, 1);
-      taiDs(true, 1); if (S.cty === cty) mt3Tai(cty, 1);
-    }, function (e) { BCA.dang = ''; bcaVe(); toastLoi(e.message + ' Mở bảng công xem đã ghi chưa rồi hãy ghi lại.'); });
+      bcaVe(); toast('Đã ghi ' + ds.filter(function (x) { return x.cx === 'xong'; }).length + ' chỗ theo file. ' + tienTang(k));
+      if (ds.some(function (x) { return x.lui && x.cx === 'xong'; })) k.kyCu = 1;
+      tienNhan(cty, k);
+    }, function (e) { tha(); kttTat(cty); BCA.dang = ''; bcaVe(); toastLoi(e.message + ' Mở bảng công xem đã ghi chưa rồi hãy ghi lại.'); });
   }
   function bcaXlHtml(o) {
     var c = esc(BCA.cty), ng = function (sv) { return ddmm(serialDate(sv)); }, so = function (x) { return String(Math.round((Number(x) || 0) * 100) / 100).replace('.', ','); };
@@ -22920,7 +22927,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var h = '<div class="bcx-the"><div class="bcx-dau"><span class="vtIc bcx-ic">' + ICON_BL + '</span><span class="vtTx"><b>' + (ok ? 'Khớp hết với file ' + c : 'Đã nạp file ' + c) + '</b>' +
       '<small class="cau">' + esc(o.ten) + '</small><small>Đối chiếu ngày ' + ng(o.tu) + ' – ' + ng(o.den) + '</small></span></div>' +
       dong('Khớp', o.khop + ' người', 'c-xanh') + dong('Đã bổ sung', bo || 'Không thiếu ô nào') + dong('Lệch, đã tô vàng', nL ? nL + ' chỗ' : 'Không có', nL ? 'c-cam' : '') +
-      (o.boVang ? dong('Đã bỏ màu vàng', o.boVang + ' ô nay đã khớp') : '') + dong('Tổng giờ', 'Bảng công ' + so(o.tBc) + ' · file ' + so(o.tF)) + '</div>';
+      (tienTang(o) ? dong('Tiền công nhân', esc(tienTang(o).replace(/\.$/, ''))) : '') + (o.boVang ? dong('Đã bỏ màu vàng', o.boVang + ' ô nay đã khớp') : '') + dong('Tổng giờ', 'Bảng công ' + so(o.tBc) + ' · file ' + so(o.tF)) + '</div>';
     if (nL) h += '<div class="bca-sec">Chỗ lệch trên bảng công</div><div class="bcx-lech">' + o.lech.map(function (x, iL) {
       var vt = x.loai === 'vt';
       return '<div class="bcx-l"><b>' + esc(hoaDau(x.ten)) + ' · ' + ng(x.s) + '</b><span>Bảng công: ' + esc((vt ? 'vị trí ' : '') + x.bc) + '</span><span>File ' + c + ': ' + esc((vt ? 'vị trí ' : '') + x.file) + '</span>' + (!x.r ? '' : x.cx === 'xong' ? '<span class="c-xanh">✓ Đã lấy theo file</span>' :
@@ -22943,14 +22950,14 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var ds = [];
     BCA.d.ngay.forEach(function (n) { n.ds.forEach(function (x) { if (x.ghi && bcaTT(x).doi) ds.push({ r: x.r || 0, so: x.trung ? x.so || '' : '', s: n.s, ten: x.ten || '', them: x.r ? null : x.them, cu: x.cu, moi: x.moi, vtCu: x.vtCu, vt: BCA.d.vtCo ? x.vt : '', tay: x.tay ? 1 : undefined }); }); });
     if (!ds.length) return;
-    var ctyB = BCA.cty, dB = BCA.d, shB = BCA.sh;
+    var ctyB = BCA.cty, dB = BCA.d, shB = BCA.sh, thaB = function () { };
     var moLaiB = function () { bcaMo(ctyB); BCA.d = dB; bcaVe(); };
-    nhanh({ v: 'bcaGhi', cty: ctyB, ds: ds, lang: 1 }, { viec: 'ghi giờ vào bảng công ' + ctyB, ng: ds.length + ' thay đổi', bao: 'Đã nhận ' + ds.length + ' thay đổi của bảng công ' + ctyB + '. Cứ làm việc khác, ghi xong app báo.',
-      dat: function () { if (shB) shB.remove(); return function () { }; },
+    nhanh({ v: 'bcaGhi', cty: ctyB, ds: ds, lang: 1 }, { viec: 'ghi giờ vào bảng công ' + ctyB, ng: ds.length + ' thay đổi', bao: 'Đã nhận ' + ds.length + ' thay đổi của bảng công ' + ctyB + '. Tiền đang tính lại, ghi xong app báo.',
+      dat: function () { if (shB) shB.remove(); thaB = tienCam(ctyB, tienDongKy(ctyB, ds)); return function () { thaB(); kttTat(ctyB); }; },
       xong: function (o) {
-        taiDs(true, 1); if (S.cty === ctyB) mt3Tai(ctyB, 1); var n = (o.loi || []).length;
+        thaB(); tienNhan(ctyB, o); var n = (o.loi || []).length;
         if (n) { toastLoi('Bảng công ' + ctyB + ': chưa ghi được ' + n + ' dòng.'); if (!nhanhTa()) { bcaMo(ctyB); BCA.kq = o; bcaVe(); } return; }
-        toast('Đã ghi xong bảng công ' + ctyB + ': ' + ([o.them ? o.them + ' người mới' : '', o.gio ? o.gio + ' ngày công' : '', o.vt ? o.vt + ' vị trí' : ''].filter(String).join(', ') || 'không có ô nào phải ghi') + '.');
+        toast('Đã ghi xong bảng công ' + ctyB + ': ' + ([o.them ? o.them + ' người mới' : '', o.gio ? o.gio + ' ngày công' : '', o.vt ? o.vt + ' vị trí' : ''].filter(String).join(', ') || 'không có ô nào phải ghi') + '. ' + tienTang(o));
       },
       loi: function () { if (!nhanhTa()) moLaiB(); } });
   }
@@ -28481,7 +28488,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   //  Máy chủ chưa có PB388 hoặc ô công thức đang lỗi thì tự tải lại số tiền của công ty đó. Bản tải về mang số cũ không được đè số vừa nhận (tienPhu).
   var TIEN = { dang: {}, so: {}, hen: {} };
   function tienDs(q) { return q.v === 'suaNhieu' ? (q.ds || []).map(function (x) { return x.r; }) : [q.r]; }
-  function tienGui(q) { tienDs(q).forEach(function (r) { var k = q.cty + '|' + r; TIEN.dang[k] = (TIEN.dang[k] || 0) + 1; delete TIEN.so[k]; tienVe(q.cty, r); }); return 1; }
+  function tienGui(q) { kttBat(q.cty); tienDs(q).forEach(function (r) { var k = q.cty + '|' + r; TIEN.dang[k] = (TIEN.dang[k] || 0) + 1; delete TIEN.so[k]; tienVe(q.cty, r); }); return 1; }
   function tienVeKq(q, o) {
     var thieu = 0;
     tienDs(q).forEach(function (r, i) {
@@ -28492,6 +28499,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       else if (x && x.ok) { thieu = 1; if (!TIEN.dang[k]) TIEN.dang[k + '|tai'] = 1; }
       tienVe(q.cty, r);
     });
+    kttHen(q.cty, 600);
     if (thieu) { clearTimeout(TIEN.hen[q.cty]); TIEN.hen[q.cty] = setTimeout(function () { tienTai(q.cty); }, 1200); }
   }
   function tienDat(cty, r, t) {   // đặt số tiền mới vào danh sách đang giữ + bảng công đang mở
@@ -28518,6 +28526,68 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       ((o && o.cty) || []).forEach(function (c) { if (c.cty === cty && c.ds) { c.luc = o.luc; S.data[cty] = c; tienPhu(cty); } }); luuDs();
       xong(); if (S.cty === cty) document.querySelectorAll('.ctS tbody tr.p1').forEach(function (tr) { var L = MT3.luoi[cty], P = L && L.ds && L.ds[Number(tr.getAttribute('data-i'))]; if (P) tienVe(cty, P.r); });
     }, xong);
+  }
+  // ---------- b587 (29/12/2026, anh Mạnh: "nhập bảng công xong thì tiền tổng nhảy khá là chậm, làm sale tưởng nhầm là tiền công đó chưa được cộng vào") ----------
+  //  Ghi ảnh, nạp Excel: tiền của những người đó hiện "Đang tính lại" tới khi máy chủ trả số mới (o.tien), rồi báo Còn phải trả tăng bao nhiêu.
+  //  Tiền công ty cả kỳ (chủ, kế toán): sửa giờ là hiện "Đang tính lại", đọc lại ngay (KTT); công ty còn chờ file chủ (L.ttCho) thì hỏi lại 20 giây một lần, tối đa 15 phút.
+  var KTT = { dang: {}, hen: {}, luc: {}, loi: {} };
+  function tienCam(cty, rs) {   // đánh dấu nhiều người đang tính lại; trả về hàm bỏ dấu (gọi nhiều lần chỉ tính 1)
+    var L = MT3.luoi[cty], tha = 0; rs = rs.filter(function (r, i) { return r > 0 && rs.indexOf(r) === i; });
+    rs.forEach(function (r) { var k = cty + '|' + r; TIEN.dang[k] = (TIEN.dang[k] || 0) + 1; delete TIEN.so[k]; tienVe(cty, r); });
+    kttBat(cty);
+    return function () { if (tha) return; tha = 1; rs.forEach(function (r) { var k = cty + '|' + r; TIEN.dang[k] = Math.max(0, (TIEN.dang[k] || 0) - 1); tienVe(cty, r); }); };
+  }
+  function tienDongKy(cty, ds) {   // các dòng thuộc kỳ đang chạy trong một lượt ghi ({r, s}); ngày kỳ trước nằm ở bảng công khác, số dòng khác
+    var L = MT3.luoi[cty], d1 = L && !L.loi && L.ngay ? (L.noi ? L.noi.d1 : L.ngay.filter(Boolean)[0]) : 0;
+    return d1 ? ds.filter(function (x) { return !x.lui && Number(x.s) >= d1; }).map(function (x) { return Number(x.r) || 0; }) : [];
+  }
+  function tienNhan(cty, o) {   // máy chủ vừa ghi xong nhiều người: đổi số ngay, tải lại bảng, chuyển nợ kỳ trước
+    var m = (o && o.tien) || {}; Object.keys(m).forEach(function (r) { TIEN.so[cty + '|' + r] = { t: m[r], luc: Date.now() }; tienDat(cty, Number(r), m[r]); tienVe(cty, Number(r)); });
+    if (o && o.kyCu) kyNoChuyen(cty, 1);
+    taiDs(true, 1); bangMoi(cty, 0);
+  }
+  function tienTang(o) { var t = o && o.tang; return typeof t !== 'number' ? '' : t > 0 ? 'Còn phải trả tăng ' + vnd(t) + '.' : t < 0 ? 'Còn phải trả giảm ' + vnd(-t) + '.' : ''; }
+  function bangMoi(cty, lan) {   // tải lại bảng công chắc chắn lấy bản SAU khi ghi: đang có lượt tải dở, đang chờ lưu ô thì đợi rồi tải lại
+    if (S.cty !== cty || KYC) { kttTat(cty); return; }
+    Promise.resolve(MT3.tai[cty]).then(function () {
+      if (S.cty !== cty) return; var t0 = Date.now();
+      return mt3Tai(cty, 1).then(function () {
+        var L = MT3.luoi[cty]; if (L && (L.nap || 0) >= t0 && !L.loi) { kttNhan(cty, L); return; }
+        if (lan < 8) setTimeout(function () { bangMoi(cty, lan + 1); }, 2000); else kttTat(cty, 1);
+      });
+    });
+  }
+  function kttBat(cty) { var L = MT3.luoi[cty]; if (!L || !L.kt || KYC) return; KTT.dang[cty] = 1; KTT.luc[cty] = Date.now(); delete KTT.loi[cty]; kttVe(cty); }
+  function kttTat(cty, hong) { clearTimeout(KTT.hen[cty]); delete KTT.dang[cty]; if (hong) KTT.loi[cty] = 1; kttVe(cty); }
+  function kttNhan(cty, L) {   // vừa có bảng mới: hết chờ, hoặc còn chờ file chủ thì hỏi lại
+    clearTimeout(KTT.hen[cty]);
+    if (L.kt && L.ttCho && Date.now() - (KTT.luc[cty] || (KTT.luc[cty] = Date.now())) < 900000) { KTT.dang[cty] = 1; kttVe(cty); KTT.hen[cty] = setTimeout(function () { kttTai(cty); }, 20000); return; }
+    delete KTT.loi[cty]; delete KTT.dang[cty]; delete KTT.luc[cty]; kttVe(cty);
+  }
+  function kttHen(cty, ms) { if (!KTT.dang[cty]) return; clearTimeout(KTT.hen[cty]); KTT.hen[cty] = setTimeout(function () { kttTai(cty); }, ms); }
+  function kttTai(cty) {   // chỉ lấy số tiền công ty, sửa tại chỗ: không vẽ lại bảng, không mất ô đang gõ
+    if (S.cty !== cty || KYC) { delete KTT.dang[cty]; return; }
+    if (MT3.cho || document.hidden) { kttHen(cty, 3000); return; }
+    var q = { v: 'bccLuoi', cty: cty, im: 1 }, luc = KTT.luc[cty];
+    apiT(q).then(function (o) {
+      if (KTT.luc[cty] !== luc) return;   // lại vừa sửa tiếp: lượt sau lấy
+      var L = MT3.luoi[cty]; if (!o || o.loi || !L || !L.ds) { kttTat(cty, 1); return; }
+      var m = {}; o.ds.forEach(function (x) { m[x.r + '|' + x.ten] = x.kt; });
+      L.ds.forEach(function (P) { var z = m[P.r + '|' + P.ten]; if (z && P.kt) { P.kt.tt = z.tt; P.kt.vtg = z.vtg; if (z.ttc) P.kt.ttc = 1; else delete P.kt.ttc; } });
+      L.ktt = o.ktt; L.ttCho = o.ttCho; kttNhan(cty, L);
+    }, function () { kttTat(cty, 1); });
+  }
+  function kttChu(cty, L) { return KTT.dang[cty] ? '<b class="tienCho">Đang tính lại</b>' : '<b>' + vnd0(L.ktt) + ' đ</b>' + (KTT.loi[cty] ? ' (chưa đọc được số mới, bấm Làm mới)' : ''); }
+  function kttVe(cty) {
+    if (S.cty !== cty) return; var L = MT3.luoi[cty], T = document.querySelector('.ctW table.ctS'), e = document.querySelector('.kttSo'); if (!L || !L.kt) return;
+    if (e) e.innerHTML = kttChu(cty, L);
+    if (T && L.ds) T.querySelectorAll('tbody tr.p1').forEach(function (tr) {
+      var P = L.ds[Number(tr.getAttribute('data-i'))], z = P && P.kt; if (!z) return;
+      [['Thành tiền', z.tt ? vnd0(z.tt) : ''], ['Chia theo vị trí', z.vtg || '']].forEach(function (x) {
+        var td = tr.querySelector('td[data-n="' + x[0] + '"]'); if (!td) return; var n = td.firstChild, cho = KTT.dang[cty] && z.ttc && x[0] === 'Thành tiền', t = cho ? 'Đang tính lại' : x[1];
+        if (n && n.nodeType === 3) { if (n.nodeValue !== t) n.nodeValue = t; } else if (t) td.insertBefore(document.createTextNode(t), n); td.classList.toggle('tienCho', !!cho);
+      });
+    });
   }
   function tienCho(cty, r, P) { return !!(TIEN.dang[cty + '|' + r] || TIEN.dang[cty + '|' + r + '|tai'] || (P && P.dang && Object.keys(P.dang).length)); }
   function tienVe(cty, r) {   // sửa tại chỗ các ô tiền của một người, không vẽ lại bảng (không mất ô đang gõ, chỗ đang cuộn)
