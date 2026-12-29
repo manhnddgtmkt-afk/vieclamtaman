@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 598, luc: "29/12 21:49" };</script>
+<script>window.PB = { so: 599, luc: "29/12 22:11" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -5766,7 +5766,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   var KYN = {};   // b584: cty -> 1 = đang mở bảng liền tới ngày khách chốt (sau ngày chốt), 0 = bảng kỳ mới
   var KYC = null, KY_CHUNG = { vlta_t: 1, vlta_sdt: 1, vlta_ten: 1, vlta_toi: 1, vlta_theme: 1 }, KY_MEM = {};
   (function () { var q = location.search; if (window.parent === window) return;
-    try { if (!/[?&]kylui=/.test(q) && window.frameElement && window.frameElement.classList.contains('kyKh')) q = new URL(window.frameElement.src).search; } catch (e) { }   // b539: khung tự tải lại làm rơi kylui thì lấy lại từ thẻ khung – khung kỳ cũ không bao giờ được thành bảng kỳ này
+    try { if (!/[?&]kylui=/.test(q) && window.frameElement && window.frameElement.classList.contains('kyKh')) { var g = new URL(window.frameElement.src); q = g.search; history.replaceState(null, '', g.pathname + q); /* b599: trả lại đủ địa chỉ, nếu không khung mở ra trang Đối tác */ } } catch (e) { }   // b539: khung tự tải lại làm rơi kylui thì lấy lại từ thẻ khung – khung kỳ cũ không bao giờ được thành bảng kỳ này
     var m = /[?&]kylui=([12])/.exec(q), c = /[?&]cty=([A-Za-z0-9_]+)/.exec(q); if (!m || !c) return; KYC = { lui: Number(m[1]), cty: c[1].toUpperCase() }; document.documentElement.classList.add('kyMo'); })();
   // lệnh thuộc bảng công kỳ cũ (gửi kèm lui) và lệnh chung chỉ đọc; còn lại chặn ngay trên máy
   var KY_LENH = { bangKe: 1, bangLuong: 1, coCheDoc: 1, coCheLuu: 1, lrDoc: 1, lrLuu: 1, cnDs: 1, cnGhi: 1, vtTep: 1, vtXem: 1, capNhat: 1, /* b570 */ baoSai: 1, bcTenXem: 1, bcTenBo: 1, bcTenGhi: 1, cccdBoSung: 1, ntDs: 1, ds: 1, bccLuoi: 1, phieu: 1, phieuTuan: 1, dcXem: 1, utGan: 1, kyChuyen: 1, suaNgay: 1, suaNhieu: 1, dcGhi: 1, dcXoa: 1, dcSuaKhoan: 1, suaUT: 1, knGhi: 1, knBo: 1, ntDoi: 1, ngDs: 1, ngTinh: 1, ngGhi: 1, ngHuy: 1, ngCapMa: 1 }, KY_DOC = { vtTra: 1, vtTraSu: 1, gvDs: 1, gvSua: 1, nkApp: 1, /* b570: tự ghi rõ kỳ (ky, off) nên không kèm lui */ gcDoc: 1, gcGhi: 1, gcNhap: 1, /* b567: ghi chú, màu ô lưu theo ngày, chung mọi kỳ */ toi: 1, anhLon: 1, saleHang: 1, cccdAnh: 1 },
@@ -8373,7 +8373,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var all = d.ds.filter(function (p) { return Math.abs(p.kt || 0) >= 1; });
     var no = all.filter(function (p) { return p.kt > 0; }), truoc = all.filter(function (p) { return p.kt < 0; });
     var tong = function (a) { return a.reduce(function (s, p) { return s + Math.abs(p.kt); }, 0); };
-    var ds = all.filter(function (p) { return !k0 || kd(p.ten).indexOf(k0) >= 0 || String(p.ma).toLowerCase().indexOf(k0) >= 0; }).sort(function (a, b) { return b.kt - a.kt; });
+    var ds = tkChon(all.slice().sort(function (a, b) { return b.kt - a.kt; }), k0 ? MT2.q : '');   // b599
     var h = '<div class="ct21H"><span class="ti">Lương kỳ trước' + (ky ? ' · kỳ ' + ky : '') + '</span>' +
       ct21Th('Còn lương kỳ trước chưa nhận', no.length + ' người · ' + vnd0(tong(no)), no.length > 0) +
       ct21Th('Đã nhận trước kỳ trước', truoc.length + ' người · ' + vnd0(tong(truoc)), false) + '</div>';
@@ -20126,6 +20126,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 599, ds: [
+      { i: '🔎', t: 'Tìm người ở Ứng / trả, Danh sách', m: 'Ô tìm ở tab Ứng / trả, Danh sách và Kỳ trước nay chạy giống bảng công: người trùng tên hiện trên cùng.' }
+    ] },
     { so: 598, ds: [
       { i: '💵', v: 'chu,ketoan', t: 'Lương riêng mốc 11 tiếng', m: 'Đặt riêng mốc 11 tiếng thì ngày có tăng ca trưa cũng được tính theo mức đó. Đặt ở tháng trước thì app tự chép sang tháng này.' }
     ] },
@@ -28277,7 +28280,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     function dong() { g.classList.add('hidden'); on = -1; }
     function veG() {
       var q = kd(ng.value).trim(), ds = (S.data[S.cty] || {}).ds || [];
-      kq = q ? ds.filter(function (p) { return p.r > 0 && (kd(p.ten).indexOf(q) >= 0 || String(p.ma || '').toLowerCase().indexOf(q) >= 0); }).slice(0, 8) : [];
+      kq = q ? tkChon(ds.filter(function (p) { return p.r > 0; }), ng.value).slice(0, 8) : [];   // b599: người khớp nhất lên đầu
       if (!q) { dong(); return; }
       on = kq.length ? 0 : -1;
       g.innerHTML = kq.length ? kq.map(function (p, i) { return '<button type="button" tabindex="-1" data-i="' + i + '"' + (i === on ? ' class="on"' : '') + '><span class="ell">' + esc(mtbUTen(p)) + '</span>' + (p.con ? '<small class="num">' + vnd(p.con) + '</small>' : '') + '</button>'; }).join('')
@@ -29177,6 +29180,12 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     }
     return coMa || P.__tk.k.indexOf(q.k) >= 0 ? 9 : 0;   // chữ nằm giữa tiếng: tkLoc chỉ hiện khi không có ai khớp hơn (b597)
   }
+  function tkHoi(s) { var t = tkChuan(s); return { t: t, k: kd(t), w: t.split(' ').map(tkTach), d: kd(t) !== t }; }
+  function tkChon(ds, s, P) {   // b599: lọc + xếp danh sách theo ô tìm, cùng mức khớp với bảng công; P(x) = { ten, ma } của dòng x. Cùng mức thì giữ thứ tự cũ
+    var q = tkHoi(s); if (!q.t) return ds;
+    var a = ds.map(function (x, i) { return { x: x, i: i, b: tkBac(P ? P(x) : x, q) }; }).filter(function (y) { return y.b; }), gan = a.some(function (y) { return y.b < 9; });
+    return a.filter(function (y) { return !gan || y.b < 9; }).sort(function (m, n) { return m.b - n.b || m.i - n.i; }).map(function (y) { return y.x; });
+  }
   function tkGo() {   // gõ ở ô tìm: lọc ngay trên bảng đang có; false = bảng đã cũ, phải vẽ lại
     var T = CT.tab === 'bc' && ctOK() && CT.cty === S.cty && document.querySelector('.ctW .ctS'); if (!T || !T.__L || T.__L !== MT3.luoi[S.cty]) return false;
     tkLoc(T, 1); return true;
@@ -29184,7 +29193,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function tkLoc(T, go) {
     var t = tkChuan(MT2.q); if (T.__loc === t || !t && !T.__loc || !T.tBodies[0]) return;
     var L = T.__L, w = T.parentNode, B = T.tBodies[0], can = Math.ceil(innerHeight / (18 * ctZmV() / 100)), n = 0, an = [], lx = [], hienMoi = [];
-    var q = { t: t, k: kd(t), w: t.split(' ').map(tkTach), d: kd(t) !== t };
+    var q = tkHoi(t);
     if (!T.__ng) { T.__ng = []; [].forEach.call(B.rows, function (tr) { if (tr.classList.contains('p1') || !T.__ng.length) T.__ng.push({ P: L.ds[Number(tr.getAttribute('data-i'))] || {}, tr: [] }); T.__ng[T.__ng.length - 1].tr.push(tr); }); T.__th = T.__ng; }
     var ds = T.__ng.map(function (g, i) { return { g: g, i: i, b: t ? tkBac(g.P, q) : 1 }; });
     if (ds.some(function (x) { return x.b && x.b < 9; })) ds.forEach(function (x) { if (x.b === 9) x.b = 0; });   // b597 (anh Mạnh 29/12/2026: gõ "hà" ra Phạm Thị Diệu): chữ nằm giữa tiếng chỉ hiện khi không còn ai khớp hơn
@@ -29357,7 +29366,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var ds = ctUtDs(d), pm = {}; d.ds.forEach(function (p) { pm[kd(p.ten)] = p; });
     var ghi = chiBang ? '' : '<div class="ctUG" id="ctUG"></div>';
     if (!ds) return '<div class="ctE ctSk">' + skHang(6, 30) + '</div>' + ghi;   // b445
-    if (k0) ds = ds.filter(function (x) { var p = pm[kd(x.ten)]; return kd(x.ten).indexOf(k0) >= 0 || (p && String(p.ma).toLowerCase().indexOf(k0) >= 0); });
+    if (k0) ds = tkChon(ds, MT2.q, function (x) { var p = pm[kd(x.ten)]; return { ten: x.ten, ma: p ? p.ma : '' }; });   // b599
     var tb = ds.map(function (x, i) {
       var p = pm[kd(x.ten)], ung = x.loai === 'Ứng';
       return '<tr data-d="' + x.dong + '"><td class="so">' + (i + 1) + '</td><td>' + esc(String(x.ngay).replace(/\/\d{4}$/, '')) + '</td><td>' + (x._cho ? '<i class="utLuu" title="Đang lưu vào sổ"></i>' : '') + esc(hoaDau(x.ten)) + '</td><td class="mo">' + esc(x._x && x._x.q.ma || (p ? p.ma || '' : '')) + '</td>' +
@@ -29393,7 +29402,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   }
   function ctDs(d, X, loc, k0) {
     var laSale = S.toi && S.toi.vai === 'sale', coSale = false;   // 23/12: gộp cột Sale vào Nguồn tuyển
-    var ds = d.ds.filter(function (p) { return (!k0 || kd(p.ten).indexOf(k0) >= 0 || String(p.ma).toLowerCase().indexOf(k0) >= 0) && loc(p); });
+    var ds = tkChon(d.ds.filter(function (p) { return loc(p); }), k0 ? MT2.q : '');   // b599
     if (!ds.length) return '<div class="ctE">Không có người nào ở mục này.</div>';
     var th = '<tr><th></th><th>Họ và tên</th><th>Mã NV</th><th>Ngày vào</th><th>Ca · Nhà</th><th>Nguồn tuyển</th>' + (coSale ? '<th>Sale</th>' : '') + '<th class="r">Đã ứng</th><th class="r">Đã trả</th><th class="r">Còn phải trả</th></tr>';
     var tb = ds.map(function (p) {
