@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 593, luc: "29/12 16:52" };</script>
+<script>window.PB = { so: 594, luc: "29/12 17:32" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -18088,7 +18088,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     return Date.now() >= Date.UTC(+m[1], +m[2] - 1, +m[3], (ca === 'Đêm' ? 20 : 8) - 7);
   }
   function dkQuan(cty) { var u = S.toi || {}; return u.vai === 'chu' || (u.phuTrach || []).indexOf(cty) >= 0; }   // chủ + người phụ trách: đặt số cần, chốt ca
-  function dkDuocSua(x) { var u = S.toi || {}; return String(u.sdt || '').replace(/\D/g, '') === x.sdt || dkQuan(x.cty); }   // người đã thêm, phụ trách, chủ: bỏ / chuyển
+  function dkDuocSua(x) { var u = S.toi || {}; return String(u.sdt || '').replace(/\D/g, '') === x.sdt || dkQuan(x.cty) || (!!x.ho && !!u.saleTen && kd(x.ho) === kd(u.saleTen)); }   // người đã thêm, phụ trách, chủ: bỏ / chuyển
   function dkTheDong(ma) {   // thẻ công ty ở Đối tác: tối đa 2 ca sắp tới đã có người đăng ký hoặc đã đặt số cần
     if (!DK || !(DK.d || (DKS && DKS.d)) || !(CCS.dsl.ctys || []).some(function (c) { return c.ma === ma; })) return '';
     var o0 = dkCa0(ma), cac = [], nhe = DKS && DKS.d && (!DK.d || DKS.luc >= DK.luc);   // b307: số mới nhất giữa lệnh nhẹ (dkSo) và tờ đầy đủ (dkDs)
@@ -18289,7 +18289,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }
     DK.gui = 1; ds.forEach(function (e) { e.dkGui = 1; });
     function het(loi) { DK.gui = 0; ds.forEach(function (e) { e.dkGui = 0; if (loi) e.dkLoi = loi; }); }
-    apiT({ v: 'dkThem', cty: a[0], ngay: a[1], ca: a[2], ak: 1, ds: ds.map(function (e) { return { so: e.so, ten: e.ten || '', ngs: e.ngs || '', ma: e.ma || '', lv: e.lv || '', qr: e.qr || '' }; }) }).then(function (o) {
+    apiT({ v: 'dkThem', cty: a[0], ngay: a[1], ca: a[2], ak: 1, ho: hoCan() ? hoChon(a[0], a[1], a[2]) : undefined, ds: ds.map(function (e) { return { so: e.so, ten: e.ten || '', ngs: e.ngs || '', ma: e.ma || '', lv: e.lv || '', qr: e.qr || '' }; }) }).then(function (o) {
       if (!o || o.loi) { het((o && o.loi) || 'Chưa đăng ký được.'); if (o && o.dk) dkNhan(o.dk); dkVeLai(); return; }
       het(''); var bo = {}; var thA = {}; (o.bo || []).forEach(function (b) { bo[b.so] = b.ly; if (b.thieuAnh) thA[b.so] = 1; });
       if (o.them) { dkbGhi(); dkCapMaGoi(a[0], 1); }   // b227: có người mới lên tờ -> xong lượt thì báo các tài khoản khác; b268: cấp mã thẻ HOJEONG
@@ -19108,7 +19108,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     // 2. thẻ ca: số + người theo sale
     var pill = tt.chot ? '<span class="pill mo">Đã khoá</span>' : !tt.can ? '' : n < tt.can ? '<span class="pill warn">Còn thiếu ' + (tt.can - n) + '</span>' : n > tt.can ? '<span class="pill warn">Thừa ' + (n - tt.can) + '</span>' : '<span class="pill good">Đủ người</span>';
     h += '<div class="card dsd1 dkxThe"><div class="dkxDau"><div class="dkxSo"><b class="num">' + n + '</b><span>' + (tt.can ? '/ ' + tt.can + ' người' + (CQ ? ' thời vụ' : '') : CQ ? 'người thời vụ' : 'người · ' + esc(dkCau(L.ngay, L.ca, L.cty))) + '</span>' + pill + '</div>' +
-      (true ? '<button class="dkxMn" id="dkxQl" aria-label="Mở khoá, số người cần cho ca này"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>' : '') + '</div>' + tthCaHtml(L.cty, L.ngay, L.ca) /* b318: thời tiết giờ đi làm */ + donChipHtml(L.cty, L.ngay, L.ca) /* b395: người đón ngay dưới số người */ +
+      (true ? '<button class="dkxMn" id="dkxQl" aria-label="Mở khoá, số người cần cho ca này"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>' : '') + '</div>' + tthCaHtml(L.cty, L.ngay, L.ca) /* b318: thời tiết giờ đi làm */ + donChipHtml(L.cty, L.ngay, L.ca) /* b395: người đón ngay dưới số người */ + hoChipHtml(L.cty, L.ngay, L.ca) /* b594 */ +
       (tt.chot ? '<div class="meta cau dkxKhoa">' + yDong(['Ca đã khoá vì đã qua giờ vào ca.', 'Bấm nút ⋯ ở trên, chọn Mở khoá để thêm, bỏ, chuyển người.']) + '</div>' : tt.moKhoa && dkQuaGio(L.ngay, L.ca) ? '<div class="meta cau">' + esc('Đã mở khoá lúc ' + tt.moKhoa + (tt.moBoi ? ' (' + tt.moBoi + ')' : '') + '.') + '</div>' : '') +
       (tt.xuat ? '<div class="meta cau">' + yDong(['Đã xuất danh sách lúc ' + esc(tt.xuat) + '.', /* b264: người thêm sau lần xuất */ (function () { if (!tt.xs.length) return ''; var k = tt.ds.filter(function (x) { return tt.xs.indexOf(x.so) < 0; }).length; return k ? k + ' người thêm sau lần xuất, chưa có trong danh sách đã in.' : ''; })()]) + '</div>' : '') + dknTheHtml(L.cty, L.ngay, L.ca, tt) /* b297 */ + dkGtHtml(L.cty, L.ngay, L.ca) +   /* b268: In thẻ ra vào luôn hiện (HOJEONG) */
       (CQ && nCT ? '<div class="meta cau">' + yDong([nCT + ' người phỏng vấn chính thức.', 'Không tính vào số người cần.']) + '</div>' : '') +   // b314
@@ -19212,6 +19212,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     t.querySelectorAll('[data-kts]').forEach(function (b) { ['pointerdown', 'pointerup'].forEach(function (z) { b.addEventListener(z, function (ev) { ev.stopPropagation(); }); }); b.onclick = function (ev) { ev.stopPropagation(); var e = e_(b.getAttribute('data-kts')); if (e) { e.suaTen = 1; e.tenNhap = ''; ccVe(); var ip = t.querySelector('[data-go="' + e.k + '"]'); if (ip) ip.focus(); } }; });
     dkgNoi(t, e_);   // b562
     donBoChip(t, L.cty, L.ngay, L.ca, ccVe);   // b385
+    hoBoChip(t, L.cty, L.ngay, L.ca, ccVe);   // b594
     var bq = document.getElementById('dkxQl'); if (bq) bq.onclick = function () { dkxQl(tt); };
     var bnk = document.getElementById('dknMo'); if (bnk) { bnk.onclick = function () { dknHop(L.cty, L.ngay, L.ca); }; if (dknQ(L.cty) && !dknCho(L.cty, L.ngay, L.ca)) dknSan(L.cty, L.ngay, L.ca, 180000); }   // b297
     t.querySelectorAll('[data-bk]').forEach(function (b) { ['pointerdown', 'pointerup'].forEach(function (k) { b.addEventListener(k, function (ev) { ev.stopPropagation(); }); }); b.onclick = function (ev) {   // b268: bổ sung CCCD thủ công
@@ -19280,14 +19281,22 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     sh.querySelector('#dkkTh').onclick = function () { sh.remove(); };
     sh.querySelector('#dkkBo').onclick = function () { sh.remove(); dkBoGui(e); };
   }
+  function dkSaleSua(e) {   // b594: đổi sale của 1 người trên tờ đăng ký
+    var x = e.dk, sh = moSheet('<h3>Đổi sale</h3><div class="meta cau">' + yDong([esc(hoaDau(x.ten || x.so)) + ' đang là người của ' + esc(x.sale) + '.', 'Giờ công của người này tính cho sale mới.']) + '</div>' +
+      DON.sale.map(function (y) { var on = kd(donTen(y.ng)) === kd(x.sale || ''); return '<button class="btn' + (on ? ' ghost' : '') + '" data-dsale="' + esc(y.ng) + '"' + (on ? ' disabled' : '') + '>' + esc(donTen(y.ng)) + (on ? ' (đang chọn)' : '') + '</button>'; }).join('') + '<button class="btn lk" id="dkkTh">Thôi</button>');
+    sh.querySelector('#dkkTh').onclick = function () { sh.remove(); };
+    sh.querySelectorAll('[data-dsale]').forEach(function (b) { b.onclick = function () { var ng = b.getAttribute('data-dsale'); dkGui1({ v: 'dkSale', id: x.id, so: x.so, ho: ng, hoTen: donTen(ng), xepHang: 'dkSale' }, 'đổi sale thành ' + donTen(ng), hoaDau(x.ten || x.so), 'Đã đổi sale thành ' + donTen(ng) + '.', sh); }; });
+  }
   function dkMenu(e) {   // giữ ngón tay lên 1 người trên tờ đăng ký
     var x = e.dk, khoa = dkCaTT(x.cty, x.ngay, x.ca).chot, duoc = dkDuocSua(x) && !khoa;   // b268: ca đã khoá thì không chuyển, bỏ, sửa mã
-    var sh = moSheet('<h3>' + esc(hoaDau(x.ten || x.so)) + '</h3><div class="meta cau">' + yDong([esc(x.so) + (x.ma ? ' · Mã ' + esc(x.ma) : ''), x.sale ? esc(x.sale) + ' đăng ký lúc ' + esc(x.luc) + '.' : '', x.ghi ? esc(x.ghi) + '.' : '',
+    var sh = moSheet('<h3>' + esc(hoaDau(x.ten || x.so)) + '</h3><div class="meta cau">' + yDong([esc(x.so) + (x.ma ? ' · Mã ' + esc(x.ma) : ''), x.sale ? (x.ho ? 'Sale ' + esc(x.sale) + ' · ' + esc(x.ho) + ' đăng ký hộ' : esc(x.sale) + ' đăng ký') + ' lúc ' + esc(x.luc) + '.' : '', x.ghi && x.ghi !== x.ho + ' đăng ký hộ' ? esc(x.ghi) + '.' : '',
       khoa ? 'Ca đã khoá. Bấm nút ⋯ ở thẻ ca, chọn Mở khoá rồi sửa.' : duoc ? '' : 'Chỉ ' + esc(x.sale || 'người đã thêm') + ' hoặc người phụ trách ' + esc(x.cty) + ' mới chuyển, bỏ được người này.']) + '</div>' +
       (duoc ? '<button class="btn ghost" id="dkkTen">Sửa họ tên</button>' : '') +
       (duoc && DKM_CTY[x.cty] && theChuMa() ? '<button class="btn ghost" id="dkkMa">' + (x.ma ? 'Sửa mã thẻ' : 'Nhập mã thẻ') + '</button>' : '') +
+      (dkQuan(x.cty) && DON.sale.length ? '<button class="btn ghost" id="dkkSale">Đổi sale</button>' : '') +   // b594
       (duoc ? '<button class="btn" id="dkkCh">Chuyển sang ca hoặc công ty khác</button><button class="btn ghost xoa" id="dkkBo">Bỏ khỏi tờ đăng ký</button>' : '') + '<button class="btn lk" id="dkkTh">Thôi</button>');
     sh.querySelector('#dkkTh').onclick = function () { sh.remove(); };
+    var bSa = sh.querySelector('#dkkSale'); if (bSa) bSa.onclick = function () { sh.remove(); dkSaleSua(e); };
     if (!duoc) return;
     sh.querySelector('#dkkCh').onclick = function () { sh.remove(); dkChuyenMo(e); };
     var bMa = sh.querySelector('#dkkMa'); if (bMa) bMa.onclick = function () { sh.remove(); dkMaSua(e); };   // b268
@@ -20113,6 +20122,10 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 594, ds: [
+      { i: '🤝', v: 'chu,ketoan', t: 'Đăng ký đi làm hộ sale', m: 'Màn Đăng ký đi làm có dòng chọn người này là của sale nào. Tài khoản anh Mạnh chọn sẵn người đón của ca, không còn ghi tên anh ở chỗ sale.' },
+      { i: '🔁', v: 'chu,ketoan,sale', t: 'Đổi sale trên tờ đăng ký', m: 'Bấm vào tên người, chọn Đổi sale. Chủ và người phụ trách công ty dùng được.' }
+    ] },
     { so: 593, ds: [
       { i: '🪪', v: 'chu', t: 'In thẻ HOJEONG bớt hỏi thừa', m: 'Mã do máy cấp thì app không hỏi lại nữa. App chỉ hỏi khi anh tự gõ mã, hoặc khi mã đó đã có người chấm công.' }
     ] },
@@ -25038,6 +25051,18 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var ch = donChon(cty, ngay, ca);
     return '<div class="donR' + (ch ? '' : ' chua') + '"><span class="donRl">' + (ch ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M6 17l1.5-5h9l1.5 5M8 17v2m8-2v2M9 9h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Người đón' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4m0 3v.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Chọn người đón') + '</span>' + donSegHtml(cty, ngay, ca) + '</div>';
   }
+  // b594 (anh Mạnh 29/12 17:00): đăng ký HỘ SALE. Sale đăng ký thì là chính mình (không hiện dòng này); chủ chọn sale, sẵn người đón của ca; kế toán đi tuyển (Hòa) sẵn là mình.
+  var DKHO = {};
+  function hoCan() { return (S.toi || {}).vai !== 'sale' && DON.sale.length > 0; }
+  function hoToi() { var me = kd((S.toi || {}).saleTen || ''); return laChu() || !me ? null : DON.sale.filter(function (y) { return kd(y.ng) === me; })[0] || null; }
+  function hoChon(cty, ngay, ca) { var t = hoToi(); return DKHO[donK(cty, ngay, ca)] || (t && t.ng) || donChon(cty, ngay, ca); }
+  function hoChipHtml(cty, ngay, ca) {
+    if (!hoCan()) return '';
+    var ch = hoChon(cty, ngay, ca);
+    return '<div class="donR hoR"><span class="donRl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6M17 8v6m-3-3h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' + (hoToi() ? 'Sale tuyển' : 'Đăng ký hộ') + '</span><div class="seg donSeg">' +
+      DON.sale.map(function (y) { return '<button data-ho="' + esc(y.ng) + '"' + (kd(ch) === kd(y.ng) ? ' class="on"' : '') + '>' + esc(donTen(y.ng)) + '</button>'; }).join('') + '</div></div>';
+  }
+  function hoBoChip(el, cty, ngay, ca, sau) { el.querySelectorAll('[data-ho]').forEach(function (b) { b.onclick = function () { DKHO[donK(cty, ngay, ca)] = b.getAttribute('data-ho'); if (sau) sau(); }; }); }
   function donBoChip(el, cty, ngay, ca, sau) { el.querySelectorAll('[data-don]').forEach(function (b) { b.onclick = function () { donDoi(cty, ngay, ca, b.getAttribute('data-don'), sau); }; }); }
   function donSheet(ma, nh) {   // từ hộp "Cần cập nhật ngay": đổi người đón từng nhóm của công ty
     var cu = document.getElementById('bbHop'); if (cu) cu.remove(); BB.tam = 0;
@@ -32661,6 +32686,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     // hàng công cụ: người đón bên trái, in giấy tờ bên phải
     var don = the.querySelector('.donR, .donH'), gt = Z.querySelector('.dkGc .dkGt'), tool = tkEl('div', 'tzTool');
     if (don) tool.appendChild(don);
+    var hoR = the.querySelector('.hoR'); if (hoR) tool.appendChild(hoR);   // b594
     if (gt) { var gc = gt.parentNode; tool.appendChild(gt); gc.remove(); }
     if (rh && tool.children.length) the.insertBefore(tool, rh.nextSibling);
     // bảng người đăng ký
@@ -32788,6 +32814,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     UTCHO.forEach(function (u) {
       var q = u.q; if (u.hong || u.sdt !== toi) return;
       if (q.v === 'dkMa') { o.ds = o.ds.map(function (x) { return x.id === q.id && x.so === q.so ? Object.assign({}, x, { ma: q.ma }) : x; }); return; }   // b496
+      if (q.v === 'dkSale') { o.ds = o.ds.map(function (x) { return x.id === q.id && x.so === q.so ? Object.assign({}, x, { sale: q.hoTen }) : x; }); return; }   // b594
       if (q.v === 'dkLoai') { o.ds = o.ds.map(function (x) { return q.ds.some(function (r) { return r.id === x.id && r.so === x.so; }) ? Object.assign({}, x, { lv: q.lv }) : x; }); return; }
       if (q.v === 'dkCa') {
         var coC = 0, sC = { cty: q.cty, ngay: q.ngay, ca: q.ca }; ['can', 'chot'].forEach(function (k) { if (q[k] !== undefined) sC[k] = q[k]; });
