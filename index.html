@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 609, luc: "30/12 20:33" };</script>
+<script>window.PB = { so: 610, luc: "30/12 20:45" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -19300,7 +19300,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         return (mN[s][0].dk ? '' : '<div class="dkxNh">' + esc(s) + ' · ' + mN[s].length + '</div>') + mN[s].map(function (e) {   // b395: bỏ tiêu đề nhóm theo sale (tên sale nằm ở dòng phụ từng người)
           var x = e.dk, sub = [], canh = '', dang = '', choMa = '', kiem = 0, giu = null, khoT = x && (CCS.khoTT || {})[x.so];   // b284: dang = bước đang chạy (có vòng quay)
           if (x) {
-            if (x.ma) sub.push(esc('Mã ' + x.ma) + (HJ && dkmMoi(x) ? ' <span class="dkCu">· Mới cấp</span>' : '')); else if (HJ && !(tt.xuat && (!tt.xs.length || tt.xs.indexOf(x.so) >= 0))) { if (DK.canChuSo && DK.canChuSo[x.so]) choMa = 'Chờ kiểm tra mã thẻ · đã báo anh Mạnh'; else dang = 'Đang cấp mã thẻ…'; }   // b268; PB295: máy chủ không tự cấp (nghi người cũ) thì không quay mãi
+            if (x.ma) sub.push(esc('Mã ' + x.ma) + (dkLoai(x) === 'moi' ? ' <span class="dkCu">· Người mới</span>' : '')); else if (HJ && !(tt.xuat && (!tt.xs.length || tt.xs.indexOf(x.so) >= 0))) { if (DK.canChuSo && DK.canChuSo[x.so]) choMa = 'Chờ kiểm tra mã thẻ · đã báo anh Mạnh'; else dang = 'Đang cấp mã thẻ…'; }   // b268; PB295: máy chủ không tự cấp (nghi người cũ) thì không quay mãi
             if (x.so) sub.push(esc('…' + String(x.so).slice(-4)));   // b395: luôn ghi 4 số cuối CCCD
             var tuoi0 = dkxTuoi(x, L.ngay); if (tuoi0 >= 18) sub.push(tuoi0 + ' tuổi');
             if (x.sale) sub.push(esc(x.sale));
@@ -19319,7 +19319,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
           else dang = e.nguon === 'luot' && e.p && dslLuu(e.p) !== 'co' ? 'Đang lưu ảnh CCCD, xong sẽ đăng ký…' : 'Đã đọc xong · Đang lưu lên tờ đăng ký…';
           var tuoi = dkxTuoi(e.dk || e, L.ngay), go = !x && ((e.dkLoi && /họ tên/.test(e.dkLoi)) || e.suaTen);
           return '<div class="dkxDong">' + (HJ || KX || MT ? dkAvHtml(e) : '') + '<div class="dkxTen" data-dkm="' + esc(e.k) + '"><div class="nm">' + esc(e.ten ? hoaDau(e.ten) : 'Chưa đọc được tên') + '</div>' +
-            (sub.length || (tuoi && tuoi < 18) ? '<div class="sub cau">' + (tuoi && tuoi < 18 ? '<span class="pill warn dkxTuoi">' + tuoi + ' tuổi</span>' : '') + sub.join(' · ') + (x && x.cu ? ' <span class="dkCu">· Người cũ, nghỉ từ ' + esc(x.cu) + '</span>' : '') + '</div>' : '') + (canh ? '<div class="sub dsdw cau">' + esc(canh) + '</div>' : '') + (giu ? dkgHtml(e, giu) : '') +
+            (sub.length || (tuoi && tuoi < 18) ? '<div class="sub cau">' + (tuoi && tuoi < 18 ? '<span class="pill warn dkxTuoi">' + tuoi + ' tuổi</span>' : '') + sub.join(' · ') + (dkLoai(x) === 'cu' ? ' <span class="dkCu">· Người cũ' + (x.lam ? ', làm gần nhất ' + esc(x.lam) : '') + '</span>' : '') + '</div>' : '') + (canh ? '<div class="sub dsdw cau">' + esc(canh) + '</div>' : '') + (giu ? dkgHtml(e, giu) : '') +
             (dkgDt(e) ? '<div class="sub cau"><span class="pill warn">Căn cước điện tử</span> Không có ảnh mặt sau thẻ</div>' : '') +   // b578
             (x && x.nhac && x.nhac.length ? '<div class="sub dsdw cau dkNhac">' + x.nhac.map(function (c) { return '⚠ ' + esc(c); }).join('<br>') + '</div>' : '') +   // b291 / PB170: chỉ nhắc
             (choMa ? '<div class="sub cau" style="color:#b45309">' + esc(choMa) + '</div>' : '') +
@@ -19482,6 +19482,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   var DKM_CTY = { HOJEONG: 1 };
   CCS.dkAnh = CCS.dkAnh || {}; CCS.dkAnhHoi = CCS.dkAnhHoi || {};
   function dkmMoi(x) { return x && (x.mt === 'moi' || x.mt === 'kho'); }   // người mới: mã vừa cấp mới (số mới hoặc mã kho)
+  function dkLoai(x) {   // b610 (anh Mạnh 30/12): 'cu' = đã từng đi làm ở công ty này dù chỉ 1 buổi (x.lam = buổi gần nhất, vd "28/12 ca đêm"); 'moi' = chưa làm buổi nào; '' = chưa biết
+    return !x ? '' : x.lam || x.cu || (x.cty === 'HOJEONG' && x.mt === 'cu') ? 'cu' : x.cty === 'HOJEONG' && dkmMoi(x) ? 'moi' : '';
+  }
   function dkCapMaGoi(cty, ep) {
     if (!DKM_CTY[cty] || XNHU) return;
     if (DK.capDang) { if (ep) DK.capLai = 1; return; }
@@ -20295,6 +20298,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 610, ds: [
+      { i: '🙋', t: 'Biết ngay ai là người cũ, người mới', m: 'Ở Đăng ký đi làm, ai đã từng đi làm dù chỉ 1 buổi đều ghi Người cũ, kèm ngày và ca làm gần nhất. HOJEONG: chưa làm buổi nào thì ghi Người mới.' }
+    ] },
     { so: 609, ds: [
       { i: '🚐', v: 'sale,chu,ketoan', t: 'Mỗi ca phải chọn 1 người đón', m: 'App không để sẵn tên ai nữa. Ca chưa có người đón thì chọn trước rồi mới thêm người. Đã có người đón thì sale khác thêm người luôn, không phải chọn lại. Muốn thay thì bấm Đổi.' }
     ] },
@@ -33112,7 +33118,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     rows.forEach(function (r, i) {
       var ten = r.querySelector('.dkxTen'), e = ten && map[ten.getAttribute('data-dkm')]; if (!e) return;
       var x = e.dk, so = String((x && x.so) || e.so || ''), tuoi = dkxTuoi(x || e, L.ngay), av = r.querySelector('.dkxAv'), lv = r.querySelector('.dsdlv'), mnR = r.querySelector('[data-dkm2]');
-      var tinh = !x ? '<span class="tzTg do">Chưa đăng ký</span>' : x.cu ? '<span class="tzTg lam" title="Người cũ, nghỉ từ ' + esc(x.cu) + '">Người cũ · ' + esc(x.cu) + '</span>' : HJ && dkmMoi(x) ? '<span class="tzTg xanh">Mới cấp mã</span>' : '<span class="tzTg">Đã đăng ký</span>';
+      var tinh = !x ? '<span class="tzTg do">Chưa đăng ký</span>' : dkLoai(x) === 'cu' ? '<span class="tzTg lam"' + (x.lam ? ' title="Làm gần nhất ' + esc(x.lam) + '"' : '') + '>Người cũ</span>' + (x.lam ? '<small class="tzLam">' + esc(x.lam) + '</small>' : '') : dkLoai(x) === 'moi' ? '<span class="tzTg xanh">Người mới</span>' : '<span class="tzTg">Đã đăng ký</span>';
       var sub = ten.querySelector(':scope>.sub'); if (sub && x && sub.className === 'sub cau') sub.remove();   // dòng phụ đã tách thành các cột
       var c = function (cls, html) { var s = tkEl('span', 'tzO ' + cls, html); s.onclick = function () { ten.click(); }; return s; };
       if (!av) r.insertBefore(tkEl('span', 'dkxAv rong'), r.firstChild), av = r.firstChild;
@@ -33143,7 +33149,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     'body.mtb .tzZ .dkR .dkxThe>.dkxDong.tzR{min-height:52px;row-gap:0}body.mtb .tzZ .dkR .dkxThe>.dkxDong.tzR.dkAn{display:none}body.mtb .tzZ .tzR>*{grid-row:1;min-width:0}' +
     'body.mtb .tzZ .tzR .tzStt{grid-column:1}body.mtb .tzZ .tzR>.dkxAv{grid-column:2;justify-self:center;margin:3px 0}body.mtb .tzZ .tzR>.tzMa{grid-column:3}body.mtb .tzZ .tzR>.dkxTen{display:contents}body.mtb .tzZ .tzR .dkxTen>.nm{grid-column:4;grid-row:1;white-space:nowrap!important;overflow-x:auto;scrollbar-width:none;cursor:pointer}' +
     'body.mtb .tzZ .tzR .dkxTen>:not(.nm){grid-column:4/-1;grid-row:auto;margin:0 0 6px}body.mtb .tzZ .tzR .dkxTen>button.link{justify-self:start}body.mtb .tzZ .tzR>.tzCc{grid-column:5}body.mtb .tzZ .tzR>.tzTu{grid-column:6}body.mtb .tzZ .tzR>.tzSa{grid-column:7}body.mtb .tzZ .tzR>.tzTt{grid-column:8}body.mtb .tzZ .tzR>.dkxMn{grid-column:9}' +
-    'body.mtb .tzZ .tzO{font-size:13px;text-align:center;white-space:nowrap;cursor:pointer}body.mtb .tzZ .tzStt,body.mtb .tzZ .tzCc{color:var(--muted)}body.mtb .tzZ .tzTt{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 4px}body.mtb .tzZ .tzTt .dkCu{flex:1 0 100%;max-width:118px;white-space:normal;line-height:1.25;font-size:11.5px}body.mtb .tzZ .tzTt .dsdlv{margin:0}' +
+    'body.mtb .tzZ .tzO{font-size:13px;text-align:center;white-space:nowrap;cursor:pointer}body.mtb .tzZ .tzStt,body.mtb .tzZ .tzCc{color:var(--muted)}body.mtb .tzZ .tzTt{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 4px}body.mtb .tzZ .tzTt .dkCu{flex:1 0 100%;max-width:118px;white-space:normal;line-height:1.25;font-size:11.5px}body.mtb .tzZ .tzTt .dsdlv{margin:0}body.mtb .tzZ .tzTt .tzLam{flex:1 0 100%;font-size:11.5px;color:var(--muted);white-space:nowrap}' +
     'body.mtb .tzZ .tzTg{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11.5px;font-weight:600;background:var(--soft);color:var(--muted)}body.mtb .tzZ .tzTg.xanh{background:rgba(31,157,85,.14);color:#1f9d55}body.mtb .tzZ .tzTg.cam{background:rgba(217,119,6,.16);color:#d97706}body.mtb .tzZ .tzTg.do{background:rgba(229,72,77,.15);color:var(--bad)}body.mtb .tzZ .tzTg.lam{background:rgba(0,122,255,.13);color:#0a6fe0}}');
 
   // b559 (anh Mạnh 28/12): ảnh to 56 × 84, rê chuột xem ảnh lớn; 2 dòng quê quán, thường trú; nút Thời vụ / Chính thức gọn, cùng dòng với tên khi đủ chỗ
