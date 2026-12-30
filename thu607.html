@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 608, luc: "30/12 16:15" };</script>
+<script>window.PB = { so: 608, luc: "30/12 16:28" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -28014,7 +28014,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       function d3(ic, nhan, gt, mau) { return '<div><i class="ic ' + ic + '">' + ICON_TC[ic] + '</i><span>' + nhan + '</span><b class="num ' + mau + '">' + esc(gt) + '</b></div>'; }
       function o3(nhan, gt, mo) { gt = String(gt || '0'); return '<div><span>' + nhan + '</span><b class="num' + (mo || /^0$/.test(gt) ? ' mo' : '') + '" style="white-space:nowrap;font-size:' + (gt.length > 11 ? 13 : 15) + 'px">' + esc(gt) + '</b></div>'; }
       var lgtH = lgtHtml(o.lt), tren = (mtbLa() ? '' : lgtH) + '<div class="card hero"><div class="meta">Số dư quỹ</div><div class="big num">' + esc(tienVN(dauTru(soDu))) + '</div><div class="meta">' + esc([quy && quy[2] ? String(quy[2]).replace(/^Do\s+(\S+).*$/i, '$1 giữ') : '', o.capNhat ? 'cập nhật ' + ((/(\d{1,2}:\d{2})/.exec(o.capNhat) || [''])[0] || o.capNhat) : ''].filter(String).join(' · ')) + '</div>' + trangThai +
-        '</div>' + (mtbLa() ? '<button type="button" id="huNutQ" data-humo>Hoàn ứng ›</button>' : '<div class="card hu9" id="huK"></div>') +   // b607: khung Hoàn ứng thay dòng Nợ người ứng
+        '</div>' + '<div class="' + (mtbLa() ? 'hu9 hu9pc' : 'card hu9') + '" id="huK"><b>Hoàn ứng</b></div>' +   // b607: khung Hoàn ứng thay dòng Nợ người ứng
         // b197: bỏ 3 dòng Đã thu / Đã chi / Lương công nhân (cộng không ra số dư) -> bảng các khoản tạo nên số dư đặt ngay dưới thẻ
         // b215: mỗi khoản 1 khung riêng như sổ thu chi – đầu khung: tên khoản + số tiền, trong khung: các khoản con, ghi chú
         (m5 ? '<details class="qCt"><summary><span class="link" style="padding:0">Cách tính số dư quỹ</span></summary>' + quyKhoiHtml(m5) + '</details>' : '') +   // b226: Tiền vào / Tiền ra, Còn phải thu / Còn phải trả (cùng hàm với Tổng quan › Tiền & công nợ)
@@ -35762,13 +35762,16 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (ql && gs.length) than += '<button type="button" class="link hu9x" data-hu="het">Xem các khoản đã hoàn</button>';
     return dau + than + (HU_THU ? '<div class="note warn cau hu9t">Đây là trang thử. Khoản ghi ở đây nằm trong sổ thử, không vào quỹ.</div>' : '');
   }
+  function huPcHtml() {   // máy tính, màn Thu chi: dải ngang dưới thanh công cụ, mỗi người 1 ô (b609, anh Mạnh "làm sao để máy tính dễ thấy đi")
+    var gs = huNhom(), co = gs.filter(function (g) { return g.duyet.length || g.cho; });
+    return '<div class="hu9pt"><b>Hoàn ứng</b><small>' + (HU_THU ? 'Trang thử, không vào quỹ' : 'Tiền trả trước cho công ty') + '</small></div>' +
+      (co.map(function (g) { return '<button type="button" class="hu9po' + (g.duyet.length ? ' co' : '') + '" data-hu="' + esc(g.sdt) + '"><span><b>' + esc(g.ten) + '</b><small>' + huChuDong(g) + '</small></span><b class="num">' + vnd(g.cho) + '</b><i class="v7ch">›</i></button>'; }).join('') || '<span class="hu9pk">' + (HU.o ? 'Không có khoản nào chờ hoàn' : 'Đang tải…') + '</span>') +
+      '<span class="hu9pr">' + (gs.length ? '<button type="button" class="link" data-hu="het">Các khoản đã hoàn</button>' : '') + '<button type="button" class="hu9pn" data-hu="them">+ Thêm khoản chi</button></span>';
+  }
   function huVe() {
     if (!S.toi || S.hs) return;
     var pg, ql = huQL(), cho = null;
-    if (ql && S.tab === 'quy') {
-      cho = document.getElementById('huK'); var nq = document.getElementById('huNutQ');
-      if (nq) { var gq = huNhom(), nd = 0, tq = 0; gq.forEach(function (g) { nd += g.duyet.length; tq += g.cho; }); nq.className = nd ? 'co' : ''; nq.innerHTML = 'Hoàn ứng' + (nd ? '<span> · ' + nd + ' chờ duyệt</span>' : tq ? '<span> · ' + vnd(tq) + '</span>' : '') + ' ›'; huTai(); }
-    }
+    if (ql && S.tab === 'quy') cho = document.getElementById('huK');
     if (!ql && S.tab === 'tn' && !tnQl()) {
       if (mtbLa() && (pg = document.getElementById('tnPg')) && (cho = pg.querySelector('.tnB'))) {   // máy tính: nút trên thanh đầu trang
         var n = document.getElementById('huNut'), g0 = huNhom()[0]; if (!n) { n = document.createElement('button'); n.id = 'huNut'; n.type = 'button'; n.className = 'hu9n'; cho.insertBefore(n, cho.querySelector('#tnCh')); }
@@ -35778,11 +35781,10 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var t = document.getElementById('than'); cho = document.getElementById('huK');
       if (!cho && t && t.firstElementChild) { var dt = t.querySelector('.t9H,.card.hero'); cho = document.createElement('div'); cho.id = 'huK'; cho.className = 'card hu9'; if (dt) dt.parentNode.insertBefore(cho, dt.nextSibling); else t.appendChild(cho); }
     }
-    if (cho) { var h = huKhungHtml(); if (cho.huH !== h) { cho.innerHTML = cho.huH = h; } huTai(); }
+    if (cho) { var h = cho.classList.contains('hu9pc') ? huPcHtml() : huKhungHtml(); if (cho.huH !== h) { cho.innerHTML = cho.huH = h; } huTai(); }
     huSheetVe();
   }
   document.addEventListener('click', function (e) {
-    if (e.target && e.target.closest && e.target.closest('[data-humo]')) { huMo('*'); return; }
     var b = e.target && e.target.closest ? e.target.closest('.hu9 [data-hu]') : null; if (!b) return; var k = b.getAttribute('data-hu');
     var hs9 = b.closest('.sheet'); if (hs9) hs9.remove();
     if (k === 'them') huThem(); else if (k === 'het') huMo(''); else huMo(k);
@@ -35802,7 +35804,6 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function huSheetVe() {
     var M = HU.mo, box = M && M.sh.isConnected && M.sh.querySelector('#huM'); if (!box) { HU.mo = null; return; }
     if (box.contains(document.activeElement) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox') return;   // đang gõ lý do, chọn loại chi phí: không vẽ lại
-    if (M.sdt === '*') { var hL = '<div class="hu9">' + huKhungHtml() + '</div>'; if (box.huH !== hL) box.innerHTML = box.huH = hL; return; }   // máy tính: danh sách từng người
     var ql = huQL(), ds = huDsNay().filter(function (x) { return !M.sdt || x.sdt === M.sdt; }), loc = function (t) { return ds.filter(function (x) { return x.tt === t; }); };
     var dy = M.sdt ? loc('Chờ duyệt') : [], ch = M.sdt ? loc('Chờ hoàn') : [], tc = M.sdt ? loc('Từ chối') : [], xg = loc('Đã hoàn'), h = '';
     var chon = ch.filter(function (x) { return !HU.bo[x.id]; }), tong = chon.reduce(function (a, x) { return a + x.so; }, 0), ten = M.sdt ? (ds[0] ? ds[0].ten : huToi()) : '';
@@ -35899,8 +35900,11 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   }
   tkCss('.hu9{margin-top:12px}.hu9 .hu9h{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px}.hu9 .hu9h .link{padding:0;min-height:44px;white-space:nowrap}' +
     '.hu9r{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer}.hu9r>span{flex:1;min-width:0}.hu9r b{font-weight:600}.hu9r .num{white-space:nowrap}.hu9r small,.hu9i small{display:block;white-space:normal;color:var(--muted);font-size:13px;line-height:1.4}.hu9d{color:var(--warn);font-weight:600}' +
-    '.hu9x{padding:0;min-height:40px;font-size:14px}.hu9t{margin-top:8px}.hu9n{margin-left:8px;min-height:32px;padding:0 12px;font-size:14px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--blue);font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}' +
-    '#huNutQ{border:0;background:none;color:#007AFF;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer;padding:0;z-index:4;height:32px}#huNutQ.co{color:var(--warn);font-weight:600}.mtbQ #huNutQ{grid-area:bar;justify-self:end;align-self:center;margin:0 484px 0 0}.mtbQ:not([data-sl=tc]) #huNutQ{display:none}@media (max-width:1250px){#huNutQ span{display:none}}.hu9s .hu9{margin:0}.hu9s .hu9 .hu9h{margin-right:44px}' +
+    '.hu9x{padding:0;min-height:40px;font-size:14px}.hu9t{margin-top:8px}.hu9n{margin-left:8px}' +
+    '.mtbQ #huK.hu9pc{grid-area:hu;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px 24px;margin:0;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--line)}.mtbQ:not([data-sl=tc]) #huK.hu9pc{display:none}' +
+    '@media (min-width:900px){body.mtb .mtbQ[data-sl=tc]{grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto!important;grid-template-areas:"c1 c2 c3 c4" "bar bar bar bar" "hu hu hu hu" "ns ns ns ns" "ghi ghi ghi ghi" "ds ds ds ds" "tab tab tab tab"!important}}' +
+    '.hu9pt b{display:block;font-size:14px}.hu9pt small,.hu9po small,.hu9pk{font-size:12px;color:var(--muted);display:block;white-space:nowrap}.hu9pk{font-size:14px}.hu9po{display:flex;align-items:center;gap:14px;min-height:42px;padding:2px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;text-align:left;cursor:pointer}.hu9po:hover{background:var(--soft)}.hu9po.co{border-color:var(--warn)}.hu9po span b{font-size:14px;font-weight:600}.hu9po .num{font-size:15px;white-space:nowrap}' +
+    '.hu9pr{margin-left:auto;display:flex;align-items:center;gap:18px}.hu9pr .link{padding:0;font-size:14px;white-space:nowrap}.hu9pn,.hu9n{border:0;border-radius:9px;background:#007AFF;color:#fff;font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;min-height:36px;padding:0 16px}' +
     '.hu9m{margin:18px 0 4px;font-size:13px;font-weight:600;color:var(--muted)}.hu9i{padding:12px 0;border-top:1px solid var(--line)}.hu9a{display:flex;align-items:flex-start;gap:10px}.hu9a>span{flex:1;min-width:0;overflow-wrap:anywhere}.hu9a>span b{font-weight:600}.hu9a>.num{white-space:nowrap;font-weight:600}.hu9a input{width:22px;height:22px;margin:1px 0 0;flex:none}' +
     '.hu9b{display:flex;align-items:center;gap:14px;margin-top:4px}.hu9b i{flex:1}.hu9b .link{padding:0;min-height:40px;font-size:14px;white-space:nowrap}.hu9b .btn{width:auto;margin:0;padding:0 18px;min-height:42px;white-space:nowrap}.hu9b .btn+.btn{margin-left:-4px}.hu9z{color:var(--bad)!important}.hu9y{margin-top:4px;color:var(--bad);font-size:14px}.hu9l{display:flex;gap:10px;margin-top:8px}.hu9l.hidden{display:none}.hu9l .inp{flex:1;min-width:0;margin:0}.hu9l .btn{width:auto;margin:0;padding:0 14px;white-space:nowrap}' +
     '.hu9s .btn.hu9k{white-space:normal;height:auto;min-height:48px;line-height:1.35;margin-top:14px}.hu9g{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:16px}.hu9g b{white-space:nowrap}' +
