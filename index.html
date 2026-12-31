@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 614, luc: "31/12 17:38" };</script>
+<script>window.PB = { so: 616, luc: "31/12 18:11" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -20301,6 +20301,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 616, ds: [
+      { i: '📞', t: 'Số điện thoại leader trên phiếu lương HOJEONG', m: 'Phiếu lương có thêm số điện thoại leader dưới tên bộ phận. Leader nào chưa có số thì vào Bảng công, bấm cột Bộ phận của một người, chọn Số điện thoại các leader để nhập.' }
+    ] },
     { so: 614, ds: [
       { i: '🏷️', t: 'Bộ phận và leader trên bảng công HOJEONG', m: 'Tải tờ tăng ca lên là máy tự ghi mỗi người làm bộ phận nào, leader nào. Ngày đổi bộ phận có góc tím ở đúng ô ngày đó. Bấm cột Bộ phận để xem lịch sử, số điện thoại leader hoặc chọn lại. Phiếu lương cũng ghi bộ phận và leader ngay dưới tên.' }
     ] },
@@ -36157,7 +36160,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var ng = {}; (T.ds || []).forEach(function (w) { (w.ngay || []).forEach(function (n, i) { if (n && n.co) ng[w.mon + i] = /đêm/i.test(n.ca || '') ? 1 : 0; }); });
     return bpTinh(h.p.ma, function (s, dem) { return ng[s] === (dem ? 1 : 0); }, T.d2 || (T.ds.length ? T.ds[T.ds.length - 1].mon + 6 : 0));
   }
-  // ----- phiếu lương tuần, gộp, tháng (anh Mạnh 31/12): 1 dòng bộ phận, leader dưới tên. Chèn vào o.html nên màn hình và ảnh gửi công nhân giống nhau; không in số leader -----
+  // ----- phiếu lương tuần, gộp, tháng (anh Mạnh 31/12): 1 dòng bộ phận, leader dưới tên. Chèn vào o.html nên màn hình và ảnh gửi công nhân giống nhau; có số leader thì in kèm -----
   function bpPhieu(h, o) {
     if (!bpCo() || !h || !h.p || !h.p.ma || !o || !o.html || !bpLay()) return;
     var T = PC[hsK(h) + 'TUAN'] || h.T, th = h.kieu === 'THANG', ng = {}, L = MT3.luoi[S.cty], P = L && (L.ds || []).filter(function (x) { return x.r === h.p.r && String(x.ma) === String(h.p.ma); })[0], cl = P && L.ngay ? bpCongL(L, P) : null;
@@ -36169,6 +36172,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (x) {
       var b = function (v) { return '<b style="font-size:13.5px">' + esc(v) + '</b>'; };
       chu = [x.to ? 'Bộ phận: ' + b(x.to) : '', x.ld ? 'Leader: ' + b(x.ld) : ''].filter(Boolean).join(' · ');
+      if (x.ld && bpSdt(x.ld)) chu += '<br>Số điện thoại leader: <b style="font-size:13.5px;white-space:nowrap">' + bpSoHien(bpSdt(x.ld)) + '</b>';   // anh Mạnh 31/12 18:04: in số leader lên phiếu
       if (x.cu && d1 && x.s >= d1) chu += '<br>Từ ngày ' + ddmm(serialDate(x.s)) + '. Trước đó: ' + esc(bpCau(x.cu));
     }
     if (!cu && !chu) return; if (cu) cu.remove(); if (chu) nm.insertAdjacentHTML('beforeend', '<div class="bplP" style="font-size:13px;line-height:1.5;margin-top:3px">' + chu + '</div>');
