@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 619, luc: "31/12 18:38" };</script>
+<script>window.PB = { so: 620, luc: "31/12 19:20" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -6461,6 +6461,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       var k = giuKho(); if (!k || !S.toi) return;
       var o = { luc: Date.now(), sdt: String(S.toi.sdt || ''), tab: S.tab, dtGt: S.dtGt || '', dtMo: !!S.dtMo, cty: S.cty || '', kb: KBV.phan || '', y: window.scrollY || 0, q: S.q || '', loc: S.loc || 'all', ut: S.utMo ? 1 : 0, vt: S.vtMo ? 1 : 0 };
       try { if (KYT.khung && document.documentElement.classList.contains('kyXem') && KYT.khung.contentWindow.kyVt()) o.vk = KYT.lui[S.cty] || 0; } catch (eK) { }   // b582: đang ở trang vân tay của tháng trước
+      if (mtbLa() && S.cty) o.ky = { l: KYT.lui[S.cty] || 0, t: KYT.tay[S.cty] ? 1 : 0, n: KYN[S.cty] ? 1 : 0 };   // b620: đang xem tháng nào thì cập nhật xong mở lại tháng đó
       if (S.hs && S.hs.p && !S.hs.p.fid) o.hs = { ma: S.hs.p.ma, ten: S.hs.p.ten, kieu: S.hs.kieu };
       var L = CCS.dsl || {}; if (S.dtGt === 'ds') o.dk = { cty: L.dkCty, ngay: L.ngay, ca: L.ca, chon: L.dkChon };
       if (mtbLa()) o.mt = { tab: CT.tab, loc: CT.loc, xem: MT3.xem, q: MT2.q };
@@ -6485,6 +6486,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       if (coCty) { S.cty = o.cty; luu('vlta_cty', o.cty); }
       if (o.mt && mtbLa() && coCty) {
         CT.cty = o.cty; CT.sx = null; CT.tab = o.mt.tab || 'bc'; CT.loc = o.mt.loc || ''; MT3.xem = o.mt.xem || 'bc'; MT2.q = o.mt.q || ''; CT.dr = 0;
+        if (o.ky && (o.ky.l || o.ky.t)) { KYT.lui[o.cty] = o.ky.l; if (o.ky.t) { KYT.tay[o.cty] = 1; if (o.ky.n) KYN[o.cty] = 1; } }   // b620
         if (CT.tab === 'in') TH24.fresh = 1; else TC24.fresh = 1;
       }
       S.q = o.q || ''; S.loc = o.loc || 'all';
@@ -20302,6 +20304,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 620, ds: [
+      { i: '🗓️', t: 'Bảng công mở đúng kỳ hiện tại', m: 'Từ ngày 26 đến hết ngày cuối tháng, HOJEONG mở tháng đang chốt để đối soát. Từ mùng 1, mọi công ty mở kỳ mới. Muốn xem tháng trước thì bấm nút tháng đó ở đầu bảng công. File HOJEONG chưa đánh dấu đã gửi thì nút có chữ Chưa gửi.' }
+    ] },
     { so: 619, ds: [
       { i: '🔄', t: 'App báo khi vừa lên bản mới', m: 'Mở app là máy tự lên bản mới nhất, xong sẽ hiện dòng Đã cập nhật kèm số bản. Đang để app mở thì khoảng 2 phút sau khi có bản mới sẽ hiện hộp mời cập nhật.', v: 'chu,sale,ketoan' }
     ] },
@@ -33800,7 +33805,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     return true;
   }
   function kyVeTen() { return 'Sang ' + kyTenLui((KYC || {}).cty || S.cty, 0); }
-  function kyGuiXong(cty) { var o = KYT.ds[cty]; if (!o || !o.chot) return; o.chot = 0; kyCat(); if (KYT.lui[cty] === 1) KYT.lui[cty] = 0; }   // đã gửi khách: lần sau mở thẳng tháng mới
+  function kyGuiXong(cty) { var o = KYT.ds[cty]; if (!o || (!o.chot && !o.cg)) return; var c0 = o.chot; o.chot = o.cg = 0; kyCat(); if (c0 && KYT.lui[cty] === 1) KYT.lui[cty] = 0; kyO(); try { if (kyKhungCty() === cty) KYT.khung.contentWindow.kyVeLai(); } catch (e) { } }   // đã gửi khách: lần sau mở thẳng tháng mới
   function kyCat() { if (KYC || KY_TC) return; luu('vlta_kyds', JSON.stringify({ k: kyKho(), ds: KYT.ds })); }
   if (!KYC && !KY_TC) try { var kyCu0 = JSON.parse(doc('vlta_kyds') || 'null'); if (kyCu0 && kyCu0.k === kyKho() && kyCu0.ds) KYT.ds = kyCu0.ds; } catch (e) { }
   function kyTuMo() {   // tự mở / mở lại tháng đang chốt của công ty đang xem
@@ -33827,7 +33832,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function kyChonHtml(cty, dang) {
     var o = KYT.ds[cty]; if (!o || o.ds.length < 2) return '';
     return '<div class="kyC" role="group" aria-label="Chọn kỳ">' + o.ds.map(function (x) {
-      return '<button type="button" data-ky="' + x.lui + '"' + (x.noi ? ' data-noi="1"' : '') + (x.lui === dang && (dang || !!x.noi === !!KYN[cty]) ? ' class="on"' : '') + ' title="' + esc('Từ ' + x.tu + ' đến ' + x.den) + '">' + (x.lui || x.noi ? '' : 'Kỳ này · ') + esc(x.nhan || kyChuNg(x.ten)) + '</button>'; }).join('') + '</div>';
+      return '<button type="button" data-ky="' + x.lui + '"' + (x.noi ? ' data-noi="1"' : '') + (x.lui === dang && (dang || !!x.noi === !!KYN[cty]) ? ' class="on"' : '') + ' title="' + esc('Từ ' + x.tu + ' đến ' + x.den) + '">' + (x.lui || x.noi ? '' : 'Kỳ này · ') + esc(x.nhan || kyChuNg(x.ten)) + (o.cg && x.lui === 1 ? '<em class="kyCg">Chưa gửi</em>' : '') + '</button>'; }).join('') + '</div>';
   }
   function kyO() {   // gắn ô chọn kỳ vào đầu dòng trên bảng
     if (!mtbLa() || laCQ(S.cty)) return;
@@ -34032,6 +34037,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     'html.kyXem #ctPhu,html.kyXem body>.ctTim.tzTim{visibility:hidden!important}@media (max-width:1500px){.ctW .oc:has(.kyC)>.kyC+span{display:none}.ctW .oc .kyC button{padding:0 9px}}' +
     '.ctW .oc .kyC{flex:none;display:inline-flex;gap:2px;padding:2px;margin-right:4px;border-radius:8px;background:rgba(118,118,128,.14)}' +
     '.ctW .oc .kyC button{height:26px;padding:0 12px;border:0;border-radius:6px;background:none;color:var(--fg);font:inherit;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}' +
+    '.ctW .oc .kyC .kyCg{margin-left:6px;padding:2px 6px;border-radius:5px;background:#FDE7E4;color:#B42318;font-style:normal;font-size:12px;font-weight:600}' +
     '.ctW .oc .kyC button.on{background:var(--card);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.16)}' +
     '.kyDai{flex:none;display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;min-height:40px;padding:5px 16px;box-sizing:border-box;background:#FFE3BF;color:#5C3300;font-size:13.5px;border-bottom:1px solid #F0B46A}' +
     '.kyDai.xem{background:#E8ECF2;color:#2C3A52;border-color:#C9D3E0}.kyDai b{font-size:14.5px}.kyDai .kyTin{flex:1 1 220px;min-width:0}.kyDai .kyBk{color:#B42318;font-weight:600}.kyDai .kyTh{padding:2px 9px;border-radius:6px;background:rgba(0,0,0,.1);font-weight:600}' +
