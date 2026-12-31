@@ -1,7 +1,7 @@
 // Khung app lưu sẵn trên máy: mở app là hiện NGAY bản đã lưu (không chờ mạng), bản mới tải ngầm cho lần mở sau.
 // Có bản mới thì app tự hỏi (kiemBanMoi) và hiện hộp "Có phiên bản mới" bắt cập nhật; bấm cập nhật = xoá bộ nhớ đệm rồi tải lại bản mới nhất.
 // Các trang lẻ (thuNNN.html, thumaytinh.html…) và tệp khác vẫn hỏi mạng trước như cũ.
-var KHO = 'vlta-v618', FILE = ['./', 'index.html', 'config.js', 'jsqr.js', 'zxing_reader.js', 'zxing_reader.wasm', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+var KHO = 'vlta-v619', FILE = ['./', 'index.html', 'config.js', 'jsqr.js', 'zxing_reader.js', 'zxing_reader.wasm', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 var KHUNG = ['index.html', 'config.js', 'jsqr.js', 'zxing_reader.js', 'zxing_reader.wasm', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];   // tệp mở trước, hiện bản lưu sẵn rồi cập nhật ngầm
 // cài đặt: lấy bản mới nhất (bỏ qua bộ nhớ đệm 10 phút của GitHub Pages), không để bản cũ lọt vào kho mới
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(KHO).then(function (c) { return Promise.all(FILE.map(function (f) { return fetch(f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(f); return c.put(f, r); }); })); })); self.skipWaiting(); });
@@ -10,6 +10,7 @@ function tenTep(u) { var t = u.pathname.replace(/^.*\//, ''); return t || 'index
 self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (/\/sw\.js$/.test(u.pathname)) return;   // b619: câu hỏi bản mới đi thẳng ra mạng, không cất vào kho (2 phút hỏi một lần, cất là đầy dần)
   var ten = tenTep(u), khung = KHUNG.indexOf(ten) >= 0;
   var moi = function () { return fetch(u.origin + u.pathname.replace(/[^\/]*$/, '') + ten, { cache: 'no-cache' }).then(function (r) { if (r && r.ok) { var c = r.clone(); caches.open(KHO).then(function (k) { k.put(ten, c); }); } return r; }); };
   if (khung) {   // bản lưu sẵn trả ngay; không có thì hỏi mạng. Cập nhật ngầm cho lần sau.

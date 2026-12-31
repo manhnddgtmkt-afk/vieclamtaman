@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 618, luc: "31/12 18:26" };</script>
+<script>window.PB = { so: 619, luc: "31/12 18:38" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -20302,6 +20302,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 619, ds: [
+      { i: '🔄', t: 'App báo khi vừa lên bản mới', m: 'Mở app là máy tự lên bản mới nhất, xong sẽ hiện dòng Đã cập nhật kèm số bản. Đang để app mở thì khoảng 2 phút sau khi có bản mới sẽ hiện hộp mời cập nhật.', v: 'chu,sale,ketoan' }
+    ] },
     { so: 618, ds: [
       { i: '🧾', v: 'chu,ketoan', t: 'Nút Đã xuất hóa đơn ở bảng công nợ', m: 'Vào Tổng quan, mục Tiền và công nợ, bấm Đã xuất hóa đơn ở dòng công ty. Chọn ngày chốt công, app tự cộng tiền. Các ngày sau ngày chốt tự sang kỳ sau. Bấm nhầm thì mở Xem hóa đơn rồi Bỏ xác nhận.' }
     ] },
@@ -21245,16 +21248,18 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   function xemMoi() {   // gọi khi vào app
     if (!window.PB || !S.toi) return;
     if (S.t && wpTrangApp() && ['hoi', 'chan', 'cai'].indexOf(wpTrangThai()) >= 0) return;   // b197: đang bị ô bắt bật thông báo che -> bật xong mới hiện Có gì mới (không bật 2 hộp chồng nhau)
-    var da = Number(doc('vlta_moi') || 0); if (!da) da = 38;   // lần đầu có hộp này (bản 40): cho xem cả bản 39
+    var da = Number(doc('vlta_moi') || 0), len = da > 0 && PB.so > da; if (!da) da = 38;   // lần đầu có hộp này (bản 40): cho xem cả bản 39
     if (PB.so <= da) return;
     var ds = moiCuaToi(da, PB.so);
     luu('vlta_moi', String(PB.so));
-    if (!ds.length || document.querySelector('.bmoi')) return;
+    // b619: máy vừa lên bản mới (kể cả tự lên lúc mở app) thì báo để người dùng biết; có hộp Có gì mới thì ghi ngay trên hộp
+    if (!ds.length || document.querySelector('.bmoi')) { if (len) toast('Đã cập nhật bản ' + PB.so); return; }
     // b199: tự bật chỉ bản mới nhất, tối đa 3 mục; còn nữa thì có nút Xem tất cả
     var gon = [{ so: ds[0].so, ds: ds[0].ds.filter(function (x) { return typeof x !== 'string'; }).slice(0, 3) }];
     if (!gon[0].ds.length) gon = [ds[0]];
     var du = ds.length > 1 || ds[0].ds.length > gon[0].ds.length;
-    var hm = hopMoi(gon, 'Có gì mới');
+    var hm = hopMoi(gon, 'Có gì mới'), hv = hm && hm.querySelector('.bmv');
+    if (len && hv) hv.textContent = 'Đã cập nhật bản ' + PB.so;
     if (du && hm) { var bh = hm.querySelector('#bmHieu'); if (bh) bh.insertAdjacentHTML('beforebegin', '<button class="btn ghost" id="bmTat">Xem tất cả thay đổi</button>'); var bt = hm.querySelector('#bmTat'); if (bt) bt.onclick = function () { hm.remove(); hopMoi(ds, 'Có gì mới'); }; }
   }
   function hienBanMoi(so) {
@@ -21288,7 +21293,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     };
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') kiemBanMoi(); });
-  setInterval(kiemBanMoi, 600000); setTimeout(kiemBanMoi, 1500);   // mở lại app: số phút + phiếu quá 2 tiếng mới nhất
+  setInterval(function () { if (!document.hidden) kiemBanMoi(); }, 120000);   // b619: 2 phút một lần (trước 10 phút); app đang ẩn thì thôi, quay lại app là hỏi ngay
+  setTimeout(kiemBanMoi, 1500);   // mở lại app: số phút + phiếu quá 2 tiếng mới nhất
   // ---------- 06/11: tab Video – video dựng xong (Drive EDIT VIDEO/KET QUA): xem trước, tải về điện thoại ----------
   var VDO = { ds: null, khoa: '', thang: 0, giu: [3, 7], luc: 0, file: {}, dang: {}, tai0: 0, chu: 0 };   // bản 139: chu = 1 khi tài khoản chủ (thấy video mọi sale)   // thang = 1: tải / xem thẳng từ Drive bằng khóa (đang tắt)
   (function () { var o = docSo('vlta_vdo2'); if (o && o.ds) { VDO.ds = o.ds; VDO.chu = o.chu || 0; VDO.wp = o.wp || ''; VDO.nhom = o.nhom || []; VDO.khoa = o.khoa || ''; VDO.giu = o.giu || VDO.giu; VDO.luc = o.luc || 0; VDO.lyMau = o.lyMau || []; VDO.ls = o.ls || []; } })();
