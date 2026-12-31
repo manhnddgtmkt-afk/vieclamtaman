@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 611, luc: "30/12 21:07" };</script>
+<script>window.PB = { so: 613, luc: "31/12 12:47" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -7169,13 +7169,13 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var ca = (S.toi.cty || []).filter(function (x) { return x.ma === cty; })[0]; return !(ca && ca.het === false);
   }
   function nhaGon(cty) { var o = nhaGonDuoc(cty) && NHAG[cty]; return o && o.d ? o : null; }
-  function taiNhaGon(cty, moi) {
+  function taiNhaGon(cty, moi, thoi) {   // thoi = chỉ đọc số máy chủ đã đếm
     if (NHAG_DANG[cty]) return; NHAG_DANG[cty] = 1;
     apiT({ v: 'nhaTk', cty: cty, moi: moi, im: 1 }).then(function (o) {
       NHAG_DANG[cty] = 0; if (!o || o.loi || !o.gon) return;
       var cu = JSON.stringify([NHAG[cty] && NHAG[cty].d, NHAG[cty] && NHAG[cty].so, NHAG[cty] && NHAG[cty].phu]); NHAG[cty] = o;
       if (JSON.stringify([o.d, o.so, o.phu]) !== cu) { veDTCap(); if (S.cty === cty) { taTopVe(); if (document.querySelector('.ctW')) mt2Ve(); } }
-      if (!moi) taiNhaGon(cty, 1);
+      if (!moi && !thoi) taiNhaGon(cty, 1);
     }, function () { NHAG_DANG[cty] = 0; });
   }
   function nhaGonPhu(o) { return o.phu ? ddmm(serialDate(o.phu.d)).slice(0, 5) + ' mới có ca ngày: ' + o.phu.so + ' người' : ''; }
@@ -20299,6 +20299,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 613, ds: [
+      { i: '📊', v: 'chu,ketoan', t: 'Trang Nhà thầu có số mới ngay', m: 'Cập nhật vân tay xong, số người các nhà thầu đổi theo ngay. Người khác nạp file ở máy khác thì trang đang mở tự đổi trong khoảng 1 phút.' }
+    ] },
     { so: 611, ds: [
       { i: '⏰', v: 'sale,ketoan', t: 'Nhắc xác nhận người đi làm lúc 8h và 20h', m: 'Đúng giờ vào ca, người đón nhận thông báo trên điện thoại và hộp nhắc trong app. Bận thì bấm Để sau. Quá 1 tiếng chưa nhập xong thì app bắt buộc nhập. CHUNQIU buổi chiều nhắc lúc 15h.' },
       { i: '⏰', v: 'chu', t: 'Nhắc sale xác nhận người đi làm lúc 8h và 20h', m: 'Người đón nhận thông báo đúng giờ vào ca, bỏ qua được. Quá 1 tiếng thì app bắt buộc nhập. Quá 2 tiếng gửi lần cuối cho cả người phụ trách.' }
@@ -24659,12 +24662,24 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     apiT({ v: 'nhaTk', cty: cty, moi: moi ? 1 : 0, im: 1 }).then(function (o) {
       NHA_DANG[cty + moi] = 0;
       if (o.loi) { if (!NHA[cty]) { NHA[cty] = { loi: o.loi }; veNha(); } return; }
-      var cu = JSON.stringify(NHA[cty] ? NHA[cty].ds : null); NHA[cty] = o;
+      var cu = JSON.stringify(NHA[cty] ? [NHA[cty].ds, NHA[cty].luc] : null); NHA[cty] = o;
       if (moi) NHA_T[cty] = Date.now();
-      if (JSON.stringify(o.ds) !== cu) { veNha(); veDTCap(); }
+      if (JSON.stringify([o.ds, o.luc]) !== cu) { veNha(); veDTCap(); }
       if (!moi && !NHA_T[cty]) taiNha(cty, 1);
     }, function () { NHA_DANG[cty + moi] = 0; });
   }
+  // b613 (31/12/2026): vừa cập nhật vân tay xong thì đếm lại ngay số người các nhà (trước đây giữ số cũ tới 10 phút)
+  function nhaLamMoi(cty, lan) {
+    if (cty !== 'HOJEONG') return;
+    var day = !!(S.toi && (S.toi.vai === 'chu' || S.toi.vai === 'ketoan')); if (!day && !nhaGonDuoc(cty)) return;
+    if (day ? NHA_DANG[cty + 1] : NHAG_DANG[cty]) { if ((lan || 0) < 10) setTimeout(function () { nhaLamMoi(cty, (lan || 0) + 1); }, 3000); return; }   // lượt đang chạy có thể đọc file cũ: chờ xong rồi hỏi lại
+    if (day) taiNha(cty, 1); else taiNhaGon(cty, 1);
+  }
+  // Người khác nạp file ở máy khác: trang công ty đang mở tự hỏi lại mỗi phút. Chỉ đọc số máy chủ đã đếm, không đọc lại file.
+  setInterval(function () {
+    var cty = S.cty; if (document.hidden || cty !== 'HOJEONG' || !(TZP.loai === 'nt' || document.querySelector('.ctW') || document.getElementById('nhaBox'))) return;
+    if (nhaCo()) { if (NHA[cty] && NHA_T[cty]) taiNha(cty, 0); } else if (nhaGonDuoc(cty) && NHAG[cty]) taiNhaGon(cty, 0, 1);
+  }, 60000);
   function nhaThu(sv) { return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][serialDate(sv).getUTCDay()]; }
   function nhaTen(o, k) { return k === o.ta ? 'Tâm An' : k; }
   function nhaCa(x, k, i) { if (!x) return 0; if (k) return (x.n[k] || [0, 0])[i]; var t = 0; for (var j in x.n) t += x.n[j][i]; return t; }
@@ -25182,6 +25197,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       ket({ ok: ok });
       bnrDua({ m: cty + ': ' + ok + (o.bao ? ' ' + o.bao : ''), loai: 'ok', ms: 9000, nut: o.log ? 'Chi tiết' : '', fn: function () {
         var sh = moSheet('<h3>Cập nhật vân tay · ' + esc(cty) + '</h3><pre class="log">' + esc(o.log) + '</pre><button class="btn ghost" id="vtLogD">Đóng</button>'); sh.querySelector('#vtLogD').onclick = function () { sh.remove(); }; } });
+      nhaLamMoi(cty);
       if (o.moiNhat) return;   // 24/10: file giống hệt bản đã cập nhật
       PC = {}; taiDs(true, true);
       if (S.cty === cty) { taiVT(); taiVTTep(cty); if (MT3.luoi[cty]) mt3Tai(cty); } else { delete VTD[cty]; delete MT3.luoi[cty]; }
