@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 612, luc: "31/12 12:41" };</script>
+<script>window.PB = { so: 612, luc: "31/12 13:04" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -36062,12 +36062,15 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var cu = JSON.stringify(bpLay()); BPL.o = o; BPL.luc = Date.now(); bpDocBu(); var n = JSON.stringify(o); if (n !== cu) { luu('vlta_bpl', n); bpVe(); }
     }, function () { BPL.dang = 0; BPL.hong = Date.now(); });
   }
+  window.addEventListener('storage', function (e) {   // bảng kỳ trước nằm khung riêng: bên này tải xong / chọn tay thì bên kia hiện theo luôn
+    if (e.key !== 'vlta_bpl' || !e.newValue || BPL.cho) return; try { var o = JSON.parse(e.newValue); if (o && o.ds) { BPL.o = o; BPL.luc = Date.now(); bpVe(); } } catch (x) { }
+  });
   function bpDocBu() {   // ảnh tờ tải lên trước bản này chưa có leader: đọc bù ngầm từng nhóm nhỏ, xong thì thôi
     var o = BPL.o; if (BPL.bu || !o || !o.con || !o.sua || KYC || XNHU) return; BPL.bu = 1;
     apiT({ v: 'tctBpDoc', cty: 'HOJEONG', im: 1 }).then(function (k) {
       BPL.bu = 0; if (!k || k.loi || k.het || !(k.doc || k.cho)) return;
       setTimeout(function () { bpTai(1); }, k.cho ? 60000 : 500);
-    }, function () { BPL.bu = 0; });
+    }, function () { BPL.bu = 0; if ((BPL.thu = (BPL.thu || 0) + 1) <= 5) setTimeout(function () { bpTai(1); }, 60000); });   // mất mạng giữa chừng: 1 phút sau tự đọc tiếp
   }
   function bpGhi(q, o) {   // ghi ngầm: số đang chờ lưu không bị lượt tải cũ đè lên
     var x0 = o.xong, l0 = o.loi, d0 = o.dat; BPL.cho = (BPL.cho || 0) + 1; BPL.ghi = Date.now();
@@ -36181,11 +36184,11 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     } catch (e) { console.error(e); }
     return r;
   };
-  tkCss(':root{--bpl:#7A4DFF}.ctW .s td.bplC{cursor:pointer;color:#007AFF;font-weight:500}.ctW .s td.bplC.trong{font-weight:400;opacity:.75}' +
+  tkCss(':root{--bpl:#7A4DFF}.ctW .s td.bplC{cursor:pointer;color:var(--blue);font-weight:500}.ctW .s td.bplC.trong{font-weight:400;opacity:.75}' +
     '.ctW .s td.bplD,.lich2 .ld.bplD,.lgd i.bplD,.bplG i{background-image:linear-gradient(45deg,var(--bpl) 0 6px,transparent 6.5px)!important;background-repeat:no-repeat!important}' +
     '.bplG{display:inline-flex;align-items:center;gap:6px;margin-left:14px;font-weight:400;color:var(--muted);white-space:nowrap}.bplG i{width:13px;height:13px;border:1px solid var(--line);border-radius:3px}' +
     '.bplH{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:8px;padding:8px 12px;border:0;border-radius:10px;background:var(--soft);color:var(--fg);font:inherit;text-align:left;cursor:pointer}.bplH span{color:var(--muted)}.bplH b{flex:1;min-width:0;text-align:right;font-weight:600;white-space:normal}.bplH i{font-style:normal;color:var(--muted)}' +
-    '.bplN{display:grid;gap:3px;margin-top:4px}.bplN b{font-size:22px;font-weight:700}.bplN a{justify-self:start;min-height:44px;display:flex;align-items:center;font-size:17px;font-weight:600;color:#007AFF;text-decoration:none}' +
+    '.bplN{display:grid;gap:3px;margin-top:4px}.bplN b{font-size:22px;font-weight:700}.bplN a{justify-self:start;min-height:44px;display:flex;align-items:center;font-size:17px;font-weight:600;color:var(--blue);text-decoration:none}' +
     '.bplS{justify-self:start;padding:0;min-height:44px;text-align:left}.bplT{margin-top:8px;font-size:13px;font-weight:600;color:var(--muted)}.bplR{display:flex;align-items:flex-start;gap:14px;padding:10px 0;border-top:1px solid var(--line)}.bplR>b{min-width:48px;font-weight:600}.bplR>span{flex:1;min-width:0}.bplR small{display:block;color:var(--muted);font-size:13px}.bplR .link{padding:0 4px}' +
     '.bplL{display:flex;align-items:center;gap:12px}.bplL span{flex:0 0 90px;font-weight:600;overflow-wrap:anywhere}.bplL .inp{flex:1;min-width:0;margin:0}#bplF:not(.hidden){display:grid;gap:12px}#bplF .g2>div{min-width:0}#bplF .inp{min-width:0;max-width:100%}#bplD{-webkit-appearance:none;appearance:none}.note.bplK{border-left:3px solid var(--bpl)}');
 })();
