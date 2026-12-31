@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 620, luc: "31/12 19:20" };</script>
+<script>window.PB = { so: 621, luc: "01/01 03:17" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -8814,8 +8814,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     return ccV424.apply(this, arguments);
   };
   function tc24Mo() {   // như tctMo của điện thoại, nhưng vẽ thẳng vào tab chứ không mở hộp
-    if (TCT.kq) { TCT.kq = null; tctXoaLuu(); }
     if (!TCT.d && !TCT.dang) { TCT.d = tctNap(); if (!TCT.d) TCT.anh = {}; }
+    tctDonXong();
     TCT.man = ''; TCT.ls = [];
     tctVe();
     if (TCT.d && TCT.d.kqId) tctDongBo(0);
@@ -20304,6 +20304,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 621, ds: [
+      { i: '✅', t: 'Duyệt tăng ca HOJEONG: bấm là xong', m: 'Bấm Duyệt hoặc Không duyệt là ghi luôn, thẻ biến mất ngay, không phải bấm thêm nút ở góc dưới. Bấm nhầm thì bấm Hoàn tác. Người chưa có vân tay sang mục Chờ vân tay, có công máy tự cộng.' }
+    ] },
     { so: 620, ds: [
       { i: '🗓️', t: 'Bảng công mở đúng kỳ hiện tại', m: 'Từ ngày 26 đến hết ngày cuối tháng, HOJEONG mở tháng đang chốt để đối soát. Từ mùng 1, mọi công ty mở kỳ mới. Muốn xem tháng trước thì bấm nút tháng đó ở đầu bảng công. File HOJEONG chưa đánh dấu đã gửi thì nút có chữ Chưa gửi.' }
     ] },
@@ -23309,17 +23312,18 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       loi: function () { if (!nhanhTa()) moLaiB(); } });
   }
   // ---------- b315 (03/12, anh Mạnh): TĂNG CA 30 PHÚT TRƯA HOJEONG – ảnh đơn tăng ca ký tay -> Claude đọc, máy lọc người Tâm An đã ký, sale bỏ tích người không duyệt -> máy cộng vào bảng công ----------
-  var TCT = { sh: null, d: null, kq: null, dang: '', giu: null, luuDang: 0, luuCho: 0, luuChua: 0, tLuu: 0, poll: 0 };   // b379: giu = người khác đang xử lý lượt dò (chỉ xem)
+  var TCT = { gui: {}, sh: null, d: null, kq: null, dang: '', giu: null, luuDang: 0, luuCho: 0, luuChua: 0, tLuu: 0, poll: 0 };   // b379: giu = người khác đang xử lý lượt dò (chỉ xem)
   var ICON_TCT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>';
-  function tctTheHtml() { return '<button class="it v7ro" id="moTCT"><span class="v7ti">' + ICON_TCT + '</span><div><div class="nm" style="font-weight:600">Tăng ca 30 phút trưa</div><div class="sub">' + (function () { var d = TCT.d || tctNap(); return TCT.dang ? 'Đang đọc ảnh đơn tăng ca…' : d ? 'Có kết quả dò chưa duyệt · ' + (d.ds || []).length + ' người' : 'Đọc ảnh đơn tăng ca HOJEONG gửi'; })() + '</div></div><i class="v7ch" aria-hidden="true">›</i></button>'; }
+  function tctTheHtml() { return '<button class="it v7ro" id="moTCT"><span class="v7ti">' + ICON_TCT + '</span><div><div class="nm" style="font-weight:600">Tăng ca 30 phút trưa</div><div class="sub">' + (function () { var d = TCT.d || tctNap(); var nX = d && !TCT.dang ? tctCon(d) : 0; return TCT.dang ? 'Đang đọc ảnh đơn tăng ca…' : nX ? 'Còn ' + nX + ' chỗ cần duyệt' : d && !d.duyetLuc ? 'Có kết quả dò mới' : 'Đọc ảnh đơn tăng ca HOJEONG gửi'; })() + '</div></div><i class="v7ch" aria-hidden="true">›</i></button>'; }
   // b325 (anh 05/12): bấm ra ngoài hộp là mất danh sách đã dò -> giữ kết quả chưa duyệt (trong máy + lưu máy 24 giờ), mở lại là thấy ngay
   var TCT_LUU = 'vlta_tct_kq1';
   function tctLuu() { try { if (TCT.d) localStorage.setItem(TCT_LUU, JSON.stringify({ t: Date.now(), d: TCT.d })); else localStorage.removeItem(TCT_LUU); } catch (e) { } }
   function tctNap() { try { var o = JSON.parse(localStorage.getItem(TCT_LUU) || 'null'); if (o && o.d && Date.now() - o.t < 864e5) return o.d; localStorage.removeItem(TCT_LUU); } catch (e) { } return null; }
   function tctXoaLuu() { TCT.d = null; TCT.anh = {}; TCT.giu = null; tctLuu(); }
+  function tctDonXong() { if (TCT.d && TCT.d.duyetLuc && !TCT.dang && !tctCon(TCT.d) && !tctDangGui(TCT.d)) tctXoaLuu(); }   // b621: lượt trước đã xong và đã xem -> lần mở sau là màn chọn ảnh
   function tctMo() {
-    if (TCT.kq) { TCT.kq = null; tctXoaLuu(); }   // lượt trước đã ghi xong -> mở mới
     if (!TCT.d && !TCT.dang) { TCT.d = tctNap(); if (!TCT.d) TCT.anh = {}; }
+    tctDonXong();
     TCT.man = '';
     if (TCT.sh) TCT.sh.remove();
     TCT.sh = moSheet('<div id="tctNd"></div>');
@@ -23338,17 +23342,6 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var h = '<h3>Tăng ca 30 phút trưa</h3><div class="meta">HOJEONG</div>';
     if (TCT.dang) { nd.innerHTML = h + '<div class="bca-cho"><i class="bca-quay"></i><span class="cau">' + esc(TCT.dang) + '</span></div><div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div>'; return; }
     if (TCT.man) { tctManVe(nd); return; }   // b377: tìm lao động / cần kiểm tra / điều chỉnh
-    if (TCT.kq) {   // đã ghi xong
-      var k = TCT.kq, t = [];
-      if (k.co) t.push('Đã duyệt ' + k.co + ' người.'); if (k.khong) t.push('Không duyệt ' + k.khong + ' người.');
-      if (k.cong) t.push('Đã cộng vào bảng công: ' + k.cong + ' người.'); if (k.tru) t.push('Đã trừ lại trên bảng công: ' + k.tru + ' người.');
-      if (k.cho) t.push('Chờ vân tay: ' + k.cho + ' người. Khi có giờ ca ngày, máy tự cộng.');
-      if (k.ghiDe) t.push('Có ' + k.ghiDe + ' dòng đã ghi đè kết quả duyệt trước đó. Chi tiết ghi trong nhật ký.');
-      nd.innerHTML = h + (t.length ? '<div class="note bca-ok cau">' + yDong(t.map(function (x, i) { return (i ? '' : '✓ ') + esc(x); })) + '</div>' : '<div class="note cau">Không có gì thay đổi.</div>') +
-        ((k.loi || []).length ? '<div class="note bad cau">' + yDong(k.loi.map(esc)) + '</div>' : '') + '<button class="btn" id="tctXong">Xong</button>';
-      document.getElementById('tctXong').onclick = function () { TCT.sh.remove(); taiDs(true); };
-      return;
-    }
     if (!TCT.d) {   // màn đầu: chọn ảnh
       nd.innerHTML = h + '<button class="btn" id="tctAnh">Chọn ảnh đơn tăng ca</button><input type="file" id="tctF" accept="image/*" multiple hidden>' +
         '<div class="meta cau">' + yDong(['Chọn được nhiều ảnh cùng lúc.', 'Máy lấy người của Tâm An đã ký tên để duyệt.']) + '</div>' +
@@ -23368,40 +23361,37 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }
     var d = TCT.d, cn = d.choNgay || [], xem = !!TCT.giu, daDuyet = !!d.duyetLuc;
     var gTu = [], gXem = [], gKhoa = [], gVt = [], gBo = [], gCho = [], gKhac = [];
+    if (!daDuyet) d.ds.forEach(function (x) { if (x.qd != null) { x.qd = null; x.chon = x.chon0 != null ? x.chon0 : x.chon; } });   // b621: lựa chọn của bản cũ chưa hề ghi vào sổ -> hỏi lại
     tctDaoDs(d);   // b386 (PB309): hợp lệ máy tự cộng, chỉ dòng nghi ngờ mới bắt duyệt
     d.ds.forEach(function (x, i) { x.nh = tctCham(x, d); x.cK = x.nh === 'xem' ? 1 : 0; ({ tu: gTu, vt: gVt, khoa: gKhoa, xem: gXem, bo: gBo, cho: gCho, khac: gKhac })[x.nh].push(i); });
-    var ds = d.ds.filter(function (x) { return x.nh === 'xem'; }), chon = ds.filter(function (x) { return x.chon; }).length, bo = ds.length - chon;
-    var chuaQd = daDuyet ? 0 : gXem.filter(function (i) { return d.ds[i].qd == null; }).length;
-    var gioMoi = ds.reduce(function (t, x) { return t + (x.chon && x.truoc !== 'co' ? tctG(x) : 0); }, 0);
     var gioTu = gTu.reduce(function (t, i) { return t + tctG(d.ds[i]); }, 0), tuCho = gTu.filter(function (i) { return !d.ds[i].tuCong && d.ds[i].truoc !== 'co'; }).length;
-    if (!daDuyet && !xem && !ds.length && !cn.length && !tuCho && gTu.length && !d.tuXong) { d.tuXong = 1; d.duyetLuc = Date.now(); d.duyetAi = 'Máy tự cộng'; tctLuuMayChu(d, 1); daDuyet = true; }   // không còn gì phải quyết
+    if (!daDuyet && !xem && !gXem.length && !cn.length && !tuCho && d.ds.length && !tctDangGui(d)) {   // b621: không còn ai phải quyết -> lượt dò tự thành Đã duyệt
+      var tay = d.ds.some(function (x) { return x.daGhi || x.daBo; });
+      d.duyetLuc = Date.now(); d.duyetAi = tay ? (S.toi || {}).ten || '' : 'Máy'; tctLuuMayChu(d, 1, 0, tay ? 0 : 1); daDuyet = true;
+    }
     tctLuu();
     var tom = [];
     if (gTu.length) tom.push(gTu.length + ' người ' + (tuCho ? 'máy đang tự cộng' : gTu.every(function (i) { return d.ds[i].daDuyetCu; }) ? 'đã duyệt' : 'đã tự cộng'));
-    if (gXem.length) tom.push(gXem.length + ' người cần xem lại');
+    if (gXem.length) tom.push(gXem.length + ' người cần duyệt');
     if (gCho.length) tom.push(gCho.length + ' người chờ vân tay');
     if (gKhoa.length) tom.push(gKhoa.length + ' người không cộng được');
     h += '<div class="tct-tom">' + esc(tom.length ? tom.join(' · ') : cn.length ? 'Chọn ngày cho các tờ bên dưới' : gVt.length ? 'Không có ai tăng ca thêm' : 'Không có người nào của Tâm An đã ký') + '</div>';   // b380: một câu chính
-    h += '<div class="meta cau">' + esc(d.luc ? 'Dò lúc ' + tctGio(d.luc) + (daDuyet ? ', đã duyệt lúc ' + tctGio(d.duyetLuc) + (d.duyetAi ? ' (' + d.duyetAi + ')' : '') + '.' : ', chưa duyệt.') : '') + ' <a class="link" role="button" id="tctLai">Dò ảnh khác</a></div>';
+    h += '<div class="meta cau">' + esc(d.luc ? 'Dò lúc ' + tctGio(d.luc) + (daDuyet && !gXem.length ? ', đã duyệt lúc ' + tctGio(d.duyetLuc) + (d.duyetAi ? ' (' + d.duyetAi + ')' : '') + '.' : gXem.length ? ', còn ' + gXem.length + ' người cần duyệt.' : '.') : '') + ' <a class="link" role="button" id="tctLai">Dò ảnh khác</a></div>';
     var ct = []; if (d.ngoai) ct.push('Bỏ qua ' + d.ngoai + ' người của nhà thầu khác.'); if (d.trung) ct.push(d.trung + ' dòng trùng chỉ tính 1 lần.'); if (daDuyet) ct.push('Duyệt lại không bị cộng trùng.');
     var khac = (d.boMa || []).concat(gKhac.map(function (i) { var x = d.ds[i]; return { ten: x.ten, maDon: x.maDon }; }));
     if (khac.length) ct.push('Bỏ qua ' + khac.length + ' người trùng tên nhưng khác mã: ' + khac.map(function (x) { return hoaDau(x.ten) + ' (tờ ghi mã ' + x.maDon + ')'; }).join(', ') + '.');
     if (ct.length) h += '<details class="tct-ct"><summary>Chi tiết lượt dò</summary><div class="meta cau">' + yDong(ct.map(esc)) + '</div></details>';
     if (xem) h += '<div class="note warn cau">' + yDong([esc((TCT.giu.ai || 'Người khác') + ' đang xử lý lượt dò này (cập nhật lúc ' + tctGio(TCT.giu.luc || Date.now()) + ').'), 'Bạn chỉ xem được. Cần xử lý thì nhận xử lý lượt này.']) + '<button class="btn ghost" id="tctChiem">Nhận xử lý lượt này</button></div>';
-    else if (gXem.length || cn.length) {   // b380: 3 bước theo đúng thứ tự làm
-      var cur = cn.length ? 1 : chuaQd ? 2 : 3;
-      h += '<div class="tct-buoc">' + ['Chọn ngày', 'Xem lại', 'Duyệt'].map(function (bb, j) { var so = j + 1, tt = so < cur ? 'xong' : so === cur ? 'nay' : ''; return '<div class="' + tt + '"><i>' + (tt === 'xong' ? '✓' : so) + '</i><span>' + bb + '</span></div>'; }).join('') + '</div>';
-    }
     if ((d.canh || []).length) h += '<div class="note warn cau">' + yDong(d.canh.map(esc)) + '</div>';
     var dao = tctDaoChu(d); if (dao) h += '<div class="note warn cau">' + yDong(dao.map(esc)) + '</div>';
     if (cn.length) h += '<div class="bca-sec">Tờ chưa rõ ngày · ' + cn.length + ' tờ</div><div class="bca-ds">' + cn.map(tctNgayHtml).join('') + '</div>';
-    if (gXem.length) h += '<div class="bca-sec">Cần xem lại · ' + gXem.length + ' người</div><div class="meta cau">Xem ảnh từng người rồi chọn Duyệt hoặc Không duyệt.</div><div class="bca-ds">' + gXem.map(function (i) { return tctDong(d.ds[i], i, xem, 'xem'); }).join('') + '</div>';
+    if (gXem.length) h += '<div class="bca-sec">Cần duyệt · ' + gXem.length + ' người</div><div class="meta cau">Xem ảnh rồi bấm Duyệt hoặc Không duyệt. Bấm là ghi luôn.</div><div class="bca-ds">' + gXem.map(function (i) { return tctDong(d.ds[i], i, xem, 'xem'); }).join('') + '</div>';
     if (gKhoa.length) h += '<div class="bca-sec">Không cộng được · ' + gKhoa.length + ' người</div><div class="meta cau">Máy không cộng những dòng này. Sửa bằng nút Điều chỉnh hoặc báo quản lý HOJEONG.</div><div class="bca-ds">' + gKhoa.map(function (i) { return tctDong(d.ds[i], i, xem, 'khoa'); }).join('') + '</div>';
     if (!gXem.length && !gKhoa.length && !cn.length && gTu.length && !gCho.length) h += '<div class="note cau">' + esc(tuCho ? 'Máy đang tự cộng những người hợp lệ.' : 'Không còn ai cần duyệt. Máy đã tự cộng những người hợp lệ.') + '</div>';
     if (gTu.length) {   // b386: hợp lệ thì máy tự cộng, chỉ 1 dòng gọn, bấm mới xổ ra
       if (TCT.moTu === undefined) TCT.moTu = !gXem.length && !gKhoa.length && !gCho.length;
       var cuTu = gTu.every(function (i) { return d.ds[i].daDuyetCu; });
-      h += '<button class="tct-gap' + (TCT.moTu ? ' mo' : '') + '" id="tctGap"><span><b>' + (tuCho ? 'Máy đang tự cộng' : cuTu ? 'Đã duyệt' : 'Đã tự cộng') + ' · ' + gTu.length + ' người</b><small>' + esc((gioTu > 0 ? tctPhut(gioTu) + ' phút, công nhân được ' + (tctPhut(gioTu) * 1000).toLocaleString('vi-VN') + 'đ. ' : '') + (cuTu ? 'Đã duyệt ở lần trước.' : 'Tờ hợp lệ nên không cần duyệt.')) + '</small></span><i>›</i></button>' +
+      h += '<button class="tct-gap' + (TCT.moTu ? ' mo' : '') + '" id="tctGap"><span><b>' + (tuCho ? 'Máy đang tự cộng' : cuTu ? 'Đã duyệt' : 'Đã tự cộng') + ' · ' + gTu.length + ' người</b><small>' + esc((gioTu > 0 ? tctPhut(gioTu) + ' phút, công nhân được ' + (tctPhut(gioTu) * 1000).toLocaleString('vi-VN') + 'đ. ' : '') + (cuTu ? 'Đã duyệt ở lần trước.' : gTu.some(function (i) { return d.ds[i].daGhi; }) ? 'Bấm để xem từng người.' : 'Tờ hợp lệ nên không cần duyệt.')) + '</small></span><i>›</i></button>' +
         (TCT.moTu ? '<div class="bca-ds">' + gTu.map(function (i) { return tctDong(d.ds[i], i, xem, 'tu'); }).join('') + '</div>' : '');
     }
     if (gCho.length) h += '<button class="tct-gap' + (TCT.moCho ? ' mo' : '') + '" id="tctChoG"><span><b>Chờ vân tay · ' + gCho.length + ' người</b><small>Chưa có công ca đó. Có công thì máy tự cộng.</small></span><i>›</i></button>' +
@@ -23411,12 +23401,10 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     if (gVt.length) h += '<button class="tct-vtg' + (TCT.moVt ? ' mo' : '') + '" id="tctVtG"><span class="cau">' + gVt.length + ' người không có tăng ca thêm</span><i>›</i></button>' +
       (TCT.moVt ? '<div class="bca-ds">' + gVt.map(function (i) { return tctDong(d.ds[i], i, xem, 'vt'); }).join('') + '</div>' : '');   // b383: không cần làm gì nên chỉ 1 dòng nhỏ, bấm mới xổ ra
     h += tctTimNutHtml();
-    if (!xem) h += '<div class="bca-day">' + tctNutDuyet(chon, bo, cn.length, ds.length, chuaQd, gioMoi) + '</div>';
     nd.innerHTML = h;
     nd.querySelectorAll('.bca-r[data-i]').forEach(function (el) {
       var x = d.ds[+el.getAttribute('data-i')]; if (xem) return;
-      var l1 = el.querySelector('.bca-l1[role=button]'); if (l1) l1.onclick = function () { x.chon = x.chon ? 0 : 1; tctVe(); tctLuuSau(); };
-      el.querySelectorAll('.tct-qd [data-q]').forEach(function (bt) { bt.onclick = function () { x.qd = +bt.getAttribute('data-q'); x.chon = x.qd; tctVe(); tctLuuSau(); }; });
+      el.querySelectorAll('.tct-qd [data-q]').forEach(function (bt) { bt.onclick = function () { tctQuyet(x, +bt.getAttribute('data-q')); }; });   // b621: bấm là ghi luôn, thẻ biến mất
       var dc = el.querySelector('.tct-qd .dc'); if (dc) dc.onclick = function () { tctTimMa(x.ma); };
       var bb = el.querySelector('.tct-qd [data-bo]'); if (bb) bb.onclick = function () { tctBoDong(x); };
     });
@@ -23440,16 +23428,19 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     };
     nd.querySelectorAll('.tct-xem').forEach(function (el) { el.onclick = function () { tctXem(+el.getAttribute('data-a'), el.getAttribute('data-k') || ''); }; });
     tctCatVe(nd);
-    var g = document.getElementById('tctGhi'); if (g) g.onclick = tctGhiHoi;
-    var g0 = document.getElementById('tctBoHet'); if (g0) g0.onclick = tctGhiHoi;
     if (!xem && (tuCho || d.ds.some(tctCanSoat))) tctTuCongCu();
   }
   function tctCham(x, d) {   // b386 (PB309): 'tu' hợp lệ (máy tự cộng), 'vt' không có tăng ca thêm, 'khoa' không cộng được, 'xem' nghi ngờ – sale quyết. Lượt dò cũ cũng chấm lại theo cách tính mới
     x.xemLy = '';
+    var gk = TCT.gui[tctGk(d, x)];   // b621: đang ghi thì xếp theo lựa chọn vừa bấm
+    if (gk) return gk.kieu === 'co' ? (tctChuaCong(x) ? 'cho' : 'tu') : gk.kieu === 'khong' ? 'bo' : 'xem';
+    if (x.daBo) return 'bo';
     if (x.tuCong) return 'tu';
+    if (x.daGhi) return x.choCong ? 'cho' : 'tu';
+    if (x.canLai) return 'xem';
+    if (d.duyetLuc && x.qd === 0) return 'bo';
     if (tctVt0(x)) return 'vt';
     if (x.daDc) return 'khoa';
-    if (x.daBo) { if (x.qd !== 1) return 'bo'; x.xemLy = 'Trước đó đã chọn không cộng dòng này.'; return 'xem'; }
     if (x.khacMa && !(d.pb >= 358) && !x.truoc && x.qd == null) return 'khac';   // PB358: trùng tên nhưng khác mã = người nhà thầu khác (lượt dò cũ)
     var L = (x.ly || []).join(' '), g = tctG(x), m, chon0 = x.chon0 != null ? x.chon0 : (x.chon0 = x.chon ? 1 : 0);
     if (x.khoa) {   // lượt dò cũ khoá vì "vượt mức" theo giờ cũ: tính lại ô tăng ca theo giờ mới
@@ -23487,16 +23478,16 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var xong = function (o, loi) {
       TCT.tcDang = 0; if (TCT.d !== d) return;
       ds.forEach(function (x) { var v = o && o.kq ? o.kq[x.ma + '|' + x.s + '|' + x.tu] : ''; if (x.nh === 'cho') x.daHoi = Date.now();
-        if (v === 'da') { x.tuCong = 1; x.chon = 1; x.tcLoi = ''; } else if (x.nh === 'cho' && !v) return; else x.tcLoi = v || loi || 'Chưa tự cộng được.'; });
+        if (v === 'da') { x.tuCong = 1; x.chon = 1; x.tcLoi = ''; } else if (v === 'cho') { x.daGhi = 1; x.choCong = 1; x.truoc = 'co'; x.chon = 1; } else if (x.nh === 'cho' && !v) return; else x.tcLoi = v || loi || 'Chưa tự cộng được.'; });
       tctVe(); tctLuuSau();
       if (o && o.n) toast('Máy đã tự cộng ' + o.n + ' người hợp lệ.');
       tctBaoTraThua(o);
     };
-    apiT({ v: 'tctTuCong', cty: 'HOJEONG', ds: ds.map(function (x) { return { s: x.s, ma: x.ma, ten: x.ten, tu: x.tu, den: x.den, anh: x.anh, viTri: (x.noi || []).map(function (n) { return n.chu; }).join('; ') }; }), lang: 1 })
+    apiT({ v: 'tctTuCong', cty: 'HOJEONG', ds: ds.map(function (x) { return { s: x.s, ma: x.ma, ten: x.ten, tu: x.tu, den: x.den, anh: x.anh, viTri: (x.noi || []).map(function (n) { return n.chu; }).join('; ') }; }), ct: 1, lang: 1 })
       .then(function (o) { xong(o && !o.loi ? o : null, o && o.loi); }, function () { xong(null, 'Mạng chập chờn, sale duyệt tay.'); });
   }
   function tctCanSoat(x) {   // PB358: dòng chờ vân tay – mở lại lượt dò thì hỏi máy chủ xem công đã về chưa (30 phút một lần)
-    var d = TCT.d; return x.nh === 'cho' && !x.tuCong && Date.now() - (d && d.luc || 0) > 600000 && Date.now() - (x.daHoi || 0) > 1800000;
+    var d = TCT.d; return x.nh === 'cho' && !x.tuCong && !(d && TCT.gui[tctGk(d, x)]) && Date.now() - (d && d.luc || 0) > 600000 && Date.now() - (x.daHoi || 0) > 1800000;
   }
   function tctDaoDs(d) {   // PB358: HOJEONG in đảo tên 2 người trên cùng tờ (mã A đi với tên B và ngược lại), cùng ngày cùng giờ -> đánh dấu x.dao
     var k = function (t) { return kd(t || '').replace(/\s+/g, ''); };
@@ -23522,7 +23513,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       var dong = { s: x.s, ma: x.ma, ten: x.ten, tu: x.tu, den: x.den, gio: x.gio, duyet: 0, anh: x.anh, kyTruoc: x.kyTruoc, viTri: (x.noi || []).map(function (n) { return n.chu; }).join('; ') };
       clearTimeout(TCT.tLuu); TCT.luuChua = 0;
       nhanh({ v: 'tctGhi', cty: 'HOJEONG', luot: d.luot, ds: [dong], v2: 1, kqId: d.kqId || '', may: tctMay(), rev: d.rev == null ? null : d.rev, xnLai: 1, lang: 1, xepHang: 'tctGhi' }, { ram: 1, viec: 'bỏ dòng tăng ca trưa', ng: hoaDau(x.ten), bao: cho ? 'Đã ghi không duyệt.' : 'Đã bỏ, giờ được trừ lại.',
-        dat: function () { var cu = Object.assign({}, x); Object.assign(x, { daBo: 1, tuCong: 0, tuCho: 0, chon: 0, chon0: 0, qd: null, truoc: 'khong', da: 0 }); tctVe(); return function () { delete x.daBo; Object.assign(x, cu); tctVe(); }; },
+        dat: function () { var cu = Object.assign({}, x); Object.assign(x, { daBo: 1, daGhi: 0, choCong: 0, canLai: 0, tuCong: 0, tuCho: 0, chon: 0, chon0: 0, qd: null, truoc: 'khong', da: 0 }); tctVe(); return function () { delete x.daBo; Object.assign(x, cu); tctVe(); }; },
         hoi: function (o, hoan) {
           if (o.biGiu || o.xungDot) { hoan(); toastLoi(o.loi || 'Lượt dò đang được xử lý trên máy khác.'); tctXungDot(d, o); return true; }
           if (o.loi && o.loi.length) { hoan(); toastLoi([].concat(o.loi).join(' ')); return true; }
@@ -23531,12 +23522,51 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         xong: function (o) { tctLuuSau(); tctBaoTraThua(o); } });
     });
   }
-  function tctNutDuyet(chon, bo, nCn, nDs, chuaQd, gioMoi) {   // b379: hai nút riêng. b380: khoá khi còn người chưa quyết; nút ghi số giờ sẽ cộng
-    if (!nDs) return '';
-    var khoa = nCn || chuaQd, note = nCn ? 'Còn ' + nCn + ' tờ chưa chọn ngày. Chọn ngày hoặc bỏ tờ đó rồi mới duyệt được.' : chuaQd ? 'Còn ' + chuaQd + ' người ở mục Cần xem lại chưa chọn Duyệt hoặc Không duyệt.' : '';
-    var h = note ? '<div class="note warn cau">' + esc(note) + '</div>' : '';
-    if (chon) return h + '<button class="btn' + (khoa ? ' khoa' : '') + '" id="tctGhi"' + (khoa ? ' disabled' : '') + '>Duyệt ' + chon + ' người' + (gioMoi > 0 ? ' · cộng ' + tctPhut(gioMoi) + ' phút' : '') + '</button>' + (bo ? '<div class="meta cau">' + bo + ' người còn lại ghi là không duyệt.</div>' : '');
-    return h + '<div class="note cau">Chưa có ai được chọn duyệt.</div>' + (bo ? '<button class="btn ghost cau" id="tctBoHet" style="white-space:normal"' + (khoa ? ' disabled' : '') + '>Ghi nhận không duyệt ai (' + bo + ' người)</button>' : '');
+  /* b621 (01/01/2027, anh Mạnh: "duyệt xong nên biến mất"): trước đây nút Duyệt trên thẻ chỉ là chọn, phải bấm thêm nút ở góc dưới mới ghi -> sale tưởng xong mà giờ chưa ghi.
+     Nay bấm là ghi luôn cho đúng người đó, thẻ biến mất ngay, có Hoàn tác. TCT.gui = các dòng đang ghi (không lưu ra ổ); máy chủ không nhận thì thẻ hiện lại kèm lý do. */
+  function tctGk(d, x) { return (d.luot || d.luc || '') + '|' + (x.k || x.ma + '|' + x.s + '|' + x.tu) + (x.kyTruoc ? '|T' : ''); }
+  function tctDangGui(d) { return d.ds.some(function (x) { return !!TCT.gui[tctGk(d, x)]; }); }
+  function tctCon(d) { return (d.ds || []).filter(function (x) { return x.nh === 'xem'; }).length + (d.choNgay || []).length; }
+  function tctChuaCong(x) { return /chưa có giờ ca (ngày|đêm) trên bảng công|làm ca (ngày|đêm) trên bảng công/.test((x.ly || []).join(' ')); }
+  function tctQuyet(x, co) {
+    var d = TCT.d; if (!d || TCT.giu) return;
+    var cu = JSON.parse(JSON.stringify(x)), ten = hoaDau(x.ten), key = tctGk(d, x); x.ghiLoi = '';
+    if (!tctGuiDong(d, key, x, co, 0, null)) return;
+    TCT.tb = TCT.tb || {}; TCT.tb[key] = toastNut(co ? 'Đã duyệt ' + ten + ', ' + tctPhut(tctG(x)) + ' phút.' : 'Đã ghi không duyệt ' + ten + '.', 'Hoàn tác', function () {
+      var D = tctBan(d), y = tctTimK(D, key); if (!y || TCT.giu || (!TCT.gui[key] && y.nh === 'xem')) return;   // thẻ đã hiện lại rồi thì thôi
+      if (co || cu.truoc === 'co') tctGuiDong(d, key, y, cu.truoc === 'co' ? 1 : 0, 1, cu);
+      else { delete TCT.gui[key]; tctVeLai(y, cu); tctLuuBan(D); }
+    }, 8000);
+  }
+  function tctBan(d) { return TCT.d && (TCT.d === d || (d.luot && TCT.d.luot === d.luot)) ? TCT.d : d; }   // bản đang mở của cùng lượt dò (có thể vừa tải lại)
+  function tctTimK(d, key) { return d.ds.filter(function (y) { return tctGk(d, y) === key; })[0]; }
+  function tctLuuBan(D) { if (D === TCT.d) { tctVe(); tctLuu(); tctLuuSau(); } else tctLuuMayChu(D, 0); }
+  function tctVeLai(y, cu) { Object.keys(y).forEach(function (k) { delete y[k]; }); Object.assign(y, cu, { canLai: 1, daGhi: 0, daBo: 0, choCong: 0, tuCong: 0, qd: null, nh: 'xem' }); }
+  function tctGuiDong(d, key, x, co, lai, cu) {   // ghi 1 dòng. lai = 1: hoàn tác, ghi xong thẻ về lại Cần duyệt như bản cu
+    var tk = { kieu: lai ? 'lai' : co ? 'co' : 'khong' }, truoc = TCT.gui[key], ten = hoaDau(x.ten);
+    var dong = { s: x.s, ma: x.ma, ten: x.ten, tu: x.tu, den: x.den, gio: x.gio, duyet: co ? 1 : 0, anh: x.anh, kyTruoc: x.kyTruoc, viTri: (x.noi || []).map(function (n) { return n.chu; }).join('; ') };
+    var hong = function (ly) { if (TCT.gui[key] !== tk) return; delete TCT.gui[key]; if (TCT.tb && TCT.tb[key]) TCT.tb[key].remove(); var D = tctBan(d), y = tctTimK(D, key); if (y) { y.ghiLoi = ly || ''; if (!lai) y.canLai = 1; } tctLuuBan(D); };
+    TCT.gui[key] = tk;
+    var g = nhanh({ v: 'tctGhi', cty: 'HOJEONG', luot: d.luot, ds: [dong], v2: 1, kqId: d.kqId || '', may: tctMay(), xnLai: 1, lang: 1, xepHang: 'tctGhi' }, { viec: lai ? 'hoàn tác duyệt tăng ca' : co ? 'duyệt tăng ca' : 'ghi không duyệt tăng ca', ng: ten,
+      loi: function (ly) { hong(ly); },
+      hoi: function (o) {
+        if (o.biGiu) { hong(''); toastLoi(o.loi || 'Lượt dò đang được xử lý trên máy khác.'); tctXungDot(TCT.d, o); return true; }
+        var kd1 = o.dong && o.dong[x.ma + '|' + x.s + '|' + x.tu], ly = o.loi && o.loi.length ? [].concat(o.loi).join(' ') : co && kd1 && !(kd1.da > 0) && !/^Chờ/.test(kd1.tt || '') ? kd1.tt || 'Máy chưa cộng được.' : '';
+        if (ly) { hong(ly); toastLoi('Chưa ghi được ' + ten + ': ' + ly); return true; }
+        return false;
+      },
+      xong: function (o) {
+        tctBaoTraThua(o); if (TCT.gui[key] !== tk) return;   // đã bấm lựa chọn khác, lệnh sau sẽ ghi
+        delete TCT.gui[key]; var D = tctBan(d), y = tctTimK(D, key), kd1 = (o.dong || {})[x.ma + '|' + x.s + '|' + x.tu]; if (!y) return;
+        if (lai) tctVeLai(y, cu);
+        else if (co) Object.assign(y, { daGhi: 1, choCong: kd1 ? (kd1.da > 0 ? 0 : 1) : tctChuaCong(y) ? 1 : 0, truoc: 'co', da: kd1 ? kd1.da : tctG(y), chon: 1, daBo: 0, canLai: 0, qd: null, ghiLoi: '' });
+        else Object.assign(y, { daBo: 1, daGhi: 0, choCong: 0, tuCong: 0, truoc: 'khong', da: 0, chon: 0, chon0: 0, canLai: 0, qd: null, ghiLoi: '' });
+        tctLuuBan(D);
+        if (o.cong || o.tru) { clearTimeout(TCT.tDs); TCT.tDs = setTimeout(function () { try { taiDs(true); } catch (e) { } }, 1500); }   // bảng công lấy giờ mới
+      } });
+    if (!g) { if (truoc) TCT.gui[key] = truoc; else delete TCT.gui[key]; return false; }
+    if (lai) x.nh = 'xem';
+    tctVe(); return true;
   }
   function tctBoTo(g) {
     var ten = (g.dong || []).filter(function (y) { return y.ta; }).map(function (y) { return hoaDau(y.tenDon || y.maDon); });
@@ -23549,7 +23579,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var r = function (nhan, mau, cau, lam) { return { nhan: nhan, mau: mau, cau: cau || '', lam: lam || '' }; };
     if (tctVt0(x)) return x.tu === x.den ? r('Không tăng ca', 'bca-p0', 'Tờ ghi ' + x.tu + '–' + x.den + ': không có tăng ca.') : r('Đã có trong vân tay', 'bca-p0', 'Tờ ghi ' + x.tu + '–' + x.den + ' là tăng ca bình thường ' + tctSo(tctPhutKh(x.tu, x.den) / 60) + ' giờ, đã có trong vân tay. Không có tăng ca thêm.');   // b381
     if (x.nh === 'tu') { var ph = tctPhut(tctG(x)), vi = x.dao ? ' HOJEONG in đảo tên, máy tính theo mã.' : /khung ký duyệt/.test(L) ? ' Ngày lấy theo khung ký duyệt.' : /do (bạn|sale) chọn/.test(L) ? ' Ngày do sale chọn.' : /trang khác/.test(L) ? ' Ngày lấy theo trang khác của tờ.' : '';   // PB358: ghi rõ vì sao máy tự cộng
-      return r('+' + ph + ' phút', 'good', (x.daDuyetCu && !x.tuCong ? 'Tờ ghi ' + x.tu + '–' + x.den + '. Đã duyệt ' + ph + ' phút.' : x.tuCong || x.truoc === 'co' ? 'Tờ ghi ' + x.tu + '–' + x.den + '. Đã cộng ' + ph + ' phút.' : 'Tờ ghi ' + x.tu + '–' + x.den + '. Máy đang tự cộng ' + ph + ' phút.') + vi); }
+      return r('+' + ph + ' phút', 'good', (x.daDuyetCu && !x.tuCong ? 'Tờ ghi ' + x.tu + '–' + x.den + '. Đã duyệt ' + ph + ' phút.' : x.tuCong || x.daGhi || x.truoc === 'co' ? 'Tờ ghi ' + x.tu + '–' + x.den + '. Đã cộng ' + ph + ' phút.' : 'Tờ ghi ' + x.tu + '–' + x.den + '. Máy đang tự cộng ' + ph + ' phút.') + vi); }
     if (x.nh === 'cho') { m = /(Tờ ghi ca (?:ngày|đêm) nhưng bảng công ngày [\d\/]+ là ca (?:ngày|đêm)\.)/.exec(L);
       return r('Chờ vân tay', 'bca-p0', m ? m[1] : 'Ngày ' + ng + ' chưa có công ' + (tctDem(x.tu) ? 'ca đêm' : 'ca ngày') + '.', m ? 'Tờ ghi nhầm ca thì bấm Điều chỉnh.' : ''); }   // b386
     if (x.nh === 'xem' && x.xemLy) return r('Cần xem ảnh', 'warn', x.xemLy, 'Xem ảnh rồi chọn Duyệt hoặc Không duyệt.');
@@ -23589,16 +23619,15 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var p = tctPhutKh(x.tu, x.den); return p > 0 && p <= 210 && tctThem(x.tu, x.den) === 0; }   // lượt dò cũ chưa có vt0   // b380: tăng ca trưa tính theo phút, 1.000đ mỗi phút (PB306)
   function tctDong(x, i, xem, nhom) {   // b380: tối đa 3 dòng chữ + ảnh cắt đúng dòng trên tờ + nút quyết định
     var p = tctPhan(x), n0 = (x.noi || [])[0], coA = n0 && tctCoAnh(n0.a);
-    var sel = x.qd != null ? x.qd : TCT.d && TCT.d.duyetLuc ? (x.chon ? 1 : 0) : null;
     var h = '<div class="bca-r" data-i="' + i + '"><div class="bca-l1"' + (nhom === 'ok' ? ' role="button"' : '') + '>' + (nhom === 'ok' ? '<span class="bca-tick' + (x.chon ? ' on' : '') + '"></span>' : '') + '<span class="ten">' + esc(hoaDau(x.ten)) + '</span><span class="pill ' + p.mau + '">' + esc(p.nhan) + '</span></div>';
     h += '<div class="bca-l2"><span class="ten">' + esc(tctNgay(x.s) + ' · Mã ' + x.ma + (x.tu && x.den ? ' · ' + x.tu + '–' + x.den : '') + (n0 && n0.stt ? ' · STT ' + n0.stt : '') + (x.kyTruoc ? ' · Kỳ trước' : '')) + '</span>' +
       (coA ? '<a class="link tct-xem" role="button" data-a="' + n0.a + '" data-k="' + esc(x.k || '') + '">Xem ảnh</a>' : x.anh ? '<a class="link" href="' + esc(x.anh) + '" target="_blank" rel="noopener">Xem ảnh</a>' : '') + '</div>';
     if (nhom !== 'ok' && nhom !== 'vt' && nhom !== 'tu' && coA && n0.vt) h += '<div class="tct-cat" role="button" data-a="' + n0.a + '" data-k="' + esc(x.k || '') + '"><canvas width="1" height="1"></canvas></div>';
     if (p.cau) h += '<div class="bca-l3 cau">' + esc(p.cau) + '</div>';
     if (p.lam && nhom !== 'ok') h += '<div class="tct-lam cau">' + esc(p.lam) + '</div>';
-    if (nhom === 'xem' && !xem) h += '<div class="tct-qd"><button class="' + (sel === 1 ? 'on co' : '') + '" data-q="1">Duyệt</button><button class="' + (sel === 0 ? 'on khong' : '') + '" data-q="0">Không duyệt</button><button class="dc">Điều chỉnh</button></div>';
+    if (nhom === 'xem' && !xem) h += (x.ghiLoi ? '<div class="tct-lam cau c-do">Chưa ghi được: ' + esc(x.ghiLoi) + '</div>' : '') + '<div class="tct-qd"><button class="on co" data-q="1">Duyệt</button>' + (x.nh === 'bo' ? '' : '<button data-q="0">Không duyệt</button>') + '<button class="dc">Điều chỉnh</button></div>';
     if (nhom === 'khoa' && !xem) h += '<div class="tct-qd"><button class="dc">Điều chỉnh</button></div>';
-    if (!xem && (nhom === 'cho' || nhom === 'tu' && (x.tuCong || x.truoc === 'co' || x.daDuyetCu))) h += '<div class="tct-qd"><button data-bo="1">' + (nhom === 'cho' ? 'Không duyệt' : 'Bỏ, không cộng') + '</button><button class="dc">Điều chỉnh</button></div>';   // PB358
+    if (!xem && !TCT.gui[tctGk(TCT.d, x)] && (nhom === 'cho' || nhom === 'tu' && (x.tuCong || x.truoc === 'co' || x.daDuyetCu))) h += '<div class="tct-qd"><button data-bo="1">' + (nhom === 'cho' ? 'Không duyệt' : 'Bỏ, không cộng') + '</button><button class="dc">Điều chỉnh</button></div>';   // PB358
     return h + '</div>';
   }
   function tctCatVe(nd) {   // b380: vẽ ảnh cắt đúng dòng của người đó trên tờ (ảnh trong máy, hoặc tải từ Drive cho máy khác)
@@ -23654,13 +23683,18 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   }
   function tctGio(t) { var x = new Date(t); return ('0' + x.getHours()).slice(-2) + ':' + ('0' + x.getMinutes()).slice(-2) + ' ngày ' + ('0' + x.getDate()).slice(-2) + '/' + ('0' + (x.getMonth() + 1)).slice(-2); }
   function tctMay() { try { var m = localStorage.getItem('vlta_may'); if (!m) { m = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); localStorage.setItem('vlta_may', m); } return m; } catch (e) { return TCT.mayT || (TCT.mayT = Math.random().toString(36).slice(2, 10)); } }   // b379: mã máy, để biết máy nào đang xử lý lượt dò
-  function tctLuuMayChu(d, duyet, chiem) {   // b327: lưu lượt dò lên Drive để xem lại 7 ngày trên mọi máy. b379: kèm mã máy + số bản; máy khác đang xử lý thì không ghi đè
+  function tctLuuMayChu(d, duyet, chiem, tuDong) {   // b621: lưu lần lượt. Trước đây lần lưu Đã duyệt chạy khi lần lưu đầu chưa có số file -> thành 2 bản, một bản mãi Chưa duyệt
+    var p = (TCT.hang || Promise.resolve()).then(function () { return tctLuuMayChu0(d, duyet, chiem, tuDong); });
+    TCT.hang = p.then(function () { }, function () { }); return p;
+  }
+  function tctLuuMayChu0(d, duyet, chiem, tuDong) {   // b327: lưu lượt dò lên Drive để xem lại 7 ngày trên mọi máy. b379: kèm mã máy + số bản; máy khác đang xử lý thì không ghi đè
     if (!d) return Promise.resolve();
     var gui = {}; Object.keys(d).forEach(function (k) { if (k !== 'duyetLuc' && k !== 'duyetAi') gui[k] = d[k]; });
-    return apiT({ v: 'tctLuuKq', cty: 'HOJEONG', id: d.kqId || '', d: gui, duyet: duyet ? 1 : 0, v2: 1, may: tctMay(), rev: d.rev == null ? null : d.rev, chiem: chiem ? 1 : 0, lang: 1 }).then(function (o) {
+    return apiT({ v: 'tctLuuKq', cty: 'HOJEONG', id: d.kqId || '', d: gui, duyet: duyet ? 1 : 0, tuDong: tuDong ? 1 : 0, v2: 1, may: tctMay(), rev: d.rev == null ? null : d.rev, chiem: chiem ? 1 : 0, lang: 1 }).then(function (o) {
       if (!o || o.loi) return;
       if (o.biGiu || o.xungDot) { tctXungDot(d, o); return; }
-      if (o.id) { d.kqId = o.id; if (o.rev) d.rev = o.rev; if (!duyet && TCT.d === d) { TCT.giu = null; tctLuu(); } }
+      if (o.id) { d.kqId = o.id; if (o.rev) d.rev = o.rev; var cN = d.kqId + '|' + tctCon(d) + '|' + (d.duyetLuc ? 1 : 0); if (TCT.conCu !== cN) { TCT.conCu = cN; tctLsTai(); }   // nhãn ở danh sách lượt dò đổi theo ngay
+        if (!duyet && TCT.d === d) { TCT.giu = null; tctLuu(); } }
     }, function () { });
   }
   function tctLuuSau() { if (TCT.giu || !TCT.d) return; TCT.luuChua = 1; clearTimeout(TCT.tLuu); TCT.tLuu = setTimeout(tctLuuChay, 1200); }   // b379: mỗi lần tích, bỏ tờ, chọn ngày đều lưu lên Drive (gộp, ghi lần lượt)
@@ -23706,7 +23740,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       if (!(o.ds || []).length) { el.innerHTML = '<div class="meta cau">Chưa có lượt dò nào trong 7 ngày gần đây.</div>'; return; }
       el.innerHTML = '<div class="bca-ds">' + o.ds.map(function (x) {
         return '<div class="bca-r tct-ls" role="button" data-id="' + esc(x.id) + '"><div class="bca-l1"><span class="ten">Dò lúc ' + tctGio(x.luc) + '</span>' +
-          (x.duyet ? '<span class="pill good">Đã duyệt</span>' : '<span class="pill warn">Chưa duyệt</span>') + '</div>' +
+          (x.can > 0 ? '<span class="pill warn">Còn ' + x.can + ' cần duyệt</span>' : x.duyet || x.can === 0 ? '<span class="pill good">Đã duyệt</span>' : '<span class="pill warn">Chưa duyệt</span>') + '</div>' +
           '<div class="bca-l2"><span class="ten">' + esc(x.n + ' người Tâm An' + (x.cn ? ' · ' + x.cn + ' tờ chưa có ngày' : '') + (x.ai ? ' · ' + x.ai + ' dò' : '') + (x.duyet ? ' · ' + (x.duyetAi || '') + ' duyệt ' + tctGio(x.duyet) : '') + (x.nhan ? ' · ' + (x.nhan.ai || 'Người khác') + ' đang xử lý' : '')) + '</span></div></div>';
       }).join('') + '</div>';
       el.querySelectorAll('.tct-ls').forEach(function (r) { r.onclick = function () { tctMoLuot(r.getAttribute('data-id')); }; });
@@ -24006,35 +24040,6 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (e) { TCT.dang = ''; tctVe(); toastLoi(e.message); });
   }
   function tctTen(ds, n) { var t = ds.slice(0, n).map(function (x) { return hoaDau(x.ten); }).join(', '); return t + (ds.length > n ? ' và ' + (ds.length - n) + ' người khác' : ''); }
-  function tctGhiHoi() {   // b379: hỏi lại trước khi ghi vào bảng công
-    var d = TCT.d; if (!d || TCT.giu) return;
-    var ds = d.ds.filter(function (x) { return x.nh === 'xem'; }), co = ds.filter(function (x) { return x.chon; }), kh = ds.filter(function (x) { return !x.chon; });   // b386: chỉ dòng nghi ngờ
-    var dong = [co.length ? 'Duyệt ' + co.length + ' người: ' + tctTen(co, 6) + '.' : 'Không duyệt ai trong lượt dò này.', kh.length ? 'Không duyệt ' + kh.length + ' người: ' + tctTen(kh, 6) + '.' : ''];
-    if (kh.some(function (x) { return x.truoc === 'co'; })) dong.push('Người đã được duyệt trước đó mà bỏ lần này sẽ bị trừ lại giờ đã cộng.');
-    if (d.duyetLuc) dong.push('Lượt này đã được duyệt lúc ' + tctGio(d.duyetLuc) + (d.duyetAi ? ' (' + d.duyetAi + ')' : '') + '. Duyệt lại sẽ ghi đè kết quả trước.');
-    if (laChu()) dong.push('Bạn đang đăng nhập quản trị. Thường người phụ trách HOJEONG duyệt lượt này.');
-    tctHoi(co.length ? 'Ghi duyệt vào bảng công?' : 'Ghi nhận không duyệt ai?', dong, co.length ? 'Duyệt ' + co.length + ' người' : 'Ghi nhận không duyệt', function () { tctGhi(!!d.duyetLuc); });
-  }
-  function tctGhi(xnLai) {
-    var d = TCT.d, ds = d.ds.filter(function (x) { return x.nh === 'xem' && !(x.khacMa && !x.chon && !x.truoc); }).map(function (x) { return { s: x.s, ma: x.ma, ten: x.ten, tu: x.tu, den: x.den, gio: x.gio, duyet: x.chon ? 1 : 0, anh: x.anh, kyTruoc: x.kyTruoc, viTri: (x.noi || []).map(function (n) { return n.chu; }).join('; ') }; });
-    if (!ds.length) return;
-    clearTimeout(TCT.tLuu); TCT.luuChua = 0; TCT.dang = 'Đang ghi ' + ds.length + ' người vào bảng công. Có thể đóng hộp này và làm việc khác, ghi xong app báo.'; tctVe();
-    var nCo = ds.filter(function (x) { return x.duyet; }).length;
-    nhanh({ v: 'tctGhi', cty: 'HOJEONG', luot: d.luot, ds: ds, v2: 1, kqId: d.kqId || '', may: tctMay(), rev: d.rev == null ? null : d.rev, xnLai: xnLai ? 1 : 0, lang: 1 }, { ram: 1, viec: 'duyệt tăng ca trưa', ng: ds.length + ' người', bao: nCo ? 'Đã duyệt ' + nCo + ' người. Cứ làm việc khác, cộng xong app báo.' : 'Đã ghi nhận không duyệt ai.',
-      dat: function () { if (TCT.sh && !document.body.contains(document.getElementById('tc24Sh'))) TCT.sh.remove(); return function () { TCT.dang = ''; tctVe(); }; },
-      hoi: function (o) {
-        if (!(o && (o.daDuyet || o.biGiu || o.xungDot))) return false; TCT.dang = ''; tctVe();
-        if (o.daDuyet) tctHoi('Lượt dò này đã được duyệt', ['Đã duyệt lúc ' + tctGio(o.luc || Date.now()) + (o.ai ? ' (' + o.ai + ')' : '') + '.', 'Duyệt lại sẽ ghi đè kết quả trước.'], 'Vẫn duyệt lại', function () { tctGhi(true); });
-        else { toastLoi(o.loi || 'Lượt dò đang được xử lý trên máy khác.'); tctXungDot(d, o); }
-        return true;
-      },
-      loi: function (ly, o) { if (o.biGiu || o.xungDot) setTimeout(function () { tctXungDot(d, o); }, 0); },
-      xong: function (o) {
-        TCT.dang = ''; tctLuuMayChu(d, 1); TCT.kq = o; TCT.d = null; TCT.giu = null; tctLuu(); tctVe();
-        toast('Tăng ca trưa đã ghi xong.' + (o.cong ? ' Đã cộng ' + o.cong + ' người vào bảng công.' : '') + (o.tru ? ' Đã trừ lại ' + o.tru + ' người.' : ''));
-        if (o.loi && o.loi.length) toastLoi([].concat(o.loi).join(' ')); tctBaoTraThua(o);
-      } });
-  }
   function moUTTuDs() { S.utQ = ''; moUT(); }
   function taiUT(tay) { utTai(S.cty, tay); }
   function ngayDate(s) { var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; }
@@ -33090,7 +33095,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       if (nhom) ND[nhom].push(e); else DAU.push(e);
     });
     var dem = {}; d.ds.forEach(function (x) { dem[x.nh] = (dem[x.nh] || 0) + 1; });
-    var cn = (d.choNgay || []).length, chuaQd = d.duyetLuc ? 0 : d.ds.filter(function (x) { return x.nh === 'xem' && x.qd == null; }).length;
+    var cn = (d.choNgay || []).length, chuaQd = d.ds.filter(function (x) { return x.nh === 'xem'; }).length;
     var phutTu = tctPhut(d.ds.reduce(function (t, x) { return t + (x.nh === 'tu' ? tctG(x) : 0); }, 0));
     var tuCho = d.ds.some(function (x) { return x.nh === 'tu' && !x.tuCong && x.truoc !== 'co'; });
     var TH = [['tu', tuCho ? 'Đang tự cộng' : 'Đã tự cộng', 'xanh', phutTu > 0 ? phutTu + ' phút · ' + (phutTu * 1000).toLocaleString('vi-VN') + ' đ' : ''], ['cho', 'Chờ vân tay', 'cam', ''], ['xem', 'Cần duyệt', 'do', cn ? cn + ' tờ chưa rõ ngày' : ''],
@@ -33119,7 +33124,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var es = ND[t[0]];
       if (t[0] === 'tu' || t[0] === 'cho' || t[0] === 'vt') es.forEach(function (e) { if (e.classList.contains('bca-ds')) P.appendChild(tkTcBang(d, e, t[0])); });
       else es.forEach(function (e) { P.appendChild(e); });
-      if (!P.children.length) P.appendChild(tkEl('div', 'tzTrong', 'Không có ai ở mục này.'));
+      if (!P.children.length) P.appendChild(tkEl('div', 'tzTrong', t[0] === 'xem' ? 'Đã duyệt hết. Không còn ai cần duyệt.' : 'Không có ai ở mục này.'));
       L.appendChild(P);
     });
     DUOI.forEach(function (e) { if (e.textContent.trim() || e.querySelector('button')) L.appendChild(e); });
