@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 625, luc: "01/01 22:02" };</script>
+<script>window.PB = { so: 625, luc: "01/01 22:06" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -36463,6 +36463,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (o.ds.some(function (x) { return x[1] === d.cty && x.length < 10 && Math.abs(x[3] - h) <= HXT_LE; })) return { cu: 1, ky: o.ds.filter(function (x) { return x[1] === d.cty && x.length < 10 && Math.abs(x[3] - h) <= HXT_LE; })[0][0] };
     if (cung.some(function (x) { return !x[19] && Math.abs(x[3] - h) <= HXT_LE; })) return { loi: 'Kỳ này đã có hóa đơn cùng số tiền trong sổ.', co: 1 };
     r = cu.filter(function (g) { return Math.abs(Date.parse(g.ngay) - Date.parse(d.ngay)) <= 45 * 864e5 && Math.abs(g.hang - h) <= g.hang * 0.3; }).sort(function (x, y) { return Math.abs(x.hang - h) - Math.abs(y.hang - h); })[0]; if (r) return { ds: hxtThay(r, h), thay: r, lech: 0, khac: r.hang };
+    for (i = 0; i < L.length; i++) { a = hxtGan(M[i].filter(function (m) { return m.moc; }), h); if (a && Math.abs(a.tien - h) <= a.tien * 0.003) return { ds: [hxtPhan(L[i], a, h)], lech: a.tien - h, gon: 1 }; }   // lệch nhỏ tới 0,3% đúng ngày chốt của kỳ: hóa đơn HOJEONG tính theo số linh kiện nên làm tròn
     if (!L.length) return { loi: d.cty + ' không còn công nào chưa có hóa đơn.' };
     a = null; M.forEach(function (m, k) { var g = hxtGan(m, h); if (g && (!a || Math.abs(g.tien - h) < Math.abs(a.tien - h))) a = { den: g.den, tien: g.tien, loai: L[k].loai }; }); return { chon: 1, L: L, gan: a };
   }
@@ -36519,11 +36520,12 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var t = function (p) { return 'công ' + (HX_LOAI[p.loai] ? HX_LOAI[p.loai] + ' ' : '') + 'đến ' + hxNg(p.den); };
       if (m.khac) h += '<p class="hxtV cau">Khác bản nháp: bản nháp ghi ' + vnd(m.khac) + ', tờ này ghi ' + vnd(d.hang) + '. Bấm ghi sổ là thay bản nháp, phần chênh tự tính vào kỳ sau.</p>';
       else if (m.thay) h += '<p class="hxtO cau">Khớp tiền bản nháp, ' + esc(m.ds.map(t).join(' và ')) + '. Ghi sổ là thay bản nháp.</p>';
+      else if (m.gon) h += '<p class="hxtV cau">Khớp ' + esc(m.ds.map(t).join(' và ')) + ', ' + (m.lech > 0 ? 'ít hơn' : 'nhiều hơn') + ' tiền công ' + vnd(Math.abs(m.lech)) + '. Phần lệch tính vào kỳ sau.</p>';
       else if (m.tay) h += '<p class="' + (Math.abs(m.lech) > HXT_LE ? 'hxtV' : 'hxtO') + ' cau">Chốt ' + esc(m.ds.map(t).join(' và ')) + '.' + (Math.abs(m.lech) > HXT_LE ? (m.lech > 0 ? ' Còn ' + vnd(m.lech) + ' chưa có trong hóa đơn, tính sang kỳ sau.' : ' Hóa đơn nhiều hơn tiền công ' + vnd(-m.lech) + ', trừ vào kỳ sau.') : '') + '</p>';
       else h += '<p class="hxtO cau">Khớp ' + esc(m.ds.map(t).join(' và ')) + '.</p>';
     } else if (m.cu) h += '<p class="hxtO cau">Khớp ' + esc(soVN(m.ky.replace(/^(\d{4})-T0?(\d+)$/, 'tháng $2/$1'))) + '. Ghi sổ là lưu file, hạn thu tự tính lại theo ngày trên hóa đơn.</p>';
     else if (m.loi) h += '<p class="hxtL cau">' + esc(m.loi) + '</p>';
-    if (m.chon || m.tay) {
+    if (m.chon || m.tay) {   // chỉ hỏi ngày chốt khi máy không tự tìm được
       h += (m.chon ? '<p class="hxtL cau">' + esc(m.loi2 || HXT_KHONG) + (!m.loi2 && m.gan ? ' Gần nhất là công ' + (HX_LOAI[m.gan.loai] ? HX_LOAI[m.gan.loai] + ' ' : '') + 'đến ' + hxNg(m.gan.den) + ': ' + vnd(m.gan.tien) + ', lệch ' + vnd(Math.abs(m.gan.tien - d.hang)) + '.' : '') + ' Kiểm tra lại, đúng hóa đơn thì chọn ngày chốt công.</p>' : '') + '<div class="hx9g">' +
         (['TV', 'CT'].every(function (l) { return (HX.o.hd || {})[d.cty + '|' + l]; }) ? '<div><label class="lb">Nhóm</label><select class="inp chon" data-c="loai"><option value="">Chọn nhóm</option>' + [['TV', 'Thời vụ'], ['CT', 'Chính thức'], ['HAI', 'Cả hai']].map(function (x) { return '<option value="' + x[0] + '"' + (d.loai === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>' : '') +
         '<div><label class="lb">Chốt công đến ngày</label><input class="inp" type="date" data-c="den" max="' + HX.o.nay + '" value="' + esc(d.den || '') + '"></div></div>';
