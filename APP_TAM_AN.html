@@ -20420,6 +20420,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 625, ds: [
+      { i: '🧾', t: 'Tải hóa đơn lên là xong', m: 'Vào Tổng quan, mục Tiền và công nợ, bấm Tải hóa đơn rồi chọn ảnh hoặc PDF. Trên máy tính thì kéo thả thẳng vào màn, nhiều tờ một lúc cũng được. App tự đọc công ty, ngày, số tiền và tự tìm ngày chốt công. Xem đúng thì bấm Đúng, ghi sổ. Bản nháp cũng tính tạm được, có bản chính thức thì thả vào, app tự thay.', v: 'chu,ketoan' }
+    ] },
     { so: 624, ds: [
       { i: '🛠️', t: 'Tổng quan không còn bị trắng', m: 'Mở app thẳng vào Tổng quan là hiện đủ số, các nút bấm được ngay. Nếu một màn gặp lỗi, màn đó hiện nút Tải lại, các mục khác vẫn dùng bình thường.', v: 'chu,ketoan' }
     ] },
@@ -30283,7 +30286,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (/lương (?:kinh doanh|sale) T\d+ còn thiếu dưới 100\.000đ, đã tự cộng/i.test(s)) return { ghi: 'Thiếu ít nên máy đã tự cộng vào lương tháng sau. Anh không cần làm gì.' };   // 12/12 (bản 361): thiếu dưới 100.000đ chỉ báo ở chuông
     if ((m = /lương (?:kinh doanh|sale) tháng (\d+) còn thiếu:\s*(.+?)\s+([\d,.]+)$/i.exec(s))) return { k: 'sale', ten: m[2], nut: 'Mở trang lương ' + hoaDau(m[2]) + ' ›' };
     if (/^Lương điều hành tháng \d+ chưa trả/i.test(s)) return { k: 'quy', nut: 'Mở Thu chi ›' };   // b529
-    if (/^(?:Đôn đốc thu|Chuẩn bị thu)/i.test(s) || /^Hóa đơn .+ không khớp tháng nào/i.test(s)) return { k: 'lich', nut: 'Mở Lịch thu tiền ›' };
+    if (/^(?:Đôn đốc thu|Chuẩn bị thu)/i.test(s) || /^Hóa đơn .+ (?:không khớp tháng nào|đang tính tạm theo bản nháp)/i.test(s)) return { k: 'lich', nut: 'Mở Lịch thu tiền ›' };
     if (/^Trả vendor \(/i.test(s) || /: vendor .+ đang nợ Tâm An/i.test(s)) return { k: 'vs', nut: 'Mở Phải trả vendor ›' };
     if (/^Trả lại tiền ứng:/i.test(s)) return { k: 'quy', nut: 'Mở Các Khoản Ứng Trước ›' };   // b607
     if (/^Sổ thu chi có \d+ dòng lỗi/i.test(s)) return { k: 'quy', loi: 1, nut: 'Mở dòng lỗi ›' };   // 11/12 (bản 353): nhảy tới tháng có dòng lỗi
@@ -36371,7 +36374,8 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     '.bplS{justify-self:start;padding:0;min-height:44px;text-align:left}.bplT{margin-top:8px;font-size:13px;font-weight:600;color:var(--muted)}.bplR{display:flex;align-items:flex-start;gap:14px;padding:10px 0;border-top:1px solid var(--line)}.bplR>b{min-width:48px;font-weight:600}.bplR>span{flex:1;min-width:0}.bplR small{display:block;color:var(--muted);font-size:13px}.bplR .link{padding:0 4px}' +
     '.bplL{display:flex;align-items:center;gap:12px}.bplL span{flex:0 0 90px;font-weight:600;overflow-wrap:anywhere}.bplL .inp{flex:1;min-width:0;margin:0}#bplF:not(.hidden){display:grid;gap:12px}#bplF .g2>div{min-width:0}#bplF .inp{min-width:0;max-width:100%}#bplD{-webkit-appearance:none;appearance:none}.note.bplK{border-left:3px solid var(--bpl)}');
   // ===== b618 (31/12/2026, anh Mạnh "làm đi"): NÚT "ĐÃ XUẤT HÓA ĐƠN" ở bảng công nợ. Chốt công đến ngày nào thì các ngày sau tự sang kỳ sau (máy chủ PB489) =====
-  // x = [kỳ, công ty, loại, tiền hàng, VAT, thực nhận, đã thu, hạn, chưa xuất, chốt đến, từ ngày, id, ngày hóa đơn, số hóa đơn, % VAT, chênh kỳ trước, đọc từ file, app tính, số đã khóa]
+  // (từ b625 thay hộp nhập tay bằng nút Tải hóa đơn, khối HXT bên dưới)
+  // x = [kỳ, công ty, loại, tiền hàng, VAT, thực nhận, đã thu, hạn, chưa xuất, chốt đến, từ ngày, id, ngày hóa đơn, số hóa đơn, % VAT, chênh kỳ trước, đọc từ file, app tính, số đã khóa, tạm theo nháp, file]
   var HX = { o: null, ky: '', dang: 0, luc: 0, cho: {} }, HX_LOAI = { TV: 'thời vụ', CT: 'chính thức' };
   function hxQ(q) { if (HU_THU) q.thu = 1; return q; }
   function hxNg(s) { return s ? s.split('-').reverse().join('/') : ''; }
@@ -36382,7 +36386,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function hxO(r) {   // nút của 1 dòng
     var i = HX.o && HX.o.ghi ? hxTim(r) : -1; if (i < 0) return '';
     if (HX.cho[hxK(HX.o.ds[i])]) return '<span class="hx9n hx9x hx9w">Đang tính công nợ</span>';
-    return HX.o.ds[i][8] ? '<button type="button" class="hx9n' + (/đang chạy/i.test(r[6]) ? ' hx9p' : '') + '" data-hx="' + i + '">Đã xuất hóa đơn</button>' : '<button type="button" class="hx9n hx9x" data-hx="' + i + '">Xem hóa đơn</button>';
+    return HX.o.ds[i][8] ? '<button type="button" class="hx9n' + (/đang chạy/i.test(r[6]) ? ' hx9p' : '') + '" data-hx="' + i + '" title="Chọn ảnh, PDF hoặc kéo thả vào màn này">Tải hóa đơn</button>' : HX.o.ds[i][19] ? '<button type="button" class="hx9n hx9h2" data-hx="' + i + '">Tạm theo nháp</button>' : '<button type="button" class="hx9n hx9x" data-hx="' + i + '">Xem hóa đơn</button>';
   }
   function hxGop(o) {   // trang thử: thay mục 5, 6 bằng số tính theo sổ thử
     var M = HX.o && HX.o.muc; if (!HU_THU || !M || !o || !o.muc || HX.ky !== o.ky || o === HX.z) return o; if (HX.zo === o && HX.zm === M) return HX.z; var z = {}, k; HX.zo = o; HX.zm = M; HX.z = z; for (k in o) z[k] = o[k];
@@ -36397,47 +36401,154 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     }, function () { HX.dang = 0; HX.luc = Date.now(); });
   }
   function hxTen(x) { return x[1] + (HX_LOAI[x[2]] ? ' ' + HX_LOAI[x[2]] : ''); }
-  function hxMo(i) { var x = HX.o && HX.o.ds[i]; if (!x) return; if (x[8]) hxXuat(x); else hxXem(x); }
+  function hxMo(i) { var x = HX.o && HX.o.ds[i]; if (!x) return; if (x[8]) hxtChon(); else hxXem(x); }
   function hxDong(a, b, c) { return '<div class="hx9d' + (c ? ' ' + c : '') + '"><span>' + a + '</span><b class="num">' + b + '</b></div>'; }
   function hxThu() { return HU_THU ? '<div class="note warn cau hx9t">Đây là trang thử. Xác nhận ở đây nằm trong sổ thử, không đổi công nợ thật.</div>' : ''; }
-  function hxXuat(x) {
-    var K = (HX.o.hd || {})[x[1] + '|' + x[2]] || { ng: {} }, nay = HX.o.nay, ngs = Object.keys(K.ng).sort(), tu = x[10] || '', den0 = x[9] < nay ? x[9] : nay, tay = 0, vtay = 0, c = x[1].toUpperCase();
-    var tinh = function (d) { var s = 0; ngs.forEach(function (k) { if ((!tu || k >= tu) && k <= d) s += K.ng[k]; }); return Math.round(s + (x[18] ? 0 : x[15] || 0)); }, dau = tu || ngs[0] || '';
-    var sh = moSheet('<h3>Xác nhận hóa đơn ' + esc(hxTen(x)) + '</h3><div class="meta cau">Công ' + (dau ? 'từ ' + hxNg(dau) : '') + ' chưa có trong hóa đơn nào. Các ngày sau ngày chốt tự chuyển sang kỳ sau.</div>' +
-      '<div class="hx9g"><div><label class="lb" for="hxD">Chốt công đến ngày</label><input class="inp" type="date" id="hxD" value="' + den0 + '" max="' + nay + '"' + (tu ? ' min="' + tu + '"' : '') + '></div>' +
-      '<div><label class="lb" for="hxN">Ngày hóa đơn</label><input class="inp" type="date" id="hxN" value="' + nay + '" max="' + nay + '"></div>' +
-      '<div><label class="lb" for="hxT">Tiền hàng chưa VAT</label><input class="inp num" id="hxT" inputmode="numeric" autocomplete="off"></div>' +
-      (K.vat0 ? '' : '<div><label class="lb" for="hxV">VAT</label><select class="inp chon" id="hxV"><option value="8">8%</option><option value="10">10%</option><option value="0">0%</option></select></div>') +
-      '<div><label class="lb" for="hxS">Số hóa đơn, nếu có</label><input class="inp" id="hxS" maxlength="40" autocomplete="off"></div></div>' +
-      '<div class="hx9k" id="hxK"></div>' + hxThu() + '<div class="msg" id="hxM"></div><button class="btn" id="hxOk">Xác nhận đã xuất hóa đơn</button><button class="link hx9l" id="hxL">Chỉ lưu ngày chốt, chưa xuất hóa đơn</button>'); sh.classList.add('hx9s');
-    var q = function (s) { return sh.querySelector(s); }, so = function () { return Number(q('#hxT').value.replace(/\D/g, '')) || 0; }, vat = function () { return K.vat0 ? 0 : Number(q('#hxV').value); };
-    var dat = function () { var d = q('#hxD').value; q('#hxT').value = vnd0(x[18] && d === x[9] ? x[3] : tinh(d)); };
-    var ve = function () {
-      var d = q('#hxD').value, a = d === x[9] ? x[17] : tinh(d), h = so(), v = vat(), ch = a - h, sau = tinh('9999') - a, k = '';
-      if (!d) { q('#hxK').innerHTML = ''; return; }
-      k += hxDong('App tính công đến ' + hxNg(d), vnd(a));
-      if (Math.abs(ch) >= 1) k += hxDong(ch > 0 ? 'Chưa có trong hóa đơn, sang kỳ sau' : 'Hóa đơn nhiều hơn, trừ vào kỳ sau', vnd(Math.abs(ch)), 'cam');
-      if (Math.abs(sau) >= 1) k += hxDong('Công sau ngày ' + hxNg(d) + ', sang kỳ sau', vnd(sau));
-      k += hxDong('Tổng hóa đơn' + (v ? ' gồm VAT ' + v + '%' : ''), vnd(h + Math.round(h * v / 100)), 'to');
-      if (d === nay) k += '<div class="meta cau">Công hôm nay có thể chưa nhập đủ. Kiểm tra bảng công trước khi chốt.</div>';
-      if ((c === 'HOJEONG' || c === 'BEST') && d !== x[9] && !x[18]) k += '<div class="note warn cau">File gửi ' + esc(x[1]) + ' vẫn xuất theo kỳ bảng công đến ' + hxNg(x[9]) + '. Chốt ngày khác thì phải sửa file trước khi gửi.</div>';
-      q('#hxK').innerHTML = k;
-    };
-    var nam = function () { if (!K.vat0 && !vtay) q('#hxV').value = q('#hxN').value >= '2027' ? '10' : '8'; };
-    dat(); nam(); ve();
-    q('#hxD').onchange = function () { if (!tay || !(x[18])) { tay = 0; dat(); } ve(); }; q('#hxN').onchange = function () { nam(); ve(); };
-    if (!K.vat0) q('#hxV').onchange = function () { vtay = 1; ve(); };
-    q('#hxT').oninput = function () { tay = 1; var n = so(); this.value = n ? vnd0(n) : ''; ve(); };
-    var id = 'hd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    var gui = function (tt, chu) {   // b622: bấm là xong, hộp đóng ngay, máy chủ ghi và tính lại công nợ ở phía sau
-      var d = q('#hxD').value, n = q('#hxN').value, m = q('#hxM'), h = so();
-      m.textContent = !d || d > nay && tt === 'XUAT' || (tu && d < tu) ? 'Chọn ngày chốt từ ' + (tu ? hxNg(tu) : 'ngày có công') + ' đến ' + hxNg(nay) + '.' : tt === 'XUAT' && (!n || n > nay) ? 'Chọn ngày hóa đơn, không sau hôm nay.' : !(h > 0) ? 'Nhập tiền hàng.' : ''; if (m.textContent) return;
-      nhanh(hxQ({ v: 'hdGhi', id: id, cty: x[1], loai: x[2], ky: x[0], den: d, ngay: n, hang: tt === 'XUAT' || Math.abs(h - tinh(d)) >= 1 ? h : '', vat: vat(), so: q('#hxS').value.trim(), app: tinh(d), tt: tt }),
-        { sh: sh, viec: tt === 'XUAT' ? 'ghi hóa đơn' : 'lưu ngày chốt', ng: hxTen(x), bao: chu, dat: function () { return hxCho(x); }, xong: function () { hxXong(x); } });
-    };
-    q('#hxOk').onclick = function () { gui('XUAT', 'Đã ghi hóa đơn ' + hxTen(x) + ', công đến ' + hxNg(q('#hxD').value) + '.'); };
-    q('#hxL').onclick = function () { gui('DU_KIEN', 'Đã lưu ngày chốt ' + hxNg(q('#hxD').value) + ' cho ' + hxTen(x) + '.'); };
+  // ===== b625 (01/01/2027, anh Mạnh "làm đi"): TẢI HÓA ĐƠN LÊN LÀ XONG. Chọn file hoặc kéo thả ảnh, PDF; máy chủ đọc số (hdTep), app tự tìm ngày chốt công bằng cách so tiền hàng với tiền công cộng dồn từng ngày, xem rồi bấm ghi một lần (hdTai) =====
+  // [HXT-TINH] phần tính, không đụng màn hình (bài thử tools/cong_no/thu_tai_hoa_don.js)
+  var HXT_LE = 1000, HXT_KHONG = 'Không khớp tiền công đến ngày nào.';
+  function hxtKd(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function hxtCacCty(o) { var c = {}; o.ds.forEach(function (x) { c[x[1]] = 1; }); Object.keys(o.hd || {}).forEach(function (k) { c[k.split('|')[0]] = 1; }); return Object.keys(c).filter(function (t) { return hxtKd(t) !== 'CAPVEN'; }).sort(); }
+  function hxtCty(mua, o) { var m = hxtKd(mua); return hxtCacCty(o).filter(function (t) { return m.indexOf(hxtKd(t)) >= 0; }).sort(function (a, b) { return b.length - a.length; })[0] || ''; }
+  function hxtTt(o) {   // mỗi dòng tiền (công ty|loại): các kỳ chưa có hóa đơn + tiền từng ngày sau hóa đơn gần nhất
+    var T = {}; o.ds.forEach(function (x) { if (x.length < 10 || !x[8]) return; var k = x[1] + '|' + x[2], t = T[k] || (T[k] = { loai: x[2], e: [], ng: ((o.hd || {})[k] || {}).ng || {}, tru: 0, sau: '' }); t.e.push(x); });
+    Object.keys(T).forEach(function (k) { var t = T[k]; t.e.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; }); t.goc = t.e[0][18] ? 0 : t.e[0][15] || 0; }); return T;
   }
+  function hxtCong(t, d) { var s = t.goc - t.tru; Object.keys(t.ng).forEach(function (k) { if (k <= d) s += t.ng[k]; }); return Math.round(s); }
+  function hxtKy(t, d) { var r = t.e[0]; t.e.forEach(function (x) { if (x[9] <= d) r = x; }); return r[0]; }
+  function hxtMoc(t, nay) {   // các ngày chốt có thể: [{ den, ky, tien, moc }]. moc = 1: đúng ngày và số tiền của kỳ
+    var ra = [], c = 0, a = 0, ng = Object.keys(t.ng).filter(function (k) { return k > t.sau && k <= nay; }).sort(); if (!t.e.length) return ra;
+    t.e.forEach(function (x) { c += x[3]; a += x[17] || x[3]; if (x[9] <= nay && x[9] > t.sau) ra.push({ den: x[9], ky: x[0], tien: Math.round(c), app: Math.round(a), moc: 1 }); });
+    ng.forEach(function (k, i) {   // ngày nghỉ không thêm tiền: trong quãng nghỉ ưu tiên ngày chốt của kỳ, rồi ngày cuối tháng
+      var het = ng[i + 1] || '9999', s = hxtCong(t, k), d = k, m = t.e.filter(function (x) { return x[9] >= k && x[9] < het && x[9] <= nay; })[0], y = k.split('-').map(Number), ct = k.slice(0, 8) + ('0' + new Date(y[0], y[1], 0).getDate()).slice(-2);
+      if (m) d = m[9]; else if (ct < het && ct <= nay) d = ct; ra.push({ den: d, ky: hxtKy(t, d), tien: s, app: s });
+    });
+    return ra;
+  }
+  function hxtGan(ds, h) { var r = null; ds.forEach(function (m) { var l = Math.abs(m.tien - h); if (!r || l < Math.abs(r.tien - h) - 0.5) r = m; }); return r; }
+  function hxtDung(ds, h) { var a = ds.filter(function (m) { return Math.abs(m.tien - h) <= HXT_LE; }), b = hxtGan(a, h); return b && (a.filter(function (m) { return m.moc && Math.abs(m.tien - h) <= Math.abs(b.tien - h) + 0.5; })[0] || b); }
+  function hxtPhan(t, m, h) { return { loai: t.loai, ky: m.ky, den: m.den, hang: h, app: m.app }; }
+  function hxtCu(o, cty, da) {   // các hóa đơn đang tính tạm (bản nháp, hoặc máy đọc từ thư mục), gom theo tờ
+    var g = {}; o.ds.forEach(function (x) { if (x[1] !== cty || x.length < 10 || x[8] || !(x[19] || x[16])) return; var k = x[20] || x[11] || x[0] + x[2]; if (da[k]) return; (g[k] || (g[k] = { k: k, x: [], hang: 0, ngay: x[12] })).x.push(x); g[k].hang += x[3]; }); return Object.keys(g).map(function (k) { return g[k]; });
+  }
+  function hxtThay(g, h) { var con = h; return g.x.map(function (x, i) { var p = i === g.x.length - 1 ? con : Math.min(con, x[3]); con -= p; return { loai: x[2], ky: x[0], den: x[9], hang: p, app: x[17] || x[3], thay: x[11] || 'file' }; }); }
+  function hxtKhop(d, o, T, da) {   // d = { cty, ngay, so, nhap, hang, den?, loai? } -> { ds, thay?, lech? } | { cu } | { loi } | { chon, gan }
+    var h = d.hang, nay = o.nay, L = ['', 'TV', 'CT'].map(function (l) { return T[d.cty + '|' + l]; }).filter(function (t) { return t && t.e.length; }), M = L.map(function (t) { return hxtMoc(t, nay); }), i, j, r, a, b;
+    if (!d.cty) return { loi: 'Chưa nhận ra công ty mua trên hóa đơn.' }; if (!(h > 0)) return { loi: 'Chưa có tiền hàng.' }; if (!d.ngay) return { loi: 'Chưa có ngày hóa đơn.' }; if (d.ngay > nay) return { loi: 'Ngày hóa đơn ' + d.ngay.split('-').reverse().join('/') + ' sau hôm nay.' };
+    var cung = o.ds.filter(function (x) { return x[1] === d.cty && x.length > 9 && !x[8]; }), cu = hxtCu(o, d.cty, da);
+    if (d.so && !d.nhap && cung.some(function (x) { return x[13] === d.so && !x[19] && !x[16] && String(x[12]).slice(0, 4) === d.ngay.slice(0, 4); })) return { loi: 'Hóa đơn số ' + d.so + ' đã có trong sổ.', co: 1 };
+    if (d.den) {   // người dùng chọn ngày chốt
+      if (d.den > nay) return { chon: 1, L: L, loi2: 'Ngày chốt không được sau hôm nay.' };
+      if (L.length > 1 && d.loai === 'HAI') { a = hxtCong(L[0], d.den); b = hxtCong(L[1], d.den); if (a > 0 && h > a) return { ds: [{ loai: L[0].loai, ky: hxtKy(L[0], d.den), den: d.den, hang: a, app: a }, { loai: L[1].loai, ky: hxtKy(L[1], d.den), den: d.den, hang: h - a, app: b }], lech: a + b - h, tay: 1 }; return { chon: 1, L: L, loi2: 'Tiền hàng chưa đủ cho cả hai nhóm.' }; }
+      var t1 = L.length > 1 ? L.filter(function (t) { return t.loai === d.loai; })[0] : L[0]; if (!t1) return { chon: 1, L: L, loi2: 'Chọn nhóm thời vụ hoặc chính thức.' }; if (d.den <= t1.sau) return { chon: 1, L: L, loi2: 'Công đến ngày này đã nằm trong hóa đơn trước.' };
+      a = hxtCong(t1, d.den); return { ds: [{ loai: t1.loai, ky: hxtKy(t1, d.den), den: d.den, hang: h, app: a }], lech: a - h, tay: 1 };
+    }
+    r = cu.filter(function (g) { return Math.abs(g.hang - h) <= HXT_LE; })[0]; if (r) return { ds: hxtThay(r, h), thay: r, lech: 0 };
+    for (i = 0; i < L.length; i++) { a = hxtDung(M[i], h); if (a) return { ds: [hxtPhan(L[i], a, h)], lech: 0 }; }
+    if (L.length > 1) {   // một tờ gộp thời vụ và chính thức
+      var g2 = function (x, y) { var p = Math.round(x.tien); return { ds: [hxtPhan(L[0], x, p), hxtPhan(L[1], y, h - p)], lech: 0 }; };
+      for (i = 0; i < M[0].length; i++) for (j = 0; j < M[1].length; j++) { a = M[0][i]; b = M[1][j]; if (((a.moc && b.moc) || a.den === b.den) && a.tien > 0 && b.tien > 0 && Math.abs(a.tien + b.tien - h) <= HXT_LE) return g2(a, b); }
+    }
+    if (o.ds.some(function (x) { return x[1] === d.cty && x.length < 10 && Math.abs(x[3] - h) <= HXT_LE; })) return { cu: 1, ky: o.ds.filter(function (x) { return x[1] === d.cty && x.length < 10 && Math.abs(x[3] - h) <= HXT_LE; })[0][0] };
+    if (cung.some(function (x) { return !x[19] && Math.abs(x[3] - h) <= HXT_LE; })) return { loi: 'Kỳ này đã có hóa đơn cùng số tiền trong sổ.', co: 1 };
+    r = cu.filter(function (g) { return Math.abs(Date.parse(g.ngay) - Date.parse(d.ngay)) <= 45 * 864e5 && Math.abs(g.hang - h) <= g.hang * 0.3; }).sort(function (x, y) { return Math.abs(x.hang - h) - Math.abs(y.hang - h); })[0]; if (r) return { ds: hxtThay(r, h), thay: r, lech: 0, khac: r.hang };
+    for (i = 0; i < L.length; i++) { a = hxtGan(M[i].filter(function (m) { return m.moc; }), h); if (a && Math.abs(a.tien - h) <= a.tien * 0.003) return { ds: [hxtPhan(L[i], a, h)], lech: a.tien - h, gon: 1 }; }   // lệch nhỏ tới 0,3% đúng ngày chốt của kỳ: hóa đơn HOJEONG tính theo số linh kiện nên làm tròn
+    if (!L.length) return { loi: d.cty + ' không còn công nào chưa có hóa đơn.' };
+    a = null; M.forEach(function (m, k) { var g = hxtGan(m, h); if (g && (!a || Math.abs(g.tien - h) < Math.abs(a.tien - h))) a = { den: g.den, tien: g.tien, loai: L[k].loai }; }); return { chon: 1, L: L, gan: a };
+  }
+  function hxtTinh(ds, o) {   // ghép từng tờ theo thứ tự: bản chính thức trước, ngày cũ trước; tờ sau tính tiếp từ ngày chốt của tờ trước
+    var T = hxtTt(o), da = {}, roi = []; ds.forEach(function (c) { c.m = null; });
+    ds.filter(function (c) { return c.d; }).sort(function (a, b) { return (a.d.nhap || 0) - (b.d.nhap || 0) || (a.d.ngay < b.d.ngay ? -1 : a.d.ngay > b.d.ngay ? 1 : 0); }).forEach(function (c) {
+      var d = c.d, trung = roi.filter(function (x) { return x.cty === d.cty && (d.so && x.so === d.so || Math.abs(x.hang - d.hang) <= HXT_LE && (d.nhap || x.ngay === d.ngay)); })[0];
+      if (trung) { c.m = { loi: d.nhap && !trung.nhap ? 'Đã có bản chính thức trong lượt này, bỏ qua bản nháp.' : 'Trùng với tờ khác vừa thả vào.', co: 1 }; return; }
+      var m = c.m = hxtKhop(d, o, T, da); if (!m.ds) { if (m.cu) roi.push(d); return; } roi.push(d); if (m.thay) { da[m.thay.k] = 1; return; }
+      m.ds.forEach(function (p) { var t = T[d.cty + '|' + p.loai]; t.tru += p.hang; t.sau = p.den; t.e = t.e.filter(function (x) { return x[0] > p.ky; }); });
+    }); return ds;
+  }
+  // [/HXT-TINH]
+  var HXT = null;
+  function hxtDuoc() { return !!(HX.o && HX.o.ghi && !HX.o.tat && S.toi && (S.toi.vai === 'chu' || S.toi.vai === 'ketoan')); }
+  function hxtChon() { var f = document.createElement('input'); f.type = 'file'; f.multiple = true; f.accept = 'application/pdf,image/*'; f.onchange = function () { hxtNhan(f.files); }; f.click(); }
+  function hxtNhan(fs) {
+    fs = [].slice.call(fs || []); if (!fs.length) return; if (XNHU) { toastLoi('Đang xem như ' + XNHU.ten + ' – chỉ xem, không ghi được.'); return; } if (!hxtDuoc()) { toastLoi('Bảng công nợ chưa tải xong, thử lại sau ít giây.'); return; }
+    var dung = fs.filter(function (f) { return /^image\//.test(f.type) || f.type === 'application/pdf' || /\.pdf$/i.test(f.name); }); if (dung.length < fs.length) toastLoi('Chỉ nhận ảnh hoặc PDF hóa đơn.'); if (!dung.length) return;
+    if (!HXT || !document.body.contains(HXT.sh)) { HXT = { ds: [], id: 0, sh: moSheet('<h3>Tải hóa đơn</h3><div id="hxtD"></div><div class="msg" id="hxM"></div><button class="btn" id="hxtOk"></button><button class="link hx9l" id="hxtT">Thêm hóa đơn khác</button>') }; HXT.sh.classList.add('hx9s', 'hxtS'); HXT.sh.querySelector('#hxtT').onclick = hxtChon; HXT.sh.querySelector('#hxtOk').onclick = hxtGui; hxtGan1(HXT.sh); }
+    dung.slice(0, 20 - HXT.ds.length).forEach(function (f) { var c = { id: 'hd' + Date.now().toString(36) + (++HXT.id) + Math.random().toString(36).slice(2, 6), ten: f.name, f: f }; HXT.ds.push(c); hxtDoc(c); }); hxtVe();
+  }
+  function hxtTep(f) {   // -> { b64, mime }
+    if (/^image\//.test(f.type)) return bcaNen(f).then(function (u) { return { b64: u.slice(u.indexOf(',') + 1), mime: 'image/jpeg' }; });
+    if (f.size > 10e6) return Promise.reject(new Error('File quá lớn, tối đa 10 MB.'));
+    return new Promise(function (ok, hong) { var r = new FileReader(); r.onload = function () { var u = String(r.result); ok({ b64: u.slice(u.indexOf(',') + 1), mime: 'application/pdf' }); }; r.onerror = function () { hong(new Error('Không mở được file.')); }; r.readAsDataURL(f); });
+  }
+  function hxtDoc(c) {
+    c.dang = 1; c.hong = ''; c.canh = []; var xong = function () { c.dang = 0; hxtVe(); };
+    (c.tep ? Promise.resolve(c.tep) : hxtTep(c.f)).then(function (t) { c.tep = t; return apiT({ v: 'hdTep', b64: t.b64, mime: t.mime, im: 1 }); }).then(function (o) {
+      if (!o || o.loi || !o.kq) throw new Error((o && o.loi) || 'Máy chưa đọc được tờ này.'); var k = o.kq; c.canh = k.canh || []; c.mua = k.mua; c.d = { cty: hxtCty(k.mua, HX.o), ngay: k.ngay, so: k.so, nhap: k.nhap ? 1 : 0, hang: k.hang || 0, vat: k.vat }; if (c.canh.length || !c.d.cty) c.sua = 1; xong();
+    }).then(null, function (e) { c.hong = (e && e.message) || 'Máy chưa đọc được tờ này.'; xong(); });
+  }
+  function hxtVat0(d) { return ['', 'TV', 'CT'].some(function (l) { var k = (HX.o.hd || {})[d.cty + '|' + l]; return k && k.vat0; }); }
+  function hxtXong(c) { return !!(c.d && c.m && !c.dang && !c.sua && (c.m.ds || c.m.cu)); }
+  function hxtVe() {
+    if (!HXT || !document.body.contains(HXT.sh)) return; var q = function (s) { return HXT.sh.querySelector(s); }; hxtTinh(HXT.ds, HX.o);
+    q('#hxtD').innerHTML = HXT.ds.map(hxtThe).join('') || '<div class="meta cau">Chọn hoặc thả ảnh, PDF hóa đơn vào đây.</div>';
+    var n = HXT.ds.filter(hxtXong).length, dg = HXT.ds.filter(function (c) { return c.dang; }).length, b = q('#hxtOk'); b.disabled = !n || !!dg; b.textContent = dg ? 'Đang đọc hóa đơn…' : n > 1 ? 'Đúng, ghi sổ ' + n + ' hóa đơn' : 'Đúng, ghi sổ';
+    [].forEach.call(HXT.sh.querySelectorAll('.hxtK'), function (e) { var c = HXT.ds[Number(e.getAttribute('data-i'))]; hxtNoi(e, c); });
+  }
+  function hxtThe(c, i) {
+    var d = c.d, m = c.m || {}, h = '<section class="hxtK" data-i="' + i + '"><header><b>' + esc(d && d.cty || c.ten) + '</b>' + (d && d.nhap ? '<span class="hxtN">Tạm theo nháp</span>' : '') + '<button type="button" class="link" data-bo>Bỏ tờ này</button></header>';
+    if (c.dang) return h + '<p class="meta cau">Đang đọc ' + esc(c.ten) + ', khoảng 10 giây…</p></section>';
+    if (!d && !c.sua) return h + '<p class="hxtL cau">' + esc(c.hong) + '</p><div class="hxtB"><button type="button" class="btn ghost" data-lai>Đọc lại</button><button type="button" class="btn ghost" data-tay>Nhập tay</button></div></section>';
+    if (c.sua) { d = d || { cty: '', ngay: '', so: '', nhap: 0, hang: 0, vat: 0 };
+      return h + (c.canh || []).map(function (t) { return '<p class="hxtL cau">' + esc(t) + '. Kiểm tra lại với tờ hóa đơn.</p>'; }).join('') + (c.mua && !d.cty ? '<p class="hxtL cau">Bên mua trên hóa đơn: ' + esc(c.mua) + '. Chọn đúng công ty.</p>' : '') +
+        '<div class="hx9g"><div><label class="lb">Công ty</label><select class="inp chon" data-f="cty"><option value="">Chọn công ty</option>' + hxtCacCty(HX.o).map(function (t) { return '<option' + (t === d.cty ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></div><div><label class="lb">Ngày hóa đơn</label><input class="inp" type="date" data-f="ngay" max="' + HX.o.nay + '" value="' + esc(d.ngay) + '"></div>' +
+        '<div><label class="lb">Tiền hàng chưa VAT</label><input class="inp num" inputmode="numeric" data-f="hang" value="' + (d.hang ? vnd0(d.hang) : '') + '"></div><div><label class="lb">VAT</label><select class="inp chon" data-f="vat">' + [0, 5, 8, 10].map(function (v) { return '<option value="' + v + '"' + (v === d.vat ? ' selected' : '') + '>' + v + '%</option>'; }).join('') + '</select></div>' +
+        '<div><label class="lb">Số hóa đơn</label><input class="inp" inputmode="numeric" maxlength="20" data-f="so" placeholder="Để trống nếu là bản nháp" value="' + esc(d.so) + '"></div></div><div class="hxtB"><button type="button" class="btn ghost" data-xs>Xong</button></div></section>'; }
+    var v = d.hang * d.vat / 100; h += '<div class="hx9k">' + hxDong('Tiền hàng chưa VAT', vnd(d.hang), 'to') + (d.vat ? hxDong('Tổng hóa đơn gồm VAT ' + d.vat + '%', vnd(d.hang + Math.round(v))) : '') + hxDong('Ngày hóa đơn', hxNg(d.ngay)) + hxDong('Số hóa đơn', d.nhap ? 'Chưa cấp số' : esc(d.so || 'Không có')) + '</div>';
+    if (d.vat && hxtVat0(d)) h += '<p class="hxtV cau">' + esc(d.cty) + ' đang tính VAT 0%, tờ này ghi ' + d.vat + '%. Kiểm tra lại trước khi ghi.</p>';
+    if (m.ds) {
+      var t = function (p) { return 'công ' + (HX_LOAI[p.loai] ? HX_LOAI[p.loai] + ' ' : '') + 'đến ' + hxNg(p.den); };
+      if (m.khac) h += '<p class="hxtV cau">Khác bản nháp: bản nháp ghi ' + vnd(m.khac) + ', tờ này ghi ' + vnd(d.hang) + '. Bấm ghi sổ là thay bản nháp, phần chênh tự tính vào kỳ sau.</p>';
+      else if (m.thay) h += '<p class="hxtO cau">Khớp tiền bản nháp, ' + esc(m.ds.map(t).join(' và ')) + '. Ghi sổ là thay bản nháp.</p>';
+      else if (m.gon) h += '<p class="hxtV cau">Khớp ' + esc(m.ds.map(t).join(' và ')) + ', ' + (m.lech > 0 ? 'ít hơn' : 'nhiều hơn') + ' tiền công ' + vnd(Math.abs(m.lech)) + '. Phần lệch tính vào kỳ sau.</p>';
+      else if (m.tay) h += '<p class="' + (Math.abs(m.lech) > HXT_LE ? 'hxtV' : 'hxtO') + ' cau">Chốt ' + esc(m.ds.map(t).join(' và ')) + '.' + (Math.abs(m.lech) > HXT_LE ? (m.lech > 0 ? ' Còn ' + vnd(m.lech) + ' chưa có trong hóa đơn, tính sang kỳ sau.' : ' Hóa đơn nhiều hơn tiền công ' + vnd(-m.lech) + ', trừ vào kỳ sau.') : '') + '</p>';
+      else h += '<p class="hxtO cau">Khớp ' + esc(m.ds.map(t).join(' và ')) + '.</p>';
+    } else if (m.cu) h += '<p class="hxtO cau">Khớp ' + esc(soVN(m.ky.replace(/^(\d{4})-T0?(\d+)$/, 'tháng $2/$1'))) + '. Ghi sổ là lưu file, hạn thu tự tính lại theo ngày trên hóa đơn.</p>';
+    else if (m.loi) h += '<p class="hxtL cau">' + esc(m.loi) + '</p>';
+    if (m.chon || m.tay) {   // chỉ hỏi ngày chốt khi máy không tự tìm được
+      h += (m.chon ? '<p class="hxtL cau">' + esc(m.loi2 || HXT_KHONG) + (!m.loi2 && m.gan ? ' Gần nhất là công ' + (HX_LOAI[m.gan.loai] ? HX_LOAI[m.gan.loai] + ' ' : '') + 'đến ' + hxNg(m.gan.den) + ': ' + vnd(m.gan.tien) + ', lệch ' + vnd(Math.abs(m.gan.tien - d.hang)) + '.' : '') + ' Kiểm tra lại, đúng hóa đơn thì chọn ngày chốt công.</p>' : '') + '<div class="hx9g">' +
+        (['TV', 'CT'].every(function (l) { return (HX.o.hd || {})[d.cty + '|' + l]; }) ? '<div><label class="lb">Nhóm</label><select class="inp chon" data-c="loai"><option value="">Chọn nhóm</option>' + [['TV', 'Thời vụ'], ['CT', 'Chính thức'], ['HAI', 'Cả hai']].map(function (x) { return '<option value="' + x[0] + '"' + (d.loai === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>' : '') +
+        '<div><label class="lb">Chốt công đến ngày</label><input class="inp" type="date" data-c="den" max="' + HX.o.nay + '" value="' + esc(d.den || '') + '"></div></div>';
+    }
+    return h + '<button type="button" class="link hxtSu" data-sua>Sửa số trên hóa đơn</button></section>';
+  }
+  function hxtNoi(e, c) {
+    var b = function (s, f) { var x = e.querySelector(s); if (x) x.onclick = f; };
+    b('[data-bo]', function () { HXT.ds = HXT.ds.filter(function (x) { return x !== c; }); if (!HXT.ds.length) { HXT.sh.remove(); return; } hxtVe(); });
+    b('[data-lai]', function () { hxtDoc(c); hxtVe(); }); b('[data-tay]', function () { c.sua = 1; c.canh = []; hxtVe(); }); b('[data-sua]', function () { c.sua = 1; c.canh = []; hxtVe(); });
+    var F = function (k) { return e.querySelector('[data-f="' + k + '"]'); }, hg = F('hang'); if (hg) hg.oninput = function () { var n = Number(this.value.replace(/\D/g, '')) || 0; this.value = n ? vnd0(n) : ''; };
+    b('[data-xs]', function () { var so = F('so').value.replace(/\D/g, ''); c.d = { cty: F('cty').value, ngay: F('ngay').value, hang: Number(hg.value.replace(/\D/g, '')) || 0, vat: Number(F('vat').value), so: so, nhap: so ? 0 : 1 }; c.sua = 0; c.canh = []; hxtVe(); });
+    [].forEach.call(e.querySelectorAll('[data-c]'), function (x) { x.onchange = function () { c.d[x.getAttribute('data-c')] = x.value; if (c.d.den || !x.value) hxtVe(); }; });
+  }
+  function hxtGui() {
+    var ds = HXT.ds.filter(hxtXong), m = HXT.sh.querySelector('#hxM'); if (!ds.length) return; m.textContent = '';
+    if (ds.length < HXT.ds.length && !HXT.hoi) { HXT.hoi = 1; m.textContent = 'Còn ' + (HXT.ds.length - ds.length) + ' tờ chưa xong sẽ không được ghi. Bấm lần nữa để ghi ' + ds.length + ' tờ đã khớp.'; return; } HXT.hoi = 0;
+    ds.sort(function (a, b) { return (a.d.nhap || 0) - (b.d.nhap || 0) || (a.d.ngay < b.d.ngay ? -1 : 1); });
+    var X = []; ds.forEach(function (c) { (c.m.ds || []).forEach(function (p) { HX.o.ds.forEach(function (x) { if (x.length > 9 && x[1] === c.d.cty && x[2] === p.loai && x[0] === p.ky) X.push(x); }); }); });
+    nhanh(hxQ({ v: 'hdTai', ds: ds.map(function (c) { return { cty: c.d.cty, ngay: c.d.ngay, so: c.d.so, nhap: c.d.nhap, vat: c.d.vat, cu: c.m.cu ? 1 : 0, tep: c.tep, ds: (c.m.ds || []).map(function (p, i) { return { id: c.id + i, loai: p.loai, ky: p.ky, den: p.den, hang: p.hang, app: p.app, thay: p.thay || '' }; }) }; }) }),
+      { sh: HXT.sh, viec: 'ghi hóa đơn', ng: ds.map(function (c) { return c.d.cty; }).join(', '), ram: 1, bao: 'Đã ghi hóa đơn ' + ds.map(function (c) { return c.d.cty; }).join(', ') + '.', dat: function () { X.forEach(function (x) { HX.cho[hxK(x)] = 1; }); hxVe(); return function () { X.forEach(hxThoi); }; },
+        xong: function (k) { if (k && k.canh) toastLoi(k.canh); HX.luc = 0; hxtLay(X); } });
+  }
+  function hxtLay(X) { var bo = function () { X.forEach(function (x) { delete HX.cho[hxK(x)]; }); hxVe(); }; hxTai(1).then(function () { bo(); if (!HU_THU) taiTQ({ im: 1, lang: 1, lamMoi: 1 }); }, bo); }
+  function hxtGan1(sh) { sh.addEventListener('click', function (e) { if (e.target === sh) e.stopImmediatePropagation(); }, true); }   // bấm trượt ra ngoài không mất các tờ vừa thả
+  (function () {   // kéo file từ thư mục, Zalo thả vào bất kỳ chỗ nào ở Tổng quan, hoặc vào hộp Tải hóa đơn
+    var h = 0, lop = null, co = function (e) { if (!e.dataTransfer || [].indexOf.call(e.dataTransfer.types || [], 'Files') < 0 || S.tab !== 'tq' || !hxtDuoc()) return false; var s = document.querySelectorAll('body > .sheet'); return !s.length || (HXT && s.length === 1 && s[0] === HXT.sh); }, tat = function () { clearTimeout(h); if (lop) { lop.remove(); lop = null; } };
+    document.addEventListener('dragover', function (e) { if (!co(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; if (!lop) { lop = document.createElement('div'); lop.className = 'hxtT'; lop.innerHTML = '<b>Thả ảnh hoặc PDF hóa đơn vào đây</b>'; document.body.appendChild(lop); } clearTimeout(h); h = setTimeout(tat, 500); }, true);
+    document.addEventListener('drop', function (e) { if (!co(e)) return; e.preventDefault(); e.stopPropagation(); tat(); hxtNhan(e.dataTransfer.files); }, true);
+  })();
+  tkCss('.hxtK{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}.hxtK header{display:flex;align-items:center;gap:10px}.hxtK header>b{min-width:0;font-size:17px;overflow-wrap:anywhere}.hxtK header .link{margin-left:auto;flex:none;min-height:44px;white-space:nowrap}.hxtK p{margin:10px 0 0;line-height:1.45}.hxtK .hx9k{margin-top:6px}.hxtK .hx9d.to{border-top:0;padding-top:0}' +
+    '.hxtN{flex:none;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,#FF9500 16%,transparent);color:#B26A00;font-size:12px;font-weight:600;white-space:nowrap}.hxtO{color:#248A3D;font-weight:600}.hxtV{color:#B26A00;font-weight:600}.hxtL{color:#D70015}.hxtB{display:flex;gap:10px}.hxtB .btn{flex:1;min-width:0}.hxtSu{min-height:44px;padding:0;margin-top:4px}.hxtS .btn:disabled{opacity:.45}' +
+    '.hxtT{position:fixed;inset:12px;z-index:9999;display:flex;align-items:center;justify-content:center;border:2px dashed #007AFF;border-radius:16px;background:color-mix(in srgb,var(--card) 90%,#007AFF);font-size:20px;color:var(--fg);pointer-events:none;text-align:center}' +
+    ':root[data-theme=dark] .hxtO{color:#30D158}:root[data-theme=dark] .hxtV,:root[data-theme=dark] .hxtN{color:#FFB340}:root[data-theme=dark] .hxtL{color:#FF6961}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hxtO{color:#30D158}:root:not([data-theme=light]) .hxtV,:root:not([data-theme=light]) .hxtN{color:#FFB340}:root:not([data-theme=light]) .hxtL{color:#FF6961}}.hx9n.hx9h2{background:none;color:#B26A00;padding:0}');
   // b622: dòng vừa bấm hiện "Đang tính công nợ" tới khi có số mới, chưa bấm lại được; máy chủ không nhận thì nút cũ hiện lại
   function hxK(x) { return x[0] + '|' + x[1] + '|' + x[2]; }
   function hxVe() { if (S.tab === 'tq' && TQ) hienTQ(TQ); }
@@ -36447,7 +36558,9 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function hxXem(x) {
     var sh = moSheet('<h3>Hóa đơn ' + esc(hxTen(x)) + '</h3><div class="hx9k">' + hxDong('Chốt công đến ngày', hxNg(x[9])) + hxDong('Ngày hóa đơn', hxNg(x[12])) + (x[13] ? hxDong('Số hóa đơn', esc(x[13])) : '') + hxDong('Tiền hàng chưa VAT', vnd(x[3])) + (x[4] ? hxDong('VAT ' + x[14] + '%', vnd(x[4])) : '') +
       hxDong('Hạn thu', hxNg(x[7])) + hxDong('Thực nhận sau phí pháp nhân', vnd(x[5])) + (x[6] ? hxDong('Đã thu', vnd(x[6])) : '') + hxDong('Tổng hóa đơn', vnd(x[3] + x[4]), 'to') + '</div>' + hxThu() +
+      (x[19] ? '<div class="note warn cau hx9t">Đang tính tạm theo bản nháp. Có bản chính thức thì tải lên, app tự thay.</div><button class="btn hxtC">Tải bản chính thức</button>' : '') + (x[20] ? '<button class="btn ghost hxtF">Mở file hóa đơn</button>' : '') +
       (x[16] ? '<div class="meta cau">Máy đọc từ file hóa đơn trong thư mục của ' + esc(x[1]) + '.</div>' : '<div class="msg" id="hxM"></div><button class="btn ghost hx9b" id="hxB">Bỏ xác nhận</button>')); sh.classList.add('hx9s');
+    var bC = sh.querySelector('.hxtC'), bF = sh.querySelector('.hxtF'); if (bC) bC.onclick = function () { sh.remove(); hxtChon(); }; if (bF) bF.onclick = function () { window.open('https://drive.google.com/file/d/' + encodeURIComponent(x[20]) + '/view', '_blank'); };
     var b = sh.querySelector('#hxB'), hoi = 0; if (!b) return;
     b.onclick = function () {
       if (!hoi) { hoi = 1; b.textContent = 'Bấm lần nữa để bỏ xác nhận'; b.classList.add('do'); return; }
