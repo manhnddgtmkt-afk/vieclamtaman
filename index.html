@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 623, luc: "01/01 19:42" };</script>
+<script>window.PB = { so: 624, luc: "01/01 20:43" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -6865,6 +6865,28 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     S.dtGt = null; MAN.length = 0; if (t === 'cc') { CCS.theMo = false; CCS.dslMo = false; }   // b225: Thẻ / Danh sách thuộc Đối tác, tab CCCD chỉ còn việc chung
     if (t === 'tn') veThuNhap(); else if (t === 'vdo') veVideo(); else if (t === 'quy') veQuy(); else if (t === 'tq') veTQ(); else if (t === 'cc') veCCCD(); else { veDs(); taiDs(false, !!S.data[S.cty]); }   // đã có danh sách trong máy: tải ngầm
   }
+  // b624: một màn vẽ lỗi thì màn đó ghi rõ và có nút Tải lại (không trắng), các tab khác vẫn chạy; lỗi gửi về nhật ký máy chủ, tối đa 4 lỗi khác nhau mỗi lần mở app
+  var ML = { da: {}, n: 0, ok: 0, cho: [] };
+  function mlGui(ly) { if (S.t) try { apiT({ v: 'cccdDocLoi', ly: ly }).then(function () { }, function () { }); } catch (e) { } }
+  function mlGhi(noi, e) {
+    try {
+      var m = String((e && e.message) || e || ''), v = /(\w+) \(?[^\s]*?:(\d+):\d+\)?/.exec(String((e && e.stack) || '').split('\n').slice(1).join('\n')) || [];
+      if (!m || /ResizeObserver loop|^Script error/i.test(m) || ML.da[m] || ML.n >= 4) return;
+      ML.da[m] = 1; ML.n++; var ly = 'b' + ((window.PB && PB.so) || '') + ' lỗi màn ' + noi + ': ' + m.slice(0, 110) + (v[1] ? ' @' + v[1] + ':' + v[2] : '');
+      if (ML.ok) mlGui(ly); else ML.cho.push(ly);
+    } catch (x) { }
+  }
+  function manLoi(ten, e) {
+    try { console.error(e); } catch (x) { }
+    mlGhi(ten, e);
+    try {
+      var t = document.getElementById('than');
+      if (!t) { khung(ten, ''); t = document.getElementById('than'); }
+      t.innerHTML = '<div class="mlT"><b>Chưa mở được màn ' + esc(ten) + '</b><p class="cau">Số liệu vẫn còn nguyên trên máy chủ. Các mục khác vẫn dùng bình thường.</p><button class="btn" type="button">Tải lại</button></div>';
+      t.querySelector('.mlT button').onclick = function () { location.reload(); };
+    } catch (x) { }
+  }
+  function mlBoc(tab, ten, f) { return function () { try { return f.apply(this, arguments); } catch (e) { if (S.tab === tab) manLoi(ten, e); else mlGhi(ten, e); } }; }
   function vaoApp() {
     var cs = S.toi.cty || [], cs2 = cs.concat(S.toi.ctt || []);
     if (!S.cty || !cs2.some(function (c) { return c.ma === S.cty; })) S.cty = doc('vlta_cty') || (cs.filter(function (c) { return c.het; })[0] || cs[0] || {}).ma;
@@ -16118,8 +16140,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       CC_JS_LOG++; apiT({ v: 'cccdDocLoi', ly: 'b391 lỗi JS: ' + String(msg || '').slice(0, 160) }).then(function () { }, function () { });
     } catch (e) { }
   }
-  window.addEventListener('unhandledrejection', function (ev) { var r = ev && ev.reason; ccJsLoi((r && (r.stack || r.message)) || r); });
-  window.addEventListener('error', function (ev) { ccJsLoi((ev && ev.message) + ' @' + String((ev && ev.filename) || '').split('/').pop() + ':' + (ev && ev.lineno)); });
+  window.addEventListener('unhandledrejection', function (ev) { var r = ev && ev.reason; if (r && /^(Type|Reference|Range|Syntax)Error$/.test(r.name) && !/fetch|load failed|network/i.test(r.message)) mlGhi('đang mở ' + (S.tab || ''), r); ccJsLoi((r && (r.stack || r.message)) || r); });
+  window.addEventListener('error', function (ev) { if (ev && ev.error) mlGhi('đang mở ' + (S.tab || ''), ev.error); ccJsLoi((ev && ev.message) + ' @' + String((ev && ev.filename) || '').split('/').pop() + ':' + (ev && ev.lineno)); });
   function ccBan() { return !!(Object.keys(CKX.tao).some(ckxDangTao) || CCS.soat || CCS.dang || CCS.chay || CCS.hang.length || CCS.ds.some(function (x) { return x.doc === 'dang'; })); }
   function ccThuc(bat) {
     if (!bat) {
@@ -20409,6 +20431,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 624, ds: [
+      { i: '🛠️', t: 'Tổng quan không còn bị trắng', m: 'Mở app thẳng vào Tổng quan là hiện đủ số, các nút bấm được ngay. Nếu một màn gặp lỗi, màn đó hiện nút Tải lại, các mục khác vẫn dùng bình thường.', v: 'chu,ketoan' }
+    ] },
     { so: 623, ds: [
       { i: '🖨️', t: 'File gửi MINGJIE: in là đóng dấu được', m: 'Bấm Tạo file gửi MINGJIE, nhập số hóa đơn nếu đã có, app ra 1 file Excel gồm giấy đề nghị thanh toán, bảng kê, bảng công, đã căn sẵn khổ A4. Bảng công chia phần Ngồi máy và Lắp ráp. Khi in chọn In toàn bộ sổ làm việc.', v: 'chu,ketoan' }
     ] },
@@ -34161,6 +34186,15 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     'html.kyMo .kyDai{padding-right:16px!important}' +
     'html.kyMo .nav,html.kyMo .top:not(:has(.hsBar)),html.kyMo #ctUG,html.kyMo .oc.ut .chu{display:none!important}html.kyMo{--topH:0px!important}html.kyMo:has(.hsBar){--topH:52px!important}html.kyMo body.mtb:not(#a):not(#b) .top:has(.hsBar){padding-right:16px!important}html.kyMo .hsBar .kyBkN{flex:none;display:inline-flex;align-items:center;gap:3px;width:auto;height:32px;min-height:0;margin:0;padding:0 12px 0 8px;border:0;border-radius:8px;background:var(--card);color:#007AFF;font:inherit;font-size:13.5px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:0 0 0 1px rgba(127,127,127,.25)}html.kyMo .hsBar .kyBkN i{font-style:normal;font-size:19px;line-height:1;margin-top:-2px}html.kyMo .hsBar .kyBkN:hover{box-shadow:0 0 0 1px #007AFF}html.kyMo body.mtb.ctOn #than:has(>.mtbCL){margin-top:0!important;height:100vh}');
   // ---------- khởi động ----------
+  // b624 (01/01/2027, anh Mạnh "làm đi"): chỉ KHAI BÁO ở đây, thẻ script cuối file mới gọi, khi toàn bộ mã đã nạp xong.
+  // Trước đó app mở màn đầu tiên lúc hơn 2.000 dòng phía sau chưa chạy -> tính năng viết cuối file (HX hóa đơn) chưa có -> Tổng quan trắng. KHÔNG gọi khoiDong ở giữa file.
+  // Nếu đoạn phía sau có lỗi nạp, app vẫn mở được vì hàm đã giao cho window từ đây.
+  window.__khoiDong = function () {
+    delete window.__khoiDong;
+    try { khoiDong(); } catch (e) { manLoi('Ứng dụng', e); }
+    ML.ok = 1; ML.cho.splice(0).forEach(function (x) { mlGui(x); });
+  };
+  function khoiDong() {
   S.tqNhom = doc('vlta_tqn') || 'ln';
   S.t = doc('vlta_t');
   if (S.t) {
@@ -34175,6 +34209,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       api({ v: 'toi', t: S.t }).then(function (o) { if (o.loi) { dangXuat(true); return; } S.toi = o.toi; luuDs(); vaoApp(); }, function () { veDangNhap(); });
     }
   } else veDangNhap();
+  }
 
   /* app432 (anh Mạnh chốt 19/12/2026): bản máy tính bỏ thanh bên – menu nằm sát lề trái thanh trên cùng của màn đang mở.
      Thanh trên mỗi màn khác nhau (.top, thanh của trang Đăng ký, Giá theo kỳ, TREND…, có màn phóng to) nên đo tại chỗ:
@@ -36438,9 +36473,14 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     '.hx9k{margin-top:14px;display:grid;gap:8px}.hx9d{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:15px}.hx9d span{min-width:0;color:var(--muted)}.hx9d b{white-space:nowrap;font-weight:600}.hx9d.cam b{color:#B26A00}.hx9d.to{border-top:1px solid var(--line);padding-top:10px}.hx9d.to span{color:var(--fg);font-weight:600}.hx9d.to b{font-size:20px;font-weight:700}' +
     '.hx9s .hx9t{margin-top:12px}.hx9s .btn{margin-top:14px}.hx9l{display:block;width:100%;min-height:44px;text-align:center}.hx9b.do{background:#FF3B30;color:#fff}');
   var hxH0 = hienTQ; hienTQ = function (o) { var r = hxH0.call(this, hxGop(o)); try { hxTai(); } catch (e) { console.error(e); } return r; };
-  setTimeout(function () { if (S.tab === 'tq' && TQ) hienTQ(TQ); }, 0);   // app mở thẳng vào Tổng quan
+  // b624: LUÔN để cuối khối này, sau mọi chỗ gán lại hàm vẽ màn
+  veTQ = mlBoc('tq', 'Tổng quan', veTQ); hienTQ = mlBoc('tq', 'Tổng quan', hienTQ); veQuy = mlBoc('quy', 'Thu chi', veQuy); hienQuy = mlBoc('quy', 'Thu chi', hienQuy);
+  veThuNhap = mlBoc('tn', 'Thu nhập', veThuNhap); hienTN = mlBoc('tn', 'Thu nhập', hienTN); hienTN2 = mlBoc('tn', 'Thu nhập', hienTN2);
+  veVideo = mlBoc('vdo', 'Content', veVideo); veCCCD = mlBoc('cc', 'CCCD', veCCCD); veDs = mlBoc('ld', 'Đối tác', veDs);
+  tkCss('.mlT{max-width:420px;margin:48px auto;padding:20px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:center}.mlT b{font-size:17px}.mlT p{margin:8px 0 16px;color:var(--muted);white-space:normal}.mlT .btn{width:auto;min-width:160px;min-height:44px;margin:0 auto}');
 })();
 </script>
+<script>/* b624: nạp xong hết mới mở màn hình */ if (window.__khoiDong) window.__khoiDong();</script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });</script>
 </body>
 </html>
