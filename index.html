@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 622, luc: "01/01 17:47" };</script>
+<script>window.PB = { so: 623, luc: "01/01 19:42" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -5793,6 +5793,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
 .vtrG p{margin:4px 0 0;font-size:13.5px;line-height:1.45}.vtrG p.mo{color:var(--faint)}.vtrG p.g{margin-top:2px;font-size:12.5px;color:var(--muted)}.vtrG p u{text-decoration:none;color:var(--warn);font-weight:600}
 }
 .vtrDon{overflow:visible;background:var(--card);border-radius:12px;margin-top:12px}
+
+.mjF{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 6px}.mjF label{display:block;min-width:0}.mjF span{display:block;font-size:13px;margin-bottom:4px;color:var(--muted)}.mjF input{width:100%;min-width:0;min-height:44px;font-size:16px;-webkit-appearance:none;appearance:none;border:1px solid var(--line,#8A94A6);border-radius:10px;padding:0 10px;background:transparent;color:inherit}
 </style>
 </head>
 <body>
@@ -10978,88 +10980,191 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   }
   // ===== b435 (19/12/2026, đợt 2 file chủ lên app): XUẤT FILE GỬI MINGJIE – bảng công + bảng kê, dựng sạch trên máy (ExcelJS), không lấy khuôn nội bộ (anh duyệt cách làm 26/11).
   //   Số liệu máy chủ lệnh mjXuatDL (chỉ chủ + kế toán, chỉ đọc). Kiểu: tiêu đề nền xanh đậm, 4 dòng/người (Ca ngày / Tăng ca ngày / Ca đêm / Tăng ca đêm), chỉ các ngày có người làm, Chủ nhật tô vàng, in ngang A4 7 người/trang.
-  function mjCot(n) { var s = ''; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
-  function mjXlsxTao(X, D) {   // -> Promise ArrayBuffer (tách riêng để thử trên máy tính: tools/bkt/thu_mjx.js)
-    var wb = new X.Workbook(), ws = wb.addWorksheet('BẢNG CÔNG', { views: [{ state: 'frozen', xSplit: 4, ySplit: 5 }] });
-    var FA = 'Arial', MAU = 'FFBFC5CF', V = { style: 'thin', color: { argb: MAU } }, V4 = { top: V, left: V, bottom: V, right: V }, TH = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
-    var nD = D.ngay.length, c0 = 5, cT = c0 + nD, cuoi = cT + 6, NG = D.ng, i, j, k;
-    var cols = [{ width: 6 }, { width: 30 }, { width: 12 }, { width: 15 }]; for (j = 0; j < nD; j++) cols.push({ width: 5.2 });
-    cols = cols.concat([{ width: 9.5 }, { width: 8.5 }, { width: 11 }, { width: 11 }, { width: 15 }, { width: 15 }, { width: 16 }]); ws.columns = cols;
-    var dm = function (iso) { var m = /^\d{4}-(\d{2})-(\d{2})$/.exec(iso); return m ? { d: Number(m[2]), m: Number(m[1]), th: new Date(Number(iso.slice(0, 4)), Number(m[1]) - 1, Number(m[2])).getDay() } : { d: '', m: 0, th: 1 }; };
-    var kyTxt = D.ky ? 'Kỳ công: ' + D.ky.tu + ' – ' + D.ky.den : '';
-    ws.mergeCells(1, 1, 1, cuoi); var a1 = ws.getCell(1, 1); a1.value = (D.tieuDe || 'BẢNG CÔNG') + ' – MINGJIE'; a1.font = { name: FA, size: 15, bold: true, color: { argb: 'FFFFFFFF' } }; a1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F3864' } }; a1.alignment = { horizontal: 'center', vertical: 'middle' }; ws.getRow(1).height = 32;
-    ws.mergeCells(2, 1, 2, cuoi); var a2 = ws.getCell(2, 1); a2.value = kyTxt; a2.font = { name: FA, size: 11, bold: true }; a2.alignment = { horizontal: 'left', vertical: 'middle' }; ws.getRow(2).height = 20;
-    ws.mergeCells(3, 1, 3, cuoi); var a3 = ws.getCell(3, 1); a3.value = 'Đơn vị tính: giờ. Cột ngày ghi số giờ từng ca; ô nền vàng là Chủ nhật.'; a3.font = { name: FA, size: 10, italic: true, color: { argb: 'FF595959' } }; a3.alignment = { horizontal: 'left', vertical: 'middle' }; ws.getRow(3).height = 18;
-    var HF = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD9E2F3' } }, CNF = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF2CC' } }, ZB = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF4F6FA' } };
-    var cn = function (c, t, f) { c.value = t; c.font = { name: FA, size: 10, bold: true }; c.fill = f || HF; c.border = V4; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; };
-    var dau = ['STT', 'Họ và tên', 'Ngày vào', 'Ca làm việc'], cuoiT = ['Tổng giờ', 'Số công', 'Giờ ngồi máy', 'Giờ lắp ráp', 'Tiền ngồi máy', 'Tiền lắp ráp', 'Thành tiền'];
-    dau.forEach(function (t, q) { ws.mergeCells(4, q + 1, 5, q + 1); cn(ws.getCell(4, q + 1), t); ws.getCell(5, q + 1).border = V4; });
-    cuoiT.forEach(function (t, q) { ws.mergeCells(4, cT + q, 5, cT + q); cn(ws.getCell(4, cT + q), t); ws.getCell(5, cT + q).border = V4; });
-    D.ngay.forEach(function (iso, q) { var x = dm(iso), f = x.th === 0 ? CNF : HF; cn(ws.getCell(4, c0 + q), x.d, f); cn(ws.getCell(5, c0 + q), TH[x.th], f); });
-    ws.getRow(4).height = 22; ws.getRow(5).height = 18;
-    var SO = '0.0;-0.0;;', TIEN = '#,##0;-#,##0;;', tong = { tong: 0, cong: 0, gm: 0, gr: 0, tm: 0, tr: 0, tt: 0 };
-    NG.forEach(function (P, ip) {
-      var r1 = 6 + ip * 4, fn = ip % 2 ? ZB : null;
-      var dat = function (c, v, fmt, al) { c.value = v; c.font = { name: FA, size: 10 }; c.border = V4; if (fn) c.fill = fn; c.alignment = { horizontal: al || 'center', vertical: 'middle' }; if (fmt) c.numFmt = fmt; };
-      for (k = 0; k < 4; k++) {
-        var r = r1 + k; ws.getRow(r).height = 17;
-        dat(ws.getCell(r, 4), D.ca[k], null, 'left');
-        for (j = 0; j < nD; j++) { var x = P.o[k][j], c = ws.getCell(r, c0 + j); dat(c, x > 0 ? x : null, SO); if (dm(D.ngay[j]).th === 0) c.fill = CNF; }
-      }
-      [[1, ip + 1, null, 'center'], [2, P.ten, null, 'left'], [3, P.nv, null, 'center']].forEach(function (a) { ws.mergeCells(r1, a[0], r1 + 3, a[0]); dat(ws.getCell(r1, a[0]), a[1], a[2], a[3]); for (k = 1; k < 4; k++) ws.getCell(r1 + k, a[0]).border = V4; });
-      ws.getCell(r1, 2).font = { name: FA, size: 10, bold: true };
-      [[0, P.tong, SO], [1, P.cong, SO], [2, P.gm, SO], [3, P.gr, SO], [4, P.tm, TIEN], [5, P.tr, TIEN], [6, P.tt, TIEN]].forEach(function (a) { ws.mergeCells(r1, cT + a[0], r1 + 3, cT + a[0]); dat(ws.getCell(r1, cT + a[0]), a[1], a[2], 'center'); for (k = 1; k < 4; k++) ws.getCell(r1 + k, cT + a[0]).border = V4; });
-      ws.getCell(r1, cuoi).font = { name: FA, size: 10, bold: true }; ws.getCell(r1, cuoi).alignment = { horizontal: 'right', vertical: 'middle' };
-      [4, 5, 6, 7, 8, 9].forEach(function (a) { ws.getCell(r1, cT + a - 4).alignment = { horizontal: a >= 8 ? 'right' : 'center', vertical: 'middle' }; });
-      for (j = 1; j <= cuoi; j++) { var cb = ws.getCell(r1 + 3, j), bd = cb.border || {}; cb.border = { top: bd.top || V, left: bd.left || V, right: bd.right || V, bottom: { style: 'medium', color: { argb: 'FF8C96A8' } } }; }
-      tong.tong += P.tong; tong.cong += P.cong; tong.gm += P.gm; tong.gr += P.gr; tong.tm += P.tm; tong.tr += P.tr; tong.tt += P.tt;
-      if ((ip + 1) % 7 === 0 && ip + 1 < NG.length) ws.getRow(r1 + 3).addPageBreak();
+  // ===== b622 (01/01/2027, anh Mạnh "làm đi"): file gửi MINGJIE = 1 file Excel để in A4, ký, đóng dấu (không làm PDF) =====
+  //   3 trang: ĐỀ NGHỊ THANH TOÁN, BẢNG KÊ (A4 dọc, mỗi trang 1 tờ), BẢNG CÔNG (A4 ngang, Phần 1 Ngồi máy, Phần 2 Lắp ráp, mỗi dòng 1 khung giờ có đơn giá; không cắt đôi một người). Thử: tools/bkt/thu_mjx.py
+  function mjBkDoc(D) {   // dòng bảng kê máy chủ gửi -> từng phần; mẫu đổi khác thì báo lỗi, không in bừa
+    var ds = (D.bk || []).map(function (r) { return (r || []).map(function (x) { return String(x == null ? '' : x).replace(/\s*\n\s*/g, ' ').replace(/[ \t]+/g, ' ').trim(); }); }), iH = -1;
+    ds.forEach(function (c, i) { if (iH < 0 && /^STT$/i.test(c[0] || '')) iH = i; });
+    var B = { dau: [], ben: [], than: [], tong: [], chu: '', ky: [] }, tr = function (c) { return c.filter(Boolean); };
+    if (iH < 0 || tr(ds[iH]).length !== 6) throw new Error('mẫu bảng kê đã đổi khác, báo lại để sửa nút xuất.');
+    B.H = tr(ds[iH]);
+    ds.slice(0, iH).forEach(function (c) {
+      var t = tr(c)[0]; if (!t) return;
+      if (/^Bên [AB]\b/.test(t)) { B.ben.push({ t: t.replace(/\(\s+/, '('), ds: [] }); return; }
+      if (B.ben.length) B.ben[B.ben.length - 1].ds.push(t.replace(/\s+:/, ':').replace(/\s*(Chức vụ)/, '      $1')); else B.dau.push(t);
     });
-    var rT = 6 + NG.length * 4; ws.getRow(rT).height = 22; ws.mergeCells(rT, 1, rT, c0 + nD - 1);
-    var tc = ws.getCell(rT, 1); tc.value = 'TỔNG CỘNG (' + NG.length + ' người)'; tc.font = { name: FA, size: 11, bold: true }; tc.alignment = { horizontal: 'center', vertical: 'middle' };
-    for (j = 1; j <= cuoi; j++) { var cx = ws.getCell(rT, j); cx.fill = HF; cx.border = V4; }
-    [[0, tong.tong, SO], [1, tong.cong, SO], [2, tong.gm, SO], [3, tong.gr, SO], [4, tong.tm, TIEN], [5, tong.tr, TIEN], [6, tong.tt, TIEN]].forEach(function (a) { var c = ws.getCell(rT, cT + a[0]); c.value = Math.round(a[1] * 100) / 100; c.numFmt = a[2]; c.font = { name: FA, size: 11, bold: true }; c.alignment = { horizontal: a[0] >= 4 ? 'right' : 'center', vertical: 'middle' }; });
-    ws.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, printTitlesRow: '4:5', margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 } };
-    // ---- trang BẢNG KÊ (đọc y nguyên từ file chủ)
-    var wk = wb.addWorksheet('BẢNG KÊ'), rows = D.bk || [], nc = 1, soRe = /^-?\d+(,\d{3})*(\.\d+)?$/, hdRe = /^(STT|Diễn giải|Danh mục)/i, sumRe = /^(Cộng|Tổng cộng|Tổng TT|Thuế)/i, rr = 0, rong = [];
-    rows.forEach(function (r) { var co = r.filter(function (x) { return String(x || '').trim(); }); if (co.length >= 2) { nc = Math.max(nc, r.length); r.forEach(function (x, q) { if (String(x || '').trim() && co.length >= 2) rong[q] = Math.max(rong[q] || 6, Math.min(60, String(x).length * 1.15 + 3)); }); } });
-    wk.columns = []; for (j = 0; j < nc; j++) wk.getColumn(j + 1).width = rong[j] || 12;
-    var dauB = true;
-    rows.forEach(function (r) {
-      rr++; var co = r.filter(function (x) { return String(x || '').trim(); }), row = wk.getRow(rr);
-      if (!co.length) { row.height = 8; return; }
-      if (co.length === 1) { var c1 = wk.getCell(rr, 1); c1.value = String(co[0]).replace(/\s*\n\s*/g, ' · '); c1.font = { name: FA, size: 11, bold: dauB }; c1.alignment = { horizontal: 'left', vertical: 'middle' }; dauB = false; row.height = 20; return; }
-      dauB = false; var hd = hdRe.test(String(co[0])), sm = sumRe.test(String(co[0]));
-      for (j = 0; j < nc; j++) {
-        var t = String(r[j] == null ? '' : r[j]).replace(/\s*\n\s*/g, ' · ').trim(), c = wk.getCell(rr, j + 1), lap = soRe.test(t);
-        if (lap) { var nv = Number(t.replace(/,/g, '')); c.value = nv; c.numFmt = /\./.test(t) ? '#,##0.0' : '#,##0'; } else c.value = t || null;
-        c.font = { name: FA, size: 11, bold: hd || sm }; c.border = V4; c.alignment = { horizontal: hd || (lap && j === 0) ? 'center' : lap ? 'right' : (j === 0 ? 'center' : 'left'), vertical: 'middle', wrapText: false };
-        if (hd) c.fill = HF; else if (sm) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF2F2F2' } };
-      }
-      row.height = 21;
+    ds.slice(iH + 1).forEach(function (c) {
+      var o = tr(c); if (!o.length) return;
+      if (/^Bằng chữ/i.test(o[0])) { B.chu = o[0]; return; }
+      if (B.chu) { if (!/^\(?Ký/i.test(o[0])) B.ky = B.ky.concat(o); return; }
+      if (/^(Cộng|Thuế|Tổng cộng)/i.test(o[0])) { B.tong.push([o[0], o[o.length - 1]]); return; }
+      if (o.length === 1) { B.than.push({ g: o[0] }); return; }
+      B.than.push({ c: c.slice(0, 6) });
     });
-    wk.pageSetup = { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true };
+    if (B.dau.length < 3 || B.ben.length !== 2 || B.tong.length !== 3 || B.ky.length !== 2 || !B.chu) throw new Error('mẫu bảng kê đã đổi khác, báo lại để sửa nút xuất.');
+    return B;
+  }
+  function mjHd(t, hd) {   // dòng "(Kèm theo hóa đơn GTGT số…)": có số thì điền, chưa có thì để chỗ chấm
+    if (!/^\(?Kèm theo hóa đơn/i.test(t)) return t;
+    hd = hd || {}; var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(hd.ngay || '');
+    return '(Kèm theo hóa đơn GTGT số: ' + (hd.so || '……………') + ', ký hiệu: ' + (hd.kh || '……………') + ', ngày ' + (m ? m[3] + ' tháng ' + m[2] + ' năm ' + m[1] : '…… tháng …… năm ………') + ')';
+  }
+  function mjDau(D, B) {   // chữ đầu trang bảng công
+    var ten = function (t) { return String(t || '').replace(/^Bên [AB][^:]*:\s*/, ''); }, th = (/(\d{1,2}\/\d{4})/.exec(D.tieuDe || '') || [])[1] || '';
+    var tu = D.ky ? D.ky.tu : '', den = D.ky ? D.ky.den : ''; if (tu && !/\d{4}/.test(tu)) { var a = tu.split('/'), b = den.split('/'); tu += '/' + (Number(a[1]) > Number(b[1]) ? Number(b[2]) - 1 : b[2]); }
+    return { tieu: 'BẢNG CHẤM CÔNG THÁNG ' + th + th.replace(/^(\d+)\/(\d+)$/, function (t, m, y) { return ' (' + y + '年' + Number(m) + '月考勤表)'; }) + ' – ' + ten(B.ben[0].t), ky: 'Kỳ công (考勤周期): ' + tu + ' – ' + den + '   ·   Đơn vị cung ứng (劳务供应单位): ' + ten(B.ben[1].t) };
+  }
+  // Giấy đề nghị thanh toán (mẫu anh Mạnh gửi 01/01/2027): số hợp đồng, tài khoản do máy chủ gửi kèm (D.dn), không để trong mã app
+  function mjDn(D, hd) {   // -> các dòng chữ, chữ của giấy đề nghị
+    var N = D.dn; if (!N) return null; hd = hd || {};
+    var B = mjBkDoc(D), dd = mjDau(D, B), A = B.ben[0], b2 = B.ben[1], ten = function (b) { return b.t.replace(/^Bên [AB][^:]*:\s*/, ''); }, lay = function (b, re) { return (b.ds.filter(function (t) { return re.test(t); })[0] || '').replace(re, '').trim(); };
+    var dv = lay(b2, /^Người đại diện:\s*/).split(/\s*Chức vụ:\s*/), ng = function (x) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x || ''); return m ? [m[3], m[2], m[1]] : null; }, n1 = ng(hd.ngay), n2 = ng(hd.dn), tien = String(B.tong[2][1]).replace(/,/g, '.') + ' Vnđ', ky = /Kỳ công[^:]*: (\S+) – (\S+)/.exec(dd.ky) || [];
+    return { ben: ['CÔNG TY TNHH', ten(b2).replace(/^CÔNG TY TNHH\s*/, '')], so: 'Số: ' + (n2 ? n2[0] + n2[1] : '………') + '/' + N.so, tieu: 'GIẤY ĐỀ NGHỊ THANH TOÁN',
+      dong: [   // [kiểu, chữ]: k = Kính gửi, t = thường, g = gạch đầu dòng, i = nghiêng, l = thụt vào
+        ['k', ten(A)], ['t', 'Địa chỉ: ' + lay(A, /^Địa chỉ:\s*/)], ['t', N.ten + ' chân thành cảm ơn sự hợp tác tốt đẹp của quý Công ty trong thời gian vừa qua.'], ['t', 'Căn cứ theo:'],
+        ['gi', 'Hợp đồng ngày ' + N.hd], ['gi', 'Hóa đơn GTGT số: ' + (hd.so || '……………') + ', ký hiệu: ' + (hd.kh || '……………') + ', ngày ' + (n1 ? n1.join('/') : '……/……/………')],
+        ['t', 'Người đề nghị thanh toán: ' + N.ten], ['t', 'Địa chỉ: ' + lay(b2, /^Địa chỉ:\s*/)], ['t', 'Mã số thuế: ' + lay(b2, /^Mã số thuế:\s*/)], ['t', 'Số tiền đề nghị thanh toán:'],
+        ['g', 'Tổng giá trị thuê: ' + tien], ['g', 'Đã tạm ứng: 0 Vnđ'], ['gb', 'Còn phải thanh toán: ', tien], ['i', B.chu.replace(/,/g, '').replace(/\.$/, '')],
+        ['g', 'Nội dung thanh toán: Thanh toán tiền phí cung ứng lao động tháng ' + ((/(\d{1,2})\/(\d{4})/.exec(D.tieuDe) || []).slice(1).join('.')) + ' (từ ' + ky[1] + ' đến ' + ky[2] + ').'],
+        ['t', 'Hình thức thanh toán: Chuyển khoản'], ['g', 'Chủ tài khoản: ' + N.ten], ['g', 'Tài khoản số: ' + N.stk], ['g', 'Tại ' + N.nh], ['t', 'Rất mong được sự hợp tác của quý Công ty.'], ['l', 'Trân trọng!']],
+      ngay: 'Bắc Ninh, ngày ' + (n2 ? n2[0] + ' tháng ' + n2[1] + ' năm ' + n2[2] : '…… tháng …… năm ………'), ky: [dv[1] || '', dv[0] || ''] };
+  }
+  function mjDnXlsx(wb, D, hd) {
+    var x = mjDn(D, hd); if (!x) return;
+    var w = wb.addWorksheet('ĐỀ NGHỊ THANH TOÁN'), F = function (o) { return Object.assign({ name: 'Times New Roman', size: 13 }, o || {}); }, r = 0;
+    [7, 39, 48].forEach(function (k, q) { w.getColumn(q + 1).width = k; });
+    var o = function (a, b, v, f, h, cao) { if (b > a) w.mergeCells(r, a, r, b); var c = w.getCell(r, a); c.value = v; c.font = F(f); c.alignment = { horizontal: h || 'left', vertical: 'middle', wrapText: true }; if (cao) w.getRow(r).height = cao; return c; };
+    r = 1; o(1, 2, x.ben[0], { size: 12, bold: true }, 'center', 18); o(3, 3, 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', { size: 12, bold: true }, 'center');
+    r = 2; o(1, 2, x.ben[1], { size: 12, bold: true }, 'center', 18); o(3, 3, 'Độc lập – Tự do – Hạnh phúc', { size: 12, bold: true }, 'center');
+    r = 3; o(1, 2, x.so, { size: 12 }, 'center', 18); o(3, 3, '––––––––––––––', { size: 12 }, 'center'); r = 4; w.getRow(r).height = 12;
+    r = 5; o(1, 3, x.tieu, { size: 16, bold: true }, 'center', 34);
+    x.dong.forEach(function (d) {   // mọi dòng cách đều nhau; câu 2 dòng thì gạch đầu dòng nằm ngang dòng đầu
+      r++; var k = d[0], g = k.charAt(0) === 'g', hai = (d[1] + (d[2] || '')).length > (g ? 84 : 96), cao = hai ? 37 : 22, c;
+      if (g) { c = o(1, 1, '-', null, 'right'); c.alignment = { horizontal: 'right', vertical: hai ? 'top' : 'middle', indent: 1 }; }
+      c = o(g ? 2 : 1, 3, k === 'k' ? { richText: [{ text: 'Kính gửi:', font: F({ italic: true, underline: true }) }, { text: ' ' + d[1], font: F() }] } : d[2] ? { richText: [{ text: d[1], font: F() }, { text: d[2], font: F({ bold: true }) }] } : (k === 'l' ? '   ' : '') + d[1], { italic: k === 'gi' || k === 'i' }, 'left', cao);
+      c.alignment = hai ? { horizontal: 'left', vertical: 'top', wrapText: true } : { horizontal: 'left', vertical: 'middle', shrinkToFit: true };
+    });
+    r++; w.getRow(r).height = 8; r++; o(3, 3, x.ngay, { italic: true }, 'center', 20); r++; o(3, 3, 'Bên đề nghị thanh toán', { bold: true }, 'center', 20); r++; o(3, 3, '(Ký, ghi rõ họ tên, đóng dấu)', { size: 11, italic: true }, 'center', 18);
+    r++; w.getRow(r).height = 88; r++; o(3, 3, x.ky[0], { bold: true }, 'center', 20); r++; o(3, 3, x.ky[1], { bold: true }, 'center', 20);
+    w.pageSetup = { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 1, horizontalCentered: true, printArea: 'A1:C' + r, margins: { left: 0.75, right: 0.55, top: 0.55, bottom: 0.4, header: 0.2, footer: 0.2 } };
+  }
+  function mjNgay(iso) { var d = new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))); return { d: d.getDate(), cn: d.getDay() === 0, th: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.getDay()] }; }
+  function mjTong(D) { var T = { tong: 0, cong: 0, gm: 0, gr: 0, tm: 0, tr: 0, tt: 0 }, k; D.ng.forEach(function (P) { for (k in T) T[k] = Math.round((T[k] + (P[k] || 0)) * 100) / 100; }); return T; }
+  function mjPhan(D, B) {   // bảng công chia theo vị trí như bảng kê -> [{ ten, loai: {stt: dòng bảng kê}, ng: [{ ten, hai, dong: [{ l, h: [giờ từng ngày], gio, gia, hs, tien }], gio, tien }], cong: [..], gio, tien }]
+    var KG = ['Ca ngày (白班) 08:00–17:00', 'Tăng ca (加班) 17:00–20:00', 'Ca đêm (夜班) 20:00–05:00', 'Tăng ca đêm (加班) 05:00–08:00', 'CN ngày (周日白班) 08:00–20:00', 'CN đêm (周日夜班) 20:00–08:00'];
+    var so = function (t) { return Number(String(t).replace(/,/g, '')) || 0; }, t2 = function (x) { return Math.round(x * 100) / 100; }, N = D.ngay.map(mjNgay), ph = [], i;
+    B.than.forEach(function (x) { if (x.g) { ph.push({ ten: x.g, bk: [], ng: [], cong: [], gio: 0, tien: 0 }); return; } if (ph.length) ph[ph.length - 1].bk.push({ stt: x.c[0], ten: x.c[1], hs: (parseFloat(x.c[2]) || 0) / 100, gio: so(x.c[3]), gia: so(x.c[4]), tien: so(x.c[5]) }); });
+    if (ph.length !== 2 || ph[0].bk.length !== 6 || ph[1].bk.length !== 6 || !/Ngồi máy/i.test(ph[0].ten) || !/Lắp ráp/i.test(ph[1].ten)) throw new Error('mẫu bảng kê đã đổi khác, báo lại để sửa nút xuất.');
+    D.ng.forEach(function (P) {
+      if (!P.lr) throw new Error('chưa có vị trí từng ngày, bấm Làm mới rồi xuất lại.');
+      ph.forEach(function (F, v) {
+        var o = { ten: P.ten, hai: P.gm > 0 && P.gr > 0, tong: P.tong, tt: P.tt, dong: [], gio: 0, tien: 0 };
+        for (i = 0; i < 6; i++) {
+          var h = N.map(function (x, j) { if (!!P.lr[j] !== (v === 1)) return 0; if (i < 4) return x.cn ? 0 : P.o[i][j] || 0; return x.cn ? t2((P.o[i === 4 ? 0 : 2][j] || 0) + (P.o[i === 4 ? 1 : 3][j] || 0)) : 0; }), g = t2(h.reduce(function (a, b) { return a + b; }, 0));
+          if (g) { var d = { l: i, ten: KG[i], hs: F.bk[i].hs, h: h, gio: g, gia: F.bk[i].gia, tien: Math.round(g * F.bk[i].gia) }; o.dong.push(d); o.gio = t2(o.gio + g); o.tien += d.tien; }
+        }
+        if (o.dong.length) F.ng.push(o);
+      });
+    });
+    ph.forEach(function (F) {   // cộng từng loại giờ, phải đúng từng dòng của bảng kê
+      F.bk.forEach(function (b, l) {
+        var h = N.map(function () { return 0; }), g = 0, t = 0; F.ng.forEach(function (P) { P.dong.forEach(function (d) { if (d.l !== l) return; g = t2(g + d.gio); t += d.tien; d.h.forEach(function (x, j) { h[j] = t2(h[j] + x); }); }); });
+        if (Math.abs(g - b.gio) > 0.01 || Math.abs(t - b.tien) >= 2) throw new Error('dòng ' + b.stt + ' bảng kê ghi ' + b.gio + ' giờ, bảng công cộng lại ' + g + ' giờ. Bấm Làm mới rồi xuất lại.');
+        if (g) { F.cong.push({ stt: b.stt, ten: b.ten, hs: b.hs, h: h, gio: g, gia: b.gia, tien: t }); F.gio = t2(F.gio + g); F.tien += t; }
+      });
+    });
+    return ph.filter(function (F) { return F.ng.length; });
+  }
+  function mjKhop(D, B) {   // tổng tiền từng người phải bằng dòng Cộng của bảng kê, lệch thì không cho xuất
+    var c = Number(String(B.tong[0][1]).replace(/[^\d]/g, '')) || 0, t = mjTong(D).tt; if (Math.abs(c - t) >= 2) throw new Error('bảng công cộng lại ' + vnd0(t) + ' đ, bảng kê ghi ' + vnd0(c) + ' đ. Bấm Làm mới rồi xuất lại.');
+  }
+  function mjXlsxTao(X, D, hd) {   // -> Promise ArrayBuffer
+    var B = mjBkDoc(D); mjKhop(D, B); var dd = mjDau(D, B), T = mjTong(D), N = D.ngay.map(mjNgay), nD = N.length, NG = D.ng, FA = 'Times New Roman', i, j, k;
+    var wb = new X.Workbook(); mjDnXlsx(wb, D, hd); var wk = wb.addWorksheet('BẢNG KÊ'), ws = wb.addWorksheet('BẢNG CÔNG', { views: [{ state: 'frozen', xSplit: 3, ySplit: 5 }] });
+    var nen = function (m) { return { type: 'pattern', pattern: 'solid', fgColor: { argb: m } }; }, vi = function (m, s) { return { style: s || 'thin', color: { argb: m } }; };
+    var chu = function (c, v, f, h, x) { c.value = v; c.font = Object.assign({ name: FA, size: 12 }, f || {}); c.alignment = Object.assign({ horizontal: h || 'center', vertical: 'middle' }, x || {}); };
+    // ---- trang BẢNG KÊ: form tháng 11
+    var DEN = vi('FF000000'), V4 = { top: DEN, left: DEN, bottom: DEN, right: DEN }, r = 0, LT = '#,##0.0;-#,##0.0;"-"', TN = '#,##0" ";-#,##0" ";"- "', gop = function (a, b) { wk.mergeCells(r, a, r, b); }, ke = function () { for (var q = 1; q <= 6; q++) wk.getCell(r, q).border = V4; }, sn = function (t) { return /^[-–—]?$/.test(t) ? 0 : Number(String(t).replace(/,/g, '')); };
+    [5, 48, 8.5, 9.5, 9.5, 15].forEach(function (x, q) { wk.getColumn(q + 1).width = x; });
+    B.dau.forEach(function (t, q) { r++; gop(1, 6); var so = /^Số/.test(t); chu(wk.getCell(r, 1), mjHd(t, hd), q === 0 ? { size: 16, bold: true } : so ? { size: 12, bold: true } : { size: 12, italic: true }); wk.getRow(r).height = q === 0 ? 28 : 18; if (q === 0) { var mT = /(\d{1,2})\.(\d{4})/.exec(t); if (mT) { r++; gop(1, 6); chu(wk.getCell(r, 1), mT[2] + '年' + Number(mT[1]) + '月费用明细表', { size: 13, bold: true }); wk.getRow(r).height = 20; } } });
+    B.ben.forEach(function (b) { r++; gop(1, 6); chu(wk.getCell(r, 1), b.t.replace(/^Bên A\b/, 'Bên A 甲方').replace(/^Bên B\b/, 'Bên B 乙方'), { bold: true }, 'left'); wk.getRow(r).height = 22; b.ds.forEach(function (t) { r++; gop(2, 6); chu(wk.getCell(r, 2), t, null, 'left'); wk.getRow(r).height = 18; }); });
+    r++; B.H.forEach(function (t, q) { chu(wk.getCell(r, q + 1), t + '\n' + ['序号', '说明', '系数', '总工时', '单价', '金额'][q], { bold: true }, 'center', { wrapText: true }); }); ke(); wk.getRow(r).height = 50;
+    B.than.forEach(function (x) {
+      r++; wk.getRow(r).height = 22;
+      if (x.g) { gop(1, 6); chu(wk.getCell(r, 1), x.g, { bold: true, italic: true }, 'left'); ke(); wk.getCell(r, 1).fill = nen('FFF2F2F2'); return; }
+      x.c.forEach(function (t, q) { var c = wk.getCell(r, q + 1); if (q === 1) chu(c, t, null, 'left'); else if (q === 2) { chu(c, (parseFloat(t) || 0) / 100); c.numFmt = '0%'; } else { chu(c, sn(t), null, q > 2 ? 'right' : 'center', q > 2 ? { indent: 1 } : null); if (q > 2) c.numFmt = q === 3 ? LT : TN; } }); ke();
+    });
+    B.tong.forEach(function (x) { r++; gop(1, 5); chu(wk.getCell(r, 1), x[0] + (/^Cộng/i.test(x[0]) ? ' (小计)' : /^Thuế/i.test(x[0]) ? ' (增值税)' : ' (总计)'), { bold: true }); var c = wk.getCell(r, 6); chu(c, sn(x[1]), { bold: true }, 'right'); c.numFmt = TN; ke(); wk.getRow(r).height = 24; });
+    r++; gop(1, 6); chu(wk.getCell(r, 1), B.chu, { bold: true, italic: true }, 'left', { wrapText: true }); wk.getRow(r).height = 31; r++; wk.getRow(r).height = 8;
+    r++; gop(1, 2); gop(3, 6); chu(wk.getCell(r, 1), B.ky[0], { size: 10.5, bold: true }, 'center', { shrinkToFit: true }); chu(wk.getCell(r, 3), B.ky[1], { size: 10.5, bold: true }, 'center', { shrinkToFit: true }); wk.getRow(r).height = 18;
+    r++; gop(1, 2); gop(3, 6); chu(wk.getCell(r, 1), '(Ký, đóng dấu 签字盖章)', { size: 11 }); chu(wk.getCell(r, 3), '(Ký, đóng dấu 签字盖章)', { size: 11 }); wk.getRow(r).height = 16;
+    r++; wk.getRow(r).height = 100; wk.getCell(r, 6).value = ' ';   // chỗ ký, đóng dấu khoảng 3,7 cm
+    wk.pageSetup = { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 1, horizontalCentered: true, printArea: 'A1:F' + r, margins: { left: 0.45, right: 0.45, top: 0.45, bottom: 0.4, header: 0.2, footer: 0.2 } };
+    // ---- trang BẢNG CÔNG: in A4 ngang. Excel bỏ qua chỗ ngắt trang khi chọn "vừa trang", nên đặt tỷ lệ in tính từ bề rộng cột rồi tự ngắt theo người
+    var PH = mjPhan(D, B), c0 = 5, cT = c0 + nD, cuoi = cT + 4, XD = 'FF1F3864', NH = vi('FFD3DAE4'), NG9 = vi('FF76859B'), DM = vi('FF2F3B52', 'medium'), SO = '#,##0.0', S1 = '0.##;-0.##;;', TI = '#,##0" ";-#,##0" ";;';
+    var rong = [5, 30, 29, 6].concat(N.map(function () { return 3.1; }), [8.5, 8.5, 12.5, 8.5, 13]); rong.forEach(function (x, q) { ws.getColumn(q + 1).width = x; });
+    var tl = Math.min(100, Math.floor(100 * 1010 / rong.reduce(function (a, x) { return a + Math.ceil(x * 7); }, 0))), CAO = 18.5;   // A4 ngang trừ lề = 1.088 điểm, chừa hơn 4% vì mỗi máy đo cột hơi khác
+    [[dd.tieu, { size: 14, bold: true, color: { argb: 'FFFFFFFF' } }, 26], [dd.ky, { size: 11.5, color: { argb: XD } }, 17]].forEach(function (x, q) { ws.mergeCells(q + 1, 1, q + 1, cuoi); chu(ws.getCell(q + 1, 1), x[0], x[1]); ws.getRow(q + 1).height = x[2]; }); ws.getCell(1, 1).fill = nen(XD);
+    ws.getRow(3).height = 6; ws.getRow(4).height = 20; ws.getRow(5).height = 20;
+    var dau = function (rr, c, t, cn) { var x = ws.getCell(rr, c); chu(x, t, { size: 11, bold: true, color: { argb: cn ? 'FF1E2329' : 'FFFFFFFF' } }, 'center', c >= c0 && c < cT ? { shrinkToFit: true } : { wrapText: true }); x.fill = nen(cn ? 'FFF2C230' : XD); x.border = { top: NH, left: NH, bottom: NH, right: NH }; };
+    ['STT\n序号', 'Họ tên\n姓名', 'Khung giờ\n工作时间', 'Hệ số\n系数'].concat(N, ['Số giờ\n工时', 'Đơn giá\n单价', 'Thành tiền\n金额', 'Tổng giờ\n总工时', 'Tổng tiền\n总金额']).forEach(function (t, q) { if (t.th) { dau(4, q + 1, t.d, t.cn); dau(5, q + 1, t.th, t.cn); } else { dau(4, q + 1, t); dau(5, q + 1, null); ws.mergeCells(4, q + 1, 5, q + 1); } });
+    r = 5; var con = 530 / (tl / 100) - 40 - 49, MOI = 530 / (tl / 100) - 40, KY = 174;   // con = chiều cao còn lại của tờ đang xếp; KY = dòng tổng cộng + phần ký
+    var hang = function (cao, kieu) { r++; con -= cao; ws.getRow(r).height = cao; for (j = 1; j <= cuoi; j++) { var c = ws.getCell(r, j), g = j >= c0 && j < cT; c.font = { name: FA, size: 12, bold: kieu === 2 }; c.alignment = { horizontal: 'center', vertical: 'middle', shrinkToFit: g || undefined }; c.border = { top: NH, left: NH, right: NH, bottom: NH }; if (kieu === 2) c.fill = nen('FFE9EDF3'); else if (g && N[j - c0].cn) c.fill = nen('FFFFF9E5'); } };
+    var dat = function (c, v, f, h, nf, x) { var z = ws.getCell(r, c); chu(z, v, Object.assign({ size: 12 }, f || {}), h, x || { shrinkToFit: true }); if (nf) z.numFmt = nf; };
+    var day = function (d, dam) { d.h.forEach(function (x, q) { if (x > 0) { var z = ws.getCell(r, c0 + q); z.value = x; if (x % 1) z.numFmt = S1; } }); var f = { bold: !!dam }; dat(4, d.hs, f, 'center', '0%'); dat(cT, d.gio, f, 'center', SO); dat(cT + 1, d.gia, f, 'right', TI); dat(cT + 2, d.tien, f, 'right', TI); };
+    var tieuP = function (F, q) { hang(24); ws.mergeCells(r, 1, r, cuoi); chu(ws.getCell(r, 1), 'PHẦN ' + (q + 1) + ' (第' + '一二'.charAt(q) + '部分): ' + F.ten.replace(/^Vị trí\s*/, '').replace(/^[^(–]+/, function (t) { return t.toUpperCase(); }), { size: 13, bold: true }, 'left', { indent: 1 }); ws.getCell(r, 1).fill = nen('FFDFE5EE'); ws.getCell(r, 1).border = { bottom: NG9 }; };
+    PH.forEach(function (F, q) {
+      var sang = function () { ws.getRow(r).addPageBreak(); con = MOI; }, cuoiP = q === PH.length - 1, caoC = F.cong.length * 18 + 52 + (cuoiP ? KY : 0);
+      if (q) sang(); tieuP(F, q);
+      F.ng.forEach(function (P) { var n = P.dong.length, ghi = P.ghi = P.hai ? (q ? 'Cả 2 phần (合计): ' + vnd0(Math.floor(P.tong)) .replace(/\./g, ',') + (P.tong % 1 ? String(Math.round(P.tong % 1 * 100) / 100).slice(1) : '') + ' giờ, ' + vnd0(P.tt).replace(/\./g, ',') : 'Làm cả Lắp ráp (兼组装), xem Phần 2') : ''; P.cao = Math.max(n === 1 ? 20 : CAO, ((P.ten.length > 24 ? 30 : 16) + (ghi ? 14 : 0)) / n); });
+      F.ng.forEach(function (P, ip) {
+        var n = P.dong.length, ghi = P.ghi, cao = P.cao, sau = F.ng.length - ip, conC = F.ng.slice(ip).reduce(function (t, x) { return t + x.cao * x.dong.length; }, 0) + caoC;
+        // người cuối đi cùng phần cộng; phần cộng phải sang tờ mới thì mang theo 5 người cuối cho tờ đó khỏi trống
+        if (ip && (n * cao > con || (sau === 1 && conC > con) || (sau === 5 && conC > con && conC <= MOI))) sang();
+        var r1 = r + 1;
+        P.dong.forEach(function (d) { hang(cao); dat(3, d.ten, { size: 11 }, 'left', null, { indent: 1, shrinkToFit: true }); day(d); });
+        var o = function (c, v, f, h, nf, x) { if (n > 1) ws.mergeCells(r1, c, r, c); var z = ws.getCell(r1, c); chu(z, v, Object.assign({ size: 12 }, f || {}), h, x || { shrinkToFit: true }); if (nf) z.numFmt = nf; };
+        o(1, ip + 1); o(2, ghi ? { richText: [{ text: P.ten, font: { name: FA, size: 11, bold: true } }, { text: '\n' + ghi, font: { name: FA, size: 9.5, italic: true } }] } : P.ten, { bold: true, size: 11 }, 'left', null, { wrapText: true, indent: 1 }); o(cT + 3, P.gio, { bold: true }, 'center', SO); o(cuoi, P.tien, { bold: true }, 'right', TI);
+        for (j = 1; j <= cuoi; j++) { var z = ws.getCell(r, j); z.border = Object.assign({}, z.border, { bottom: NG9 }); var y9 = ws.getCell(r1, j); y9.border = Object.assign({}, y9.border, { top: NG9 }); }
+      });
+      // phần cộng: đủ giờ từng ngày, chữ thường; chỉ dòng Cộng phần in đậm. Chừa một khoảng trắng để tách khỏi danh sách người
+      r++; con -= 8; ws.getRow(r).height = 8;
+      hang(20); ws.mergeCells(r, 1, r, cuoi); chu(ws.getCell(r, 1), 'Cộng theo từng loại giờ, đánh số như bảng kê (按工时类型汇总，编号与明细表一致)', { size: 11.5, italic: true }, 'left', { indent: 1 }); ws.getCell(r, 1).fill = nen('FFF3F5F9'); ws.getCell(r, 1).border = { top: NG9, bottom: NH };
+      F.cong.forEach(function (d) { hang(18); ws.mergeCells(r, 1, r, 3); dat(1, d.stt + '.  ' + d.ten, null, 'left', null, { indent: 1, shrinkToFit: true }); day(d); });
+      hang(24, 2); ws.mergeCells(r, 1, r, cT - 1); dat(1, 'CỘNG PHẦN ' + (q + 1) + ': ' + (/Lắp ráp/i.test(F.ten) ? 'LẮP RÁP' : 'NGỒI MÁY') + ', ' + F.ng.length + ' người  (第' + '一二'.charAt(q) + '部分合计：' + (/Lắp ráp/i.test(F.ten) ? '组装' : '坐机') + '，' + F.ng.length + '人)', { bold: true }); dat(cT, F.gio, { bold: true }, 'center', SO); dat(cT + 2, F.tien, { bold: true }, 'right', TI); dat(cT + 3, F.gio, { bold: true }, 'center', SO); dat(cuoi, F.tien, { bold: true }, 'right', TI); for (j = 1; j <= cuoi; j++) ws.getCell(r, j).border = { top: NG9, bottom: NG9 };
+    });
+    hang(26, 2); ws.mergeCells(r, 1, r, cT - 1); dat(1, 'TỔNG CỘNG' + (PH.length > 1 ? ' NGỒI MÁY VÀ LẮP RÁP' : '') + ', ' + NG.length + ' người  (' + (PH.length > 1 ? '坐机与组装' : '') + '总计，' + NG.length + '人)', { size: 13, bold: true }); dat(cT, T.tong, { size: 12, bold: true }, 'center', SO); dat(cT + 2, T.tt, { size: 12, bold: true }, 'right', TI); dat(cT + 3, T.tong, { size: 12, bold: true }, 'center', SO); dat(cuoi, T.tt, { size: 12, bold: true }, 'right', TI); for (j = 1; j <= cuoi; j++) { ws.getCell(r, j).fill = nen('FFDFE5EE'); ws.getCell(r, j).border = { top: DM, bottom: DM }; }
+    var rT = r, gi = Math.floor(cuoi / 2); ws.getRow(rT + 1).height = 10; [[rT + 2, B.ky[0], B.ky[1], { size: 12, bold: true }], [rT + 3, '(Ký, đóng dấu 签字盖章)', '(Ký, đóng dấu 签字盖章)', { size: 11 }]].forEach(function (a) { ws.mergeCells(a[0], 1, a[0], gi); ws.mergeCells(a[0], gi + 1, a[0], cuoi); chu(ws.getCell(a[0], 1), a[1], a[3]); chu(ws.getCell(a[0], gi + 1), a[2], a[3]); ws.getRow(a[0]).height = 17; });
+    ws.getRow(rT + 4).height = Math.max(104, Math.min(145, Math.floor(con - 46))); ws.getCell(rT + 4, cuoi).value = ' ';   // chỗ ký, đóng dấu
+    ws.headerFooter = { oddFooter: '&C&"Times New Roman,Regular"&10Bảng công 考勤表 · Trang &P' };
+    ws.pageSetup = { paperSize: 9, orientation: 'landscape', scale: tl, horizontalCentered: true, firstPageNumber: 1, useFirstPageNumber: true, printTitlesRow: '4:5', printArea: 'A1:' + ws.getColumn(cuoi).letter + (rT + 4), margins: { left: 0.18, right: 0.18, top: 0.3, bottom: 0.45, header: 0.15, footer: 0.2 } };
+    var soTo = ws.rowBreaks.length + 1; ws.headerFooter = { oddFooter: '&C&"Times New Roman,Regular"&10Bảng công 考勤表 · Trang &P/' + soTo };
     return wb.xlsx.writeBuffer();
   }
   function mjXuat() {
     var cty = 'MINGJIE'; toast('Đang lấy số liệu MINGJIE…');
-    apiT({ v: 'mjXuatDL', cty: cty }).then(function (D) {
-      if (!D || D.loi) { toastLoi((D && D.loi) || 'Chưa lấy được số liệu.'); return; }
-      var m = /THÁNG\s*(\d{1,2})\/(\d{4})/i.exec(D.tieuDe || ''), ten = 'BANG_CONG_MINGJIE_' + (m ? 'T' + m[1] + '_' + m[2] : 'KY_MOI') + '.xlsx';
-      return xjNap().then(function (X) { return mjXlsxTao(X, D); }).then(function (buf) {
-        var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), f = null;
-        try { f = new File([blob], ten, { type: blob.type }); } catch (e) { f = null; }
-        var chia = !!(f && chiaDuoc({ files: [f] }));
-        var sh = moSheet('<h3>Đã tạo file gửi MINGJIE</h3><div class="meta cau">' + yDong([esc(ten), D.ng.length + ' người · ' + D.ngay.length + ' ngày có công · kèm trang Bảng kê.']) +
-          '<button class="btn" id="mjGui">' + (chia ? 'Gửi file (Zalo…)' : 'Tải file về máy') + '</button>' + (chia ? '<button class="btn ghost" id="mjLuu">Tải file về máy</button>' : '') + '<button class="btn lk" id="mjTh">Đóng</button>');
-        sh.querySelector('#mjTh').onclick = function () { sh.remove(); };
-        var bl = sh.querySelector('#mjLuu'); if (bl) bl.onclick = function () { xjTaiFile(blob, ten); };
-        sh.querySelector('#mjGui').onclick = function () {
-          if (!chia) { xjTaiFile(blob, ten); baoTai('file Excel'); return; }
-          navigator.share({ files: [f], title: ten }).then(function () { sh.remove(); }, function (er) { if (er && er.name !== 'AbortError') toastLoi('Chưa gửi được: ' + (er.message || er.name) + '. Bấm Tải file về máy.'); });
-        };
-      });
-    }, function () { toastLoi('Chưa lấy được số liệu. Thử lại sau.'); }).catch(function (e) { toastLoi('Chưa tạo được file: ' + (e && e.message || e)); });
+    apiT({ v: 'mjXuatDL', cty: cty }).then(function (D) { if (!D || D.loi) { toastLoi((D && D.loi) || 'Chưa lấy được số liệu.'); return; } mjHop(D); }, function () { toastLoi('Chưa lấy được số liệu. Thử lại sau.'); }).catch(function (e) { toastLoi('Chưa tạo được file: ' + (e && e.message || e)); });
+  }
+  function mjHop(D) {
+    var B = mjBkDoc(D); mjKhop(D, B); var m = /THÁNG\s*(\d{1,2})\/(\d{4})/i.exec(D.tieuDe || ''), ten = 'BANG_KE_MINGJIE_' + (m ? 'T' + m[1] + '_' + m[2] : 'KY_MOI');
+    var sh = moSheet('<h3>File gửi MINGJIE tháng ' + esc(m ? m[1] + '/' + m[2] : '') + '</h3><div class="meta cau">' + yDong([D.ng.length + ' người, công từ ' + esc(D.ky ? D.ky.tu + ' đến ' + D.ky.den : ''), 'Tổng cộng cả VAT: ' + esc(rsSo(B.tong[2][1])) + ' đ']) + '</div>' +
+      '<div class="mjF"><label><span>Số hóa đơn</span><input id="mjSo" inputmode="numeric" maxlength="20" autocomplete="off"></label><label><span>Ký hiệu</span><input id="mjKh" maxlength="20" autocomplete="off"></label><label><span>Ngày hóa đơn</span><input id="mjNg" type="date"></label>' + (D.dn ? '<label><span>Ngày đề nghị</span><input id="mjDn" type="date"></label>' : '') + '</div><div class="meta cau">Ô nào để trống thì bản in có chỗ chấm để điền tay.</div>' +
+      '<button class="btn" id="mjXl">' + nhanMay('Tải file Excel', 'Tạo file Excel') + '</button><div class="meta cau">' + yDong(['File gồm giấy đề nghị thanh toán, bảng kê, bảng công, đã căn sẵn khổ A4.', 'In cả 3 trang: chọn In toàn bộ sổ làm việc.']) + '</div>');
+    var hd = function () { var g = function (id) { return sh.querySelector(id).value.trim(); }; return { so: g('#mjSo'), kh: g('#mjKh').toUpperCase(), ngay: g('#mjNg'), dn: D.dn ? g('#mjDn') : '' }; };
+    var bX = sh.querySelector('#mjXl'), gX = bX.textContent, tep = null;
+    [].forEach.call(sh.querySelectorAll('.mjF input'), function (x) { x.oninput = function () { tep = null; bX.textContent = gX; }; });
+    var gui = function (b) {
+      var f = null; try { f = new File([b], ten + '.xlsx', { type: b.type }); } catch (e) { f = null; }
+      if (!(f && chiaDuoc({ files: [f] }))) { xjTaiFile(b, ten + '.xlsx'); baoTai('file Excel'); return; }
+      navigator.share({ files: [f], title: ten }).catch(function (er) { if (er && er.name !== 'AbortError') xjTaiFile(b, ten + '.xlsx'); });
+    };
+    bX.onclick = function () {
+      if (tep) { gui(tep); return; } bX.disabled = true; bX.textContent = 'Đang tạo Excel…'; var h0 = JSON.stringify(hd());
+      xjNap().then(function (X) { return mjXlsxTao(X, D, JSON.parse(h0)); }).then(function (buf) {
+        bX.disabled = false; if (h0 !== JSON.stringify(hd())) { bX.textContent = gX; return; }
+        tep = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }); bX.textContent = nhanMay('Tải lại Excel', 'Lưu / Gửi Excel'); if (LA_PC) gui(tep);
+      }).catch(function (e) { bX.disabled = false; bX.textContent = gX; toastLoi('Chưa tạo được Excel: ' + (e && e.message || e)); });
+    };
   }
   /* b438: CHỦ sửa cơ chế ngay trên bản máy tính (tab Cơ chế): bảng lương, giá mới giữa kỳ, file tháng mới.
      Máy chủ: coCheDoc / coCheLuu (ghi CẢ file nhập liệu và file chủ, đọc lại so sánh, lệch thì trả số cũ) / thangMoiXem / thangMoiTao. Chỉ chủ. */
@@ -11558,7 +11663,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     nd.querySelector('#xfTbc').onclick = function () { tbcMo(); };
   }
   function xfMjVe(nd) {
-    nd.innerHTML = '<div class="rsXf"><section class="rsC"><header><b>Tạo file</b></header><div class="rsB"><div class="meta cau">File Excel gồm bảng công (4 dòng mỗi người)<br>và bảng kê của kỳ đang chốt.</div><button type="button" class="btn" id="xfMj">Tạo file gửi MINGJIE</button><div id="rsXfK"></div></div></section><section class="rsC" id="rsXem"></section></div>'; rsXem();
+    nd.innerHTML = '<div class="rsXf"><section class="rsC"><header><b>Tạo file</b></header><div class="rsB"><div class="meta cau">1 file Excel khổ A4 để in, ký, đóng dấu.<br>Gồm giấy đề nghị thanh toán, bảng kê, bảng công.</div><button type="button" class="btn" id="xfMj">Tạo file gửi MINGJIE</button><div id="rsXfK"></div></div></section><section class="rsC" id="rsXem"></section></div>'; rsXem();
     nd.querySelector('#xfMj').onclick = function () { mjXuat(); };
   }
   function xfBkVe(nd) {
@@ -20304,6 +20409,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 623, ds: [
+      { i: '🖨️', t: 'File gửi MINGJIE: in là đóng dấu được', m: 'Bấm Tạo file gửi MINGJIE, nhập số hóa đơn nếu đã có, app ra 1 file Excel gồm giấy đề nghị thanh toán, bảng kê, bảng công, đã căn sẵn khổ A4. Bảng công chia phần Ngồi máy và Lắp ráp. Khi in chọn In toàn bộ sổ làm việc.', v: 'chu,ketoan' }
+    ] },
     { so: 622, ds: [
       { i: '🧾', t: 'Ghi hóa đơn: bấm là xong', m: 'Xác nhận hóa đơn, lưu ngày chốt hoặc bỏ xác nhận thì hộp đóng ngay, app tự tính lại công nợ ở phía sau.', v: 'chu,ketoan' }
     ] },
