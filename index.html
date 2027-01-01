@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
-<script>window.PB = { so: 621, luc: "01/01 03:17" };</script>
+<script>window.PB = { so: 622, luc: "01/01 17:47" };</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
@@ -20304,6 +20304,9 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 622, ds: [
+      { i: '🧾', t: 'Ghi hóa đơn: bấm là xong', m: 'Xác nhận hóa đơn, lưu ngày chốt hoặc bỏ xác nhận thì hộp đóng ngay, app tự tính lại công nợ ở phía sau.', v: 'chu,ketoan' }
+    ] },
     { so: 621, ds: [
       { i: '✅', t: 'Duyệt tăng ca HOJEONG: bấm là xong', m: 'Bấm Duyệt hoặc Không duyệt là ghi luôn, thẻ biến mất ngay, không phải bấm thêm nút ở góc dưới. Bấm nhầm thì bấm Hoàn tác. Người chưa có vân tay sang mục Chờ vân tay, có công máy tự cộng.' }
     ] },
@@ -36237,7 +36240,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     '.bplL{display:flex;align-items:center;gap:12px}.bplL span{flex:0 0 90px;font-weight:600;overflow-wrap:anywhere}.bplL .inp{flex:1;min-width:0;margin:0}#bplF:not(.hidden){display:grid;gap:12px}#bplF .g2>div{min-width:0}#bplF .inp{min-width:0;max-width:100%}#bplD{-webkit-appearance:none;appearance:none}.note.bplK{border-left:3px solid var(--bpl)}');
   // ===== b618 (31/12/2026, anh Mạnh "làm đi"): NÚT "ĐÃ XUẤT HÓA ĐƠN" ở bảng công nợ. Chốt công đến ngày nào thì các ngày sau tự sang kỳ sau (máy chủ PB489) =====
   // x = [kỳ, công ty, loại, tiền hàng, VAT, thực nhận, đã thu, hạn, chưa xuất, chốt đến, từ ngày, id, ngày hóa đơn, số hóa đơn, % VAT, chênh kỳ trước, đọc từ file, app tính, số đã khóa]
-  var HX = { o: null, ky: '', dang: 0, luc: 0 }, HX_LOAI = { TV: 'thời vụ', CT: 'chính thức' };
+  var HX = { o: null, ky: '', dang: 0, luc: 0, cho: {} }, HX_LOAI = { TV: 'thời vụ', CT: 'chính thức' };
   function hxQ(q) { if (HU_THU) q.thu = 1; return q; }
   function hxNg(s) { return s ? s.split('-').reverse().join('/') : ''; }
   function hxTim(r) {   // dòng trong bảng công nợ -> khoản theo sổ hóa đơn
@@ -36246,6 +36249,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   }
   function hxO(r) {   // nút của 1 dòng
     var i = HX.o && HX.o.ghi ? hxTim(r) : -1; if (i < 0) return '';
+    if (HX.cho[hxK(HX.o.ds[i])]) return '<span class="hx9n hx9x hx9w">Đang tính công nợ</span>';
     return HX.o.ds[i][8] ? '<button type="button" class="hx9n' + (/đang chạy/i.test(r[6]) ? ' hx9p' : '') + '" data-hx="' + i + '">Đã xuất hóa đơn</button>' : '<button type="button" class="hx9n hx9x" data-hx="' + i + '">Xem hóa đơn</button>';
   }
   function hxGop(o) {   // trang thử: thay mục 5, 6 bằng số tính theo sổ thử
@@ -36293,19 +36297,21 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (!K.vat0) q('#hxV').onchange = function () { vtay = 1; ve(); };
     q('#hxT').oninput = function () { tay = 1; var n = so(); this.value = n ? vnd0(n) : ''; ve(); };
     var id = 'hd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    var gui = function (tt, nut, chu) {
+    var gui = function (tt, chu) {   // b622: bấm là xong, hộp đóng ngay, máy chủ ghi và tính lại công nợ ở phía sau
       var d = q('#hxD').value, n = q('#hxN').value, m = q('#hxM'), h = so();
       m.textContent = !d || d > nay && tt === 'XUAT' || (tu && d < tu) ? 'Chọn ngày chốt từ ' + (tu ? hxNg(tu) : 'ngày có công') + ' đến ' + hxNg(nay) + '.' : tt === 'XUAT' && (!n || n > nay) ? 'Chọn ngày hóa đơn, không sau hôm nay.' : !(h > 0) ? 'Nhập tiền hàng.' : ''; if (m.textContent) return;
-      var cu = nut.textContent; nut.disabled = true; nut.textContent = 'Đang lưu…';
-      apiT(hxQ({ v: 'hdGhi', id: id, cty: x[1], loai: x[2], ky: x[0], den: d, ngay: n, hang: tt === 'XUAT' || Math.abs(h - tinh(d)) >= 1 ? h : '', vat: vat(), so: q('#hxS').value.trim(), app: tinh(d), tt: tt })).then(function (o) {
-        if (o.loi) { nut.disabled = false; nut.textContent = cu; m.textContent = o.loi; return; }
-        nut.textContent = 'Đang tính lại công nợ…'; return hxXong().then(function () { sh.remove(); toast(chu); });
-      }, function (e) { nut.disabled = false; nut.textContent = cu; m.textContent = 'Chưa lưu được. ' + e.message; });
+      nhanh(hxQ({ v: 'hdGhi', id: id, cty: x[1], loai: x[2], ky: x[0], den: d, ngay: n, hang: tt === 'XUAT' || Math.abs(h - tinh(d)) >= 1 ? h : '', vat: vat(), so: q('#hxS').value.trim(), app: tinh(d), tt: tt }),
+        { sh: sh, viec: tt === 'XUAT' ? 'ghi hóa đơn' : 'lưu ngày chốt', ng: hxTen(x), bao: chu, dat: function () { return hxCho(x); }, xong: function () { hxXong(x); } });
     };
-    q('#hxOk').onclick = function () { gui('XUAT', this, 'Đã ghi hóa đơn ' + hxTen(x) + ', công đến ' + hxNg(q('#hxD').value) + '.'); };
-    q('#hxL').onclick = function () { gui('DU_KIEN', this, 'Đã lưu ngày chốt ' + hxNg(q('#hxD').value) + ' cho ' + hxTen(x) + '.'); };
+    q('#hxOk').onclick = function () { gui('XUAT', 'Đã ghi hóa đơn ' + hxTen(x) + ', công đến ' + hxNg(q('#hxD').value) + '.'); };
+    q('#hxL').onclick = function () { gui('DU_KIEN', 'Đã lưu ngày chốt ' + hxNg(q('#hxD').value) + ' cho ' + hxTen(x) + '.'); };
   }
-  function hxXong() { HX.luc = 0; return hxTai(1).then(function () { if (!HU_THU) taiTQ({ im: 1, lang: 1, lamMoi: 1 }); }); }
+  // b622: dòng vừa bấm hiện "Đang tính công nợ" tới khi có số mới, chưa bấm lại được; máy chủ không nhận thì nút cũ hiện lại
+  function hxK(x) { return x[0] + '|' + x[1] + '|' + x[2]; }
+  function hxVe() { if (S.tab === 'tq' && TQ) hienTQ(TQ); }
+  function hxCho(x) { HX.cho[hxK(x)] = 1; hxVe(); return function () { hxThoi(x); }; }
+  function hxThoi(x) { delete HX.cho[hxK(x)]; hxVe(); }
+  function hxXong(x) { HX.luc = 0; return hxTai(1).then(function () { hxThoi(x); if (!HU_THU) taiTQ({ im: 1, lang: 1, lamMoi: 1 }); }); }
   function hxXem(x) {
     var sh = moSheet('<h3>Hóa đơn ' + esc(hxTen(x)) + '</h3><div class="hx9k">' + hxDong('Chốt công đến ngày', hxNg(x[9])) + hxDong('Ngày hóa đơn', hxNg(x[12])) + (x[13] ? hxDong('Số hóa đơn', esc(x[13])) : '') + hxDong('Tiền hàng chưa VAT', vnd(x[3])) + (x[4] ? hxDong('VAT ' + x[14] + '%', vnd(x[4])) : '') +
       hxDong('Hạn thu', hxNg(x[7])) + hxDong('Thực nhận sau phí pháp nhân', vnd(x[5])) + (x[6] ? hxDong('Đã thu', vnd(x[6])) : '') + hxDong('Tổng hóa đơn', vnd(x[3] + x[4]), 'to') + '</div>' + hxThu() +
@@ -36313,13 +36319,12 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var b = sh.querySelector('#hxB'), hoi = 0; if (!b) return;
     b.onclick = function () {
       if (!hoi) { hoi = 1; b.textContent = 'Bấm lần nữa để bỏ xác nhận'; b.classList.add('do'); return; }
-      b.disabled = true; b.textContent = 'Đang bỏ xác nhận…';
-      apiT(hxQ({ v: 'hdBo', id: x[11] })).then(function (o) { if (o.loi) { b.disabled = false; hoi = 0; b.classList.remove('do'); b.textContent = 'Bỏ xác nhận'; sh.querySelector('#hxM').textContent = o.loi; return; } return hxXong().then(function () { sh.remove(); toast('Đã bỏ xác nhận hóa đơn ' + hxTen(x) + '.'); }); },
-        function (e) { b.disabled = false; hoi = 0; b.classList.remove('do'); b.textContent = 'Bỏ xác nhận'; sh.querySelector('#hxM').textContent = 'Chưa bỏ được. ' + e.message; });
+      hoi = 0; b.textContent = 'Bỏ xác nhận'; b.classList.remove('do');
+      nhanh(hxQ({ v: 'hdBo', id: x[11] }), { sh: sh, viec: 'bỏ xác nhận hóa đơn', ng: hxTen(x), bao: 'Đã bỏ xác nhận hóa đơn ' + hxTen(x) + '.', dat: function () { return hxCho(x); }, xong: function () { hxXong(x); } });
     };
   }
   document.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[data-hx]') : null; if (b) { e.stopPropagation(); hxMo(Number(b.getAttribute('data-hx'))); } });
-  tkCss('.hx9n{border:0;border-radius:8px;background:#007AFF;color:#fff;font:inherit;font-size:12px;font-weight:600;line-height:20px;padding:0 10px;min-height:0;white-space:nowrap;cursor:pointer}.hx9n.hx9p{background:none;color:var(--blue);box-shadow:inset 0 0 0 1px var(--line)}.hx9n.hx9x{background:none;color:var(--blue);padding:0}.tqTF th.hx9h,.tqTF td.hx9c{text-align:right;padding-left:4px}' +
+  tkCss('.hx9n{border:0;border-radius:8px;background:#007AFF;color:#fff;font:inherit;font-size:12px;font-weight:600;line-height:20px;padding:0 10px;min-height:0;white-space:nowrap;cursor:pointer}.hx9n.hx9p{background:none;color:var(--blue);box-shadow:inset 0 0 0 1px var(--line)}.hx9n.hx9x{background:none;color:var(--blue);padding:0}.hx9n.hx9w{color:var(--muted);cursor:default;display:inline-flex;align-items:center}.tqTF th.hx9h,.tqTF td.hx9c{text-align:right;padding-left:4px}' +
     '.hx9m{display:flex;justify-content:flex-end;margin-top:4px}.hx9m .hx9n{font-size:14px;min-height:44px;padding:0 16px;border-radius:12px}.hx9m .hx9x{padding:0}' +
     '.hx9g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}.hx9g>div{min-width:0}.hx9g .lb{display:block;margin:0 0 4px}.hx9g .inp{width:100%;min-width:0;-webkit-appearance:none;appearance:none}' +
     '.hx9k{margin-top:14px;display:grid;gap:8px}.hx9d{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:15px}.hx9d span{min-width:0;color:var(--muted)}.hx9d b{white-space:nowrap;font-weight:600}.hx9d.cam b{color:#B26A00}.hx9d.to{border-top:1px solid var(--line);padding-top:10px}.hx9d.to span{color:var(--fg);font-weight:600}.hx9d.to b{font-size:20px;font-weight:700}' +
