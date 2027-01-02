@@ -696,7 +696,7 @@ textarea.inp{font-family:inherit}
 @media (max-width:340px){.nhaO{grid-template-columns:1fr}.nhaR{grid-template-columns:14px minmax(0,1fr) 28px 56px}.nhaR .n{white-space:normal}.nhaLg em{display:none}.nhaR .s{display:none}.nhaR .nd{display:block}}
 /* 21/10: khối Cần kiểm tra luôn mở */
 .dknK .dknC{padding:12px 16px 14px;border-top:1px solid var(--soft)}.dknK .ktk-h+.dknC{border-top:0}.dknCt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.dknCt b{font-size:16px}.dknC .dknNut{width:100%;margin-top:10px}.dknC .meta.cau{margin-top:4px}.dknTre{color:var(--warn)}
-.dknThe{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.dknThe .meta{margin-top:6px}.dknNut{margin-top:2px}
+.dknThe{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.dknThe .meta{margin-top:6px}.dknNut{margin-top:2px}.dknHai{display:flex;flex-direction:column;gap:8px}.dknHai .btn{margin:0;width:100%}@media (min-width:900px){body.mtb .dknHai{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,auto);gap:10px}body.mtb .dknHai .btn.dknNut{width:100%;height:44px;min-height:44px;padding:0 24px;margin:0;border-radius:10px;font-size:15px}body.mtb .dkR .dkxThe>.dknThe{margin:12px 16px;padding:0;border:0}}.dknC .dknHai{margin-top:10px}.dknC .dknHai .dknNut{margin-top:0}
 .dknHet{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 4px}.dknHetB{width:auto;min-height:40px;padding:8px 14px;font-size:14.5px;flex:none}
 .dknTen{flex:1;min-width:0;display:flex;flex-direction:column}.dknTen .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dkxTk.dknTk small{flex:initial;white-space:normal}.dkxTk.dknTk:disabled{opacity:1;cursor:default}
 .dknSh .btn{margin-top:10px}
@@ -18826,7 +18826,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         (q ? '<button class="btn ghost dknNut" id="dknMo">Sửa người đi làm</button>' : '') + '</div>';
     }
     if (!q) return '<div class="dknThe"><div class="meta cau">Chưa nhập danh sách vào bảng công.</div></div>';
-    return '<div class="dknThe"><button class="btn dknNut" id="dknMo">Nhập danh sách vào bảng công</button><div class="meta cau">' + yDong(['Chọn người thực sự đi làm.', 'Giờ công vẫn lấy theo vân tay.']) + '</div></div>';
+    return '<div class="dknThe"><div class="dknHai"><button class="btn dknNut" id="dknMo">Nhập danh sách vào bảng công</button><button class="btn ghost dknNut" id="dknTc">Tất cả đi làm</button></div><div class="meta cau">' + yDong(['Bấm Tất cả đi làm để chọn sẵn mọi người, rồi bỏ người không đến.', 'Giờ công vẫn lấy theo vân tay.']) + '</div></div>';
   }
   // ---------- b470 (anh 22/12: bấm xác nhận đi làm xong phải làm được việc khác ngay, không quay tròn) ----------
   //  Danh sách tải sẵn khi nút Nhập hiện ra -> mở là thấy. Bấm Nhập: hộp đóng ngay, lệnh dkNhap vào hộp thư đi (mạng lỗi / máy chủ bận tự gửi lại,
@@ -18860,7 +18860,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     return true;
   }
   //  b586 (anh Mạnh 29/12): máy chủ gửi kèm x.ro (đã rõ: den / xn / khong / ket; trống = chưa ai xác nhận). Đã có người rõ mà còn người chưa rõ -> hộp chỉ hỏi người chưa rõ (chi), không đụng người đã xác nhận.
-  function dknHop(cty, ngay, ca, sau) {   // b310: sau = chạy tiếp khi đã lưu (Sửa cả ca ở Danh sách đi làm)
+  function dknHop(cty, ngay, ca, sau, het0) {   // b628: het0 = mở với mọi người chọn sẵn (nút Tất cả đi làm), trừ người đã ghi Không đến
+      // b310: sau = chạy tiếp khi đã lưu (Sửa cả ca ở Danh sách đi làm)
     if (dknCho(cty, ngay, ca)) { toast('Ca này đang nhập vào bảng công, chờ app báo xong.'); return; }
     var sh = moSheet('<div class="dknSh"><h3>Nhập vào bảng công</h3><div class="tbcCho"><i class="spin"></i>Đang tải danh sách…</div><button class="btn lk" id="dknTh0">Thôi</button></div>'), box = sh.querySelector('.dknSh');
     sh.querySelector('#dknTh0').onclick = function () { sh.remove(); };
@@ -18869,7 +18870,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       var tay = {}; ds.forEach(function (e) { if (e.tay) tay[e.x.so] = e.chon; });
       o = x; moi = moiNhat; kd = {}; (o.kd || []).forEach(function (s) { kd[s] = 1; });
       var ro = o.ds.filter(function (p) { return p.ro; }).length; chi = !sau && ro > 0 && ro < o.ds.length;
-      ds = o.ds.filter(function (p) { return !chi || !p.ro; }).map(function (p) { var t = Object.prototype.hasOwnProperty.call(tay, p.so); return { x: p, tay: t, chon: t ? tay[p.so] : p.ro !== undefined ? p.ro !== '' && p.ro !== 'khong' : p.co ? true : (o.nhap ? !kd[p.so] : false) }; });
+      ds = o.ds.filter(function (p) { return !chi || !p.ro; }).map(function (p) { var t = Object.prototype.hasOwnProperty.call(tay, p.so); return { x: p, tay: t, chon: t ? tay[p.so] : het0 && p.ro !== 'khong' ? true : p.ro !== undefined ? p.ro !== '' && p.ro !== 'khong' : p.co ? true : (o.nhap ? !kd[p.so] : false) }; });
     }
     function tieu() { return esc((o.ten || cty) + ' · ' + dkCau(ngay, ca, cty)); }
     function gui(khong) {
@@ -18892,8 +18893,8 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       var nut = !q ? '' : !moi ? '<button class="btn" id="dknCho" disabled>Đang cập nhật danh sách…</button>'
         : n ? '<button class="btn" id="dknOk">Nhập ' + n + ' người · ' + (bo ? 'bỏ ' + bo + ' người không đến' : 'không ai bỏ') + '</button>' : '<button class="btn ghost xoa" id="dknKhong">' + (chi ? 'Không ai đến' : 'Cả ca không ai đến') + '</button>';
       var cuon = box.querySelector('.dkxDs'), vt = cuon ? cuon.scrollTop : 0;
-      box.innerHTML = '<h3>Nhập vào bảng công</h3><div class="meta cau">' + yDong([tieu(), chi && q ? (o.ds.length - ds.length) + ' người đã rõ, còn ' + ds.length + ' người chưa xác nhận.' : '', q ? 'Chọn người thực sự đi làm. Người không chọn là không đến.' : 'Chỉ chủ và người phụ trách công ty mới nhập được.']) + '</div>' +
-        (ds.length && q ? '<div class="dknHet"><span class="meta">Đã chọn ' + n + ' / ' + ds.length + ' người</span><button class="btn ghost dknHetB" id="dknHet">' + (het ? 'Bỏ chọn tất cả' : 'Chọn tất cả') + '</button></div>' : '') +
+      box.innerHTML = '<h3>Nhập vào bảng công</h3><div class="meta cau">' + yDong([tieu(), chi && q ? (o.ds.length - ds.length) + ' người đã rõ, còn ' + ds.length + ' người chưa xác nhận.' : '', q ? (het0 ? 'Đã chọn sẵn mọi người. Bấm vào người không đến để bỏ.' : 'Chọn người thực sự đi làm. Người không chọn là không đến.') : 'Chỉ chủ và người phụ trách công ty mới nhập được.']) + '</div>' +
+        (ds.length && q ? '<div class="dknHet"><span class="meta">Đã chọn ' + n + ' / ' + ds.length + ' người</span><button class="btn ghost dknHetB" id="dknHet">' + (het ? 'Bỏ chọn tất cả' : 'Tất cả đi làm') + '</button></div>' : '') +
         (ds.length ? '<div class="dkxDs">' + ds.map(function (e, i) {
           var x = e.x, sub = [x.ma ? 'Mã ' + x.ma : '', x.sale || ''].filter(String).join(' · ');
           return '<button class="dkxTk dknTk' + (e.chon ? ' on' : '') + '" data-ni="' + i + '"' + (q ? '' : ' disabled') + '><span class="thc">' + (e.chon ? '✓' : '') + '</span><span class="dknTen"><span class="nm">' + esc(hoaDau(x.ten || x.so)) + '</span>' +
@@ -18935,9 +18936,10 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       var tre = dknTre(x.ngay, x.ca, cty);
       return '<div class="dknC"><div class="dknCt"><b>' + esc(dkCaN(cty, x.ca) + ' ' + ngayDM(x.ngay)) + '</b><span class="meta">' + esc(x.dk !== undefined ? 'Còn ' + x.n + '/' + x.dk + ' người chưa xác nhận' : x.n + ' người đã đăng ký') + '</span></div>' +
         (x.loi ? '<div class="meta cau dsdw">' + esc(x.loi) + '</div>' : tre ? '<div class="meta cau dknTre">Đã quá giờ vào ca, chưa xác nhận.</div>' : '') +
-        (dknCho(cty, x.ngay, x.ca) ? '<button class="btn dknNut" disabled>Đang nhập vào bảng công…</button></div>' : '<button class="btn dknNut" data-dkn="' + i + '">Xác nhận người đi làm</button></div>');
+        (dknCho(cty, x.ngay, x.ca) ? '<button class="btn dknNut" disabled>Đang nhập vào bảng công…</button></div>' : '<div class="dknHai"><button class="btn dknNut" data-dkn="' + i + '">Xác nhận người đi làm</button><button class="btn ghost dknNut" data-dkntc="' + i + '">Tất cả đi làm</button></div></div>');
     }).join('') + '</div>' : '';
     box.querySelectorAll('[data-dkn]').forEach(function (b) { b.onclick = function () { var x = ds[Number(b.getAttribute('data-dkn'))]; if (x) dknHop(x.cty, x.ngay, x.ca); }; });
+    box.querySelectorAll('[data-dkntc]').forEach(function (b) { b.onclick = function () { var x = ds[Number(b.getAttribute('data-dkntc'))]; if (x) dknHop(x.cty, x.ngay, x.ca, null, 1); }; });
     ds.forEach(function (x) { if (!x.loi && x.n > 0 && !dknCho(cty, x.ngay, x.ca)) dknSan(x.cty, x.ngay, x.ca, 180000); });
   }
   function dknTre(ngay, ca, cty) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ngay || '')); if (!m) return false; return Date.now() >= Date.UTC(+m[1], +m[2] - 1, +m[3], (ca === 'Đêm' ? (cty && dkPV(cty) ? 17 : 22) : 10) - 7); }   // quá giờ vào ca 2 tiếng
@@ -19516,7 +19518,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     donBoChip(t, L.cty, L.ngay, L.ca, ccVe);   // b385
     hoBoChip(t, L.cty, L.ngay, L.ca, ccVe);   // b594
     var bq = document.getElementById('dkxQl'); if (bq) bq.onclick = function () { dkxQl(tt); };
-    var bnk = document.getElementById('dknMo'); if (bnk) { bnk.onclick = function () { dknHop(L.cty, L.ngay, L.ca); }; if (dknQ(L.cty) && !dknCho(L.cty, L.ngay, L.ca)) dknSan(L.cty, L.ngay, L.ca, 180000); }   // b297
+    var bnk = document.getElementById('dknMo'); if (bnk) { bnk.onclick = function () { dknHop(L.cty, L.ngay, L.ca); }; var btc = document.getElementById('dknTc'); if (btc) btc.onclick = function () { dknHop(L.cty, L.ngay, L.ca, null, 1); }; if (dknQ(L.cty) && !dknCho(L.cty, L.ngay, L.ca)) dknSan(L.cty, L.ngay, L.ca, 180000); }   // b297
     t.querySelectorAll('[data-bk]').forEach(function (b) { ['pointerdown', 'pointerup'].forEach(function (k) { b.addEventListener(k, function (ev) { ev.stopPropagation(); }); }); b.onclick = function (ev) {   // b268: bổ sung CCCD thủ công
       ev.stopPropagation(); var e = e_(b.getAttribute('data-bk')); if (!e || !e.dk) return;
       dkCccdBo(e.dk, function (m) { if (m) toast(m); }, function () { e.dk.thieuKho = 0; delete CCS.anh[e.dk.so]; if (CCS.khoLy) delete CCS.khoLy[e.dk.so]; (CCS.khoTT = CCS.khoTT || {})[e.dk.so] = { ok: 1, luc: Date.now() }; setTimeout(function () { ccVe(); }, 6500); ccVe(); dkTai(1); });
@@ -20427,6 +20429,11 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 628, ds: [
+      { i: '✅', t: 'Nút Tất cả đi làm', m: 'Vào Đăng ký đi làm, bấm Tất cả đi làm là mọi người trong ca được chọn sẵn. Bấm vào người không đến để bỏ, rồi bấm Nhập.', v: 'chu,ketoan,sale' },
+      { i: '⏰', t: 'Xác nhận người đi làm sớm hơn', m: 'App bắt buộc xác nhận sau giờ vào ca 30 phút: ca ngày 8h30, ca đêm 20h30, CHUNQIU buổi chiều 15h30.', v: 'chu,ketoan,sale' },
+      { i: '🔔', t: 'Báo khi ca đã xác nhận xong', m: 'Sale xác nhận đủ mọi người trong ca thì điện thoại nhận thông báo: công ty, ca, số người đi làm và số người không đến.', v: 'chu' }
+    ] },
     { so: 627, ds: [
       { i: '📋', t: 'Danh sách gửi BEST rõ hơn', m: 'File Excel có thêm cột Ghi chú: Người mới hay Người cũ. Tên dài hiện đủ chữ. Người thiếu ngày sinh được điền theo danh bạ CCCD, ai vẫn thiếu thì app báo tên trước khi gửi.', v: 'chu,ketoan,sale' }
     ] },
@@ -25627,7 +25634,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   }
   // ---- b369 (anh Mạnh 16/12/2026): HỘP BẮT BUỘC CẬP NHẬT – sale chậm ghi kết quả phỏng vấn / xác nhận người đi làm thì mở app là hiện giữa màn hình, không có nút tắt ----
   //      Mốc chậm 1 tiếng (anh: phỏng vấn xong, người đến hay không là biết ngay): phỏng vấn quá giờ hẹn 1 tiếng mà chưa ghi kết quả; hẹn nhận việc quá 13h mà chưa xác nhận;
-  //      ca thời vụ quá giờ vào ca 1 tiếng (9h ca ngày, 21h ca đêm) mà chưa "Nhập danh sách vào bảng công". Ghi theo loại việc → công ty → số người; không liệt kê từng người, không ghi trễ mấy ngày.
+  //      ca thời vụ quá giờ vào ca 30 phút (8h30 ca ngày, 20h30 ca đêm) mà chưa "Nhập danh sách vào bảng công". Ghi theo loại việc → công ty → số người; không liệt kê từng người, không ghi trễ mấy ngày.
   //      Chỉ hiện cho người chịu trách nhiệm (người tuyển; người của ven / chưa ghi người tuyển → người phụ trách công ty). Chủ không bị hiện. Chế độ "Xem như nhân viên" không hiện.
   //      Bấm Cập nhật → vào đúng trang công ty (thời vụ: mở thẳng hộp nhập ca), hộp nghỉ 10 phút; hết 10 phút / quay lại app mà còn thiếu thì hiện lại. b611: trước đó 1 tiếng có hộp nhắc (bnHop) và thông báo trên điện thoại (máy chủ _dkNhapNhac).
   var BB = { t: { pv: [], dl: [] }, tam: 0, cho: 0, cho2: 0, on: 0 };
@@ -25649,22 +25656,23 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var e = donLay(ma, ngay, ca); if (!e) return cu();
     return kd(e.ng) === kd((S.toi || {}).saleTen || '');
   }
-  function bbQuaCa(ma, ngay, ca, hn, ph) {   // ca thời vụ đã quá giờ vào ca 1 tiếng (ở CHUNQIU "ca" là buổi phỏng vấn 8h / 15h)
+  function bbQuaCa(ma, ngay, ca, hn, ph) {   // ca thời vụ đã quá giờ vào ca 30 phút (ở CHUNQIU "ca" là buổi phỏng vấn 8h / 15h)
     if (ngay < hn) return true; if (ngay > hn) return false;
     return ph >= bbMocCa(ma, ca);
   }
-  function bbMocCa(ma, ca) { return (dkPV(ma) ? (ca === 'Đêm' ? 16 : 9) : (ca === 'Đêm' ? 21 : 9)) * 60; }   // phút trong ngày bắt đầu bắt buộc
-  // ---- b611 (anh Mạnh 30/12 20:54): NHẮC TRƯỚC 1 TIẾNG – đúng giờ vào ca (8h, 20h; CHUNQIU buổi chiều 15h) hiện hộp nhắc, bấm Để sau được; quá 1 tiếng mới tới hộp bắt buộc ----
+  function bbMocCa(ma, ca) { return (ca === 'Đêm' ? (dkPV(ma) ? 15 : 20) : 8) * 60 + 30; }   // phút trong ngày bắt đầu bắt buộc. b628 (anh Mạnh 02/01/2027): vào ca 30 phút là bắt buộc (trước 1 tiếng); phỏng vấn (bbMocPV) vẫn 1 tiếng
+  function bbGioChu(ph) { return Math.floor(ph / 60) + 'h' + (ph % 60 ? ('0' + ph % 60).slice(-2) : ''); }   // 510 -> 8h30
+  // ---- b611 (anh Mạnh 30/12 20:54): NHẮC TRƯỚC (b628: 30 phút) – đúng giờ vào ca (8h, 20h; CHUNQIU buổi chiều 15h) hiện hộp nhắc, bấm Để sau được; quá 30 phút mới tới hộp bắt buộc ----
   function bnDaBo() { try { return JSON.parse(localStorage.getItem('vlta_bnsau') || '{}') || {}; } catch (e) { return BB.bnBo || {}; } }
   function bnBo(ds) { var hn = cqHn(), cu = bnDaBo(), m = {}; Object.keys(cu).forEach(function (k) { if (k.indexOf('|' + hn + '|') > 0) m[k] = 1; }); ds.forEach(function (x) { m[x.k] = 1; }); BB.bnBo = m; try { localStorage.setItem('vlta_bnsau', JSON.stringify(m)); } catch (e) { } }
-  function bnTinh() {   // ca hôm nay vừa tới giờ vào, chưa quá 1 tiếng, còn người chưa xác nhận, thuộc phần của tôi, chưa bấm Để sau
+  function bnTinh() {   // ca hôm nay vừa tới giờ vào, chưa quá 30 phút, còn người chưa xác nhận, thuộc phần của tôi, chưa bấm Để sau
     var u = S.toi || {}, hn = cqHn(), ph = bbPhut(), bo = bnDaBo(), ra = [];
     (u.cty || []).forEach(function (c) {
       if (c.ma === 'TREND' || !dknQ(c.ma) || !DKN.luc[c.ma] || Date.now() - DKN.luc[c.ma] > 360000) return;
       (DKN.m[c.ma] || []).forEach(function (x) {
         var moc = bbMocCa(c.ma, x.ca), k = c.ma + '|' + x.ngay + '|' + x.ca;
-        if (x.loi || !(x.n > 0) || x.ngay !== hn || ph < moc - 60 || ph >= moc || bo[k] || dknCho(c.ma, x.ngay, x.ca) || !bbCua(c.ma, x.ngay, x.ca, function () { return true; })) return;
-        ra.push({ k: k, ma: c.ma, ngay: x.ngay, ca: x.ca, n: x.n, gio: moc / 60 });
+        if (x.loi || !(x.n > 0) || x.ngay !== hn || ph < moc - 30 || ph >= moc || bo[k] || dknCho(c.ma, x.ngay, x.ca) || !bbCua(c.ma, x.ngay, x.ca, function () { return true; })) return;
+        ra.push({ k: k, ma: c.ma, ngay: x.ngay, ca: x.ca, n: x.n, moc: moc });
       });
     });
     return ra;
@@ -25679,7 +25687,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }
     cu.innerHTML = '<div><h3>Tới giờ xác nhận người đi làm</h3><div class="bbNh">' + ds.map(function (x, i) {
       return '<div class="bbD"><span>' + esc(x.ma + ' · ' + dkCaN(x.ma, x.ca)) + '<small class="bbCv">Còn ' + x.n + ' người chưa xác nhận</small></span><button class="btn sm" data-bn="' + i + '">Nhập ngay</button></div>';
-    }).join('') + '</div><div class="meta cau">Sau ' + Math.min.apply(null, ds.map(function (x) { return x.gio; })) + 'h chưa nhập xong thì app sẽ bắt buộc.</div><button class="btn ghost" data-bnsau="1">Để sau</button></div>';
+    }).join('') + '</div><div class="meta cau">Sau ' + bbGioChu(Math.min.apply(null, ds.map(function (x) { return x.moc; }))) + ' chưa nhập xong thì app sẽ bắt buộc.</div><button class="btn ghost" data-bnsau="1">Để sau</button></div>';
     cu.querySelector('[data-bnsau]').onclick = function () { bnBo(ds); cu.remove(); };
     cu.querySelectorAll('[data-bn]').forEach(function (b) { b.onclick = function () { var x = ds[Number(b.getAttribute('data-bn'))]; bnBo([x]); cu.remove(); dknMoTu(x.ma, x.ngay, x.ca); }; });
   }
@@ -25688,7 +25696,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     setTimeout(function () { if (S.cty === ma) dknHop(ma, ngay, ca); }, 300);
   }
   function bnHen() {   // app đang mở: đúng mốc nhắc / mốc bắt buộc thì kiểm lại ngay, không đợi lượt 5 phút
-    var d = new Date(Date.now() + 7 * 3600000), s = d.getUTCHours() * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds(), m = [8, 9, 15, 16, 20, 21, 32].filter(function (g) { return g * 3600 + 3 > s; })[0];
+    var d = new Date(Date.now() + 7 * 3600000), s = d.getUTCHours() * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds(), m = [8, 8.5, 9, 15, 15.5, 16, 20, 20.5, 32].filter(function (g) { return g * 3600 + 3 > s; })[0];
     clearTimeout(BB.hen); BB.hen = setTimeout(function () { bbKiem(); bnHen(); }, (m * 3600 + 3 - s) * 1000);
   }
   function bbTinh(xt) {
@@ -33391,6 +33399,9 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     'body.mtb .tzZ .tzR .dkxTen>.dkLh{grid-row:2;margin:0 0 5px;gap:6px}body.mtb .tzZ .dkLhB{min-height:26px;padding:0 9px 0 6px;font-size:12.5px;gap:6px;border-width:1px;border-radius:7px}body.mtb .tzZ .dkLhB .thc{width:15px;height:15px;border-radius:4px;font-size:10px}' +
     'body.mtb .tzZ .dkDc{font-size:13px;line-height:1.5;color:var(--muted)}body.mtb .tzZ .dkDc b{font-weight:500;color:var(--fg)}body.mtb .tzZ .dkDc i{font-style:normal}body.mtb .tzZ .dkDc .do{color:var(--bad)}body.mtb .tzZ .dkDc .vang{color:var(--warn)}body.mtb .tzZ .dkDcS{display:inline;width:auto;min-height:0;margin:0 0 0 6px;padding:0;font-size:13px}' +
     'body.mtb .tzZ .dkGiu{max-width:560px}body.mtb .tzZ .dkGiuA{max-width:340px}body.mtb .tzZ .dkGiuN .btn{min-height:30px;padding:5px 12px;font-size:13px}body.mtb .tzZ .dkGiuT{width:auto;margin:8px 16px}body.mtb .tzZ .tzHd{margin-top:8px}body.mtb .tzZ .tzR .dkxTen>.nm{white-space:normal!important;overflow:visible;line-height:1.3}body.mtb #ccThan.dkP .tzZ .dkR .dkxThe>.dkxDong.tzR>.dkxMn{width:28px;height:34px;margin:0}body.mtb .tzZ .tzR>.tzXnO{margin:4px 0}body.mtb .tzZ .dkLi.tzQi{flex-wrap:wrap;gap:4px 8px}body.mtb .tzZ .dkLi.tzQi .dkLt{min-width:max-content}}' +
+    // b628 (anh Mạnh 02/01/2027: các cột bên phải dính mép trên): mọi ô ngắn nằm giữa chiều cao dòng như STT; quê quán / thường trú gói trong cột họ tên
+    'body.mtb #ccThan.dkP .tzZ .dkR .tzR>.dkxAv{align-self:center}' +
+    'body.mtb .tzZ .tzR>.tzO,body.mtb .tzZ .tzR>.tzXnO,body.mtb #ccThan.dkP .tzZ .dkR .dkxThe>.dkxDong.tzR>.dkxMn{grid-row:1/span 3;align-self:center}body.mtb .tzZ .tzR .dkxTen>.nm{align-self:end;padding-bottom:3px}body.mtb #ccThan.dkP .dkWz.tzZ .tzR .dkxTen>.dkLh{grid-column:4/5;flex-wrap:wrap}body.mtb #ccThan.dkP .dkWz.tzZ .tzR .dkxTen>.tzPhu{grid-column:4/5;min-width:0;overflow-wrap:anywhere}body.mtb #ccThan.dkP .dkWz.tzZ.tzC .tzR .dkxTen>.dkLh{grid-column:5/6;flex-wrap:wrap}body.mtb #ccThan.dkP .dkWz.tzZ.tzC .tzR .dkxTen>.tzPhu{grid-column:5/6}' +
     '@container (min-width:1000px){body.mtb .tzZ .tzR .dkxTen>.dkLh{grid-row:1!important;grid-column:5!important;justify-self:end;margin:0 12px 0 0!important;align-self:center}body.mtb .tzZ .tzR .dkxTen:has(>.dkLh)>.nm{padding-right:206px}}' +
     '#dkAnhTo{position:fixed;z-index:9999;width:200px;height:301px;border-radius:12px;overflow:hidden;background:var(--card);box-shadow:0 10px 34px rgba(0,0,0,.35),0 0 0 1px var(--line);pointer-events:none}#dkAnhTo img{width:100%;height:100%;object-fit:cover;display:block}');
   (function () {
