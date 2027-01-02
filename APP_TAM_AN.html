@@ -8385,7 +8385,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var sua = (!ct.cu && (S.toi && S.toi.cty || []).some(function (y) { return y.ma === ct.cty; })) ? '<button class="link utSua" id="utSua">Sửa ở trang Ứng / trả của ' + esc(ct.ten) + ' ›</button>' : '';
     var phai = '<div class="utPh"><div class="utPt"><b>' + esc(ct.ten) + '</b><span>Kỳ ' + esc(utSoKyChu(ct)) + ' · mới nhất ở trên' + (t ? ' · ' + rows.length + ' dòng khớp' : '') + '</span>' + sua + '</div>' +
       (rows.length ? '<div class="utBw"><table class="utBg"><thead><tr><th>Ngày</th><th>Họ tên</th><th>Mã NV</th><th>Loại</th><th class="r">Số tiền</th><th>Nội dung</th><th>Người trả</th></tr></thead><tbody>' + rows.slice(0, S.utSoHet ? 2000 : 150).map(function (r) {
-        return '<tr><td>' + esc(String(r.ngay || '').slice(0, 5)) + '</td><td>' + esc(hoaDau(r.ten)) + '</td><td class="mu">' + esc(ma[kd(r.ten)] || '') + '</td><td><span class="utLo ' + (r.loai === 'Ứng' ? 'u' : 't') + '">' + esc(r.loai) + '</span></td><td class="r num">' + esc(vnd(r.so)) + '</td><td>' + (r.loi ? '<span class="c-do">' + esc(utSoLoiChu(r.loi)) + '</span> ' : '') + (r.ghi ? utGhiH(r.ghi) : '') + '</td><td>' + esc(hoaDau(r.nguoi || '')) + '</td></tr>';
+        return '<tr><td>' + esc(String(r.ngay || '').slice(0, 5)) + '</td><td>' + esc(hoaDau(r.ten)) + '</td><td class="mu">' + esc(ma[kd(r.ten)] || '') + '</td><td><span class="utLo ' + (r.loai === 'Ứng' ? 'u' : 't') + '">' + esc(r.loai) + '</span></td><td class="r num">' + esc(vnd(r.so)) + '</td><td>' + (r.loi ? '<span class="c-do">' + esc(utSoLoiChu(r.loi)) + '</span> ' : '') + (r.ghi ? utGhiH(r.ghi) : '') + '</td><td>' + huNh(r.nguoi) + '</td></tr>';
       }).join('') + '</tbody></table></div>' + (rows.length > 150 && !S.utSoHet ? '<button class="btn ghost" id="utSoThem2" style="margin:10px 12px">Xem thêm ' + (rows.length - 150) + ' dòng</button>' : '') : '<div class="empty">' + (t ? 'Không có ai khớp "' + esc(S.qUt) + '" ở ' + esc(ct.ten) + '.' : 'Chưa có khoản ứng, trả lương nào trong kỳ.') + '</div>') + '</div>';
     l.innerHTML = '<div class="utHc"><div class="utTr">' + trai + cong + '</div>' + phai + '</div>';
     [].forEach.call(l.querySelectorAll('.utCd'), function (e) { e.onclick = function () { S.utSoCty = e.getAttribute('data-c'); S.utSoHet = 0; veSoUT(); }; });
@@ -13398,7 +13398,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       ut.className = dsU.length ? 'grp soC' : 'card';
       ut.innerHTML = dsU.length ? dsU.slice().reverse().map(function (z) {   // b199: mới nhất lên đầu
         var mt = /tuần\s*(\d{1,2}\/\d{1,2})(?:\/\d{4})?\s*[–-]\s*(\d{1,2}\/\d{1,2})/i.exec(z.ghi || ''), chiTuan = mt && /^\s*Ghi từ phiếu lương tuần\s+[\d\/]+\s*[–-]\s*[\d\/]+\s*$/i.test(z.ghi);   // b217: tiêu đề là tuần lương, dòng phụ: loại · ngày · người trả · ghi chú
-        var ph = [mt ? esc(z.loai) : '', esc(String(z.ngay || '').replace(/\/\d{4}$/, '')), z.nguoi ? esc(z.nguoi) : '', z.ghi && !chiTuan ? utGhiH(z.ghi) : ''].filter(String).join(' · ');
+        var ph = [mt ? esc(z.loai) : '', esc(String(z.ngay || '').replace(/\/\d{4}$/, '')), z.nguoi ? huNh(z.nguoi) : '', z.ghi && !chiTuan ? utGhiH(z.ghi) : ''].filter(String).join(' · ');
         return '<div class="it"><div style="min-width:0"><div class="nm">' + (mt ? 'Tuần <span class="nw">' + esc(mt[1]) + ' – ' + esc(mt[2]) + '</span>' : esc(z.loai)) + '</div>' + (ph ? '<div class="sub">' + ph + '</div>' : '') + '</div><div class="amt num">' + vnd(z.so) + '</div></div>';
       }).join('') : '<div class="meta">Chưa có khoản nào.</div>';
       hsVeDongCho(h);
@@ -13713,29 +13713,39 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   }
 
   // ---------- ghi ứng / trả lương ----------
+  function ngBuoc() { return !!huToi() && !!S.toi && S.toi.vai === 'sale'; }   // sale phải tự chọn nguồn tiền
   function moGhiUT(p, loai, pc) {
     if (ntCan(p, loai === 'tra' ? 'ghi trả lương' : 'ghi ứng tiền', function () { moGhiUT(p, loai, pc); })) return;   // 04/11
     var tra = loai === 'tra';
     if (p.r > 0 && dcCho(S.cty, p.r).length) { toast('Đang lưu phạt / điều chỉnh của người này, chờ vài giây rồi ghi.'); return; }
     if (tra && !pc) pc = choCua(S.cty, p)[0];   // người này đang có phiếu đã gửi chờ ghi chuyển
+    // b629 (anh Mạnh 02/01/2027: "phải để bắt buộc, không được chọn trước để sale chủ động chọn mới nhớ"): sale tự chọn nguồn tiền mỗi lần ghi, ô nằm ngay trên nút Ghi; chủ, kế toán vẫn để sẵn Quỹ công ty
+    var buoc = ngBuoc(), ngH = huToi() ? '<div class="hu9q"><label class="lb">Nguồn tiền</label><div class="seg' + (buoc ? ' ngBt' : '') + '" id="gNg"><button type="button" data-tr="0"' + (buoc ? '' : ' class="on"') + '>Quỹ công ty</button><button type="button" data-tr="1">' + esc(huToi()) + ' ứng trước</button></div></div>' : '';
     var sh = moSheet('<h3>' + (tra ? 'Ghi trả lương' : 'Ghi ứng tiền') + '</h3><div class="meta" style="display:flex;gap:6px"><span class="ell">' + esc(tenMa(S.cty, p.ten, p.ma)) + '</span><span style="flex:0 0 auto">· còn <b>' + vnd(p.con) + '</b></span></div>' +
       (tra && pc && Math.round(pc.so) !== Math.round(p.con) ? '<div class="note warn" style="margin-top:8px">Phiếu đã gửi ' + vnd(pc.so) + ', hiện còn phải trả ' + vnd(p.con) + ' – bảng công đã đổi sau khi gửi phiếu.</div>' : '') +
-      (huToi() ? '<div class="hu9q"><label class="lb">Nguồn tiền</label><div class="seg" id="gNg"><button type="button" class="on">Quỹ công ty</button><button type="button" data-tr="1">' + esc(huToi()) + ' ứng trước</button></div></div>' : '') +
+      (buoc ? '' : ngH) +
       '<div id="gs"></div>' +
       '<div class="fl">' + (tra && p.con > 0 ? '<button data-v="' + p.con + '">Trả hết ' + vnd(p.con) + '</button>' : '') + [100000, 200000, 500000, 1000000].map(function (v) { return '<button data-v="' + v + '">' + vnd0(v) + '</button>'; }).join('') + '</div>' +
       '<input class="inp" id="gg" placeholder="Ghi chú (không bắt buộc)">' +
-      '<div class="meta">' + yDong(['Ghi nhầm thì vào Ứng / trả gần đây, giữ ngón tay lên dòng đó.', 'Sửa hoặc xoá được trong hôm nay.']) + '</div>' +
+      '<div class="meta">' + yDong(['Ghi nhầm thì vào Ứng / trả gần đây, giữ ngón tay lên dòng đó.', 'Dòng bạn ghi thì bạn sửa hoặc xoá được.']) + '</div>' + (buoc ? ngH : '') +
       '<div class="msg" id="gm"></div><button class="btn" id="gok" style="white-space:normal;height:auto;min-height:' + (mtbLa() ? 32 : 52) + 'px;line-height:1.35;padding-top:' + (mtbLa() ? 6 : 10) + 'px;padding-bottom:' + (mtbLa() ? 6 : 10) + 'px">Ghi</button><button class="btn ghost" id="ghuy">Thôi</button>');
     var bp = banPhim('gs'), lay = bp.lay;
     if (tra && pc) bp.dat(p.con > 0 ? p.con : pc.so);
     sh.querySelectorAll('.fl button').forEach(function (b) { b.onclick = function () { bp.dat(b.getAttribute('data-v')); }; });
     document.getElementById('ghuy').onclick = function () { sh.remove(); };
-    var gTr = 0; sh.querySelectorAll('#gNg button').forEach(function (b) { b.onclick = function () { gTr = b.getAttribute('data-tr') ? 1 : 0; sh.querySelectorAll('#gNg button').forEach(function (c) { c.classList.toggle('on', c === b); }); }; });   // b607
+    var gTr = buoc ? -1 : 0, gOk = document.getElementById('gok');
+    if (buoc) { gOk.disabled = true; gOk.textContent = 'Chọn nguồn tiền'; }
+    sh.querySelectorAll('#gNg button').forEach(function (b) { b.onclick = function () {   // b607
+      gTr = Number(b.getAttribute('data-tr')); sh.querySelectorAll('#gNg button').forEach(function (c) { c.classList.toggle('on', c === b); });
+      gOk.disabled = false; gOk.removeAttribute('data-ok'); gOk.classList.remove('xn'); gOk.textContent = 'Ghi';   // đổi nguồn tiền giữa chừng thì xác nhận lại
+    }; });
     var idGhi = 'ut' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);   // b341: 1 mã cho cả hộp – bấm Ghi lại sau lỗi mạng không ghi 2 dòng
     document.getElementById('gok').onclick = function () {
       var so = lay(), m = document.getElementById('gm'), btn = this, nt = '';   // 06/11: bỏ chọn người trả (tiền luôn là quỹ)
+      if (gTr < 0) return;
       if (so < 1000) { m.textContent = 'Nhập số tiền.'; return; }
-      if (!confirmLan(btn, (tra ? 'Trả ' : 'Ứng ') + vnd(so) + ' cho ' + tenMa(S.cty, p.ten, p.ma) + (gTr ? ', ' + huToi() + ' ứng trước' : '') + ' – bấm lần nữa để ghi')) return;
+      m.textContent = '';
+      if (!confirmLan(btn, (tra ? 'Trả ' : 'Ứng ') + vnd(so) + ' cho ' + tenMa(S.cty, p.ten, p.ma) + (gTr ? ', ' + huToi() + ' ứng trước' : buoc ? ', tiền quỹ' : '') + ' – bấm lần nữa để ghi')) return;
       var qG = { v: 'ghiUT', id: idGhi, hopId: idGhi, ma: p.ma || '', ten: p.ten, cty: S.cty, r: p.r, loai: tra ? 'tra' : 'ung', so: so, nguoiTra: nt, ghiChu: [tra && pc && /^Tuần /.test(pc.tuan || '') ? 'Ghi từ phiếu lương ' + pc.tuan.replace(/^Tuần/, 'tuần') : '', document.getElementById('gg').value.trim()].filter(Boolean).join(' · ') };
       if (gTr && huTruocQ(qG)) { sh.remove(); return; }
       // b461 (hộp thư đi): bấm là xong – đóng hộp, trừ ngay số còn phải trả, app gửi ngầm (cùng mã không ghi 2 dòng); lỗi thì chuông đỏ + trả lại số thật
@@ -13822,7 +13832,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var q = x.q, o = UTG[q.cty]; if (q.v !== 'ghiUT' || !o || !o.ds) return;
     var y = utDongGhi(q, x.t0); x.n0 = o.ds.filter(function (z) { return utGiong(z, y); }).length;
   }
-  function utSuaDong(y, m) { var a = /^(\d{4})-(\d{2})-(\d{2})$/.exec(m.ngay || ''); return Object.assign({}, y, { loai: utLoaiS(m.loai), so: Math.round(Number(m.so) || 0), ngay: a ? a[3] + '/' + a[2] + '/' + a[1] : y.ngay, ghi: m.ghi || '' }); }
+  function utSuaDong(y, m) { var a = /^(\d{4})-(\d{2})-(\d{2})$/.exec(m.ngay || ''); return Object.assign({}, y, { loai: utLoaiS(m.loai), so: Math.round(Number(m.so) || 0), ngay: a ? a[3] + '/' + a[2] + '/' + a[1] : y.ngay, ghi: m.ghi || '', nguoi: m.truoc === undefined ? y.nguoi : m.nguoi || '' }); }
   function utLenhCho(cty) { var toi = String((S.toi || {}).sdt || ''); return UTCHO.filter(function (x) { return !x.hong && x.sdt === toi && utLaLenh(x.q) && x.q.cty === cty; }); }
   function utGop(cty, chiXong) {   // chiXong = chỉ cộng lệnh máy chủ đã làm xong (để cất vào kho trong máy)
     var o = UTG[cty]; if (!o || !o.ds) return o || null;
@@ -20429,6 +20439,11 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 629, ds: [
+      { i: '💵', t: 'Chọn nguồn tiền khi ghi ứng, trả lương', m: 'Trước khi ghi, chọn Quỹ công ty hoặc tên bạn ứng trước. Ghi ứng, ghi từ phiếu lương và bảng gõ trên máy tính đều chọn như nhau. Chọn nhầm thì mở dòng đó, bấm Sửa để đổi lại.', v: 'sale' },
+      { i: '✏️', t: 'Dòng bạn ghi thì bạn sửa được', m: 'Ứng / trả lương bạn ghi trên app thì bạn sửa hoặc xoá được ngay, không giới hạn ngày. Dòng người khác ghi thì nhờ kế toán.', v: 'sale' },
+      { i: '🔔', t: 'Báo khi có người ứng trước cho công nhân', m: 'Sale trả trước tiền cho công nhân thì điện thoại nhận thông báo ngay. Vào Thu chi → Các Khoản Ứng Trước để hoàn tiền. Dòng ứng trước có nhãn màu cam.', v: 'chu,ketoan' }
+    ] },
     { so: 628, ds: [
       { i: '✅', t: 'Nút Tất cả đi làm', m: 'Vào Đăng ký đi làm, bấm Tất cả đi làm là mọi người trong ca được chọn sẵn. Bấm vào người không đến để bỏ, rồi bấm Nhập.', v: 'chu,ketoan,sale' },
       { i: '⏰', t: 'Xác nhận người đi làm sớm hơn', m: 'App bắt buộc xác nhận sau giờ vào ca 30 phút: ca ngày 8h30, ca đêm 20h30, CHUNQIU buổi chiều 15h30.', v: 'chu,ketoan,sale' },
@@ -24226,7 +24241,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
         var tong = ['Ứng', 'Trả lương'].filter(function (k) { return g.t[k]; }).map(function (k) { return k + ' ' + vnd(g.t[k]); }).join(' · ');
         return '<div class="soNg"><div class="soNgH"><b>' + esc(String(g.ngay).replace(/\/\d{4}$/, '')) + '</b><span class="num">' + esc(tong) + '</span></div><div class="grp soC">' + g.ds.map(function (x) {
           var moi = xem && xem.id === o.id && x.dong > xem.dong;
-          return '<div class="it utIt" data-d="' + x.dong + '"><div style="min-width:0"><div class="nm">' + (x._cho ? '<i class="utLuu" title="Đang lưu vào sổ"></i>' : moi ? '<i class="moiDot"></i>' : '') + esc(hoaDau(x.ten)) + '</div><div class="sub">' + (x.loi ? '<span class="c-do">' + esc(x.nt ? 'Chưa ghi người trả' : 'Có lỗi') + '</span> · ' : '') + [esc(x.loai), huLa(x.nguoi) ? esc(x.nguoi) : '', x.ghi ? utGhiH(x.ghi) : ''].filter(String).join(' · ') + '</div></div><div class="amt num">' + vnd(x.so) + '</div></div>';
+          return '<div class="it utIt" data-d="' + x.dong + '"><div style="min-width:0"><div class="nm">' + (x._cho ? '<i class="utLuu" title="Đang lưu vào sổ"></i>' : moi ? '<i class="moiDot"></i>' : '') + esc(hoaDau(x.ten)) + '</div><div class="sub">' + (x.loi ? '<span class="c-do">' + esc(x.nt ? 'Chưa ghi người trả' : 'Có lỗi') + '</span> · ' : '') + [esc(x.loai), huLa(x.nguoi) ? huNh(x.nguoi) : '', x.ghi ? utGhiH(x.ghi) : ''].filter(String).join(' · ') + '</div></div><div class="amt num">' + vnd(x.so) + '</div></div>';
         }).join('') + '</div></div>';
       }).join('') + '</div>' + (gioi < dsL.length ? '<button class="btn ghost" id="utThem" style="margin-top:12px">Xem thêm ' + (dsL.length - gioi) + ' dòng</button>' : '');
     } else h += '<div class="empty">' + (utQ ? 'Không có dòng nào của tên này.' : 'Chưa có khoản ứng / trả nào trong kỳ.') + '</div>';
@@ -24340,13 +24355,13 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var b = e.target && e.target.closest ? e.target.closest('[data-vd]') : null; if (!b) return;
     viecDen(VDICH[Number(b.getAttribute('data-vd'))]);
   });
-  // ---------- 27/10: xem / sửa / xoá 1 dòng ứng / trả (chủ, kế toán: mọi dòng; sale: dòng mình ghi trên app trong hôm nay) ----------
-  function utCam() { toast('Dòng này không phải bạn ghi trên app hôm nay – nhờ kế toán hoặc anh Mạnh sửa.'); }
+  // ---------- 27/10: xem / sửa / xoá 1 dòng ứng / trả (chủ, kế toán: mọi dòng; sale: dòng mình ghi trên app, b629 bỏ giới hạn trong hôm nay) ----------
+  function utCam() { toast('Dòng này không phải bạn ghi trên app. Nhờ kế toán hoặc anh Mạnh sửa.'); }
   function xemUT(x) {
     var sh = moSheet('<h3 class="ell">' + esc(hoaDau(x.ten)) + '</h3>' +
       '<div class="kv so">' + [['Loại', x.loai], ['Số tiền', vnd(x.so)], ['Ngày', x.ngay], ['Nguồn tiền', huLa(x.nguoi) ? x.nguoi : '']].filter(function (k) { return k[1]; }).map(function (k) { return '<span>' + esc(k[0]) + '</span><b class="num">' + esc(k[1]) + '</b>'; }).join('') + '</div>' +
       (x.ghi ? '<div class="note" style="white-space:pre-line">' + esc(x.ghi) + '</div>' : '') +
-      (x.sua ? '<div class="g2"><button class="btn ghost" id="xuS">Sửa</button><button class="btn ghost xoa" id="xuX">Xoá</button></div>' : '<div class="meta">Chỉ kế toán, chủ hoặc người vừa ghi dòng này trên app (trong hôm nay) mới sửa được.</div>') +
+      (x.sua ? '<div class="g2"><button class="btn ghost" id="xuS">Sửa</button><button class="btn ghost xoa" id="xuX">Xoá</button></div>' : '<div class="meta">Chỉ kế toán, chủ hoặc người ghi dòng này trên app mới sửa được.</div>') +
       '<button class="btn ghost" id="xuD">Đóng</button>');
     document.getElementById('xuD').onclick = function () { sh.remove(); };
     if (x.sua) {
@@ -24362,26 +24377,29 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     toast('Đã xoá ' + x.loai.toLowerCase() + ' ' + vnd(x.so) + ' của ' + hoaDau(x.ten) + '.');
   }
   function moSuaUT(x) {
-    var cty = S.cty, tra = x.loai === 'Trả lương', iso = soVeIso(x.ngay);
+    var cty = S.cty, tra = x.loai === 'Trả lương', iso = soVeIso(x.ngay), ngCu = huLa(x.nguoi) ? 1 : 0, ngM = ngCu, ngT = ngCu ? x.nguoi : x.ut || huToi() ? (x.ut || huToi()) + ' ứng trước' : '';   // b629: đổi được nguồn tiền
     var sh = moSheet('<h3>Sửa ứng / trả · ' + esc(hoaDau(x.ten)) + '</h3>' +
       '<div class="seg" id="suL"><button data-l="ung"' + (tra ? '' : ' class="on"') + '>Ứng</button><button data-l="tra"' + (tra ? ' class="on"' : '') + '>Trả lương</button></div>' +
       '<div id="suS"></div>' +
       '<label class="lb">Ngày</label><input class="inp" id="suN" type="date" value="' + esc(iso) + '">' +
       '<input class="inp" id="suG" placeholder="Ghi chú (không bắt buộc)" value="' + esc(x.ghi || '') + '">' +
+      (ngT ? '<div class="hu9q"><label class="lb">Nguồn tiền</label><div class="seg" id="suNg"><button type="button" data-tr="0"' + (ngCu ? '' : ' class="on"') + '>Quỹ công ty</button><button type="button" data-tr="1"' + (ngCu ? ' class="on"' : '') + '>' + esc(ngT) + '</button></div></div>' : '') +
       '<div class="meta">Ghi nhầm người thì xoá dòng này rồi ghi lại ở hồ sơ người đúng.</div>' +
       '<div class="msg" id="suM"></div><button class="btn" id="suOk">Lưu</button><button class="btn ghost" id="suT">Thôi</button>');
     var bp = banPhim('suS'), loai = tra ? 'tra' : 'ung';
     bp.dat(x.so);
     sh.querySelectorAll('#suL button').forEach(function (b) { b.onclick = function () { loai = b.getAttribute('data-l'); sh.querySelectorAll('#suL button').forEach(function (c) { c.classList.toggle('on', c === b); }); }; });
+    sh.querySelectorAll('#suNg button').forEach(function (b) { b.onclick = function () { ngM = Number(b.getAttribute('data-tr')); sh.querySelectorAll('#suNg button').forEach(function (c) { c.classList.toggle('on', c === b); }); }; });
     document.getElementById('suT').onclick = function () { sh.remove(); };
     document.getElementById('suOk').onclick = function () {
       var so = bp.lay(), m = document.getElementById('suM'), btn = this;
       if (so < 1000) { m.textContent = 'Nhập số tiền.'; return; }
       if (!document.getElementById('suN').value) { m.textContent = 'Chọn ngày.'; return; }
       var moi = { loai: loai, so: so, ngay: document.getElementById('suN').value, nguoi: x.nguoi || '', ghi: document.getElementById('suG').value.trim() };
+      if (ngM !== ngCu) { moi.truoc = ngM; moi.nguoi = ngM ? ngT : ''; }
       if (!utGuiTiep(cty, x, { moi: moi })) return;   // b495: số mới hiện ngay
       sh.remove(); var maX = x._x && x._x.q.ma; utDoiCon(cty, x.ten, maX, x.loai, -x.so); utDoiCon(cty, x.ten, maX, utLoaiS(loai), so);
-      toast('Đã sửa khoản của ' + hoaDau(x.ten) + '.');
+      toast('Đã sửa khoản của ' + hoaDau(x.ten) + '.'); if (ngM || ngCu) setTimeout(function () { huTai(1); }, 4000);
     };
   }
 
@@ -28745,7 +28763,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
   var MTBU = { el: null, cty: '', da: 0 };
   function mtbUHtml() {
     return '<div class="mtbG mtbU" id="mtbU"><div class="mtbGh"><b>Ghi ứng / trả</b><span>Gõ tên hoặc mã NV, chọn bằng phím mũi tên rồi Enter. Tab sang ô sau, Enter để lưu dòng.</span></div>' +
-      '<table class="mtbGt mtbUt"><colgroup><col style="width:28%"><col style="width:120px"><col style="width:130px"><col style="width:166px"><col><col style="width:104px"></colgroup>' +
+      '<table class="mtbGt mtbUt"><colgroup><col style="width:26%"><col style="width:112px"><col style="width:120px"><col style="width:244px"><col><col style="width:104px"></colgroup>' +
       '<thead><tr><th>Người</th><th>Loại</th><th>Số tiền</th><th>Nguồn tiền</th><th>Ghi chú</th><th></th></tr></thead><tbody id="mtbUb"></tbody></table>' +
       '<div class="mtbGf"><span id="mtbUd"></span><span>Số tiền gõ 500k hoặc 1,5tr cũng được. Mỗi dòng lưu xong có 10 giây để hoàn tác.</span></div></div>';
   }
@@ -28757,7 +28775,7 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     tr.innerHTML = '<td><div class="mtbUn"><input data-f="ng" placeholder="Tên hoặc mã NV" autocomplete="off" aria-label="Người"><div class="mtbUg hidden" role="listbox"></div></div></td>' +
       '<td><select data-f="loai" aria-label="Loại"><option value="ung"' + (loai === 'ung' ? ' selected' : '') + '>Ứng</option><option value="tra"' + (loai === 'tra' ? ' selected' : '') + '>Trả lương</option></select></td>' +
       '<td><input data-f="so" class="mtbSo" inputmode="numeric" placeholder="0" autocomplete="off" aria-label="Số tiền"></td>' +
-      '<td><select data-f="ngt" aria-label="Nguồn tiền"><option value="">Quỹ công ty</option>' + (huToi() ? '<option value="1">' + esc(huToi()) + ' ứng trước</option>' : '') + '</select></td>' +
+      '<td><input type="hidden" data-f="ngt" value="' + (ngBuoc() ? '' : '0') + '"><div class="seg ngPc' + (ngBuoc() ? ' ngBt' : '') + '" role="group" aria-label="Nguồn tiền"><button type="button" data-ng="0"' + (ngBuoc() ? '' : ' class="on"') + '>Quỹ công ty</button>' + (huToi() ? '<button type="button" data-ng="1"' + (ngBuoc() ? '' : ' tabindex="-1"') + '>' + esc(huToi()) + ' ứng trước</button>' : '') + '</div></td>' +
       '<td><input data-f="gc" placeholder="Ghi chú" autocomplete="off" aria-label="Ghi chú (không bắt buộc)"></td>' +
       '<td><button class="mtbGn" data-f="luu">Lưu</button></td>';
     var trS = document.createElement('tr'); trS.className = 'mtbGsr'; trS.innerHTML = '<td colspan="6"><div class="mtbGs" role="status"></div></td>';
@@ -28791,6 +28809,11 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
       else if (e.key === 'Escape') dong();
     };
     f('loai').onchange = tomTat;
+    tr.querySelectorAll('[data-ng]').forEach(function (b) { b.onclick = function () {   // b629
+      f('ngt').value = b.getAttribute('data-ng'); tr.querySelectorAll('[data-ng]').forEach(function (c) { c.classList.toggle('on', c === b); });
+      if (trS.querySelector('.mtbGs').classList.contains('loi')) tomTat();
+      f('luu').focus();
+    }; });
     f('so').onblur = function () { var n = mtbSo(this.value); if (n) this.value = vnd0(n); };
     f('so').oninput = function () { var n = mtbSo(this.value); if (/[a-z]/i.test(this.value) && n) bao('= ' + vnd(n)); else tomTat(); };
     tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing && e.target.tagName !== 'BUTTON') { e.preventDefault(); mtbULuu(tr); } });
@@ -28807,11 +28830,12 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     var tra = f('loai').value === 'tra', so = mtbSo(f('so').value), viec = tra ? 'ghi trả lương' : 'ghi ứng tiền';
     if (!so || so < 1000) return loi('Nhập số tiền.', f('so'));
     if (so > 50000000) return loi('Số tiền trên 50 triệu, kiểm tra lại.', f('so'));
+    if (ngBuoc() && f('ngt').value === '') return loi('Chọn nguồn tiền: Quỹ công ty hay ' + huToi() + ' ứng trước.', tr.querySelector('[data-ng]'));   // b629
     if (ntCan(p, viec, function () { mtbULuu(tr); })) return;   // người chưa có nguồn tuyển: chọn nguồn trước
     var pc = tra ? choCua(cty, p)[0] : null, gc = f('gc').value.trim();
     var qG = { v: 'ghiUT', id: tr.mtbId, ma: p.ma || '', ten: p.ten, cty: cty, r: p.r, loai: tra ? 'tra' : 'ung', so: so, nguoiTra: '', ghiChu: [pc && /^Tuần /.test(pc.tuan || '') ? 'Ghi từ phiếu lương ' + pc.tuan.replace(/^Tuần/, 'tuần') : '', gc].filter(Boolean).join(' · ') };
     f('so').value = vnd0(so);
-    if (f('ngt').value && huTruocQ(qG)) { mtbUHang(tr); mtbBo(tr); return; }   // b607: trang thử
+    if (f('ngt').value === '1' && huTruocQ(qG)) { mtbUHang(tr); mtbBo(tr); return; }   // b607: trang thử
     tr.setAttribute('data-tt', 'dang'); tr.className = 'mtbGr dang';
     [].forEach.call(tr.querySelectorAll('input,select,button'), function (x) { x.disabled = true; });
     var nut = f('luu'), het = 0; nut.textContent = 'Hoàn tác';
@@ -29865,7 +29889,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       var p = pm[kd(x.ten)], ung = x.loai === 'Ứng';
       return '<tr data-d="' + x.dong + '"><td class="so">' + (i + 1) + '</td><td>' + esc(String(x.ngay).replace(/\/\d{4}$/, '')) + '</td><td>' + (x._cho ? '<i class="utLuu" title="Đang lưu vào sổ"></i>' : '') + esc(hoaDau(x.ten)) + '</td><td class="mo">' + esc(x._x && x._x.q.ma || (p ? p.ma || '' : '')) + '</td>' +
         '<td><i class="dt' + (ung ? ' ung' : x.kn ? ' kn' : '') + '"></i>' + esc(x.loai) + '</td><td class="r"><b>' + vnd0(x.so) + '</b></td><td class="nd">' + (x.loi && !x.nt ? '<span class="cb">' + esc(x.loi) + '</span> ' : '') + (x.ghi ? utGhiH(x.ghi) : '') + '</td>' +
-        '<td>' + (x.nt ? '<button class="ctNt" data-nt="' + x.dong + '"' + (x.dien ? '' : ' disabled') + '>Chưa ghi</button>' : esc(huNg(x.nguoi))) + '</td></tr>';
+        '<td>' + (x.nt ? '<button class="ctNt" data-nt="' + x.dong + '"' + (x.dien ? '' : ' disabled') + '>Chưa ghi</button>' : huNh(x.nguoi)) + '</td></tr>';
     }).join('');
     return '<table class="u ctUT"><colgroup><col style="width:44px"><col style="width:76px"><col style="width:230px"><col style="width:90px"><col style="width:120px"><col style="width:130px"><col><col style="width:150px"></colgroup>' +
       '<thead><tr><th></th><th>Ngày</th><th>Họ tên</th><th>Mã NV</th><th>Loại</th><th class="r">Số tiền</th><th>Nội dung</th><th>Người trả</th></tr></thead><tbody>' + (tb || '<tr><td colspan="8" class="ctE">Chưa có khoản ứng / trả nào trong kỳ.</td></tr>') + '</tbody></table>' + ghi;
@@ -36033,6 +36057,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   function huQL() { return /^(chu|ketoan)$/.test((S.toi || {}).vai); }
   function huLa(t) { return / ứng trước$/.test(String(t || '')); }
   function huNg(t) { return huLa(t) ? String(t) : hoaDau(String(t || '')); }
+  function huNh(t) { return huLa(t) ? '<span class="ngUt">' + esc(t) + '</span>' : esc(huNg(t)); }   // b629: dòng ứng trước có nhãn màu
   function huApi(q) { if (HU_THU) q.thu = 1; return q; }
   function huDsNay() { var sN = String((S.toi || {}).sdt || ''); if (HU.sdt !== sN) { HU.o = null; HU.luc = 0; HU.sdt = sN; }   // đổi tài khoản hoặc Xem như nhân viên: không dùng số của người trước
     if (!HU.o) { var c = docSo('vlta_hu'); if (c && c.sdt === String((S.toi || {}).sdt || '') && !!c.thu === HU_THU) HU.o = c.o; } return (HU.o && HU.o.ds) || []; }
@@ -36206,7 +36231,9 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     '.hu9b{display:flex;align-items:center;gap:14px;margin-top:4px}.hu9b i{flex:1}.hu9b .link{padding:0;min-height:40px;font-size:14px;white-space:nowrap}.hu9b .btn{width:auto;margin:0;padding:0 18px;min-height:42px;white-space:nowrap}.hu9b .btn+.btn{margin-left:-4px}.hu9z{color:var(--bad)!important}.hu9y{margin-top:4px;color:var(--bad);font-size:14px}.hu9l{display:flex;gap:10px;margin-top:8px}.hu9l.hidden{display:none}.hu9l .inp{flex:1;min-width:0;margin:0}.hu9l .btn{width:auto;margin:0;padding:0 14px;white-space:nowrap}' +
     '.hu9s .btn.hu9k{white-space:normal;height:auto;min-height:48px;line-height:1.35;margin-top:14px}.hu9g{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:16px}.hu9g b{white-space:nowrap}' +
     '.hu9p{display:flex;flex-wrap:wrap;gap:10px}.hu9p>span,.hu9c{position:relative;width:84px;height:84px;border-radius:12px;overflow:hidden}.hu9p img{width:100%;height:100%;object-fit:cover;display:block}.hu9p span button{position:absolute;top:3px;right:3px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1;cursor:pointer}.hu9c{border:1.5px dashed var(--line);background:var(--soft);color:var(--blue);font:inherit;font-size:14px;cursor:pointer}' +
-    '.hu9v{margin-top:12px;display:grid;gap:12px}.hu9v img{width:100%;border-radius:10px;border:1px solid var(--line)}.hu9q{margin:2px 0 8px}.hu9q .seg button{white-space:nowrap}');
+    '.hu9v{margin-top:12px;display:grid;gap:12px}.hu9v img{width:100%;border-radius:10px;border:1px solid var(--line)}.hu9q{margin:2px 0 8px}.hu9q .seg button{white-space:nowrap}' +
+    '.ngUt{display:inline-block;padding:1px 8px;border-radius:7px;background:rgba(255,149,0,.16);color:#9A5200;font-weight:600;white-space:nowrap}:root[data-theme="dark"] .ngUt{color:#FFB54D}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ngUt{color:#FFB54D}}' +
+    '.ngBt:not(:has(.on)){box-shadow:0 0 0 1.5px #FF9500}.hu9q .ngBt{margin-bottom:4px}.ngPc{min-width:0;padding:2px;border-radius:8px}.ngPc button{padding:0 6px;min-height:30px;font-size:13px;white-space:nowrap;border-radius:6px;cursor:pointer}.ngPc button:focus-visible{outline:2px solid #007AFF;outline-offset:-1px}');
   var huDn0 = dnVe; dnVe = function () { var r = huDn0.apply(this, arguments); try { huVe(); } catch (e) { console.error(e); } return r; };
   var huDt0 = veDTCap; veDTCap = function () { var r = huDt0.apply(this, arguments); try { huVe(); } catch (e) { console.error(e); } return r; };
   var huQ0 = hienQuy; hienQuy = function () { var r = huQ0.apply(this, arguments); try { huVe(); } catch (e) { console.error(e); } return r; };
