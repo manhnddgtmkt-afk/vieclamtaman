@@ -20439,6 +20439,11 @@ body.mtb .mtbQ .soDk .hhLk{white-space:nowrap;padding:4px 6px;font-size:13.5px;m
     }, function (er) { ccTd(''); toastLoi(er.message); });
   }
   var BAN_MOI = [
+    { so: 630, ds: [
+      { i: '💰', t: 'Tiền cần hoàn hiện ngay ở Thu chi', m: 'Mở Thu chi là thấy từng khoản người khác trả trước cho công ty. Khoản mua đồ thì xem ảnh rồi Duyệt tại chỗ. Chuyển tiền xong bấm Xác nhận đã hoàn, khoản nào chưa trả thì bỏ tích.', v: 'chu,ketoan' },
+      { i: '🔴', t: 'Số đỏ trên tab Thu chi', m: 'Số này là số khoản đang chờ duyệt hoặc chờ hoàn. Xử lý xong mới mất.', v: 'ketoan' },
+      { i: '🔔', t: 'Báo khi quá 3 ngày chưa hoàn', m: 'Khoản nào quá 3 ngày chưa hoàn tiền thì điện thoại nhận thông báo một lần.', v: 'chu,ketoan' }
+    ] },
     { so: 629, ds: [
       { i: '💵', t: 'Chọn nguồn tiền khi ghi ứng, trả lương', m: 'Trước khi ghi, chọn Quỹ công ty hoặc tên bạn ứng trước. Ghi ứng, ghi từ phiếu lương và bảng gõ trên máy tính đều chọn như nhau. Chọn nhầm thì mở dòng đó, bấm Sửa để đổi lại.', v: 'sale' },
       { i: '✏️', t: 'Dòng bạn ghi thì bạn sửa được', m: 'Ứng / trả lương bạn ghi trên app thì bạn sửa hoặc xoá được ngay, không giới hạn ngày. Dòng người khác ghi thì nhờ kế toán.', v: 'sale' },
@@ -36072,11 +36077,41 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     return a.sort(function (p, q) { return q.duyet.length - p.duyet.length || q.cho - p.cho; });
   }
   function huChuDong(g) { return [g.duyet.length ? '<span class="hu9d">' + g.duyet.length + ' khoản chờ duyệt</span>' : '', g.cho ? 'Chờ hoàn ' + g.choHoan.length + ' khoản' : ''].filter(String).join(' · ') || 'Đã hoàn hết'; }
+  // ----- b630 (02/01/2027, anh Mạnh: "phải hiện thẳng ra ngoài tab thu chi"): kế toán, chủ thấy sẵn từng khoản ở Thu chi, duyệt và xác nhận hoàn tại chỗ -----
+  function huCoViec(g) { return g.duyet.length || g.cho; }
+  function huNgD(x) { return ngayDate(x.ngay) || new Date(); }
+  function huTuoi(x) { var m = /(\d{2})\/(\d{2})\/(\d{4})$/.exec(x.luc || x.ngay || ''), n = new Date(); return m ? Math.max(0, Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(+m[3], +m[2] - 1, +m[1])) / 864e5)) : 0; }   // số ngày kể từ lúc ghi
+  function huCu(a) { return a.slice().sort(function (x, y) { return huNgD(x) - huNgD(y); }); }   // cũ nhất trước
+  function huDuyetNut(x) { return huKhoanChon('data-khoan', (HU.kh || {})[x.id]) + '<div class="hu9b">' + huAnhNut(x) + '<i></i><button type="button" class="btn ghost" data-tc>Từ chối</button><button type="button" class="btn" data-dy>Duyệt</button></div>' +
+    '<div class="hu9l' + ((HU.ly || {})[x.id] === undefined ? ' hidden' : '') + '"><input class="inp" data-ly placeholder="Lý do từ chối" aria-label="Lý do từ chối" value="' + esc((HU.ly || {})[x.id] || '') + '"><button type="button" class="btn ghost xoa" data-tc2>Gửi từ chối</button></div>'; }
+  function huKhoi(g) {   // 1 người: tổng cần hoàn, khoản chờ duyệt, khoản chờ hoàn (5 khoản cũ nhất), nút xác nhận
+    var ch = huCu(g.choHoan), dy = huCu(g.duyet), lau = ch.concat(dy).reduce(function (a, x) { return Math.max(a, huTuoi(x)); }, 0), het = (HU.het || {})[g.sdt] || ch.length <= 6, hien = het ? ch : ch.slice(0, 5), an = het ? [] : ch.slice(5);
+    var chon = ch.filter(function (x) { return !HU.bo[x.id]; }), cong = function (a) { return a.reduce(function (t, x) { return t + x.so; }, 0); }, tong = cong(chon);
+    return '<section class="huB" data-p="' + esc(g.sdt) + '"><div class="huBh"><button type="button" class="huBt" data-hu="' + esc(g.sdt) + '"><b>' + (ch.length ? 'Cần hoàn cho ' + esc(g.ten) : esc(g.ten) + ' gửi khoản chi') + '</b><small' + (lau >= 3 ? ' class="hu9d"' : '') + '>' + (ch.length + dy.length) + ' khoản' + (lau ? ', lâu nhất ' + lau + ' ngày' : '') + '</small></button>' + (ch.length ? '<b class="num">' + vnd(g.cho) + '</b>' : '') + '</div>' +
+      (dy.length ? '<div class="hu9m">Chờ duyệt</div><div class="huBl huBd">' + dy.map(function (x) { return huDong(x, huDuyetNut(x)); }).join('') + '</div>' : '') +
+      (ch.length ? (dy.length ? '<div class="hu9m">Chờ hoàn</div>' : '') + '<div class="huBl">' + hien.map(function (x) { return huDong(x, x.anh ? '<div class="hu9b">' + huAnhNut(x) + '</div>' : '', 1); }).join('') + '</div>' +
+        (an.length ? '<button type="button" class="link huBx">Xem thêm ' + an.length + ' khoản, ' + vnd(cong(an)) + '</button>' : '') +
+        '<button type="button" class="btn hu9k huBk"' + (tong ? '' : ' disabled') + '>' + (tong ? 'Xác nhận đã hoàn ' + vnd(tong) : 'Chọn khoản đã hoàn') + '</button>' : '') + '</section>';
+  }
+  function huKhoiGan(box) {
+    [].forEach.call(box.querySelectorAll('.huB'), function (el) {
+      var g = huNhom().filter(function (x) { return x.sdt === el.getAttribute('data-p'); })[0]; if (!g) return;
+      var k = el.querySelector('.huBk'), x = el.querySelector('.huBx');
+      if (k) k.onclick = function () { var chon = g.choHoan.filter(function (y) { return !HU.bo[y.id]; }), t = chon.reduce(function (a, y) { return a + y.so; }, 0); if (!t || !confirmLan(this, 'Đã chuyển ' + vnd(t) + ' cho ' + g.ten + ', bấm lần nữa')) return; huHoan(chon, 0); };
+      if (x) x.onclick = function () { (HU.het = HU.het || {})[g.sdt] = 1; huVe(); };
+      huDongGan(el, g.ds, null);
+    });
+  }
+  function huBadge() {   // số đỏ trên tab Thu chi: kế toán mọi khoản chờ duyệt, chờ hoàn; chủ chỉ khoản quá 3 ngày
+    var b = document.querySelector('.nav button[data-t="quy"]'); if (!b || !S.toi || !huQL()) return;
+    var n = huDsNay().filter(function (x) { return (x.tt === 'Chờ duyệt' || x.tt === 'Chờ hoàn') && (S.toi.vai === 'ketoan' || huTuoi(x) >= 3); }).length, e = b.querySelector('.bd');
+    if (!n) { if (e) e.remove(); return; }
+    if (!e) { e = document.createElement('span'); b.appendChild(e); }
+    e.className = 'bd huSo'; e.textContent = n > 99 ? '99+' : n; e.setAttribute('aria-label', n + ' khoản ứng trước chờ xử lý');
+  }
   function huKhungHtml() {   // khung trên màn Thu chi / Thu nhập
     var gs = huNhom(), ql = huQL(), dau = '<div class="hu9h"><b>Các Khoản Ứng Trước</b><button type="button" class="link" data-hu="them">Thêm khoản chi</button></div>';
-    var than = ql ? gs.filter(function (g) { return g.duyet.length || g.cho; }).map(function (g) {
-      return '<button type="button" class="hu9r" data-hu="' + esc(g.sdt) + '"><span><b>' + esc(g.ten) + '</b><small>' + huChuDong(g) + '</small></span><b class="num">' + vnd(g.cho) + '</b><i class="v7ch">›</i></button>';
-    }).join('') : (function () { var g = gs[0]; return g ? '<button type="button" class="hu9r" data-hu="' + esc(g.sdt) + '"><span><b>Khoản của bạn</b><small>' + huChuDong(g) + '</small></span><b class="num">' + vnd(g.cho) + '</b><i class="v7ch">›</i></button>' : ''; })();
+    var than = ql ? gs.filter(huCoViec).map(huKhoi).join('') : (function () { var g = gs[0]; return g ? '<button type="button" class="hu9r" data-hu="' + esc(g.sdt) + '"><span><b>Khoản của bạn</b><small>' + huChuDong(g) + '</small></span><b class="num">' + vnd(g.cho) + '</b><i class="v7ch">›</i></button>' : ''; })();
     if (!than) than = '<div class="meta cau">' + (HU.o ? 'Không có khoản nào chờ hoàn.' : 'Đang tải…') + '</div>';
     if (ql && gs.length) than += '<button type="button" class="link hu9x" data-hu="het">Xem các khoản đã hoàn</button>';
     return dau + than + (HU_THU ? '<div class="note warn cau hu9t">Đây là trang thử. Khoản ghi ở đây nằm trong sổ thử, không vào quỹ.</div>' : '');
@@ -36088,13 +36123,13 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     return '<button type="button" class="hu9dl" data-hu="' + esc(String(S.toi.sdt)) + '"><b>Các Khoản Ứng Trước</b><small>' + cau + (HU_THU ? '<i> · </i><span>Trang thử</span>' : '') + '</small></button><button type="button" class="hu9pn" data-hu="them" aria-label="Thêm khoản chi">+ Thêm' + (mtbLa() ? ' khoản chi' : '') + '</button>';
   }
   function huPcHtml() {   // máy tính, màn Thu chi: dải ngang dưới thanh công cụ, mỗi người 1 ô (b609, anh Mạnh "làm sao để máy tính dễ thấy đi")
-    var gs = huNhom(), co = gs.filter(function (g) { return g.duyet.length || g.cho; });
+    var gs = huNhom(), co = gs.filter(huCoViec);
     return '<div class="hu9pt"><b>Các Khoản Ứng Trước</b><small>' + (HU_THU ? 'Trang thử, không vào quỹ' : 'Tiền trả trước cho công ty') + '</small></div>' +
-      (co.map(function (g) { return '<button type="button" class="hu9po' + (g.duyet.length ? ' co' : '') + '" data-hu="' + esc(g.sdt) + '"><span><b>' + esc(g.ten) + '</b><small>' + huChuDong(g) + '</small></span><b class="num">' + vnd(g.cho) + '</b><i class="v7ch">›</i></button>'; }).join('') || '<span class="hu9pk">' + (HU.o ? 'Không có khoản nào chờ hoàn' : 'Đang tải…') + '</span>') +
-      '<span class="hu9pr">' + (gs.length ? '<button type="button" class="link" data-hu="het">Các khoản đã hoàn</button>' : '') + '<button type="button" class="hu9pn" data-hu="them">+ Thêm khoản chi</button></span>';
+      (co.length ? '' : '<span class="hu9pk">' + (HU.o ? 'Không có khoản nào chờ hoàn' : 'Đang tải…') + '</span>') +
+      '<span class="hu9pr">' + (gs.length ? '<button type="button" class="link" data-hu="het">Các khoản đã hoàn</button>' : '') + '<button type="button" class="hu9pn" data-hu="them">+ Thêm khoản chi</button></span>' + (co.length ? '<div class="huBs">' + co.map(huKhoi).join('') + '</div>' : '');
   }
   function huVe() {
-    if (!S.toi || S.hs) return;
+    if (!S.toi) return; huBadge(); if (S.hs) return;
     var pg, ql = huQL(), cho = null;
     if (ql && S.tab === 'quy') cho = document.getElementById('huK');
     if (!ql && S.tab === 'ld' && !S.dtMo) {   // sale: trang Đối tác, trang mở app là gặp
@@ -36102,7 +36137,11 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
       if (!cho && (w || d)) { cho = document.createElement('div'); cho.id = 'huK'; cho.className = 'hu9 hu9dt'; if (w) w.insertAdjacentElement('afterend', cho); else d.insertAdjacentElement('beforebegin', cho); }
       if (cho) cho.classList.toggle('hidden', !w && !!String(S.qDt || '').trim());
     }
-    if (cho) { var h = cho.classList.contains('hu9dt') ? huDtHtml(cho) : cho.classList.contains('hu9pc') ? huPcHtml() : huKhungHtml(); if (cho.huH !== h) { cho.innerHTML = cho.huH = h; } huTai(); }
+    if (cho) { var h = cho.classList.contains('hu9dt') ? huDtHtml(cho) : cho.classList.contains('hu9pc') ? huPcHtml() : huKhungHtml(); 
+      var go = document.activeElement, ban = cho.contains(go) && /^(INPUT|SELECT)$/.test(go.tagName) && go.type !== 'checkbox';   // đang chọn loại chi phí, gõ lý do: không vẽ lại
+      if (cho.huH !== h && !ban) { var bs = cho.querySelector('.huBs'), y0 = bs ? bs.scrollTop : 0; cho.innerHTML = cho.huH = h; if (ql) { huKhoiGan(cho); bs = cho.querySelector('.huBs'); if (bs) bs.scrollTop = y0; } }
+      if (ql && !mtbLa() && cho.parentElement) { var hero = cho.parentElement.querySelector(':scope>.card.hero'), co9 = huNhom().some(huCoViec); if (hero && co9 && cho.nextElementSibling !== hero) hero.before(cho); else if (hero && !co9 && hero.nextElementSibling !== cho) hero.after(cho); }   // điện thoại: còn việc thì nằm trên cùng
+      huTai(); }
     huSheetVe();
   }
   document.addEventListener('click', function (e) {
@@ -36131,7 +36170,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     var muc = function (t, a, f) { return a.length ? '<div class="hu9m">' + t + '</div>' + a.map(f).join('') : ''; };
     var xoa = function (x) { return x.loai === 'Mua sắm' ? '<button type="button" class="link hu9z" data-xoa>Xoá</button>' : ''; };
     h += '<h3>' + (M.sdt ? 'Các Khoản Ứng Trước · ' + esc(ten) : 'Các khoản đã hoàn') + '</h3>';
-    h += muc('Chờ duyệt', dy, function (x) { return huDong(x, (ql ? huKhoanChon('data-khoan') : '') + '<div class="hu9b">' + huAnhNut(x) + '<i></i>' + (ql ? '<button type="button" class="btn ghost" data-tc>Từ chối</button><button type="button" class="btn" data-dy>Duyệt</button>' : xoa(x)) + '</div>' + (ql ? '<div class="hu9l hidden"><input class="inp" data-ly placeholder="Lý do từ chối" aria-label="Lý do từ chối"><button type="button" class="btn ghost xoa" data-tc2>Gửi từ chối</button></div>' : '')); });
+    h += muc('Chờ duyệt', dy, function (x) { return huDong(x, ql ? huDuyetNut(x) : '<div class="hu9b">' + huAnhNut(x) + '<i></i>' + xoa(x) + '</div>'); });
     h += muc('Bị từ chối', tc, function (x) { return huDong(x, '<div class="hu9y cau">Lý do: ' + esc(x.ly) + '</div><div class="hu9b">' + huAnhNut(x) + '<i></i>' + (x.cua ? '<button type="button" class="link" data-lai>Sửa và gửi lại</button>' : '') + xoa(x) + '</div>'); });
     h += muc('Chờ hoàn', ch, function (x) { var c = huAnhNut(x) + '<i></i>' + (ql ? xoa(x) : ''); return huDong(x, x.loai === 'Mua sắm' ? '<div class="hu9b">' + c + '</div>' : '', ql); });
     if (ql && ch.length) h += '<button type="button" class="btn hu9k" id="huOk"' + (tong ? '' : ' disabled') + '>' + (tong ? 'Xác nhận đã hoàn ' + vnd(tong) : 'Chọn khoản đã hoàn') + '</button>';
@@ -36145,13 +36184,19 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
     if (q('#huHet')) q('#huHet').onclick = function () { M.het = 1; huSheetVe(); };
     if (q('#huTm')) q('#huTm').onclick = function () { M.sh.remove(); huThem(); };
     if (q('#huOk')) q('#huOk').onclick = function () { if (!confirmLan(this, 'Đã chuyển ' + vnd(tong) + ' cho ' + ten + ', bấm lần nữa')) return; huHoan(chon, 0); };
+    huDongGan(box, ds, M);
+  }
+  function huDongGan(box, ds, M) {   // nút của từng khoản: dùng chung hộp chi tiết và khung ở Thu chi
     [].forEach.call(box.querySelectorAll('.hu9i'), function (el) {
       var x = ds.filter(function (y) { return y.id === el.getAttribute('data-id'); })[0], n = function (s, f) { var b = el.querySelector(s); if (b) b.onclick = function () { f(b); }; };
       n('[data-anh]', function () { huXemAnh(x); });
-      n('[data-tich]', function (b) { if (b.checked) delete HU.bo[x.id]; else HU.bo[x.id] = 1; b.blur(); huSheetVe(); });
+      n('[data-tich]', function (b) { if (b.checked) delete HU.bo[x.id]; else HU.bo[x.id] = 1; b.blur(); huVe(); huSheetVe(); });
+      var kh = el.querySelector('[data-khoan]'), lyO = el.querySelector('[data-ly]');   // giữ lựa chọn đang làm dở khi khung vẽ lại
+      if (kh) kh.addEventListener('change', function () { (HU.kh = HU.kh || {})[x.id] = kh.value; kh.blur(); });
+      if (lyO) lyO.addEventListener('input', function () { (HU.ly = HU.ly || {})[x.id] = lyO.value; });
       n('[data-dy]', function () { var k = el.querySelector('[data-khoan]').value; if (!k) { toastLoi('Chọn loại chi phí.'); return; } huGui({ v: 'huDuyet', id: x.id, dong: 1, khoan: k }, 'duyệt khoản ' + x.nd, x.ten, 'Đã duyệt ' + vnd(x.so) + ' của ' + x.ten + '.', { tt: 'Chờ hoàn', khoan: k }, [x]); });
-      n('[data-tc]', function () { el.querySelector('.hu9l').classList.remove('hidden'); el.querySelector('[data-ly]').focus(); });
-      n('[data-tc2]', function () { var i = el.querySelector('[data-ly]'), ly = i.value.trim(); if (ly.length < 2) { toastLoi('Ghi lý do từ chối.'); i.focus(); return; } i.blur(); huGui({ v: 'huDuyet', id: x.id, dong: 0, ly: ly }, 'từ chối khoản ' + x.nd, x.ten, 'Đã từ chối khoản của ' + x.ten + '.', { tt: 'Từ chối', ly: ly }, [x]); });
+      n('[data-tc]', function () { (HU.ly = HU.ly || {})[x.id] = (HU.ly || {})[x.id] || ''; el.querySelector('.hu9l').classList.remove('hidden'); el.querySelector('[data-ly]').focus(); });
+      n('[data-tc2]', function () { var i = el.querySelector('[data-ly]'), ly = i.value.trim(); if (ly.length < 2) { toastLoi('Ghi lý do từ chối.'); i.focus(); return; } i.blur(); delete HU.ly[x.id]; huGui({ v: 'huDuyet', id: x.id, dong: 0, ly: ly }, 'từ chối khoản ' + x.nd, x.ten, 'Đã từ chối khoản của ' + x.ten + '.', { tt: 'Từ chối', ly: ly }, [x]); });
       n('[data-xoa]', function (b) { if (!confirmLan(b, 'Bấm lần nữa để xoá')) return; huGui({ v: 'huXoa', id: x.id }, 'xoá khoản ' + x.nd, x.ten, 'Đã xoá khoản ' + vnd(x.so) + '.', { tt: 'Đã xoá' }, [x]); });
       n('[data-lai]', function () { M.sh.remove(); huThem(x); });
       n('[data-bo]', function (b) { if (!confirmLan(b, 'Bấm lần nữa để bỏ')) return; huHoan([x], 1); });
@@ -36222,6 +36267,10 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   tkCss('.hu9dt{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.hu9dt.hidden{display:none}.hu9dt.co{border-color:var(--warn)}.dnW .hu9dt{margin:0;padding:12px 18px}.hu9dl{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;white-space:normal}.hu9dl>b{display:block;font-size:15px;font-weight:600}.hu9dl small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--muted)}.hu9dl small b,.hu9dl small span{white-space:nowrap}.hu9dl small i{font-style:normal}@media (max-width:899px){.hu9dl small i{display:none}.hu9dl small b,.hu9dl small span{display:block}}.hu9s1{color:var(--fg);font-weight:600}.hu9dt .hu9pn{flex:none;min-height:44px}' +
     '.hu9{margin-top:12px}.hu9 .hu9h{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px}.hu9 .hu9h .link{padding:0;min-height:44px;white-space:nowrap}' +
     '.hu9r{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer}.hu9r>span{flex:1;min-width:0}.hu9r b{font-weight:600}.hu9r .num{white-space:nowrap}.hu9r small,.hu9i small{display:block;white-space:normal;color:var(--muted);font-size:13px;line-height:1.4}.hu9d{color:var(--warn);font-weight:600}' +
+    '.huB{border-top:1px solid var(--line);padding:12px 0 14px}.huBh{display:flex;align-items:center;gap:12px}.huBh>.num{white-space:nowrap;font-size:17px}.huBt{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;white-space:normal}.huBt b{display:block;font-size:16px}.huBt small{display:block;font-size:13px;color:var(--muted)}.huBt small.hu9d{color:var(--warn)}.huB .hu9m{margin:10px 0 2px}.huBl .hu9i:first-child{border-top:0}.huB .hu9i>.lb{display:block;margin:10px 0 4px}@media (max-width:899px){.huBl:not(.huBd) .hu9b{margin:0 0 0 32px}}.huBx{padding:0;min-height:40px;font-size:14px}.huB .btn.hu9k{white-space:normal;height:auto;min-height:48px;line-height:1.35;margin-top:10px}' +
+    '.mtbQ .huBs{order:9;flex:1 0 100%;max-height:clamp(150px,calc(100vh - 512px),46vh);overflow-y:auto}.mtbQ .huB{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 20px;padding:8px 0 10px}.mtbQ .huBh{grid-column:1;grid-row:1;justify-content:flex-start;align-items:center}.mtbQ .huBh>.num{font-size:15px;line-height:34px}.mtbQ .huB>.hu9m{margin:4px 0 0;font-size:12px}.mtbQ .huBt{flex:none;min-height:34px;height:34px;display:flex;align-items:center;gap:10px}.mtbQ .huBt b{font-size:15px}.mtbQ .huB .btn.hu9k{grid-column:2;grid-row:1;margin:0;min-height:34px;padding:0 16px;font-size:14px;width:auto}.mtbQ .huB>.hu9m,.mtbQ .huBl,.mtbQ .huBx{grid-column:1/-1}.mtbQ .huBx{justify-self:start;min-height:30px}' +
+    '.mtbQ .huBl{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:0 32px}.mtbQ .huBd{grid-template-columns:minmax(0,1fr)}.mtbQ .huBl .hu9i{display:flex;align-items:center;gap:12px;min-height:38px;padding:3px 0;border-top:1px solid var(--line);flex-wrap:wrap}.mtbQ .hu9a{flex:1;align-items:center;min-width:0}.mtbQ .hu9a input{width:18px;height:18px;margin:0}.mtbQ .hu9a>span{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px;font-size:14px}.mtbQ .hu9i .hu9b{margin:0}.mtbQ .hu9i .hu9b i{display:none}.mtbQ .hu9i .hu9b .link{min-height:30px}.mtbQ .hu9i .hu9b .btn{min-height:32px;height:32px;padding:0 14px;font-size:14px}.mtbQ .hu9i>.lb{display:none}.mtbQ .hu9i>select.inp{width:230px!important;height:32px!important;min-height:32px!important;margin:0!important;font-size:14px!important;padding:0 28px 0 10px!important}.mtbQ .hu9i .hu9l{flex:1 0 100%;margin:4px 0}.mtbQ .hu9i .hu9l .inp,.mtbQ .hu9i .hu9l .btn{height:32px;min-height:32px;font-size:14px}' +
+    'body.mtb .nav button .bd.huSo{width:auto!important;min-width:16px!important;height:16px!important;padding:0 4px!important;top:1px;right:1px;border:0;border-radius:8px;font-size:10px;line-height:16px}' +
     '.hu9x{padding:0;min-height:40px;font-size:14px}.hu9t{margin-top:8px}' +
     '.mtbQ #huK.hu9pc{grid-area:hu;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px 24px;margin:0;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--line)}.mtbQ:not([data-sl=tc]) #huK.hu9pc{display:none}' +
     '@media (min-width:900px){body.mtb .mtbQ[data-sl=tc]{grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto!important;grid-template-areas:"c1 c2 c3 c4" "bar bar bar bar" "hu hu hu hu" "ns ns ns ns" "ghi ghi ghi ghi" "ds ds ds ds" "tab tab tab tab"!important}}' +
@@ -36237,6 +36286,7 @@ function mt2Ng(s){ s=String(s||''); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}
   var huDn0 = dnVe; dnVe = function () { var r = huDn0.apply(this, arguments); try { huVe(); } catch (e) { console.error(e); } return r; };
   var huDt0 = veDTCap; veDTCap = function () { var r = huDt0.apply(this, arguments); try { huVe(); } catch (e) { console.error(e); } return r; };
   var huQ0 = hienQuy; hienQuy = function () { var r = huQ0.apply(this, arguments); try { huVe(); } catch (e) { console.error(e); } return r; };
+  var huCb0 = capBadge; capBadge = function () { var r = huCb0.apply(this, arguments); try { huBadge(); if (S.toi && huQL() && Date.now() - HU.luc > 120000) huTai(); } catch (e) { console.error(e); } return r; };   // b630: số đỏ trên tab Thu chi
   setTimeout(huVe, 0); setTimeout(huVe, 1500);   // app mở thẳng vào Thu chi / Đối tác: màn đã vẽ trước khi tới đây
 
   /* ===== b612 (31/12/2026, anh Mạnh "làm đi"): BỘ PHẬN + LEADER trên bảng công HOJEONG =====
